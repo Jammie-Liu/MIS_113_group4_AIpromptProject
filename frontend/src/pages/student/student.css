@@ -881,7 +881,6 @@
 .stu-total-card { background: var(--stu-brand); color: #fff; border-radius: 14px; padding: 20px 22px; text-align: center; }
 .stu-total-card .stu-num { font-size: 45px; font-weight: 800; font-family: 'JetBrains Mono', monospace; }
 .stu-total-card .stu-rank { font-size: 14.5px; color: #C6C9E2; margin-top: 4px; }
-.stu-privacy-note { font-size: 13.5px; color: var(--ink-faint); margin-top: 10px; line-height: 1.6; }
 
 /* 選擇組別（輸入名字後、進賽場前）：組別是老師設定好的，每組一個方框，點方框加入 */
 .stu-team { max-width: 980px; margin: 0 auto; padding: 40px 24px 32px; position: relative; }

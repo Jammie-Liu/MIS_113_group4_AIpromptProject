@@ -150,7 +150,6 @@ export default function Results({ showToast }) {
             <div className="stu-total-card">
               <div className="stu-num">{ranking.mine.score.toFixed(1)}</div>
               <div className="stu-rank">{ranking.label}全班第 {ranking.mine.place} 名 / 共 {ranking.mine.teamCount} 隊</div>
-              <div className="stu-privacy-note">未進入前三名的隊伍名次僅該隊自己看得到。你只能看到前三名與自己的成績，看不到其他沒進前三名隊伍的實際排名。</div>
             </div>
           </div>
         </>
