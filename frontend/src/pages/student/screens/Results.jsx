@@ -126,7 +126,6 @@ export default function Results({ showToast }) {
             ))}
           </div>
           <div className="panel" style={{ marginBottom: 16 }}>
-            <div className="eyebrow" style={{ textAlign: 'center' }}>本場競賽{ranking.label}前三名（全班可見）</div>
             <div className="stu-podium-wrap">
               {/* 跟排名揭曉畫面共用 DEMO_RANKING；左中右排成二、一、三 */}
               {[2, 1, 3].map((place) => {
