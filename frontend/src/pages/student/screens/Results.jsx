@@ -81,7 +81,6 @@ export default function Results({ showToast }) {
                 {open && (
                   <div className="rs-acc-body" id={`stu-peer-${c.team}`}>
                     <div className="stu-peer-solution">{c.solution}</div>
-                    <p className="rs-vote-note">各組留給這一隊的文字評論，只是回饋，不計分。</p>
                     {c.comments.length > 0 && (
                       <ul className="rs-comments">
                         {c.comments.map((cm, i) => (
