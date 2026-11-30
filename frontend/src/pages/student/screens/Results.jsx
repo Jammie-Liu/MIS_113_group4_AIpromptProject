@@ -81,7 +81,6 @@ export default function Results({ showToast }) {
                 {open && (
                   <div className="rs-acc-body" id={`stu-peer-${c.team}`}>
                     <div className="stu-peer-solution">{c.solution}</div>
-                    <p className="rs-vote-note">各組留給這一隊的文字評論，只是回饋，不計分。</p>
                     {c.comments.length > 0 && (
                       <ul className="rs-comments">
                         {c.comments.map((cm, i) => (
@@ -127,7 +126,6 @@ export default function Results({ showToast }) {
             ))}
           </div>
           <div className="panel" style={{ marginBottom: 16 }}>
-            <div className="eyebrow" style={{ textAlign: 'center' }}>本場競賽{ranking.label}前三名（全班可見）</div>
             <div className="stu-podium-wrap">
               {/* 跟排名揭曉畫面共用 DEMO_RANKING；左中右排成二、一、三 */}
               {[2, 1, 3].map((place) => {
@@ -152,7 +150,6 @@ export default function Results({ showToast }) {
             <div className="stu-total-card">
               <div className="stu-num">{ranking.mine.score.toFixed(1)}</div>
               <div className="stu-rank">{ranking.label}全班第 {ranking.mine.place} 名 / 共 {ranking.mine.teamCount} 隊</div>
-              <div className="stu-privacy-note">未進入前三名的隊伍名次僅該隊自己看得到。你只能看到前三名與自己的成績，看不到其他沒進前三名隊伍的實際排名。</div>
             </div>
           </div>
         </>
