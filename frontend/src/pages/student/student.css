@@ -771,6 +771,18 @@
 /* 方框上方的隊伍標籤：第一個是最先答到的隊（帶分數），後面是答到相近意思的隊 */
 .stu-kmap-node-teams { position: absolute; left: 50%; bottom: 100%; transform: translateX(-50%); margin-bottom: 4px; display: flex; gap: 4px; white-space: nowrap; }
 .stu-kmap-node-team { padding: 1px 7px; border-radius: 99px; color: #fff; font-size: 11px; font-weight: 700; line-height: 1.5; }
+.stu-kmap-node:hover, .stu-kmap-node:focus-visible { border-color: var(--stu-accent, #00F0FF); outline: none; }
+/* 滑鼠移到方框上顯示的完整答案：放在畫布上（不在縮放層裡），字的大小固定；
+   預設在方框上面（translateY(-100%) 讓框的下緣對齊 top），.below 時放在方框下面 */
+.stu-kmap-tip {
+  position: absolute; z-index: 20; width: 240px; box-sizing: border-box; overflow-y: auto;
+  transform: translate(-50%, -100%); padding: 10px 12px; border-radius: 10px;
+  background: var(--card, #161B30); border: 1px solid rgba(0, 240, 255, .45);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, .5); pointer-events: none; text-align: left;
+}
+.stu-kmap-tip.below { transform: translate(-50%, 0); }
+.stu-kmap-tip-item + .stu-kmap-tip-item { margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(240, 240, 255, .12); }
+.stu-kmap-tip-item p { margin: 5px 0 0; font-size: 13px; line-height: 1.6; color: var(--ink); font-weight: 500; white-space: pre-wrap; }
 
 /* 圖例（隊伍）和「N 個答案」排同一列：row-reverse 讓先寫在 JSX 的答案數放右邊、圖例放左邊 */
 .stu-kmap-footer { display: flex; flex-direction: row-reverse; justify-content: space-between; align-items: center; gap: 12px; margin-top: 10px; flex: none; }
