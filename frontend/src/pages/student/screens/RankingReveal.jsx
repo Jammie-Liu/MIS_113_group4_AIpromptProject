@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { DEMO_RANKING } from '../data.js';
+import { DEMO_RANKING, DEMO_MY_4D, summarize4D } from '../data.js';
 
 /*
   競賽結束後先揭曉排名，再進結果頁（像遊戲節目頒獎）。解方排名、4D 排名分開，上面用切換鈕切換：
@@ -121,6 +121,20 @@ export default function RankingReveal({ onDone }) {
                 ? <>恭喜！<b>{mine.team}</b>（你的隊伍）拿下{ranking.label}第 <b>{mine.place}</b> 名・{mine.score.toFixed(1)} 分</>
                 : <><b>{mine.team}</b>（你的隊伍）{ranking.label}全班第 <b>{mine.place}</b> 名 / 共 {mine.teamCount} 隊・{mine.score.toFixed(1)} 分</>}
             </p>
+            {/* 自己的 4D 能力指標：個人的，不分解方／4D 排名，切換排名時不變 */}
+            <section className="stu-my4d" aria-label="你的 4D 能力指標">
+              <div className="stu-my4d-title">你的 4D 能力指標</div>
+              <div className="stu-my4d-grid">
+                {DEMO_MY_4D.dims.map((d) => (
+                  <div className="stu-my4d-row" key={d.key}>
+                    <span className="stu-my4d-label">{d.label}</span>
+                    <span className="stu-my4d-bar"><span style={{ width: `${(d.score / DEMO_MY_4D.max) * 100}%` }} /></span>
+                    <span className="stu-my4d-score">{d.score.toFixed(1)}</span>
+                  </div>
+                ))}
+              </div>
+              <p className="stu-my4d-summary">{summarize4D(DEMO_MY_4D)}</p>
+            </section>
             <button type="button" className="stu-btn" onClick={onDone}>查看完整結果 →</button>
           </>
         )}

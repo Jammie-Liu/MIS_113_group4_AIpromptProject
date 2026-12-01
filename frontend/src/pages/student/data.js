@@ -870,3 +870,25 @@ export const DEMO_RANKING = {
     breakdown: [['委託', '19.5 / 25'], ['描述', '21.0 / 25'], ['辨識', '18.4 / 25'], ['盡責', '20.2 / 25'], ['老師調整', '−2.0']],
   },
 };
+
+// 自己（個人）的 4D 能力指標：排名揭曉畫面顯示自己的 4D 分數和一句小結。
+// 不需要另外叫 AI：之後接後端時，分數和評語直接用 4D 評分 AI 回合結束時的正式評分
+// （score_4d 的 D1～D4：score、suggestion），小結用 summarize4D 依分數組出來。
+// 還沒接後端，先用假資料。
+export const DEMO_MY_4D = {
+  max: 25,
+  dims: [
+    { key: 'D1', label: '委託', score: 19.5, comment: '會把任務拆小再交給 AI，分工清楚。' },
+    { key: 'D2', label: '描述', score: 21.0, comment: '提問有交代背景和想要的格式。' },
+    { key: 'D3', label: '辨識', score: 15.4, comment: '可以多追問 AI 的資料來源，確認內容是不是真的。' },
+    { key: 'D4', label: '盡責', score: 20.2, comment: '送出前有自己整理、修改 AI 的答案。' },
+  ],
+};
+
+// 4D 小結：最高分的維度是強項，最低分的維度是要加強的，再接上那個維度的評語
+export function summarize4D(my4D) {
+  const sorted = [...my4D.dims].sort((a, b) => b.score - a.score);
+  const best = sorted[0];
+  const weak = sorted[sorted.length - 1];
+  return `強項是「${best.label}」，最需要加強「${weak.label}」：${weak.comment}`;
+}
