@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import Modal from './Modal.jsx'
-import { DEFAULT_ROUNDS, DEFAULT_TIME_LIMIT, ROUND_LIMITS, TIME_LIMITS } from '../data.js'
-import { GROUP_CAP, GROUP_COUNT, VERSION_LABELS, averageScore, formatTime, parseTags } from '../library.js'
+import { GROUP_COUNT, STU_NUM, STAGE_MINUTES, VERSION_LABELS, averageScore, formatTime, parseTags } from '../library.js'
+import { getIssue, regenerateBasicAnswers } from '../../../api/teacher.js'
 
 function VisibilityChips({ value, onChange }) {
   return (
@@ -64,7 +64,7 @@ export function BankFormModal({ show, editing, user, onClose, onSave }) {
         </div>
         <label htmlFor="bfContent">內容描述<span className="required-mark">＊</span></label>
         <div className="cf-field">
-          <textarea id="bfContent" maxLength={800} rows={6} placeholder="議題背景、利害關係人、要學生處理的兩難" value={form.content} onChange={set('content')} />
+          <textarea id="bfContent" maxLength={5000} rows={6} placeholder="議題背景、利害關係人、要學生處理的兩難" value={form.content} onChange={set('content')} />
           {showErr('content')}
         </div>
         <label htmlFor="bfTags">標籤</label>
@@ -89,7 +89,76 @@ export function BankFormModal({ show, editing, user, onClose, onSave }) {
   題庫詳細：內容、標籤、平均分數、版本紀錄。
   自己的題庫可以「編輯」；別人的公開題庫按「改編」會另存一份。兩種都能直接「用這份發起競賽」。
 */
-export function BankDetailModal({ bank, banks, user, onClose, onEdit, onLaunch, onOpenBank }) {
+/*
+  基本答案（接後端）：打開題庫就去拿這份題目的詳情（docs/api-teacher-competition.md 2.2）。
+  基本答案由 AI 在背景產生：baselineStatus 是 generating 時每 2 秒再問一次，好了就顯示。
+*/
+function BasicAnswers({ bankId, mine, onToast, onStatus }) {
+  const [detail, setDetail] = useState(null)
+  const [error, setError] = useState('')
+
+  useEffect(() => {
+    let stopped = false
+    let timer = null
+    setDetail(null)
+    setError('')
+    const load = async () => {
+      try {
+        const d = await getIssue(bankId)
+        if (stopped) return
+        setDetail(d)
+        onStatus?.(bankId, d.baselineStatus) // 讓首頁的題庫清單也知道最新狀態（發起競賽要看）
+        if (d.baselineStatus === 'generating') timer = setTimeout(load, 2000)
+      } catch (err) {
+        if (!stopped) setError(err.message || '讀取失敗')
+      }
+    }
+    load()
+    return () => { stopped = true; clearTimeout(timer) }
+  }, [bankId])
+
+  async function regenerate() {
+    try {
+      setDetail(await regenerateBasicAnswers(bankId))
+      onStatus?.(bankId, 'generating')
+      // 重新產生後也要一直問到好為止：重新觸發上面的 useEffect 太繞，直接用同一套輪詢
+      const poll = async () => {
+        const d = await getIssue(bankId)
+        setDetail(d)
+        onStatus?.(bankId, d.baselineStatus)
+        if (d.baselineStatus === 'generating') setTimeout(poll, 2000)
+      }
+      setTimeout(poll, 2000)
+    } catch (err) {
+      onToast?.(err.message || '重新產生失敗')
+    }
+  }
+
+  if (error) return <section className="lib-basic"><h3>基本答案</h3><p className="lib-basic-note">{error}</p></section>
+  if (!detail) return <section className="lib-basic"><h3>基本答案</h3><p className="lib-basic-note">載入中…</p></section>
+  return (
+    <section className="lib-basic" aria-label="基本答案">
+      <h3>基本答案 <small>由 AI 產生</small></h3>
+      {detail.baselineStatus === 'generating' && <p className="lib-basic-note">AI 正在產生基本答案…（假 AI 幾秒內就好；真的 AI 可能要幾十秒）</p>}
+      {detail.baselineStatus === 'failed' && (
+        <p className="lib-basic-note">AI 產生失敗。{mine && <button type="button" className="lib-link" onClick={regenerate}>重新產生</button>}</p>
+      )}
+      {detail.baselineStatus === 'ready' && detail.stages.map((s) => (
+        <div key={s.stage} className="lib-basic-stage">
+          <b>{s.type}</b>
+          {s.basicAnswers.length === 0 ? <p className="lib-basic-note">（沒有）</p> : (
+            <ol>{s.basicAnswers.map((b) => <li key={b.basicAnswerId}>{b.content}</li>)}</ol>
+          )}
+        </div>
+      ))}
+      {detail.baselineStatus === 'ready' && mine && detail.competitionCount === 0 && (
+        <button type="button" className="lib-link" onClick={regenerate}>整組重新產生</button>
+      )}
+    </section>
+  )
+}
+
+export function BankDetailModal({ bank, banks, user, onClose, onEdit, onLaunch, onOpenBank, onToast, onBaselineStatus }) {
   const [openVersion, setOpenVersion] = useState(null)
   useEffect(() => { setOpenVersion(null) }, [bank?.id])
   const mine = bank?.ownerId === user.id
@@ -119,12 +188,15 @@ export function BankDetailModal({ bank, banks, user, onClose, onEdit, onLaunch, 
           <p className="lib-detail-content">{bank.content}</p>
           {bank.tags.length > 0 && <div className="lib-tags">{bank.tags.map((t) => <span key={t} className="lib-tag">#{t}</span>)}</div>}
 
+          <BasicAnswers bankId={bank.id} mine={mine} onToast={onToast} onStatus={onBaselineStatus} />
+
           <div className="lib-detail-actions">
             <button type="button" className="hint-btn ghost sm" onClick={() => onEdit(bank)}>{mine ? '編輯' : '改編成我的版本'}</button>
             <button type="button" className="hint-btn sm" onClick={() => onLaunch(bank)}>用這份發起競賽</button>
           </div>
 
-          <section className="lib-versions" aria-label="版本紀錄">
+          {/* 版本紀錄還沒有後端（第二批），沒有紀錄就先不顯示 */}
+          {bank.versions.length > 0 && <section className="lib-versions" aria-label="版本紀錄">
             <h3>版本紀錄 <small>{bank.versions.length} 筆</small></h3>
             <ol>
               {[...bank.versions].reverse().map((v) => {
@@ -152,7 +224,7 @@ export function BankDetailModal({ bank, banks, user, onClose, onEdit, onLaunch, 
                 )
               })}
             </ol>
-          </section>
+          </section>}
         </>
       )}
     </Modal>
@@ -175,30 +247,31 @@ function NumberField({ id, label, value, onChange, limits, unit, hint }) {
 }
 
 /*
-  發起競賽：選題庫（我的題庫＋共享題庫）、組別數、每組上限人數、回合數、每回合時間。
+  發起競賽：選題庫（我的題庫＋共享題庫）、組別數、應到人數、每階段分鐘數（2026-12-02 改：固定兩個階段、每組不設上限，
+  所以拿掉原本的「每組上限人數、回合數」，見 docs/api-teacher-competition.md 3.1）。
   選到別人的公開題庫時可以先「改編後再用」，會打開改編視窗，存好後自動選到我的改編版本。
 */
 export function LaunchModal({ show, initialBankId, mine, shared, onClose, onLaunch, onForkFirst }) {
-  const [form, setForm] = useState({ bankId: '', groupCount: '5', groupCap: '4', rounds: String(DEFAULT_ROUNDS), timeLimit: String(DEFAULT_TIME_LIMIT) })
+  const [form, setForm] = useState({ bankId: '', groupCount: '4', stuNum: '20', stageMinutes: '10' })
   const [tried, setTried] = useState(false)
 
   useEffect(() => {
     if (!show) return
     setTried(false)
-    setForm((f) => ({ ...f, bankId: initialBankId ?? '' }))
+    setForm((f) => ({ ...f, bankId: initialBankId == null ? '' : String(initialBankId) }))
   }, [show, initialBankId])
 
   const all = [...mine, ...shared]
-  const bank = all.find((b) => b.id === form.bankId) ?? null
+  // 下拉選單的值是字串，接後端後題庫 ID 是數字，所以都轉成字串比
+  const bank = all.find((b) => String(b.id) === String(form.bankId)) ?? null
   const isShared = Boolean(bank && shared.some((b) => b.id === bank.id))
   const n = (key) => Number(form[key])
   const inRange = (key, limits) => Number.isInteger(n(key)) && n(key) >= limits.min && n(key) <= limits.max
   const errors = {
     bankId: !bank ? '請選一份題庫' : '',
     groupCount: !inRange('groupCount', GROUP_COUNT) ? `組別數要是 ${GROUP_COUNT.min}～${GROUP_COUNT.max} 的整數` : '',
-    groupCap: !inRange('groupCap', GROUP_CAP) ? `每組上限要是 ${GROUP_CAP.min}～${GROUP_CAP.max} 人` : '',
-    rounds: !inRange('rounds', ROUND_LIMITS) ? `回合數要是 ${ROUND_LIMITS.min}～${ROUND_LIMITS.max}` : '',
-    timeLimit: !inRange('timeLimit', TIME_LIMITS) ? `每回合時間要是 ${TIME_LIMITS.min}～${TIME_LIMITS.max} 分鐘` : '',
+    stuNum: !inRange('stuNum', STU_NUM) ? `應到人數要是 ${STU_NUM.min}～${STU_NUM.max} 的整數` : '',
+    stageMinutes: !inRange('stageMinutes', STAGE_MINUTES) ? `每階段時間要是 ${STAGE_MINUTES.min}～${STAGE_MINUTES.max} 分鐘` : '',
   }
   const showErr = (field) => (tried && errors[field] ? <small className="field-error">{errors[field]}</small> : null)
   const set = (field) => (value) => setForm((f) => ({ ...f, [field]: value }))
@@ -207,7 +280,7 @@ export function LaunchModal({ show, initialBankId, mine, shared, onClose, onLaun
     e.preventDefault()
     setTried(true)
     if (Object.values(errors).some(Boolean)) return
-    onLaunch({ bank, groupCount: n('groupCount'), groupCap: n('groupCap'), rounds: n('rounds'), timeLimit: n('timeLimit') })
+    onLaunch({ bank, groupCount: n('groupCount'), stuNum: n('stuNum'), stageMinutes: n('stageMinutes') })
   }
 
   return (
@@ -225,6 +298,9 @@ export function LaunchModal({ show, initialBankId, mine, shared, onClose, onLaun
           </select>
           {showErr('bankId')}
           {bank && <p className="lib-launch-preview">{bank.content}</p>}
+          {bank && bank.baselineStatus && bank.baselineStatus !== 'ready' && (
+            <small className="field-error">這份題庫的基本答案{bank.baselineStatus === 'generating' ? '還在由 AI 產生中' : '產生失敗'}，好了才能發起競賽</small>
+          )}
           {isShared && (
             <div className="lib-launch-fork">
               這是 {bank.ownerName} 的公開題庫，可以直接用，也可以
@@ -233,10 +309,10 @@ export function LaunchModal({ show, initialBankId, mine, shared, onClose, onLaun
           )}
         </div>
         <NumberField id="lmGroups" label="組別數" value={form.groupCount} onChange={set('groupCount')} limits={GROUP_COUNT} unit="組" hint={showErr('groupCount')} />
-        <NumberField id="lmCap" label="每組上限人數" value={form.groupCap} onChange={set('groupCap')} limits={GROUP_CAP} unit="人"
-          hint={showErr('groupCap') ?? (!errors.groupCount && !errors.groupCap ? <small className="lib-hint">最多 {n('groupCount') * n('groupCap')} 人參賽</small> : null)} />
-        <NumberField id="lmRounds" label="回合數" value={form.rounds} onChange={set('rounds')} limits={ROUND_LIMITS} unit="回合" hint={showErr('rounds')} />
-        <NumberField id="lmTime" label="每回合時間" value={form.timeLimit} onChange={set('timeLimit')} limits={TIME_LIMITS} unit="分鐘" hint={showErr('timeLimit')} />
+        <NumberField id="lmStuNum" label="應到人數" value={form.stuNum} onChange={set('stuNum')} limits={STU_NUM} unit="人"
+          hint={showErr('stuNum') ?? <small className="lib-hint">跟實際加入的人數比對，看誰缺席；每組不設人數上限</small>} />
+        <NumberField id="lmStage" label="每階段時間" value={form.stageMinutes} onChange={set('stageMinutes')} limits={STAGE_MINUTES} unit="分鐘"
+          hint={showErr('stageMinutes') ?? <small className="lib-hint">固定兩個階段：原因、解方，各 {n('stageMinutes') || '?'} 分鐘</small>} />
         <div className="lib-form-actions">
           <button type="button" className="hint-btn ghost sm" onClick={onClose}>取消</button>
           <button type="submit" className="hint-btn sm">建立競賽</button>

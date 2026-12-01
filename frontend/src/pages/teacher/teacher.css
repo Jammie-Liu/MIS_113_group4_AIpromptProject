@@ -1917,3 +1917,11 @@ input[type=datetime-local]::-webkit-calendar-picker-indicator:hover{opacity:1;}
 /* 新增／編輯題庫的打字框固定大小，不能拖拉調整（2026-11-26） */
 .lib-bank-form input[type=text],.lib-bank-form textarea{width:100%;box-sizing:border-box;}
 .lib-bank-form textarea{resize:none;height:200px;min-height:200px;max-height:200px;overflow-y:auto;}
+
+/* 題庫詳細：AI 產生的基本答案（接後端，LibraryModals.jsx 的 BasicAnswers） */
+.lib-basic{margin-top:14px;padding-top:12px;border-top:1px solid var(--line);}
+.lib-basic h3{font-size:15px;margin:0 0 8px;}
+.lib-basic h3 small{font:400 12px 'Noto Sans TC',sans-serif;color:var(--ink-soft);margin-left:4px;}
+.lib-basic-stage{margin:6px 0 10px;font-size:13.5px;}
+.lib-basic-stage ol{margin:4px 0 0;padding-left:20px;line-height:1.7;}
+.lib-basic-note{margin:4px 0;font-size:13px;color:var(--ink-soft);}

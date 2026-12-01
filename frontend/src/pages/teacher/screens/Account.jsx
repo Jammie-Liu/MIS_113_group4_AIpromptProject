@@ -27,7 +27,7 @@ export default function Account({ user, onRename, onLogout }) {
       </div>
       <form className="case-form course-form acc-form" onSubmit={save}>
         <label>ID</label>
-        <div className="acc-id mono">{user.id}<small>ID 註冊後不能修改</small></div>
+        <div className="acc-id mono">{user.loginId ?? user.id}<small>ID 註冊後不能修改</small></div>
         <label htmlFor="accName">姓名</label>
         <div className="cf-field acc-name">
           <input id="accName" type="text" maxLength={20} value={name} onChange={(e) => { setName(e.target.value); setSaved(false) }} />
