@@ -37,6 +37,32 @@
 
 ## 修改紀錄
 
+### 2026-12-02｜Celine-MuMu（Claude Code 協助）｜教師端 API（帳號、題庫、競賽、監控台）＋資料庫 004
+**做了什麼：**
+- 新增 `docs/api-teacher-competition.md`：改版後（只有競賽）教師端的 API 規格；舊的 `api-teacher.md` 沒動
+- 資料庫 `004`（**已經套用到 AWS**）：`issue` 加 `created_at`、`updated_at`、`baseline_status`；
+  `competition` 加 `created_at`、`ended_at`、`graded_at`；新增 `hint`（教師推播提示，可以推給全班或某一組）；`stu_ans` 加 `reason`
+- 教師端 API（`backend/Routes/teacher.js`、`Controllers/teacherController.js`）：
+  - 帳號：註冊、登入（ID 不分大小寫，目前沒有密碼）、我的資料、改姓名；通行碼用密鑰簽章（`Middleware/teacherAuth.js`），不存資料庫
+  - 題庫：我的／共享列表（標籤篩選）、詳情、新增、修改、基本答案修改／刪除／重新產生、標籤列表
+  - **新增題目時基本答案由 AI 在背景產生**（`Services/baselineService.js` 呼叫 AI 層的 `generateBaseline`，`baseline_status` 看進度）
+  - 競賽：發起（產生 6 碼代碼）、進行中／歷史列表、詳情、開始／暫停／繼續／加時／開放解方／結束、監控台
+- 競賽控制的邏輯抽成 `Models/competitionControl.js`，教師端和 `Routes/dev.js`（學生端 Demo 按鈕）共用；結束時會填 `ended_at`
+- seed：假題目的 `baseline_status` 是 `ready`；清空時也清 `hint`
+- `.env.example` 加 `AUTH_SECRET`、`AI_MODE` 說明（開發時都可以不設）
+
+**為什麼：**
+- 教師端前端要能接後端；學生端的 Demo 老師按鈕之後可以換成真的教師操作
+
+**怎麼跑起來 / 怎麼驗證：**
+- `cd backend && npm install`（AI 層新增了套件）→ `npm run dev`；用 T001 登入
+- 已實際打過每支 API（正常與錯誤情況、權限、跟學生端一起跑一場完整競賽），測完已清掉測試資料
+
+**還沒做完 / 下一步：**
+- 教師端前端（苡瑄）照文件串接；發起競賽表單要改成「組別數、應到人數、每階段分鐘數」
+- 第二批：教師推播提示 API、結果頁與確認評分、題庫改編與版本紀錄、平均分數、密碼
+- AI 層要的 `score_4d` 改設計、判斷結果 `none`：待跟串 AI 的組員確認
+
 ### 2026-12-01｜苡瑄（Claude Code 協助）｜教師推播提示改成跳出提醒視窗
 
 - `StudentApp.jsx`：賽場資料的教師提示（`arenaState.hints`）多一則，就在畫面中間跳出提醒視窗「老師傳來提示」＋提示內容，按「知道了」、Esc 或點旁邊暗的地方關掉。用 ref 記上次看到幾則，只有變多才跳。提示內容還是留在賽場的「教師提示」清單。
