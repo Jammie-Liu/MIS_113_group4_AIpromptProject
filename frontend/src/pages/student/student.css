@@ -866,6 +866,14 @@
 .stu-toast-upper { bottom: 110px; }
 .stu-toast-who { font-size: 12.5px; color: var(--ink-soft); margin-bottom: 6px; display: flex; align-items: center; gap: 6px; }
 .stu-toast-badge { background: var(--d4); color: #fff; font-size: 10.5px; padding: 1px 7px; border-radius: 99px; font-weight: 700; }
+/* 教師推播提示的提醒視窗（StudentApp.jsx 的 hintPopup）：比一般確認視窗寬一點、提示文字放大，鈴鐺圖示用強調色 */
+.stu-modal-box.stu-hint-popup { width: min(420px, calc(100vw - 32px)); box-sizing: border-box; border: 1px solid rgba(0, 240, 255, .45); animation: stuHintPop .35s cubic-bezier(.2, 1.3, .4, 1) both; }
+.stu-hint-popup-head { display: flex; align-items: center; gap: 10px; }
+.stu-hint-popup-head h3 { margin: 0; }
+.stu-hint-popup-icon { width: 36px; height: 36px; flex: none; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--stu-accent, #00F0FF); background: rgba(0, 240, 255, .12); }
+.stu-hint-popup-text { margin: 14px 0 18px; font-size: 16px; line-height: 1.7; color: var(--ink); }
+@keyframes stuHintPop { from { transform: scale(.9); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .stu-modal-box.stu-hint-popup { animation: none; } }
 
 /* 競賽結果（學生視角） */
 .stu-res-tabs { display: flex; gap: 6px; margin-bottom: 18px; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 4px; width: fit-content; }
