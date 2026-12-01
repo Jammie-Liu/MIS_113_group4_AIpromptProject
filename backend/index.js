@@ -2,6 +2,7 @@ import express from 'express'
 import healthRouter from './Routes/health.js'
 import studentRouter from './Routes/student.js'
 import devRouter from './Routes/dev.js'
+import teacherRouter from './Routes/teacher.js'
 import { errorHandler } from './Middleware/httpError.js'
 
 /*
@@ -15,6 +16,7 @@ app.use(express.json())
 
 app.use('/api/v1', healthRouter)
 app.use('/api/v1', studentRouter)
+app.use('/api/v1', teacherRouter)
 // 開發測試專用（Demo 老師按鈕），正式上線不掛
 if (process.env.NODE_ENV !== 'production') app.use('/api/v1', devRouter)
 

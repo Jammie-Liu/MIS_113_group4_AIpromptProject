@@ -1,0 +1,184 @@
+import { pool, query } from '../db/pool.js'
+
+/*
+  題庫：issue（標題＋內容）＋固定兩題 question（原因、解方）＋ basic_ans（基本答案）＋標籤（label、issue_label）。
+  看得到的題目＝自己的，或別人公開的（publicity = true）。
+*/
+
+export const STAGE_TYPES = { 1: '原因', 2: '解方' }
+const TYPE_STAGE = { 原因: 1, 解方: 2 }
+
+// 列表和詳情共用的欄位：標籤、出題老師、用這份比過幾場
+const ISSUE_FIELDS = `
+  i.issue_id, i.topic, i.content, i.publicity, i.prof_id, i.source_issue_id,
+  i.baseline_status, i.created_at, i.updated_at, p.name AS owner_name,
+  COALESCE((SELECT array_agg(l.l_name ORDER BY l.l_name)
+              FROM issue_label il JOIN label l ON l.l_id = il.l_id
+             WHERE il.issue_id = i.issue_id), '{}') AS labels,
+  (SELECT count(*)::int FROM competition c WHERE c.issue_id = i.issue_id) AS competition_count`
+
+// scope：'mine' 自己的、'shared' 別人公開的；labels：有其中任一個就列出
+export async function listIssues(profId, scope, labels) {
+  const params = [profId]
+  let where = scope === 'mine' ? 'i.prof_id = $1' : 'i.publicity AND i.prof_id <> $1'
+  if (labels.length > 0) {
+    params.push(labels)
+    where += ` AND EXISTS (SELECT 1 FROM issue_label il JOIN label l ON l.l_id = il.l_id
+                            WHERE il.issue_id = i.issue_id AND l.l_name = ANY($2))`
+  }
+  const { rows } = await query(
+    `SELECT ${ISSUE_FIELDS} FROM issue i JOIN professor p ON p.prof_id = i.prof_id
+      WHERE ${where} ORDER BY i.issue_id DESC`,
+    params,
+  )
+  return rows
+}
+
+// 看得到才回傳（自己的或公開的），否則 null
+export async function findVisibleIssue(issueId, profId) {
+  const { rows } = await query(
+    `SELECT ${ISSUE_FIELDS} FROM issue i JOIN professor p ON p.prof_id = i.prof_id
+      WHERE i.issue_id = $1 AND (i.prof_id = $2 OR i.publicity)`,
+    [issueId, profId],
+  )
+  return rows[0] ?? null
+}
+
+// 兩個階段的基本答案：{ 1: [{ basic_ans_id, content }], 2: [...] }
+export async function listBasicAnswersByStage(issueId) {
+  const { rows } = await query(
+    `SELECT q.type, b.basic_ans_id, b.content
+       FROM question q LEFT JOIN basic_ans b ON b.q_id = q.q_id
+      WHERE q.issue_id = $1 ORDER BY b.basic_ans_id`,
+    [issueId],
+  )
+  const byStage = { 1: [], 2: [] }
+  for (const r of rows) if (r.basic_ans_id) byStage[TYPE_STAGE[r.type]].push({ basic_ans_id: r.basic_ans_id, content: r.content })
+  return byStage
+}
+
+// 把標籤名稱換成 l_id（沒有的就新增），整組換掉這個題目的標籤
+async function replaceLabels(client, issueId, labels) {
+  await client.query('DELETE FROM issue_label WHERE issue_id = $1', [issueId])
+  for (const name of labels) {
+    const { rows: [label] } = await client.query(
+      `INSERT INTO label (l_name) VALUES ($1)
+       ON CONFLICT (l_name) DO UPDATE SET l_name = EXCLUDED.l_name RETURNING l_id`,
+      [name],
+    )
+    await client.query('INSERT INTO issue_label (issue_id, l_id) VALUES ($1, $2)', [issueId, label.l_id])
+  }
+}
+
+async function inTransaction(fn) {
+  const client = await pool.connect()
+  try {
+    await client.query('BEGIN')
+    const result = await fn(client)
+    await client.query('COMMIT')
+    return result
+  } catch (err) {
+    await client.query('ROLLBACK')
+    throw err
+  } finally {
+    client.release()
+  }
+}
+
+// 新增題目：issue（baseline_status 預設 generating）＋兩題 question＋標籤，同一個交易
+export async function createIssue(profId, { topic, content, labels, publicity }) {
+  return inTransaction(async (client) => {
+    const { rows: [issue] } = await client.query(
+      `INSERT INTO issue (topic, content, publicity, prof_id) VALUES ($1, $2, $3, $4) RETURNING issue_id`,
+      [topic, content, publicity, profId],
+    )
+    for (const type of Object.values(STAGE_TYPES)) {
+      await client.query('INSERT INTO question (issue_id, type) VALUES ($1, $2)', [issue.issue_id, type])
+    }
+    await replaceLabels(client, issue.issue_id, labels)
+    return issue.issue_id
+  })
+}
+
+// 修改題目：只改有給的欄位；labels 有給就整組換掉
+export async function updateIssue(issueId, { topic, content, publicity, labels }) {
+  await inTransaction(async (client) => {
+    await client.query(
+      `UPDATE issue SET topic = COALESCE($2, topic), content = COALESCE($3, content),
+              publicity = COALESCE($4, publicity), updated_at = now()
+        WHERE issue_id = $1`,
+      [issueId, topic ?? null, content ?? null, publicity ?? null],
+    )
+    if (labels) await replaceLabels(client, issueId, labels)
+  })
+}
+
+// 自己看得到的題目上有的標籤（篩選器用）
+export async function listVisibleLabels(profId) {
+  const { rows } = await query(
+    `SELECT DISTINCT l.l_name FROM label l
+       JOIN issue_label il ON il.l_id = l.l_id JOIN issue i ON i.issue_id = il.issue_id
+      WHERE i.prof_id = $1 OR i.publicity ORDER BY l.l_name`,
+    [profId],
+  )
+  return rows.map((r) => r.l_name)
+}
+
+/* ---------- 基本答案 ---------- */
+
+// 一格基本答案＋它屬於哪個題目、哪個階段、有沒有學生答到過
+export async function findBasicAnswer(basicAnsId) {
+  const { rows } = await query(
+    `SELECT b.basic_ans_id, b.content, q.type, i.issue_id, i.prof_id,
+            EXISTS (SELECT 1 FROM stu_ans a WHERE a.basic_ans_id = b.basic_ans_id) AS in_use
+       FROM basic_ans b JOIN question q ON q.q_id = b.q_id JOIN issue i ON i.issue_id = q.issue_id
+      WHERE b.basic_ans_id = $1`,
+    [basicAnsId],
+  )
+  const row = rows[0]
+  return row ? { ...row, stage: TYPE_STAGE[row.type] } : null
+}
+
+export async function updateBasicAnswer(basicAnsId, issueId, content) {
+  await query('UPDATE basic_ans SET content = $2 WHERE basic_ans_id = $1', [basicAnsId, content])
+  await query('UPDATE issue SET updated_at = now() WHERE issue_id = $1', [issueId])
+}
+
+export async function deleteBasicAnswer(basicAnsId, issueId) {
+  await query('DELETE FROM basic_ans WHERE basic_ans_id = $1', [basicAnsId])
+  await query('UPDATE issue SET updated_at = now() WHERE issue_id = $1', [issueId])
+}
+
+/* ---------- AI 產生基本答案用（Services/baselineService.js） ---------- */
+
+// 只有還沒在產生中的才能改成 generating（避免同時產生兩次）；改成功回 true
+export async function markBaselineGenerating(issueId) {
+  const { rowCount } = await query(
+    `UPDATE issue SET baseline_status = 'generating' WHERE issue_id = $1 AND baseline_status <> 'generating'`,
+    [issueId],
+  )
+  return rowCount > 0
+}
+
+export async function getIssueForBaseline(issueId) {
+  const { rows: [issue] } = await query('SELECT issue_id, topic, content FROM issue WHERE issue_id = $1', [issueId])
+  const { rows: questions } = await query('SELECT q_id, issue_id, type FROM question WHERE issue_id = $1', [issueId])
+  return { issue, questions }
+}
+
+// AI 產生好的基本答案整組換上去，狀態改 ready（同一個交易）
+export async function saveBaseline(issueId, rows) {
+  await inTransaction(async (client) => {
+    await client.query(
+      'DELETE FROM basic_ans WHERE q_id IN (SELECT q_id FROM question WHERE issue_id = $1)', [issueId])
+    for (const r of rows) {
+      await client.query('INSERT INTO basic_ans (q_id, content) VALUES ($1, $2)', [r.q_id, r.content])
+    }
+    await client.query(
+      `UPDATE issue SET baseline_status = 'ready', updated_at = now() WHERE issue_id = $1`, [issueId])
+  })
+}
+
+export async function markBaselineFailed(issueId) {
+  await query(`UPDATE issue SET baseline_status = 'failed' WHERE issue_id = $1`, [issueId])
+}

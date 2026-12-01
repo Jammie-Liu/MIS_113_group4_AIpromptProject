@@ -26,7 +26,7 @@ try {
   // 1. 清空（CASCADE：連帶清掉參照到它們的表；RESTART IDENTITY：編號從 1 重新開始）
   await client.query(`
     TRUNCATE professor, issue, label, issue_label, competition, question,
-             basic_ans, student, message, score_4d, stu_ans
+             basic_ans, student, message, score_4d, stu_ans, hint
     RESTART IDENTITY CASCADE
   `)
 
@@ -37,9 +37,9 @@ try {
   `)
   const [t001, t002] = profs.map((p) => p.prof_id)
 
-  // 3. 題目（背景）＋標籤
+  // 3. 題目（背景）＋標籤（基本答案下面直接放好，所以 baseline_status 是 ready，不用等 AI 產生）
   const { rows: [issue] } = await client.query(`
-    INSERT INTO issue (topic, content, publicity, prof_id) VALUES ($1, $2, true, $3)
+    INSERT INTO issue (topic, content, publicity, prof_id, baseline_status) VALUES ($1, $2, true, $3, 'ready')
     RETURNING issue_id
   `, [
     '供應鏈勞動爭議',

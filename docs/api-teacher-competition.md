@@ -1,0 +1,370 @@
+# 教師端 API（競賽版）
+
+這份文件定義改版後（只有競賽、沒有課程）教師端需要的 API，給教師端前端與後端在開發前先對好。
+依據：資料庫 migration `backend/migrations/001`～`003`、`docs/system-flow.md` 八（教師新版首頁、題庫）、
+教師端前端（`frontend/src/pages/teacher/`）。
+
+> 狀態：**草稿（2026-12-02）**，待教師端前端（苡瑄）確認後定案。有不同意見請直接在這份文件上提出或修改。
+> 舊的 [api-teacher.md](api-teacher.md) 是改版前（有課程）的版本，這份不取代它，要不要刪由原作者決定。
+> 學生端的 API 在 [api-student.md](api-student.md)。
+
+---
+
+## 0. 通用約定
+
+跟學生端相同的部分（路徑前綴 `/api/v1`、JSON、camelCase、數字 ID、ISO 8601 時間、錯誤格式）見 [api-student.md](api-student.md) 第 0 節。
+教師端 API 都在 `/teacher` 底下。
+
+### 登入與通行碼
+
+- 註冊或登入成功後，後端回傳 **通行碼 `token`**；之後**除了註冊、登入以外的每一支 API**都要在 header 帶：
+
+  ```
+  Authorization: Bearer <token>
+  ```
+
+- 通行碼是後端用**一把密鑰**簽過名的「我是第幾號老師、幾點前有效」，**有效 7 天**，過期要重新登入。
+  不用存進資料庫；學生的通行碼不能拿來呼叫教師端 API（反過來也是）。
+  - 整個系統只有**一把**密鑰（像教務處的一顆印章，每個老師的通行證都蓋同一顆），老師再多也一樣
+  - 密鑰放在後端 `.env` 的 `AUTH_SECRET`。**開發時不用設**：沒設就自動用程式裡的開發用密鑰（終端機會提醒），
+    組員的 `.env` 不用改；**正式上線**（`NODE_ENV=production`）沒設就拒絕啟動
+  - 前端、組員都碰不到密鑰；要測教師端，直接用假資料裡的 **T001**（張欣綠）、**T002**（王大明）登入，或自己註冊一個
+- 沒帶、過期、或簽名不對 → `401 INVALID_TOKEN`，前端回到登入頁。
+- ⚠️ **目前沒有密碼**（`system-flow.md`：密碼先不做），知道 ID 就能登入，只適合開發測試。之後加密碼只要改登入那一步，通行碼不用動。
+
+### 權限
+
+- 題目：自己的可以看、改；別人**公開**的只能看（要改就「改編」，第二批）；別人私人的看不到（回 404）。
+- 競賽：只能看、操作**自己發起**的競賽（別人的回 404）。
+
+### 即時更新
+
+監控台先用「每 2 秒問一次」（同學生端），之後有需要再改成伺服器推送。
+
+---
+
+## 1. 帳號
+
+### 1.1 註冊
+
+`POST /teacher/register`　（不用帶通行碼）
+
+送：
+
+```json
+{ "loginId": "T001", "name": "張欣綠" }
+```
+
+| 欄位 | 規則 | 錯誤 |
+|---|---|---|
+| `loginId` | 3～20 個英文字母或數字；**不分大小寫**（一律存成大寫，`t001` 跟 `T001` 是同一個） | `400 VALIDATION_ERROR`、已經有人用 → `409 LOGIN_ID_TAKEN` |
+| `name` | 去掉前後空白後 1～50 字 | `400 VALIDATION_ERROR` |
+
+回 `201`：
+
+```json
+{
+  "teacher": { "teacherId": 1, "loginId": "T001", "name": "張欣綠" },
+  "token": "eyJ…（簽過名的通行碼）"
+}
+```
+
+資料表：新增一筆 `professor`
+
+### 1.2 登入
+
+`POST /teacher/login`　（不用帶通行碼）
+
+送：`{ "loginId": "t001" }`（不分大小寫）
+
+回 `200`：格式同註冊。找不到這個 ID → `401 INVALID_LOGIN`
+
+### 1.3 我的資料
+
+`GET /teacher/me` → `{ "teacherId": 1, "loginId": "T001", "name": "張欣綠" }`
+
+### 1.4 改姓名
+
+`PATCH /teacher/me`，送 `{ "name": "張欣綠" }`，回 `200` 同 1.3。ID 不能改。
+
+---
+
+## 2. 題庫（題目）
+
+一份題庫＝一個 `issue`（標題＋內容描述），底下固定兩題：原因（stage 1）、解方（stage 2），各自有一組基本答案。
+**新增題目時後端會自動建好這兩題**，前端不用管 `question`。
+
+### 2.1 題庫列表
+
+`GET /teacher/issues?scope=mine`（我的題庫）或 `?scope=shared`（共享題庫：別的老師設成公開的）
+
+可選：`&labels=供應鏈,企業倫理`（有其中**任一個**標籤就列出）
+
+回 `200`：
+
+```json
+{
+  "issues": [
+    {
+      "issueId": 1,
+      "topic": "供應鏈勞動爭議",
+      "content": "「安心生活」是台灣中大型電商平台……",
+      "labels": ["供應鏈", "企業倫理"],
+      "publicity": true,
+      "owner": { "teacherId": 2, "name": "王大明" },
+      "sourceIssueId": null,
+      "competitionCount": 3,
+      "avgScore": null
+    }
+  ]
+}
+```
+
+| 欄位 | 說明 |
+|---|---|
+| `publicity` | `true`＝公開、`false`＝私人 |
+| `sourceIssueId` | 改編自哪一份；原創＝`null` |
+| `competitionCount` | 用這份題庫比過幾場（排序「比賽場數多 → 少」用） |
+| `avgScore` | 平均分數（全班 4D 平均，滿分 100）；**要等 4D 評分接上資料庫才算得出來，第一版一律 `null`** |
+
+排序由前端自己做（資料不多）。「最近更新」「最新建立」排序需要資料庫加時間欄位，見第 6 節。
+
+資料表：`issue`、`issue_label`、`label`、`professor`、`competition`（算場數）
+
+### 2.2 題目詳情
+
+`GET /teacher/issues/:issueId`
+
+回 `200`：列表的欄位，再加上兩個階段的基本答案（老師看得到全部內容）：
+
+```json
+{
+  "issueId": 1,
+  "topic": "供應鏈勞動爭議",
+  "content": "……",
+  "labels": ["供應鏈", "企業倫理"],
+  "publicity": true,
+  "owner": { "teacherId": 2, "name": "王大明" },
+  "sourceIssueId": null,
+  "competitionCount": 3,
+  "avgScore": null,
+  "isMine": false,
+  "baselineStatus": "ready",
+  "stages": [
+    { "stage": 1, "type": "原因", "basicAnswers": [ { "basicAnswerId": 1, "content": "供應商為壓低成本而讓員工超時工作" } ] },
+    { "stage": 2, "type": "解方", "basicAnswers": [ { "basicAnswerId": 7, "content": "提出立即更換供應商方案" } ] }
+  ]
+}
+```
+
+- `baselineStatus`：基本答案的產生狀態，`generating`（AI 產生中）、`ready`（好了）、`failed`（失敗，可以按重新產生，見 2.5）
+
+錯誤：不存在或是別人的私人題目 → `404 ISSUE_NOT_FOUND`
+
+### 2.3 新增題目
+
+`POST /teacher/issues`
+
+送：
+
+```json
+{
+  "topic": "供應鏈勞動爭議",
+  "content": "……",
+  "labels": ["供應鏈", "企業倫理"],
+  "publicity": false
+}
+```
+
+| 欄位 | 規則 |
+|---|---|
+| `topic` | 1～100 字 |
+| `content` | 1～5000 字 |
+| `labels` | 可以不填；每個 1～20 字，最多 10 個；沒看過的標籤自動新增 |
+| `publicity` | 可以不填，預設 `false`（私人） |
+
+**基本答案一律由 AI 產生，老師不用填**（2026-12-02 決定）：
+
+1. 後端建好 `issue`、兩筆 `question`（原因、解方）、標籤，**馬上回 `201`**（格式同 2.2，`baselineStatus` 是 `generating`、`stages` 的 `basicAnswers` 是空的）
+2. 後端在背景呼叫 AI（`backend/Services/ai/baseline.js` 的 `generateBaseline`）產生原因、解方的基本答案，存進 `basic_ans`，
+   完成後 `baselineStatus` 變 `ready`；失敗變 `failed`
+3. 前端每 2～3 秒問一次 2.2，看到 `ready` 就顯示基本答案（產生時間：假 AI 幾乎馬上好；真的 AI 要問 4 次，可能要幾十秒）
+
+> 為什麼不等 AI 做完才回：真的 AI 要等很久，請求太久會被瀏覽器或部署的主機切斷。
+> 開發時 `AI_MODE` 預設是 `mock`（假 AI，不花錢、不用連 AWS），會產生假的基本答案。
+
+資料表：新增 `issue`、兩筆 `question`、`label`／`issue_label`；AI 做完後新增 `basic_ans`
+
+### 2.4 修改題目
+
+`PATCH /teacher/issues/:issueId`，送要改的欄位（`topic`、`content`、`labels`、`publicity` 任選），回 `200` 同 2.2。
+
+- 只能改自己的 → 別人的回 `403 NOT_OWNER`
+- `labels` 是**整組換掉**（送 `[]` 就是清空）
+
+### 2.5 基本答案：修改／刪除／重新產生
+
+基本答案由 AI 產生（2.3），老師可以修正：
+
+| 方法 | 路徑 | 送 | 說明 |
+|---|---|---|---|
+| PATCH | `/teacher/basic-answers/:basicAnswerId` | `{ "content": "…" }` | 改內容（1～500 字），回 `200` `{ basicAnswerId, stage, content }` |
+| DELETE | `/teacher/basic-answers/:basicAnswerId` | — | 刪掉，回 `204` |
+| POST | `/teacher/issues/:issueId/regenerate-basic-answers` | — | 整組重新產生（例如改了題目內容、或上次 `failed`），回 `202`，之後跟 2.3 一樣看 `baselineStatus` |
+
+- 只能改自己題目的 → `403 NOT_OWNER`
+- 已經有學生答到這一格（`stu_ans` 有用到）就**不能刪、不能改** → `409 BASIC_ANSWER_IN_USE`（不然比過的成績會對不上）
+- 題目已經被拿去發起過競賽，就**不能重新產生** → `409 ISSUE_IN_USE`；要大改請改編成新的一份（第二批）
+- 正在產生中再按重新產生 → `409 BASELINE_GENERATING`
+
+### 2.6 所有標籤
+
+`GET /teacher/labels` → `{ "labels": ["企業倫理", "供應鏈"] }`（篩選器用，只列出自己看得到的題目上有的標籤）
+
+---
+
+## 3. 競賽
+
+### 3.1 發起競賽
+
+`POST /teacher/competitions`
+
+送：
+
+```json
+{ "issueId": 1, "groupCount": 4, "stuNum": 12, "stageMinutes": 10 }
+```
+
+| 欄位 | 規則 | 對應資料庫 |
+|---|---|---|
+| `issueId` | 自己的、或別人公開的題目；**基本答案要產生好了**（`baselineStatus` 是 `ready`），原因、解方都至少要有 1 格 | `issue_id` |
+| `groupCount` | 組別數，2～12 | `grp_num` |
+| `stuNum` | 應到人數（跟實際加入人數比對缺席），1～200 | `stu_num` |
+| `stageMinutes` | 每個階段幾分鐘，1～60 | `time` |
+
+> ⚠️ 跟教師端前端目前的「發起競賽」表單不同：前端填的是「組別數、每組上限人數、回合數、每回合時間」。
+> 照資料庫的設計（固定兩個階段、每組不設上限），表單要改成「組別數、應到人數、每階段分鐘數」（2026-12-02 決定）。
+
+回 `201`：同 3.3 的一筆競賽。後端產生 6 碼賽場代碼（英文大寫＋數字、不重複），狀態是 `waiting`。
+
+錯誤：題目不存在／看不到 → `404 ISSUE_NOT_FOUND`；基本答案還沒好或不齊 → `409 ISSUE_INCOMPLETE`
+
+### 3.2 競賽列表
+
+`GET /teacher/competitions?status=active`（進行中：`waiting`、`running`、`paused`）或 `?status=history`（已結束：`ended`）
+
+回 `200`：`{ "competitions": [ …（3.3 的格式）… ] }`，新的在前面
+
+### 3.3 競賽詳情
+
+`GET /teacher/competitions/:competitionId`
+
+```json
+{
+  "competitionId": 3,
+  "code": "A1B2C3",
+  "issue": { "issueId": 1, "topic": "供應鏈勞動爭議" },
+  "groupCount": 4,
+  "stuNum": 12,
+  "joinedCount": 9,
+  "stageMinutes": 10,
+  "currentStage": 1,
+  "status": "running",
+  "stageEndsAt": "2026-12-02T08:40:00Z",
+  "remainingSec": null,
+  "serverTime": "2026-12-02T08:33:00Z"
+}
+```
+
+倒數欄位的意思跟學生端一樣（[api-student.md](api-student.md) 第 4 節）。錯誤：不是自己的 → `404 COMPETITION_NOT_FOUND`
+
+### 3.4 控制競賽（開始／暫停／繼續／加時／開放解方／結束）
+
+`POST /teacher/competitions/:competitionId/<動作>`，回 `200` 同 3.3。
+
+| 動作 | 什麼時候可以按 | 做什麼 |
+|---|---|---|
+| `start` | `waiting` | 開放階段一（原因），開始倒數 |
+| `pause` | `running` | 暫停，記下還剩幾秒 |
+| `resume` | `paused` | 用剩下的秒數繼續倒數 |
+| `extend` | `running`、`paused` | 加時，送 `{ "minutes": 2 }`（1～30，不送預設 2） |
+| `next-stage` | 階段一的 `running`、`paused` | 開放階段二（解方），重新計時 |
+| `end` | 還沒結束的 | 結束（學生端跳到結果） |
+
+狀態不對（例如還沒開始就按暫停）→ `409 INVALID_STATE`。
+欄位怎麼變見 `backend/migrations/003` 的註解。**寫好之後，學生端的 Demo 老師按鈕和 `backend/Routes/dev.js` 就可以拿掉。**
+
+### 3.5 監控台
+
+`GET /teacher/competitions/:competitionId/monitor`（每 2 秒問一次）
+
+```json
+{
+  "competition": { "…": "同 3.3" },
+  "basicAnswers": {
+    "1": [ { "index": 0, "basicAnswerId": 1, "content": "供應商為壓低成本而讓員工超時工作" } ],
+    "2": [ { "index": 0, "basicAnswerId": 7, "content": "提出立即更換供應商方案" } ]
+  },
+  "groups": [
+    {
+      "groupId": 1,
+      "members": [ { "studentId": 12, "name": "王小明", "messageCount": 6, "answerCount": 3 } ],
+      "revealed": { "1": [0, 2], "2": [] },
+      "score": 2.5
+    }
+  ],
+  "ungrouped": [ { "studentId": 15, "name": "林小美" } ],
+  "publicAnswers": {
+    "1": [ { "answerId": 201, "groupId": 3, "studentName": "陳大文", "content": "媒體報導讓問題被放大", "score": 1, "time": "…" } ],
+    "2": []
+  }
+}
+```
+
+| 欄位 | 說明 |
+|---|---|
+| `basicAnswers` | 兩個階段的答案板（老師看得到全部內容） |
+| `groups[].revealed` | 這組在每個階段亮了哪幾格（`index` 對到 `basicAnswers`） |
+| `groups[].score` | 這組目前的總分（`stu_ans.score` 加總） |
+| `members[].messageCount`／`answerCount` | 跟 AI 講了幾句、送了幾個答案（看誰卡住） |
+| `ungrouped` | 已經加入、還沒選組的學生 |
+| `publicAnswers` | 公開搶答區（同學生端第 8 節） |
+
+資料表：`competition`、`basic_ans`、`student`、`message`（算數量）、`stu_ans`
+
+---
+
+## 4. 錯誤碼
+
+學生端共用的（`VALIDATION_ERROR`、`INVALID_TOKEN`、`INTERNAL_ERROR`）見 [api-student.md](api-student.md) 第 9 節。教師端另外有：
+
+| HTTP | code | 什麼時候 |
+|---|---|---|
+| 401 | `INVALID_LOGIN` | 登入的 ID 不存在 |
+| 403 | `NOT_OWNER` | 想改別人的題目／基本答案 |
+| 404 | `ISSUE_NOT_FOUND` | 題目不存在，或是別人的私人題目 |
+| 404 | `COMPETITION_NOT_FOUND` | 競賽不存在，或不是自己發起的 |
+| 404 | `BASIC_ANSWER_NOT_FOUND` | 基本答案不存在 |
+| 409 | `LOGIN_ID_TAKEN` | 註冊的 ID 已經有人用 |
+| 409 | `BASIC_ANSWER_IN_USE` | 已經有學生答到這一格，不能改、不能刪 |
+| 409 | `ISSUE_IN_USE` | 題目已經發起過競賽，不能重新產生基本答案 |
+| 409 | `BASELINE_GENERATING` | 基本答案正在產生中 |
+| 409 | `ISSUE_INCOMPLETE` | 發起競賽時，基本答案還沒產生好，或原因、解方有一個沒有 |
+| 409 | `INVALID_STATE` | 競賽目前的狀態不能做這個動作 |
+
+---
+
+## 5. 第二批（這份還沒定義）
+
+- **教師推播提示**（學生端已經有提醒視窗）：要新增資料表
+- **結果頁、確認評分**（`system-flow.md`：比賽打完、老師按「確認評分」才算真的結束；排名、4D）：要等 4D 評分接上資料庫
+- **題庫改編、版本紀錄**（`system-flow.md` 八）：改編可以先做（複製一份、填 `source_issue_id`）；版本紀錄要新增資料表
+- **平均分數 `avgScore`**：要等 4D 評分接上資料庫
+- **密碼**
+
+## 6. 會需要的資料庫改動
+
+依 2026-12-02 決定：**資料庫的改動整理好一次改**（一個 migration），清單另外跟 Celine 確認後再寫。
+這份 API 需要的有：`issue` 加 `created_at`、`updated_at`、`baseline_status`；`competition` 加 `created_at`、`ended_at`、`graded_at`。
+
+`loginId` 不分大小寫用程式處理（一律存大寫），**不用改資料庫**。

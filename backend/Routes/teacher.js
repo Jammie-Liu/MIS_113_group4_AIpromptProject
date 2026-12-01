@@ -1,0 +1,31 @@
+import { Router } from 'express'
+import { requireTeacher } from '../Middleware/teacherAuth.js'
+import * as teacher from '../Controllers/teacherController.js'
+
+/* 教師端 API（docs/api-teacher-competition.md）。除了註冊、登入，都要帶老師的通行碼 */
+const router = Router()
+
+// 1. 帳號
+router.post('/teacher/register', teacher.register)
+router.post('/teacher/login', teacher.login)
+router.get('/teacher/me', requireTeacher, teacher.getMe)
+router.patch('/teacher/me', requireTeacher, teacher.updateMe)
+
+// 2. 題庫
+router.get('/teacher/issues', requireTeacher, teacher.getIssues)
+router.post('/teacher/issues', requireTeacher, teacher.postIssue)
+router.get('/teacher/issues/:issueId', requireTeacher, teacher.getIssue)
+router.patch('/teacher/issues/:issueId', requireTeacher, teacher.patchIssue)
+router.post('/teacher/issues/:issueId/regenerate-basic-answers', requireTeacher, teacher.regenerateBasicAnswers)
+router.patch('/teacher/basic-answers/:basicAnswerId', requireTeacher, teacher.patchBasicAnswer)
+router.delete('/teacher/basic-answers/:basicAnswerId', requireTeacher, teacher.removeBasicAnswer)
+router.get('/teacher/labels', requireTeacher, teacher.getLabels)
+
+// 3. 競賽
+router.post('/teacher/competitions', requireTeacher, teacher.postCompetition)
+router.get('/teacher/competitions', requireTeacher, teacher.getCompetitions)
+router.get('/teacher/competitions/:competitionId', requireTeacher, teacher.getCompetition)
+router.get('/teacher/competitions/:competitionId/monitor', requireTeacher, teacher.getMonitor)
+router.post('/teacher/competitions/:competitionId/:action', requireTeacher, teacher.controlAction)
+
+export default router
