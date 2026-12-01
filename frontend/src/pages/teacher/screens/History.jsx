@@ -40,8 +40,9 @@ function HistoryTable({ history, banks, user, onOpenBank }) {
               <small className="mono">代碼 {c.code}</small>
               {canOpen && <button type="button" className="lib-link" onClick={() => onOpenBank(bank)}>看題庫</button>}
             </span>
-            <span role="cell">{c.groupCount ? `${c.groupCount} 組・上限 ${c.groupCap} 人` : '—'}</span>
-            <span role="cell">{c.rounds} 回合・{c.timeLimit} 分</span>
+            {/* 接後端後：組數＋應到人數、2 階段＋每階段分鐘數；舊的假資料還是上限、回合 */}
+            <span role="cell">{c.stuNum ? `${c.groupCount} 組・應到 ${c.stuNum} 人` : c.groupCount ? `${c.groupCount} 組・上限 ${c.groupCap} 人` : '—'}</span>
+            <span role="cell">{c.stageMinutes ? `2 階段・各 ${c.stageMinutes} 分` : `${c.rounds} 回合・${c.timeLimit} 分`}</span>
             <span role="cell">{c.avgScore ?? '—'}</span>
             <span role="cell" className="mono">{formatTime(c.endedAt)}</span>
           </div>

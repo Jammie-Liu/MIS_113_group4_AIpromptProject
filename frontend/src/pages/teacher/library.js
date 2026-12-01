@@ -115,7 +115,9 @@ export const SEED_COMPETITIONS = [
 ]
 
 export const GROUP_COUNT = { min: 2, max: 12 }
-export const GROUP_CAP = { min: 2, max: 6 }
+export const GROUP_CAP = { min: 2, max: 6 } // 舊的「每組上限人數」，發起競賽已經不用（每組不設上限）
+export const STU_NUM = { min: 1, max: 200 } // 應到人數（docs/api-teacher-competition.md 3.1）
+export const STAGE_MINUTES = { min: 1, max: 60 } // 每階段分鐘數
 
 export function averageScore(bank) {
   if (!bank.scores?.length) return null
@@ -151,7 +153,8 @@ export function sortBanks(list, mode = DEFAULT_SORT) {
   const compare = {
     'score-desc': byScore(-1),
     'score-asc': byScore(1),
-    'played-desc': (a, b) => (b.scores?.length ?? 0) - (a.scores?.length ?? 0) || byUpdated(a, b),
+    // 接後端後用 competitionCount（後端算好的比賽場數）；假資料沒有就用 scores 筆數
+    'played-desc': (a, b) => (b.competitionCount ?? b.scores?.length ?? 0) - (a.competitionCount ?? a.scores?.length ?? 0) || byUpdated(a, b),
     'updated-desc': byUpdated,
     'created-desc': (a, b) => b.createdAt.localeCompare(a.createdAt) || byUpdated(a, b),
     'created-asc': (a, b) => a.createdAt.localeCompare(b.createdAt) || byUpdated(a, b),
