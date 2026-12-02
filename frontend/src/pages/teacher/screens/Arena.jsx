@@ -12,7 +12,8 @@ import { controlCompetition } from '../../../api/teacher.js'
 
 function pad(n) { return String(n).padStart(2, '0') }
 
-const EVENT_ICON = { newDim: '+', submitted: '✓', hint: '✉', redundant: '=' }
+// 2026-12-02 拿掉「已提交」動態（監控台不再顯示繳交情況）
+const EVENT_ICON = { newDim: '+', hint: '✉', redundant: '=' }
 const BROADCAST_CARDS = PUSH_SUGGESTIONS.filter((card) => card.key !== 'time').map((card) => {
   const [title, desc] = card.label.split('：')
   return { ...card, title, desc }

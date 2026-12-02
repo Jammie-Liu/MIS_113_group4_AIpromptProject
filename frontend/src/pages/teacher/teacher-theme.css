@@ -258,3 +258,17 @@ html body:has(.app.teacher-app) .arena-project-btn.on{background:var(--accent);b
 /* 監控台拿掉「繳交情況」卡片後剩 3 張（2026-12-02），一排放 3 張 */
 html body:has(.app.teacher-app) .arena-more-grid{grid-template-columns:repeat(3,minmax(0,1fr));}
 @media (max-width:900px){html body:has(.app.teacher-app) .arena-more-grid{grid-template-columns:1fr;}}
+
+/* 知識地圖「表格」：圓點可以點，點了在那一列下面展開那隊的回答（2026-12-02） */
+html body:has(.app.teacher-app) .km-cell-btn{appearance:none;display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;padding:0;border:0;border-radius:50%;background:transparent;cursor:pointer;transition:transform .15s;}
+html body:has(.app.teacher-app) .km-cell-btn .km-cell-on{background:var(--dot);box-shadow:0 0 10px color-mix(in srgb,var(--dot) 55%,transparent);}
+html body:has(.app.teacher-app) .km-cell-btn:hover{transform:scale(1.18);}
+html body:has(.app.teacher-app) .km-cell-btn.on{box-shadow:0 0 0 2px var(--dot);}
+html body:has(.app.teacher-app) .km-cell-btn:focus-visible{outline:2px solid #00F0FF;outline-offset:2px;}
+html body:has(.app.teacher-app) .km-matrix tr.picked td{background:rgba(0,240,255,.05);}
+html body:has(.app.teacher-app) .km-matrix-detail td{padding:0 14px 12px !important;text-align:left !important;background:rgba(0,240,255,.05);}
+html body:has(.app.teacher-app) .km-matrix-answer{position:relative;padding:11px 40px 11px 14px;border-radius:12px;border:1px solid color-mix(in srgb,var(--dot) 55%,transparent);border-left:4px solid var(--dot);background:#161B2B;animation:kmAnswerIn .2s ease-out;}
+html body:has(.app.teacher-app) .km-matrix-answer p{margin:6px 0 0;font-size:13px;line-height:1.6;color:#DCE3F2;}
+html body:has(.app.teacher-app) .km-matrix-answer-close{position:absolute;top:8px;right:8px;width:24px;height:24px;border-radius:6px;border:1px solid rgba(177,193,235,.25);background:transparent;color:#AEB9D5;cursor:pointer;line-height:1;}
+html body:has(.app.teacher-app) .km-matrix-answer-close:hover{color:#fff;border-color:#00F0FF;}
+@keyframes kmAnswerIn{from{opacity:0;transform:translateY(-4px);}to{opacity:1;transform:none;}}

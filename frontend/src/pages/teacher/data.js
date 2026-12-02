@@ -235,7 +235,6 @@ export const TEAMS = [
 export const INITIAL_LIVE_EVENTS = [
   { team: 'B 隊', kind: 'newDim', text: '可能的新面向「供應商違規紀錄查證」', ago: 8 },
   { team: 'A 隊', kind: 'newDim', text: '談到「倫理／法遵考量」', ago: 27 },
-  { team: 'D 隊', kind: 'submitted', text: '全隊都已提交個人結果', ago: 52 },
   { team: 'C 隊', kind: 'hint', text: '教師已發送引導提示', ago: 95 },
   { team: 'E 隊', kind: 'newDim', text: '談到「員工／客戶影響評估」', ago: 131 },
   { team: 'A 隊', kind: 'redundant', text: '「財務影響量化」已談到過', ago: 168 },
