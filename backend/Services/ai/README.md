@@ -46,6 +46,21 @@
 
 **AI 只負責判斷，分數一律由程式計算**；AI 回傳的編號不存在、分數不在 0～2、證據不是學生訊息等情況，由各檔案的 `normalize` 擋下並標記。
 
+## 後端接 4D 評分的步驟（給後端與後端的 AI 助理）
+
+1. **資料庫（新增 migration，資料表是共用介面，PR 請相關的人 review）**
+   - 存 `state`：一個 JSON 欄位，**每位學生、每個階段一份**（例如新表 `score_4d_state(stu_id, q_id, state JSONB, updated_at)`，`stu_id`＋`q_id` 不重複）。
+   - `score_4d` 目前 `mess_id` 不能是空的，但「送出答案」那次的評分沒有對應的訊息：要調整，例如加可為空的 `stu_ans_id`，`mess_id` 改成可為空，兩者剛好一個有值。
+2. **學生每送出一則訊息**（存好 `message`、回答 AI 回覆之後，在背景做）：
+   讀出這位學生這個階段的 `state`（沒有就用 `emptyState()`）→ 呼叫 `update4DMessage({ state, stage, messages })` →
+   把回傳的 `rows` 寫進 `score_4d`（對到這則訊息）、把 `state` 寫回去。
+3. **學生每送出一次答案**：同上，改呼叫 `update4DAnswer({ state, stage, messages, answers })`，`rows` 對到這次的答案。
+4. **同一位學生要排隊**：一則評完、存好，才評下一則（不同學生可以同時評）。
+5. **讀分數**：這位學生這個階段 `score_4d` 最新一筆＝即時分數；回合結束後的最後一筆＝回合分數，**不用再平均**。小組用 `teamScore4D`。
+6. 不用懂 `state` 的內容，原封不動存、原封不動交回來；老師要看「為什麼這個分數」時，裡面有每則每個指標的判斷與理由。
+
+示範：`node try4D.js`（mock，不花錢）。
+
 ## 待跟後端確認（芷琳）
 
 - `result` 多了 `none`（離題、客套話）：0 分、不進公開搶答區。`docs/api-student.md` 的 `summary` 可能要加 `noneCount`。
