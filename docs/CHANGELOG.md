@@ -37,6 +37,25 @@
 
 ## 修改紀錄
 
+### 2026-12-02 · Claude Code（協助 AI 邏輯負責人亭慧，基本答案：意思相近的合併成一格）
+**做了什麼：**
+- `backend/Services/ai/baseline.js`：
+  - 整理基本答案的指示寫明「意思相同**或相近**的合併成一項」，附例子與「不同主體、不同機制才分開」的界線。
+  - 新增第二步 `mergeSimilar`：每個階段的清單再請 AI 檢查一次，把相近的合併並寫一句代表說法；
+    `applyMerge` 防呆（編號不存在或重複的忽略、沒分到組的項目保留原樣；AI 回傳看不懂就維持原清單）。
+  - `generateBaseline` 的呼叫方式與回傳格式不變（`baselineService.js` 不用改）。
+- 新增 `baseline.test.js`（4 個測試）；`backend/Services/ai/README.md`、`docs/scoring-design.md` 第二節同步。
+
+**為什麼：**
+- 用 AI 測試時問到 14 個基本答案，其中 3 個意思相近，應該算同一個基本答案（同一格）。
+
+**怎麼跑起來 / 怎麼驗證：**
+- `cd backend/Services/ai && node --test`：26 個測試全過；`node makeBaseline.js`（mock）正常。
+- 真的模型：`AI_MODE=nova node makeBaseline.js` 看合併後的清單。
+
+**還沒做完 / 下一步：**
+- 用真的模型重跑一次同一題，確認相近項目有被合併、不同的項目沒有被誤併。
+
 ### 2026-12-02 · Claude Code（協助 AI 邏輯負責人亭慧，回答 AI 一律列點）
 **做了什麼：**
 - `backend/Services/ai/answerAI.js`：
