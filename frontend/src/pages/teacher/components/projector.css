@@ -1,0 +1,31 @@
+/* 投影視窗（ProjectorWindow.jsx）：給投影機看的大字版，只用 pj- 開頭的 class，不影響其他畫面 */
+body.pj-body{margin:0;min-height:100vh;background:#0B0F1A;color:#E6ECF8;font-family:'Noto Sans TC',system-ui,sans-serif;}
+.pj-root{box-sizing:border-box;min-height:100vh;padding:clamp(20px,3vw,48px);display:flex;flex-direction:column;gap:clamp(16px,2vw,28px);
+  background:radial-gradient(1200px 600px at 10% -10%,rgba(0,240,255,.12),transparent 60%),#0B0F1A;}
+.pj-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;}
+.pj-kicker{font:800 clamp(12px,1vw,15px) 'JetBrains Mono','Noto Sans TC',monospace;letter-spacing:.16em;color:#00F0FF;}
+.pj-head h1{margin:6px 0 0;font-size:clamp(28px,3.2vw,52px);line-height:1.2;color:#fff;}
+.pj-fs-btn{flex:none;padding:8px 16px;border-radius:10px;border:1px solid rgba(0,240,255,.5);background:rgba(0,240,255,.1);color:#00F0FF;font:700 14px 'Noto Sans TC',sans-serif;cursor:pointer;}
+.pj-fs-btn:hover{background:rgba(0,240,255,.2);}
+:fullscreen .pj-fs-btn{opacity:.25;}
+:fullscreen .pj-fs-btn:hover{opacity:1;}
+.pj-question{padding:clamp(16px,1.8vw,28px);border-radius:18px;border:1px solid rgba(0,240,255,.3);background:#141A2A;display:flex;flex-direction:column;gap:12px;font-size:clamp(17px,1.5vw,24px);line-height:1.65;}
+.pj-question p{margin:0;}
+.pj-bg{color:#DCE3F2;white-space:pre-line;}
+.pj-line{display:flex;gap:12px;align-items:baseline;}
+.pj-tag{flex:none;display:inline-block;padding:2px 10px;border-radius:8px;background:rgba(0,240,255,.14);color:#00F0FF;font-size:.75em;font-weight:800;}
+.pj-tag.warn{background:rgba(255,200,87,.14);color:#FFC857;}
+.pj-roles ul{margin:8px 0 0;padding-left:1.3em;}
+.pj-answers h2{margin:0 0 14px;font-size:clamp(22px,2.2vw,34px);color:#fff;}
+.pj-answers h2 small{margin-left:10px;font-size:.5em;font-weight:600;color:#8A94AD;}
+.pj-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:clamp(12px,1.2vw,18px);}
+.pj-dim{padding:clamp(14px,1.4vw,22px);border-radius:16px;border:1px solid rgba(140,155,255,.35);background:#161B2B;}
+.pj-dim.empty{border-style:dashed;border-color:rgba(255,122,142,.45);}
+.pj-dim h3{margin:0 0 10px;font-size:clamp(18px,1.6vw,26px);color:#fff;display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.pj-origin{font-size:.55em;padding:2px 8px;border-radius:999px;background:rgba(165,127,224,.2);color:#CDB6F5;}
+.pj-dim ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px;}
+.pj-dim li{display:flex;gap:10px;align-items:flex-start;font-size:clamp(16px,1.35vw,22px);line-height:1.5;color:#DCE3F2;}
+.pj-dot{flex:none;width:1.5em;height:1.5em;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:var(--dot);color:#0B0F1A;font-weight:800;font-size:.8em;margin-top:.15em;}
+.pj-none{margin:0;color:#FF7A8E;font-size:clamp(15px,1.25vw,20px);}
+/* 全站標題預設是襯線字（Noto Serif TC），投影要遠看，統一用無襯線粗體 */
+.pj-root h1,.pj-root h2,.pj-root h3{font-family:'Noto Sans TC',system-ui,sans-serif;font-weight:800;}

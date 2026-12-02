@@ -251,3 +251,6 @@ html body:has(.app.teacher-app) .arena-more-card.tone-fourd{--more-tone:#00F0FF;
 html body:has(.app.teacher-app) .lf-board-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;}
 html body:has(.app.teacher-app) .lf-board-head p{margin:0;color:#8A94AD;font-size:12.5px;}
 html body:has(.app.teacher-app) .lf-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:11px;}
+
+/* 監控台「投影（測試）」按鈕：投影中變青色 */
+html body:has(.app.teacher-app) .arena-project-btn.on{background:var(--accent);border-color:var(--accent);color:#04161B;}

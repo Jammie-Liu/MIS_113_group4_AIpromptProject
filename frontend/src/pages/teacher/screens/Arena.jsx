@@ -6,6 +6,7 @@ import Modal from '../components/Modal.jsx'
 import RoundSuggestion from '../components/RoundSuggestion.jsx'
 import KnowledgeMap from '../components/KnowledgeMap.jsx'
 import LiveFourD, { useFourD, summarizeFourD } from '../components/LiveFourD.jsx'
+import ProjectorWindow, { ProjectorView, openProjectorWindow } from '../components/ProjectorWindow.jsx'
 import { playToggle, playSuccess } from '../sound.js'
 import { controlCompetition } from '../../../api/teacher.js'
 
@@ -80,6 +81,16 @@ export default function Arena({ config, onBack, backLabel, onOpenTeam, onEnd, on
   // 各組平均 4D（即時）：一進監控台就開始輪詢，卡片摘要和點開的視窗共用同一份資料
   const fourd = useFourD(config.competitionId)
   const [questionMore, setQuestionMore] = useState(false) // 題目面板是否展開「角色與立場」等完整內容
+  // 投影（測試用）：另開的投影視窗；null 表示沒在投影
+  const [projectorWin, setProjectorWin] = useState(null)
+
+  async function toggleProjector() {
+    if (projectorWin) { setProjectorWin(null); return } // 再按一次＝結束投影（ProjectorWindow 卸載時會關掉視窗）
+    const win = await openProjectorWindow()
+    if (!win) { onToast('瀏覽器擋住了投影視窗，請允許這個網站開彈出視窗後再按一次'); return }
+    win.focus()
+    setProjectorWin(win)
+  }
   const kmapRef = useRef(kmap)
   kmapRef.current = kmap
   const barRef = useRef(null)
@@ -410,6 +421,9 @@ export default function Arena({ config, onBack, backLabel, onOpenTeam, onEnd, on
           </div>
 
           <div className="arena-bar-actions">
+            <button type="button" className={`arena-tool-btn arena-project-btn${projectorWin ? ' on' : ''}`} onClick={toggleProjector} title="另開一個視窗，只顯示詳細題目和全班答案；接投影機或外接螢幕時，把它放到那個螢幕給全班看">
+              {projectorWin ? '結束投影' : '投影（測試）'}
+            </button>
             <div className="arena-popover-wrap">
               <button type="button" className="arena-tool-btn" onClick={() => togglePopover('code')} aria-expanded={popover === 'code'}>分享代碼 ▾</button>
               {popover === 'code' && (
@@ -684,6 +698,12 @@ export default function Arena({ config, onBack, backLabel, onOpenTeam, onEnd, on
           <LiveFourD data={fourd.data} error={fourd.error} />
         </Modal>
       </section>
+
+      {projectorWin && (
+        <ProjectorWindow win={projectorWin} title={config.caseName} onClose={() => setProjectorWin(null)}>
+          <ProjectorView title={config.caseName} caseData={config.caseData} note={config.note} kmap={kmap} win={projectorWin} />
+        </ProjectorWindow>
+      )}
 
       {createPortal(
         <div className="arena-fab-wrap" ref={alertsRef}>
