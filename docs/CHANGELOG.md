@@ -37,6 +37,22 @@
 
 ## 修改紀錄
 
+### 2026-12-03｜Celine-MuMu（Claude Code 協助）｜基本答案接上真的 AI（Amazon Nova）：設定說明
+**做了什麼：**
+- `backend/.env.example` 預設 `AI_MODE=nova`、`NOVA_MODEL=us.amazon.nova-2-lite-v1:0`；`backend/README.md` 加「用真的 AI」
+- 程式不用改：新增題庫時本來就會呼叫 AI 層的 `generateBaseline`，之前只是預設用假 AI（mock）
+
+**為什麼：**
+- 讓組員也能用真的 AI 產生基本答案
+
+**怎麼跑起來 / 怎麼驗證：**
+- **已經有 `.env` 的組員**：在 `.env` 加 `AI_MODE=nova` 和 `NOVA_MODEL=us.amazon.nova-2-lite-v1:0` 兩行，重開後端
+- 已實際測過：Nova 回一句話 1.9 秒；新增題庫「超商咖啡大排長龍」約 22 秒產生原因 6 格、解方 14 格（測完已刪掉）
+
+**還沒做完 / 下一步：**
+- AI 產生的解方太多、有意思重複的（例：「自助結帳機」和「引入自動結帳系統」），請串 AI 的組員調整 `baseline.js`：意思相近的合併
+- 學生端的 AI 回覆、答案判斷、4D 評分還是假的
+
 ### 2026-12-03｜Celine-MuMu（Claude Code 協助）｜教師推播提示（後端＋學生端收＋教師端送）
 **做了什麼：**
 - 後端：`POST`／`GET /teacher/competitions/:id/hints`（推給全班或某一組、看已送出的）、`GET /student/hints`（推給全班的＋自己這組的）；資料存在 `hint`（migration 004）
