@@ -185,10 +185,10 @@ body:has(.app.teacher-app) .km-dot { text-shadow: 0 0 3px rgba(0, 0, 0, .65); }
 /* 首頁題庫卡片、已建立的競賽卡片「頂部微光」（2026-12-02 從六款底色裡選的）：上緣一層淡青色漸層往下淡出，
    底色比 --card 稍亮、邊框帶一點青色，卡片跟深色背景分得比較開，又跟主色呼應。滑鼠移上去邊框整條變亮青色 */
 .teacher-app .nh-bank-card, .teacher-app .nh-comp-card {
-  background: linear-gradient(180deg, rgba(0, 240, 255, .18), rgba(0, 240, 255, 0) 50%), #161B2B;
-  border-color: rgba(0, 240, 255, .4);
+  background: linear-gradient(180deg, rgba(0, 240, 255, .28), rgba(0, 240, 255, 0) 58%), #161B2B;
+  border-color: rgba(0, 240, 255, .55);
 }
-.teacher-app .nh-bank-card:hover, .teacher-app .nh-comp-card:hover { border-color: var(--accent); box-shadow: 0 12px 26px rgba(0, 240, 255, .22); }
+.teacher-app .nh-bank-card:hover, .teacher-app .nh-comp-card:hover { border-color: var(--accent); box-shadow: 0 12px 26px rgba(0, 240, 255, .3); }
 /* 已建立的競賽卡片的微光改成綠色（跟「進行中」狀態點同一個綠 --d3），一眼分得出是正在進行的賽場、不是題庫 */
 .teacher-app .nh-comp-card {
   background: linear-gradient(180deg, rgba(92, 255, 177, .20), rgba(92, 255, 177, 0) 50%), #161B2B;
