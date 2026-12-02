@@ -1,8 +1,9 @@
-import { judge4DMessage, judge4DAnswer } from "./fourD.js";
-import { scoreRound, teamScore4D } from "./score4D.js";
+import { emptyState, update4DMessage, update4DAnswer } from "./round4D.js";
+import { teamScore4D } from "./score4D.js";
 import { MESSAGE_INDICATORS } from "./indicators4D.js";
 
-// 示範逐則評分：學生每送出一則就評一次，即時分數＝到目前為止的平均；回合分數＝整回合的平均
+// 示範後端的用法：學生每送出一則就呼叫 update4DMessage，把回傳的 state 和 rows 存起來，下次把 state 交回來
+// 每次回傳的 rows 就是「到目前為止的回合分數」；回合結束時最後一次存的 rows 就是回合分數
 // AI_MODE=mock（預設）用下面的假判斷；AI_MODE=nova／bedrock 會請真的模型評
 
 // 模擬一位學生在「原因」回合的對話
@@ -32,27 +33,30 @@ const mockFor = (no) => JSON.stringify({
   comments: { 委託: "", 描述: no === 1 ? "開頭目標清楚" : "", 辨識: no === 3 ? "有追問數字來源、抓到遺漏" : "", 盡責: "" },
 });
 
-const items = [];
+let state = emptyState(); // 資料庫裡存的 JSON（第一則之前是空的）
+let r;
 for (let i = 0; i < messages.length; i++) {
   if (messages[i].role !== "student") continue;
   const no = i + 1;
-  items.push(await judge4DMessage({ stage: "原因", messages: messages.slice(0, no), mock: mockFor(no) }));
-  const live = scoreRound(items);
-  console.log(`第 #${no} 則之後的即時分數：`, live.rows.map((r) => `${r.type} ${r.score}`).join("、"), "／總分", live.total);
+  r = await update4DMessage({ state, stage: "原因", messages: messages.slice(0, no), mock: mockFor(no) });
+  state = r.state; // ← 後端把 r.state 和 r.rows 存進資料庫
+  console.log(`第 #${no} 則之後存進 score_4d：`, r.rows.map((x) => `${x.type} ${x.score}`).join("、"), "／總分", r.total);
 }
 
 // 送出答案：評一次盡-4
-items.push(await judge4DAnswer({
-  stage: "原因", messages, answers,
+r = await update4DAnswer({
+  state, stage: "原因", messages, answers,
   mock: JSON.stringify({ indicators: [{ id: "盡-4", score: 1, evidence: ["個人結果"], reason: "自己整理但較簡單" }], comments: { 盡責: "送出前可以再檢查一次" } }),
-}));
+});
+state = r.state;
 
-const me = scoreRound(items);
-console.log("\n回合分數（要存進 score_4d 的四列）：");
-console.table(me.rows);
+console.log("\n送出答案後＝回合分數（要存進 score_4d 的四列）：");
+console.table(r.rows);
 console.log("各指標平均（count＝有機會的次數）：");
-console.table(me.indicators);
-console.log("個人 4D 總分：", me.total, "／不確定的指標：", me.uncertain.join("、") || "無");
+console.table(r.indicators);
+console.log("個人 4D 總分：", r.total, "／不確定的指標：", r.uncertain.join("、") || "無");
+console.log("資料庫要存的 state（JSON）有", state.items.length, "筆判斷，大小約", JSON.stringify(state).length, "字元");
+const me = r;
 
 // 小組：假設另一位組員每個維度都 15 分（總分 60）
 const other = { rows: ["D1", "D2", "D3", "D4"].map((type) => ({ type, score: 15 })) };

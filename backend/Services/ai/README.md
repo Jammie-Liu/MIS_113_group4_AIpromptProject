@@ -29,7 +29,10 @@
 | `generateBaseline({ issue, questions })`（`baseline.js`） | 老師新增題目後，一次 | `issue`（`topic`、`content`）、這個 issue 的 `question`（`q_id`、`type`），原因和解方一起問 | `{ prompt, answers, rows }`；`rows` 是要存進 `basic_ans` 的 `[{ q_id, content }]`，一個面向一列 |
 | `judgeAnswers({ stage, contents, basicAnswers, publicAnswers })`（`grader.js`） | 學生送出答案 | `stage`＝`question.type`；`contents`＝這次勾選的幾項；`basicAnswers`＝這個階段的 `basic_ans`（`basic_ans_id`、`content`）；`publicAnswers`＝全班搶答成功的 `stu_ans`（`stu_ans_id`、`content`） | 每一項的判斷 `{ content, match: basic／public／duplicate／none, basic_ans_id, stu_ans_id, reason }` |
 | `scoreAnswers(judgements, revealedIds)`（`scoring.js`） | 接在 `judgeAnswers` 後 | 判斷結果、這一組（`group_id`）在這個階段已經亮過的 `basic_ans_id` | `{ rows, total }`；`rows` 每一項就是一列 `stu_ans`：`{ content, basic_ans_id, score }`，加上 `result`、`reason`（不呼叫 AI） |
-| `judge4DMessage({ stage, messages, only })`（`fourD.js`） | 學生**每送出一則訊息**（逐則評分，2026-12 決定） | 這位學生這個階段到**這一則為止**的 `message`（最後一則必須是學生）；練習題用 `only` 傳該題的適用指標編號，競賽不傳 | 這一則的判斷：每個指標 0／1／2 或不適用（`na`）＋理由、盡-1 有沒有觸發、每個維度一句 `suggestion` |
+| **`update4DMessage({ state, stage, messages, only })`**（`round4D.js`，後端用這個） | 學生**每送出一則訊息** | 資料庫存的 `state`（第一則之前用 `emptyState()`）、到這一則為止的 `message`；練習題用 `only` | `{ state, rows, total, indicators, uncertain }`：把 `state`（JSON）和 `rows`（`score_4d` 的 D1～D4）**原封不動存起來**；`rows` 就是到目前為止的回合分數 |
+| **`update4DAnswer({ state, stage, messages, answers })`**（`round4D.js`） | 學生**每送出一次答案** | 同上，加上到目前為止送出的 `stu_ans.content` 陣列 | 同上（評盡-4） |
+| `finish4D(state, { only, missingAs })`（`round4D.js`） | 只有練習「要提示」提早結束時 | 存的 `state`；`missingAs: null` | 重算的 `rows`（整回合沒機會的指標＝未觀察到，不列入），不呼叫 AI |
+| `judge4DMessage({ stage, messages, only })`（`fourD.js`，上面的函式內部用） | 學生**每送出一則訊息**（逐則評分，2026-12 決定） | 這位學生這個階段到**這一則為止**的 `message`（最後一則必須是學生）；練習題用 `only` 傳該題的適用指標編號，競賽不傳 | 這一則的判斷：每個指標 0／1／2 或不適用（`na`）＋理由、盡-1 有沒有觸發、每個維度一句 `suggestion` |
 | `judge4DAnswer({ stage, messages, answers })`（`fourD.js`） | 學生**每送出一次答案** | 到目前為止的 `message`、到目前為止送出的 `stu_ans.content` 陣列 | 只有盡-4 的判斷（附證據） |
 | `scoreRound(items, { only, missingAs })`、`teamScore4D(scores)`（`score4D.js`） | 每次評完都可以算：傳「到目前為止」的 items＝即時分數；傳整回合＝回合分數 | 這位學生這個階段**每一次**的判斷結果（上面兩個函式的回傳，依時間排序）；組員的回合分數 | `{ rows, total, indicators, uncertain }`；`rows` 就是 `score_4d` 的四列 `{ type: "D1"～"D4", score, suggestion }`；`indicators` 是每個指標的平均與有機會的次數；小組取組員平均（不呼叫 AI） |
 
@@ -48,10 +51,11 @@
 - `result` 多了 `none`（離題、客套話）：0 分、不進公開搶答區。`docs/api-student.md` 的 `summary` 可能要加 `noneCount`。
 - 分數：基本答案 0.5、搶答 1（`answerMatch.js` 目前是 2 和 1～3）。
 - `stu_ans` 加判斷理由的欄位，存 `scoreAnswers` 回傳的 `reason`。
-- **逐則評分要存每一則的指標判斷**：回合分數是重新用「全部 items」算平均，所以每次 `judge4DMessage`／`judge4DAnswer` 的回傳
-  （每個指標的 0／1／2／不適用、盡-1）要存起來，例如新增一張表或在 `score_4d` 旁加一個 JSON 欄位。只存 D1～D4 算不回平均。
-- `score_4d` 建議每則訊息存一組「到這則為止」的 `scoreRound` 結果（即時分數），回合分數＝這位學生這個階段**最後一則**的那組（就是整回合的平均）。
-  學生連續快速送出時，評分完成順序可能會亂：要依訊息順序重新算，不要依完成時間。
+- **資料庫只負責存，不用算**：AI 層算好「到目前為止的回合分數」。每次呼叫 `update4DMessage`／`update4DAnswer` 後，存兩樣東西：
+  1. `rows` → `score_4d`（D1～D4 四列，對到這則訊息）：到目前為止的回合分數；**這個階段最後一筆就是回合分數**，不用再平均。
+  2. `state` → 一個 JSON 欄位（每位學生、每個階段一份，例如加在 `student` 或另開一張小表）：下次呼叫時原封不動交回來。
+     裡面記了每一則每個指標的判斷與理由，老師要看細節時可以讀；資料庫不用懂內容。
+- 同一位學生的評分請**依訊息順序一則一則呼叫**（排隊），不要同時呼叫，避免兩次更新互相蓋掉 `state`；`state` 內部也會依對話位置排序。
 - 每則都要呼叫一次評分 AI，次數跟回答 AI 一樣多；判斷卡已經放在固定的 system prompt（階段放在對話內容裡），換 Claude 後可以開提示快取。
 
 ## 怎麼跑

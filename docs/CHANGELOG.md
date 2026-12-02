@@ -37,6 +37,24 @@
 
 ## 修改紀錄
 
+### 2026-12-02 · Claude Code（協助 AI 邏輯負責人亭慧，AI 層算好回合分數、資料庫只負責存）
+**做了什麼：**
+- 新增 `backend/Services/ai/round4D.js`：後端用的入口 `update4DMessage`／`update4DAnswer`（評分 AI 判斷這一則 → 更新累計 → 套公式），
+  回傳 `rows`（`score_4d` 的 D1～D4，＝到目前為止的回合分數）與 `state`（一份 JSON，記每則每個指標的判斷與理由，下次交回來）；
+  `finish4D` 給練習「要提示」提早結束重算；`emptyState` 給第一則之前用。
+- 新增 `round4D.test.js`（4 個測試：逐則更新、JSON 存取後繼續算、完成順序亂掉、練習未觀察到）；`try4D.js` 改成示範後端的呼叫方式。
+- `backend/Services/ai/README.md`、`docs/scoring-design.md` 第四節「後端要注意」改成：AI 層算好、資料庫只存 `rows` 與 `state`，
+  最後一筆 `score_4d` 就是回合分數；說明為什麼不能「每則存 D 再平均」、為什麼不讓模型算分。
+
+**為什麼：**
+- 亭慧決定由 AI 層負責判斷＋算分、資料庫只負責存，又要維持「先平均指標、再套公式」的算法。
+
+**怎麼跑起來 / 怎麼驗證：**
+- `cd backend/Services/ai && node --test`：19 個測試全過；`node try4D.js` 示範每則存進 `score_4d` 的分數。
+
+**還沒做完 / 下一步：**
+- 後端：每位學生、每個階段加一個存 `state` 的 JSON 欄位；同一位學生的評分依訊息順序排隊呼叫。
+
 ### 2026-12-02 · Claude Code（協助 AI 邏輯負責人亭慧，4D 改成逐則評分、回合取平均＋AI 層程式）
 **做了什麼：**
 - `docs/scoring-design.md` 第四節「計分方式」改寫：
