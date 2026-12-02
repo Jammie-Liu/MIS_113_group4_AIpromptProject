@@ -6,7 +6,8 @@ import {
   listIssues, listVisibleLabels, markBaselineGenerating, updateBasicAnswer, updateIssue,
 } from '../Models/issueModel.js'
 import {
-  createCompetition, findOwnCompetition, listAnswers, listBoard, listCompetitions, listStudentsWithActivity,
+  createCompetition, findOwnCompetition, listAnswers, listBoard, listCompetitions, listStudentFourD,
+  listStudentsWithActivity,
 } from '../Models/teacherCompetitionModel.js'
 import { CONTROL_ACTIONS, controlCompetition } from '../Models/competitionControl.js'
 import { startBaselineGeneration } from '../Services/baselineService.js'
@@ -329,5 +330,91 @@ export async function getMonitor(req, res) {
     })),
     ungrouped,
     publicAnswers,
+  })
+}
+
+/* ---------- 3.6 4D ---------- */
+
+const DIMS = ['D1', 'D2', 'D3', 'D4']
+const round2 = (x) => Math.round(x * 100) / 100
+
+// { D1, D2, D3, D4 } → 加上 total（四個加總）；四個都沒有就回 null
+function withTotal(dims) {
+  if (DIMS.every((d) => dims[d] === undefined)) return null
+  const out = {}
+  for (const d of DIMS) out[d] = dims[d] === undefined ? null : round2(dims[d])
+  out.total = round2(DIMS.reduce((sum, d) => sum + (dims[d] ?? 0), 0))
+  return out
+}
+
+// 好幾份分數的平均／最小／最大（null 的不算）
+function aggregate(list, fn) {
+  const valid = list.filter(Boolean)
+  if (valid.length === 0) return null
+  const out = {}
+  for (const key of [...DIMS, 'total']) {
+    const values = valid.map((x) => x[key]).filter((v) => v !== null)
+    out[key] = values.length ? round2(fn(values)) : null
+  }
+  return out
+}
+const avg = (v) => v.reduce((a, b) => a + b, 0) / v.length
+
+// GET /teacher/competitions/:competitionId/fourd
+export async function getFourD(req, res) {
+  const c = await ownCompetition(req)
+  const [students, overallRows, stageRows] = await Promise.all([
+    listStudentsWithActivity(c.com_id), listStudentFourD(c.com_id, false), listStudentFourD(c.com_id, true),
+  ])
+
+  const overallDims = new Map()
+  const scoredMessages = new Map()
+  for (const r of overallRows) {
+    if (!overallDims.has(r.stu_id)) overallDims.set(r.stu_id, {})
+    overallDims.get(r.stu_id)[r.dim] = r.score
+    scoredMessages.set(r.stu_id, Math.max(scoredMessages.get(r.stu_id) ?? 0, r.messages))
+  }
+  const stageDims = new Map() // stu_id → { 1: {D1..}, 2: {..} }
+  for (const r of stageRows) {
+    const stage = r.stage_type === '原因' ? 1 : 2
+    if (!stageDims.has(r.stu_id)) stageDims.set(r.stu_id, { 1: {}, 2: {} })
+    stageDims.get(r.stu_id)[stage][r.dim] = r.score
+  }
+
+  const studentList = students.map((s) => {
+    const st = stageDims.get(s.stu_id) ?? { 1: {}, 2: {} }
+    return {
+      studentId: s.stu_id,
+      name: s.name,
+      groupId: s.group_id,
+      scoredMessages: scoredMessages.get(s.stu_id) ?? 0,
+      overall: withTotal(overallDims.get(s.stu_id) ?? {}),
+      stages: { 1: withTotal(st[1]), 2: withTotal(st[2]) },
+    }
+  })
+
+  const groups = Array.from({ length: c.grp_num }, (_, i) => {
+    const members = studentList.filter((s) => s.groupId === i + 1)
+    return {
+      groupId: i + 1,
+      memberCount: members.length,
+      overall: aggregate(members.map((m) => m.overall), avg),
+      stages: {
+        1: aggregate(members.map((m) => m.stages[1]), avg),
+        2: aggregate(members.map((m) => m.stages[2]), avg),
+      },
+    }
+  })
+
+  const scored = studentList.map((s) => s.overall).filter(Boolean)
+  res.json({
+    class: {
+      studentCount: scored.length,
+      overall: aggregate(scored, avg),
+      min: aggregate(scored, (v) => Math.min(...v)),
+      max: aggregate(scored, (v) => Math.max(...v)),
+    },
+    groups,
+    students: studentList,
   })
 }
