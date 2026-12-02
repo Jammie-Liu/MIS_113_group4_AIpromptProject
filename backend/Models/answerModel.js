@@ -36,7 +36,8 @@ export async function listPublicAnswers(comId, qId, db = { query }) {
   送出答案：在同一個交易裡「讀目前狀態 → 判斷 → 寫入」。
   先用 pg_advisory_xact_lock 把「這場競賽的這個階段」鎖住，同時有人送出時會排隊，
   避免同組兩個人同時答到同一格都算分、或兩個人同時搶到同一則搶答。
-  judge(state) 回傳要寫入的每一筆 { content, basicAnsId, score, result }（result：basic／public／duplicate／none）。
+  judge({ revealedIds, publicAnswers }) 回傳要寫入的每一筆 { content, basicAnsId, score, result, reason }
+  （result：basic／public／duplicate／none）。revealedIds、publicAnswers 是鎖住之後讀到的最新狀態。
 */
 export async function submitAnswers({ comId, groupId, qId, stuId }, judge) {
   const client = await pool.connect()
@@ -51,12 +52,13 @@ export async function submitAnswers({ comId, groupId, qId, stuId }, judge) {
     const publicAnswers = await listPublicAnswers(comId, qId, client)
     const decisions = judge({
       revealedIds: new Set(revealed.map((r) => r.basic_ans_id)),
-      publicTexts: publicAnswers.map((p) => p.content),
+      publicAnswers,
     })
     for (const d of decisions) {
       await client.query(
-        'INSERT INTO stu_ans (stu_id, q_id, content, basic_ans_id, score, result) VALUES ($1, $2, $3, $4, $5, $6)',
-        [stuId, qId, d.content, d.basicAnsId, d.score, d.result],
+        `INSERT INTO stu_ans (stu_id, q_id, content, basic_ans_id, score, result, reason)
+         VALUES ($1, $2, $3, $4, $5, $6, $7)`,
+        [stuId, qId, d.content, d.basicAnsId, d.score, d.result, d.reason ?? null],
       )
     }
     await client.query('COMMIT')

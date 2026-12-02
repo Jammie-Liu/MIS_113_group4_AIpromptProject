@@ -37,6 +37,26 @@
 
 ## 修改紀錄
 
+### 2026-12-03｜Celine-MuMu（Claude Code 協助）｜學生端接上 AI：回答 AI、答案判斷＋ migration 006
+**做了什麼：**
+- **AI 回覆**：`POST /student/messages` 改呼叫 AI 層的 `askAnswerAI`（帶著這個階段之前的對話）；刪掉假回覆的 `Services/aiService.js`；AI 沒回應回 `502 AI_UNAVAILABLE`
+- **答案判斷**：`POST /student/answers` 改成 AI 層的 `judgeAnswers`（看意思、會判斷答非所問）＋ `scoreAnswers` 算分，判斷理由存進 `stu_ans.reason`
+  - 新增 `Services/answerJudge.js`：`AI_MODE` 沒設（mock）或 AI 失敗時，改用原本的文字比對（`answerMatch.js`），學生送出不會失敗
+  - AI 判斷時不鎖資料庫；判斷完才鎖住、讀最新狀態、算分寫入（判斷的幾秒內別組先搶答了一樣的，改成重複）
+- **資料庫 `006`（已經套用到 AWS）**：4D 每則評分要的 `score_4d_state`（JSON 評分紀錄，每個學生每個階段一份）、`score_4d` 加 `stu_ans_id`／`time`、`mess_id` 可以空（兩個剛好一個有值）
+  - ⚠️ `score_4d` 每一列的意思變成「到這則為止的累積分數」，教師端 4D API 要改成取最新一組（第 3 塊一起改）
+
+**為什麼：**
+- 學生端的 AI 回覆和答案判斷原本是假的；AI 組員的 AI 層已經準備好
+
+**怎麼跑起來 / 怎麼驗證：**
+- `.env` 要有 `AI_MODE=nova`（見 `backend/README.md`「用真的 AI」）
+- 已用真的 AI 實際測過：AI 回覆約 3.6 秒、6 個列點；答案判斷約 4 秒，「供應商為了省錢讓員工加班太久」對到基本答案「為壓低成本讓員工超時工作」、「謝謝你的回答」判成答非所問、別組換句話說判成重複；假 AI 模式也測過不會壞；測完已刪掉測試資料
+
+**還沒做完 / 下一步：**
+- 4D 評分：學生每送一則訊息／每送一次答案，在背景呼叫 `update4DMessage`／`update4DAnswer`（同一個學生要排隊）
+- 排名、成績單、教師端 4D 都要等 4D 評分
+
 ### 2026-12-02 · Claude Code（協助 AI 邏輯負責人亭慧，基本答案：意思相近的合併成一格）
 **做了什麼：**
 - `backend/Services/ai/baseline.js`：
