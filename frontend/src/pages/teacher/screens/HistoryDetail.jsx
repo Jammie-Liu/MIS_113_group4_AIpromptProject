@@ -6,7 +6,7 @@ import { fmtScore } from './History.jsx'
 /*
   單場歷史競賽的詳細資訊（2026-12-02）：從「歷史競賽紀錄」點一列進來。
   內容先自己定（之後可以再調）：
-  1. 標題列：題目、賽場代碼、競賽日期、「看題庫」
+  1. 標題列：題目、競賽日期、「看題庫」（2026-12-02 拿掉賽場代碼）
   2. 數字卡：作答平均分數、平均 4D 分數、比賽時長、參賽人數（已加入／應到）、組數、每階段時間
   3. 各組成績：依總分排名，列出成員、兩個階段各答出幾格基本答案、總分
   4. 基本答案：每個階段的答案板，每一格有幾組答出
@@ -48,7 +48,6 @@ export default function HistoryDetail({ competition, bank, onBack, onOpenBank })
             <p className="home-section-kicker">COMPETITION</p>
             <h2 id="hdTitle">{c.title}</h2>
             <div className="hd-meta">
-              <span>代碼 <b className="mono">{c.code}</b></span>
               <span>競賽日期 <b className="mono">{competitionDate(c)}</b></span>
               {bank && <button type="button" className="lib-link" onClick={() => onOpenBank(bank)}>看題庫</button>}
             </div>

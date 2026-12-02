@@ -5,7 +5,7 @@ import Modal from './Modal.jsx'
 /*
   上方列：左邊是 logo（2026-11-25 拿掉側邊欄後也拿掉漢堡選單），跟學生端一樣不顯示頁面名稱；右邊是圓形頭像。
   點左上角 logo 回網站首頁（只有學生、教師兩個入口的那一頁）；onLogoClick 由 TeacherApp 決定要不要先確認。
-  點頭像打開小選單：「帳號資訊」「設定」，最下面是「登出」（會先跳確認視窗）。點選單外面或按 Esc 會收起來。
+  點頭像打開小選單：「帳號資訊」「設定」「歷史競賽紀錄」（2026-12-02 從首頁移過來），最下面是「登出」（會先跳確認視窗）。點選單外面或按 Esc 會收起來。
 */
 export default function Topbar({ onLogoClick, userName, onGoto, onLogout }) {
   const [menuOpen, setMenuOpen] = useState(false)
@@ -51,6 +51,7 @@ export default function Topbar({ onLogoClick, userName, onGoto, onLogout }) {
             <div className="topbar-menu-who">{userName} 老師</div>
             {/*<button type="button" role="menuitem" onClick={() => pick('account')}>帳號資訊</button>
             <button type="button" role="menuitem" onClick={() => pick('settings')}>設定</button>*/}
+            <button type="button" role="menuitem" onClick={() => pick('history')}>歷史競賽紀錄</button>
             <button type="button" role="menuitem" className="topbar-menu-logout" onClick={() => { setMenuOpen(false); setLogoutOpen(true) }}>登出</button>
           </div>
         )}

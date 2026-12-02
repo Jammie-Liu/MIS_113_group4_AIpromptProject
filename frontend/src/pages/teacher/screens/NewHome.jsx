@@ -5,12 +5,12 @@ import { STATUS_LABELS } from '../apiAdapters.js'
 
 /*
   新版教師首頁（docs/system-flow.md 八）：
-  1. 「進行中的競賽」：已建立、還沒結束，點了進監控台。標題旁邊「查看歷史競賽紀錄」開另一個畫面（screens/History.jsx）。
+  1. 「進行中的競賽」：已建立、還沒結束，點了進監控台。歷史競賽紀錄 2026-12-02 移到右上角頭像選單（screens/History.jsx）。
   2. 「題庫」：工具列左邊切「我的題庫」／「共享題庫」，右邊是「排序方式」「標籤分類」兩顆按鈕（不做搜尋）。
      題庫一律依平均分數由高到低排，還沒有分數的排最後。
   3. 畫面最下面正中間固定一顆「＋」：選「新增題庫」或「發起競賽」，捲到哪裡都按得到。
 */
-export default function NewHome({ user, competitions, historyCount, mine, shared, onOpenCompetition, onOpenHistory, onOpenBank, onCreateBank, onLaunch }) {
+export default function NewHome({ user, competitions, mine, shared, onOpenCompetition, onOpenBank, onCreateBank, onLaunch }) {
   const [tab, setTab] = useState('mine')
   const [tags, setTags] = useState([])
   const [sort, setSort] = useState(DEFAULT_SORT)
@@ -26,10 +26,7 @@ export default function NewHome({ user, competitions, historyCount, mine, shared
         <div className="home-section-heading">
           <div>
             <p className="home-section-kicker">LIVE</p>
-            <div className="nh-title-row">
-              <h2 id="nhCompTitle">進行中的競賽</h2>
-              <button type="button" className="hint-btn ghost sm" onClick={onOpenHistory}>查看歷史競賽紀錄{historyCount > 0 && <small className="nh-count">{historyCount}</small>}</button>
-            </div>
+            <h2 id="nhCompTitle">進行中的競賽</h2>
           </div>
         </div>
         <ActiveCompetitions competitions={competitions} onOpen={onOpenCompetition} />
@@ -171,13 +168,14 @@ function TagMenu({ allTags, list, selected, onChange }) {
     onChange(selected.includes(t) ? selected.filter((x) => x !== t) : [...selected, t])
   }
 
+  // 按鈕上只寫「標籤分類」（2026-12-02）；選了哪些看展開的清單，按鈕會亮起來，滑鼠移上去也看得到
   const label = selected.length === 0 ? '全部' : selected.length <= 2 ? selected.map((t) => `#${t}`).join('、') : `已選 ${selected.length} 個`
 
   return (
     <div className="nh-filter" ref={ref}>
       <button type="button" className={`nh-filter-btn${selected.length ? ' active' : ''}`} aria-haspopup="true" aria-expanded={open} onClick={() => setOpen((v) => !v)} title={`標籤分類：${label}`}>
         {FUNNEL_ICON}
-        <span>標籤分類：{label}</span>
+        <span>標籤分類</span>
         <span className="nh-filter-caret" aria-hidden="true">▾</span>
       </button>
       {open && (
@@ -232,8 +230,8 @@ function AddMenu({ onCreateBank, onLaunch }) {
     <div className={`nh-fab${open ? ' open' : ''}`} ref={ref}>
       {open && (
         <div className="nh-fab-menu" role="menu">
-          <button type="button" role="menuitem" onClick={() => pick(onCreateBank)}><span aria-hidden="true">📚</span>新增題庫</button>
-          <button type="button" role="menuitem" onClick={() => pick(onLaunch)}><span aria-hidden="true">🏁</span>發起競賽</button>
+          <button type="button" role="menuitem" onClick={() => pick(onCreateBank)}>新增題庫</button>
+          <button type="button" role="menuitem" onClick={() => pick(onLaunch)}>發起競賽</button>
         </div>
       )}
       <button type="button" className="nh-fab-btn" aria-label={open ? '收起選單' : '新增題庫或發起競賽'} aria-expanded={open} aria-haspopup="menu" onClick={() => setOpen((v) => !v)}>＋</button>

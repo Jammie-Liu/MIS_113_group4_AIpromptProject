@@ -446,8 +446,6 @@ export default function TeacherApp({ onBack }) {
               <NewHome
                 user={user}
                 competitions={activeCompetitions}
-                historyCount={history.length}
-                onOpenHistory={() => goto('history')}
                 mine={mine}
                 shared={shared}
                 onOpenCompetition={handleOpenCompetition}
@@ -460,7 +458,7 @@ export default function TeacherApp({ onBack }) {
               <TeacherHome userName={user.name} courses={courses} onSelectCourse={handleSelectCourse} onCreateCourse={handleCreateCourse} />
             )}
             {screen === 'history' && (
-              <History history={history} onOpenDetail={(c) => { setHistoryDetailId(c.id); goto('history-detail') }} />
+              <History history={history} banks={library} user={user} onOpenBank={setDetailBank} onOpenDetail={(c) => { setHistoryDetailId(c.id); goto('history-detail') }} />
             )}
             {screen === 'history-detail' && historyDetail && (
               <HistoryDetail competition={historyDetail} bank={historyDetailBank} onBack={() => goto('history')} onOpenBank={setDetailBank} />
