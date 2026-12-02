@@ -189,3 +189,9 @@ body:has(.app.teacher-app) .km-dot { text-shadow: 0 0 3px rgba(0, 0, 0, .65); }
   border-color: rgba(0, 240, 255, .22);
 }
 .teacher-app .nh-bank-card:hover, .teacher-app .nh-comp-card:hover { border-color: var(--accent); box-shadow: 0 12px 26px rgba(0, 240, 255, .14); }
+/* 進行中的競賽卡片的微光改成綠色（跟「進行中」狀態點同一個綠 --d3），一眼分得出是正在進行的賽場、不是題庫 */
+.teacher-app .nh-comp-card {
+  background: linear-gradient(180deg, rgba(92, 255, 177, .10), rgba(92, 255, 177, 0) 42%), #161B2B;
+  border-color: rgba(92, 255, 177, .26);
+}
+.teacher-app .nh-comp-card:hover { border-color: var(--d3); box-shadow: 0 12px 26px rgba(92, 255, 177, .14); }
