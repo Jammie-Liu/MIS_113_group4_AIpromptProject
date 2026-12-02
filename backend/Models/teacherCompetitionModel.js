@@ -87,3 +87,21 @@ export async function listAnswers(comId) {
   )
   return rows
 }
+
+/* ---------- 4D（docs/api-teacher-competition.md 3.6） ---------- */
+
+// 每個學生、每個維度的平均分數。byStage = true 時再依階段（question.type）分開
+export async function listStudentFourD(comId, byStage) {
+  const { rows } = await query(
+    `SELECT m.stu_id, ${byStage ? 'q.type AS stage_type,' : ''} sc.type AS dim,
+            avg(sc.score)::float AS score, count(DISTINCT m.mess_id)::int AS messages
+       FROM score_4d sc
+       JOIN message m ON m.mess_id = sc.mess_id
+       JOIN student s ON s.stu_id = m.stu_id
+       ${byStage ? 'JOIN question q ON q.q_id = m.q_id' : ''}
+      WHERE s.com_id = $1
+      GROUP BY m.stu_id, ${byStage ? 'q.type,' : ''} sc.type`,
+    [comId],
+  )
+  return rows
+}

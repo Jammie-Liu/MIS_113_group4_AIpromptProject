@@ -63,9 +63,11 @@ try {
       '提出立即更換供應商方案', '提出要求現供應商限期改善方案', '提出雙供應商並行過渡方案', '提出暫停下單、啟動稽核方案',
     ],
   }
+  const qIds = {}
   for (const [type, answers] of Object.entries(boards)) {
     const { rows: [q] } = await client.query(
       'INSERT INTO question (issue_id, type) VALUES ($1, $2) RETURNING q_id', [issue.issue_id, type])
+    qIds[type] = q.q_id
     for (const content of answers) {
       await client.query('INSERT INTO basic_ans (q_id, content) VALUES ($1, $2)', [q.q_id, content])
     }
@@ -79,14 +81,40 @@ try {
 
   // 6. 幾個已經加入的假同學（分在不同組），選組畫面才看得出效果
   const students = [['林小美', 1], ['陳大文', 1], ['黃志明', 3]]
+  const stuIds = []
   for (const [name, group] of students) {
-    await client.query(
-      'INSERT INTO student (name, com_id, group_id, token) VALUES ($1, $2, $3, $4)',
+    const { rows: [s] } = await client.query(
+      'INSERT INTO student (name, com_id, group_id, token) VALUES ($1, $2, $3, $4) RETURNING stu_id',
       [name, com.com_id, group, token()])
+    stuIds.push(s.stu_id)
+  }
+
+  // 7. 示範的對話＋4D 分數（每問 AI 一次就評一次，docs/api-teacher-competition.md 3.6），讓教師端的 4D 畫面有東西看。
+  //    分數是假的；AI 接進「學生送訊息」之後，真的分數會由 AI 評
+  const demoTalks = [
+    // [第幾個學生, 階段, 學生問的話, D1 委託, D2 描述, D3 辨識, D4 盡責]
+    [0, '原因', '這間公司被爆料的原因可能有哪些？', 15, 18, 10, 20],
+    [0, '原因', '你剛剛說的稽核不足，有什麼證據嗎？請列出來源', 18, 20, 17, 22],
+    [1, '原因', '原因', 8, 6, 5, 15],
+    [2, '原因', '請從財務長、永續長、人資長三個角度，各列出可能的原因', 22, 23, 14, 21],
+    [2, '解方', '如果要換供應商，有哪些風險？請不要提到員工個資', 20, 21, 18, 25],
+  ]
+  for (const [i, type, content, ...scores] of demoTalks) {
+    const { rows: [m] } = await client.query(
+      `INSERT INTO message (stu_id, q_id, role, content) VALUES ($1, $2, 'student', $3) RETURNING mess_id`,
+      [stuIds[i], qIds[type], content])
+    await client.query(
+      `INSERT INTO message (stu_id, q_id, role, content) VALUES ($1, $2, 'ai', $3)`,
+      [stuIds[i], qIds[type], '（示範回覆）\n- 重點一\n- 重點二'])
+    for (const [k, score] of scores.entries()) {
+      await client.query(
+        'INSERT INTO score_4d (mess_id, type, score, suggestion) VALUES ($1, $2, $3, $4)',
+        [m.mess_id, `D${k + 1}`, score, '（示範評語）'])
+    }
   }
 
   await client.query('COMMIT')
-  console.log('✓ 假資料放好了：老師 T001、T002；題目「供應鏈勞動爭議」；競賽代碼 000000；3 個假同學')
+  console.log('✓ 假資料放好了：老師 T001、T002；題目「供應鏈勞動爭議」；競賽代碼 000000；3 個假同學（含示範的對話和 4D 分數）')
 } catch (err) {
   await client.query('ROLLBACK')
   console.error('✗ seed 失敗，已全部回復：', err.message)

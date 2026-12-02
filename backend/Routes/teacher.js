@@ -26,6 +26,7 @@ router.post('/teacher/competitions', requireTeacher, teacher.postCompetition)
 router.get('/teacher/competitions', requireTeacher, teacher.getCompetitions)
 router.get('/teacher/competitions/:competitionId', requireTeacher, teacher.getCompetition)
 router.get('/teacher/competitions/:competitionId/monitor', requireTeacher, teacher.getMonitor)
+router.get('/teacher/competitions/:competitionId/fourd', requireTeacher, teacher.getFourD)
 router.post('/teacher/competitions/:competitionId/:action', requireTeacher, teacher.controlAction)
 
 export default router
