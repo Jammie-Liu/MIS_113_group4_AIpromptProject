@@ -37,6 +37,13 @@
 
 ## 修改紀錄
 
+### 2026-12-02｜苡瑄（Claude Code 協助）｜投影分成「投影題目」「投影全班答案」
+
+- `screens/Arena.jsx`：原本一個「投影（測試）」按鈕拆成「投影題目」「投影全班答案」。兩個共用同一個投影視窗：投影中按另一個就直接切換內容（視窗留在投影螢幕上、全螢幕不會跑掉），按正在投影的那個（顯示「結束投影…」）就關掉。
+- `components/ProjectorWindow.jsx`：`ProjectorView` 多一個 `mode`（'question'／'answers'），只畫那一種內容；視窗標題跟著內容變。`projector.css`：只投題目時字再大一點。
+- `docs/system-flow.md`：更新投影說明（共用檔案，PR 時請相關組員 review）。
+- 驗證：preview 用假視窗測：投影題目 → 切到全班答案（視窗沒被關、內容和標題都換）→ 再按一次結束；`npx vite build` 通過。
+
 ### 2026-12-02｜苡瑄（Claude Code 協助）｜修好「投影」視窗一打開就被關掉
 
 - 原因：開發模式的 React StrictMode 會故意把 effect 先清掉再跑一次，而 `ProjectorWindow` 在清掉時會關視窗，所以投影視窗一開就被關。之前用 iframe 代替新視窗測，iframe 的 `close()` 沒作用，所以沒測出來。

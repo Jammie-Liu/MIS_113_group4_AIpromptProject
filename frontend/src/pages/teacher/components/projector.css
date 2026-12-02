@@ -29,3 +29,6 @@ body.pj-body{margin:0;min-height:100vh;background:#0B0F1A;color:#E6ECF8;font-fam
 .pj-none{margin:0;color:#FF7A8E;font-size:clamp(15px,1.25vw,20px);}
 /* 全站標題預設是襯線字（Noto Serif TC），投影要遠看，統一用無襯線粗體 */
 .pj-root h1,.pj-root h2,.pj-root h3{font-family:'Noto Sans TC',system-ui,sans-serif;font-weight:800;}
+/* 「投影題目」只有題目時，字再放大一點，填滿投影畫面 */
+.pj-root:not(:has(.pj-answers)) .pj-question{font-size:clamp(20px,2vw,32px);}
+.pj-answers h2{font-size:clamp(18px,1.6vw,26px);color:#AEB9D5;font-weight:700;}

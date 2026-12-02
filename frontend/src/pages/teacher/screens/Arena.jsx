@@ -88,15 +88,24 @@ export default function Arena({ config, onBack, backLabel, onOpenTeam, onEnd, on
   projectorRef.current = projectorWin
   useEffect(() => () => { if (projectorRef.current && !projectorRef.current.closed) projectorRef.current.close() }, [])
 
-  function toggleProjector() {
-    if (projectorWin) { // 再按一次＝結束投影
-      if (!projectorWin.closed) projectorWin.close()
-      setProjectorWin(null)
+  // 投影分成「題目」「全班答案」兩個按鈕，共用同一個投影視窗（2026-12-02）：
+  // 已經在投影時按另一個按鈕＝直接切換內容，視窗留在投影螢幕上、全螢幕也不會跑掉；按正在投影的那個＝結束投影
+  const [projectMode, setProjectMode] = useState('question') // 'question' 題目／'answers' 全班答案
+  function toggleProjector(mode) {
+    if (projectorWin && !projectorWin.closed) {
+      if (projectMode === mode) { // 再按一次同一個＝結束投影
+        projectorWin.close()
+        setProjectorWin(null)
+      } else {
+        setProjectMode(mode)
+        projectorWin.focus()
+      }
       return
     }
     const win = openProjectorWindow()
     if (!win) { onToast('瀏覽器擋住了投影視窗，請允許這個網站開彈出視窗後再按一次'); return }
     win.focus()
+    setProjectMode(mode)
     setProjectorWin(win)
   }
   const kmapRef = useRef(kmap)
@@ -426,9 +435,21 @@ export default function Arena({ config, onBack, backLabel, onOpenTeam, onEnd, on
           </div>
 
           <div className="arena-bar-actions">
-            <button type="button" className={`arena-tool-btn arena-project-btn${projectorWin ? ' on' : ''}`} onClick={toggleProjector} title="另開一個視窗，只顯示詳細題目和全班答案；接投影機或外接螢幕時，把它放到那個螢幕給全班看">
-              {projectorWin ? '結束投影' : '投影（測試）'}
-            </button>
+            {[['question', '投影題目'], ['answers', '投影全班答案']].map(([mode, label]) => {
+              const on = projectorWin && projectMode === mode
+              return (
+                <button
+                  key={mode}
+                  type="button"
+                  className={`arena-tool-btn arena-project-btn${on ? ' on' : ''}`}
+                  onClick={() => toggleProjector(mode)}
+                  aria-pressed={Boolean(on)}
+                  title={on ? '再按一次結束投影' : projectorWin ? '投影視窗切換成這個內容' : '另開投影視窗（接投影機／外接螢幕時放到那個螢幕給全班看）'}
+                >
+                  {on ? `結束${label}` : label}
+                </button>
+              )
+            })}
             <div className="arena-popover-wrap">
               <button type="button" className="arena-tool-btn" onClick={() => togglePopover('code')} aria-expanded={popover === 'code'}>分享代碼 ▾</button>
               {popover === 'code' && (
@@ -673,8 +694,8 @@ export default function Arena({ config, onBack, backLabel, onOpenTeam, onEnd, on
       </section>
 
       {projectorWin && (
-        <ProjectorWindow win={projectorWin} title={config.caseName} onClose={() => setProjectorWin(null)}>
-          <ProjectorView title={config.caseName} caseData={config.caseData} note={config.note} kmap={kmap} win={projectorWin} />
+        <ProjectorWindow win={projectorWin} title={`${projectMode === 'question' ? '題目' : '全班答案'}｜${config.caseName}`} onClose={() => setProjectorWin(null)}>
+          <ProjectorView mode={projectMode} title={config.caseName} caseData={config.caseData} note={config.note} kmap={kmap} win={projectorWin} />
         </ProjectorWindow>
       )}
 

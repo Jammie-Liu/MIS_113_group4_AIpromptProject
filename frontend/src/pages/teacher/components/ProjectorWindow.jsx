@@ -4,7 +4,8 @@ import { TEAM_COLORS } from '../data.js'
 import './projector.css'
 
 /*
-  投影（測試用，2026-12-02）：監控台按「投影」→ 另開一個瀏覽器視窗，只放「詳細題目」和「全班答案」，
+  投影（測試用，2026-12-02）：監控台按「投影題目」或「投影全班答案」→ 另開一個瀏覽器視窗，只放那一種內容
+  （兩個按鈕共用同一個視窗，切換時只換內容，mode：'question'／'answers'），
   讓老師把這個視窗丟到投影機／外接螢幕給全班看，自己的螢幕繼續看監控台。
 
   為什麼是「另開視窗」而不是在同一頁切畫面：投影的前提是電腦接了另一台螢幕，
@@ -57,7 +58,6 @@ export default function ProjectorWindow({ win, title, onClose, children }) {
     if (!win) return undefined
     const doc = win.document
     doc.head.innerHTML = '<meta charset="utf-8">'
-    doc.title = `投影｜${title}` // 要在清空 head 之後設，不然會被清掉
     copyStyles(win)
     doc.body.className = 'pj-body'
     doc.body.innerHTML = ''
@@ -77,11 +77,16 @@ export default function ProjectorWindow({ win, title, onClose, children }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [win])
 
+  // 視窗標題跟著投影內容變（要在上面清空 head 之後設，不然會被清掉，所以放在 container 準備好之後）
+  useEffect(() => {
+    if (win && container && !win.closed) win.document.title = `投影｜${title}`
+  }, [win, container, title])
+
   return container ? createPortal(children, container) : null
 }
 
 // 投影畫面本身：詳細題目＋全班答案（依面向分組，每則答案標隊伍顏色）
-export function ProjectorView({ title, caseData, note, kmap, win }) {
+export function ProjectorView({ mode, title, caseData, note, kmap, win }) {
   const covered = kmap.filter((node) => node.teams.length > 0).length
   function toggleFullscreen() {
     const doc = win?.document
@@ -94,13 +99,13 @@ export function ProjectorView({ title, caseData, note, kmap, win }) {
     <div className="pj-root">
       <header className="pj-head">
         <div>
-          <span className="pj-kicker">本題題目</span>
+          <span className="pj-kicker">{mode === 'question' ? '本題題目' : '全班答案'}</span>
           <h1>{title}</h1>
         </div>
         <button type="button" className="pj-fs-btn" onClick={toggleFullscreen}>全螢幕</button>
       </header>
 
-      {caseData && (
+      {mode === 'question' && caseData && (
         <section className="pj-question">
           {caseData.bg && <p className="pj-bg">{caseData.bg}</p>}
           {caseData.task && <p className="pj-line"><span className="pj-tag">目標</span>{caseData.task}</p>}
@@ -115,8 +120,9 @@ export function ProjectorView({ title, caseData, note, kmap, win }) {
         </section>
       )}
 
+      {mode === 'answers' && (
       <section className="pj-answers">
-        <h2>全班答案 <small>{covered} / {kmap.length} 個面向已有隊伍談到</small></h2>
+        <h2>{covered} / {kmap.length} 個面向已有隊伍談到</h2>
         <div className="pj-grid">
           {kmap.map((node) => {
             const letters = Object.keys(node.answers ?? {})
@@ -140,6 +146,7 @@ export function ProjectorView({ title, caseData, note, kmap, win }) {
           })}
         </div>
       </section>
+      )}
     </div>
   )
 }
