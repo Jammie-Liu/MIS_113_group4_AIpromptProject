@@ -2,7 +2,7 @@ import { HttpError } from '../Middleware/httpError.js'
 import { createTeacherToken } from '../Middleware/teacherAuth.js'
 import { createTeacher, findTeacherByLoginId, updateTeacherName } from '../Models/teacherModel.js'
 import {
-  STAGE_TYPES, createIssue, deleteBasicAnswer, findBasicAnswer, findVisibleIssue, listBasicAnswersByStage,
+  STAGE_TYPES, createIssue, deleteBasicAnswer, findBasicAnswer, findVisibleIssue, forkIssue, listBasicAnswersByStage,
   listIssues, listVisibleLabels, markBaselineGenerating, updateBasicAnswer, updateIssue,
 } from '../Models/issueModel.js'
 import {
@@ -55,6 +55,8 @@ function toIssueSummary(i, profId) {
     publicity: i.publicity,
     owner: { teacherId: i.prof_id, name: i.owner_name },
     sourceIssueId: i.source_issue_id,
+    // 改編自哪一份（原創＝null）；原本那份被刪掉的話 topic 會是 null
+    source: i.source_issue_id ? { issueId: i.source_issue_id, topic: i.source_topic, ownerName: i.source_owner_name } : null,
     competitionCount: i.competition_count,
     avgScore: null, // 要等 4D 評分接上資料庫才算得出來
     isMine: i.prof_id === profId,
@@ -165,15 +167,29 @@ export async function getIssue(req, res) {
 
 // 2.3 POST /teacher/issues：建好就回應，基本答案由 AI 在背景產生
 export async function postIssue(req, res) {
+  const issueId = await createIssue(req.teacher.prof_id, issueFields(req.body, false))
+  startBaselineGeneration(issueId) // 新題目的 baseline_status 預設就是 generating
+  res.status(201).json(await issueDetail(issueId, req.teacher.prof_id))
+}
+
+// 新增、改編共用：檢查題目的欄位
+function issueFields(body, defaultPublicity) {
   const data = {
-    topic: text(req.body?.topic, '標題', 1, 100),
-    content: text(req.body?.content, '內容描述', 1, 5000),
-    labels: parseLabels(req.body?.labels),
-    publicity: req.body?.publicity === undefined ? false : req.body.publicity,
+    topic: text(body?.topic, '標題', 1, 100),
+    content: text(body?.content, '內容描述', 1, 5000),
+    labels: parseLabels(body?.labels),
+    publicity: body?.publicity === undefined ? defaultPublicity : body.publicity,
   }
   if (typeof data.publicity !== 'boolean') throw new HttpError(400, 'VALIDATION_ERROR', 'publicity 要是 true 或 false')
-  const issueId = await createIssue(req.teacher.prof_id, data)
-  startBaselineGeneration(issueId) // 新題目的 baseline_status 預設就是 generating
+  return data
+}
+
+// 2.5.5 POST /teacher/issues/:issueId/fork：複製一份成我的改編版本，原本那份不動
+export async function postFork(req, res) {
+  const sourceId = parseId(req.params.issueId)
+  if (!(await findVisibleIssue(sourceId, req.teacher.prof_id))) throw new HttpError(404, 'ISSUE_NOT_FOUND', '找不到這個題目')
+  const { issueId, copied } = await forkIssue(req.teacher.prof_id, sourceId, issueFields(req.body, true))
+  if (!copied) startBaselineGeneration(issueId) // 原本那份的基本答案還沒好：改由 AI 產生
   res.status(201).json(await issueDetail(issueId, req.teacher.prof_id))
 }
 

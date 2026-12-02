@@ -28,7 +28,8 @@ export function toBank(i) {
     ownerName: i.owner.name,
     createdAt: toLocalStr(i.createdAt),
     updatedAt: toLocalStr(i.updatedAt),
-    forkOf: null, // 改編還沒接（第二批）
+    // 改編自哪一份（原創＝null）；格式照 library.js 原本的 forkOf
+    forkOf: i.source ? { bankId: i.source.issueId, topic: i.source.topic, ownerName: i.source.ownerName } : null,
     scores: [], // 平均分數要等 4D 評分接上（avgScore 目前一律 null）
     competitionCount: i.competitionCount,
     versions: [], // 版本紀錄還沒接（第二批）
