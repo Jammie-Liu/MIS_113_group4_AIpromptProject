@@ -1909,10 +1909,6 @@ input[type=datetime-local]::-webkit-calendar-picker-indicator:hover{opacity:1;}
 .acc-row small{font-size:11.5px;color:var(--ink-faint);}
 @media (max-width:760px){.acc-row{grid-template-columns:1fr 1fr}.acc-row.head{display:none}}
 
-/* 首頁「進行中的競賽」標題旁邊的「查看歷史競賽紀錄」（2026-11-25） */
-.nh-title-row{display:flex;align-items:center;gap:14px;flex-wrap:wrap;}
-.nh-title-row h2{margin:0;}
-.nh-count{display:inline-block;margin-left:7px;min-width:20px;padding:1px 6px;border-radius:99px;background:var(--t-muted-bg, #EEF2F8);color:var(--ink-soft);font-size:11px;font-weight:700;text-align:center;}
 
 /* 新增／編輯題庫的打字框固定大小，不能拖拉調整（2026-11-26） */
 .lib-bank-form input[type=text],.lib-bank-form textarea{width:100%;box-sizing:border-box;}
@@ -1925,3 +1921,94 @@ input[type=datetime-local]::-webkit-calendar-picker-indicator:hover{opacity:1;}
 .lib-basic-stage{margin:6px 0 10px;font-size:13.5px;}
 .lib-basic-stage ol{margin:4px 0 0;padding-left:20px;line-height:1.7;}
 .lib-basic-note{margin:4px 0;font-size:13px;color:var(--ink-soft);}
+
+/* 題庫工具列右邊：「排序方式」「標籤分類」兩顆獨立按鈕（2026-12-02） */
+.nh-filters{display:flex;gap:10px;flex-wrap:wrap;}
+@media (max-width:640px){.nh-filters{width:100%}.nh-filters .nh-filter{flex:1 1 160px}.nh-filters .nh-filter-btn{width:100%;max-width:none}}
+
+/* 新增題庫：標籤改成點選預設標籤，「其他」才能自己打（2026-12-02） */
+.lib-tag-picker{display:grid;gap:10px;padding-top:4px;}
+.lib-tag-group{display:grid;grid-template-columns:36px 1fr;gap:8px;align-items:start;}
+.lib-tag-group-name{font-size:12px;color:var(--ink-faint);padding-top:6px;}
+.lib-tag-options{display:flex;flex-wrap:wrap;gap:6px;}
+.lib-tag-options button{appearance:none;border:1.5px solid var(--line);background:transparent;color:var(--ink-soft);padding:5px 11px;border-radius:99px;font:inherit;font-size:12.5px;cursor:pointer;transition:border-color .15s ease,color .15s ease,background .15s ease;}
+.lib-tag-options button:hover{border-color:var(--accent);color:var(--ink);}
+.lib-tag-options button.on{border-color:var(--accent);background:var(--accent-bg);color:var(--accent);font-weight:700;}
+.lib-tag-options .lib-tag-other{border-style:dashed;}
+.lib-bank-form .lib-tag-picker input{margin-left:44px;width:calc(100% - 44px);}
+@media (max-width:640px){.lib-tag-group{grid-template-columns:1fr}.lib-tag-group-name:empty{display:none}.lib-bank-form .lib-tag-picker input{margin-left:0;width:100%}}
+
+/* 歷史競賽紀錄：七欄（2026-12-02 加作答平均分數、平均 4D 分數、比賽時長） */
+.hist-row{grid-template-columns:2.2fr 1fr 1fr .9fr 1fr 24px;}
+/* 整列是按鈕：點了進單場詳細（2026-12-02） */
+.hist-link{cursor:pointer;transition:background .15s ease;}
+.hist-bank{font-size:14px;font-weight:700;text-align:left;}
+div.hist-link:hover,div.hist-link:focus-visible{background:var(--t-muted-bg, #F3F6FA);}
+.hist-arrow{color:var(--ink-faint);transition:transform .15s ease,color .15s ease;}
+div.hist-link:hover .hist-arrow{color:var(--accent);transform:translateX(3px);}
+.hist-num{font-family:'JetBrains Mono',monospace;}
+@media (max-width:800px){.hist-table{overflow-x:auto}.hist-row{min-width:680px}}
+@media (max-width:760px){.hist-row.head{display:grid}}
+
+/* 單場歷史競賽詳細（screens/HistoryDetail.jsx，2026-12-02） */
+.hd-meta{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 18px;margin-top:8px;font-size:13px;color:var(--ink-soft);}
+.hd-meta b{color:var(--ink);}
+.hd-stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;}
+.hd-stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;}
+.hd-stat-k{font-size:12px;color:var(--ink-soft);}
+.hd-stat-v{margin-top:6px;font:700 22px 'JetBrains Mono',monospace;color:var(--ink);}
+.hd-stat-v small{margin-left:6px;font:400 12px 'IBM Plex Mono','Noto Sans TC',monospace;color:var(--ink-faint);}
+.hd-group-row{grid-template-columns:52px 80px 1fr 80px 80px 70px;}
+.hd-rank{font:700 15px 'JetBrains Mono',monospace;color:var(--ink-faint);}
+.hd-rank.top1{color:var(--gold, #E8B931);}
+.hd-rank.top2{color:var(--silver, #A9B4C2);}
+.hd-rank.top3{color:var(--bronze, #C9854A);}
+.hd-members{display:flex;flex-wrap:wrap;gap:6px;}
+.hd-members small{color:var(--ink-faint);}
+.hd-score{font-weight:700;color:var(--accent);}
+.hd-note{margin:10px 0 0;font-size:12.5px;color:var(--ink-soft);}
+.hd-two{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.hd-panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;}
+.hd-panel h3{margin:0 0 10px;font-size:15px;}
+.hd-empty{color:var(--ink-faint);font-size:12.5px;}
+.hd-board{margin:0;padding-left:22px;display:grid;gap:8px;font-size:13px;}
+.hd-board li{padding-left:2px;}
+.hd-board li>span:first-child{margin-right:8px;}
+.hd-hit{display:inline-block;font-size:11.5px;padding:1px 8px;border-radius:99px;background:var(--accent-bg);color:var(--accent);white-space:nowrap;}
+.hd-hit.none{background:var(--t-muted-bg, #EEF2F8);color:var(--ink-faint);}
+.hd-public{list-style:none;margin:0;padding:0;display:grid;gap:10px;}
+.hd-public li{border-left:3px solid var(--accent);padding:2px 0 2px 10px;}
+.hd-public p{margin:4px 0 0;font-size:13px;line-height:1.6;}
+.hd-public-who{font-size:12.5px;color:var(--ink-soft);display:flex;align-items:baseline;gap:4px;}
+.hd-public-who b{color:var(--ink);}
+.hd-public-score{margin-left:auto;font:700 12.5px 'JetBrains Mono',monospace;color:var(--accent);}
+@media (max-width:760px){.hd-two{grid-template-columns:1fr}.hd-group-row{grid-template-columns:40px 70px 1fr 64px 64px 56px}.hd-group-row.head{display:grid}}
+@media (max-width:560px){.acc-history:has(.hd-group-row){overflow-x:auto}.hd-group-row{min-width:520px}}
+
+/* 可愛的 loading（components/CuteLoader.jsx，2026-12-02）：固定在視窗正中間（掛在 body 底下），不擋滑鼠 */
+.cute-loader{position:fixed;inset:0;z-index:35;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:var(--ink-soft);text-align:center;font-family:'IBM Plex Mono','Noto Sans TC',monospace;}
+.cute-loader-stage{position:relative;width:140px;height:140px;}
+.cute-loader-planet{position:absolute;left:14%;top:8%;width:72%;height:72%;overflow:visible;animation:cuteBob 1.1s ease-in-out infinite;transform-origin:50% 100%;filter:drop-shadow(0 0 10px rgba(0,240,255,.35));}
+.cute-loader-ring-back{fill:none;stroke:#B79BFF;stroke-width:3;opacity:.45;}
+.cute-loader-ring-front{fill:none;stroke:#B79BFF;stroke-width:3;stroke-linecap:round;}
+.cute-loader-eyes{transform-origin:32px 32px;animation:cuteBlink 3.2s ease-in-out infinite;}
+.cute-loader-orbit{position:absolute;inset:0;width:100%;height:100%;animation:cuteSpin 2.6s linear infinite;}
+.cute-loader-spark{fill:#FFC93C;filter:drop-shadow(0 0 4px rgba(255,201,60,.8));}
+.cute-loader-shadow{position:absolute;left:30%;right:30%;bottom:2%;height:7%;border-radius:50%;background:rgba(0,240,255,.25);animation:cuteShadow 1.1s ease-in-out infinite;}
+.cute-loader-text{margin:0;font-size:15px;letter-spacing:.02em;}
+.cute-loader-msg{display:inline-block;animation:cuteMsgIn .35s ease both;}
+.cute-loader-dots i{display:inline-block;font-style:normal;animation:cuteDot 1.2s ease-in-out infinite;}
+.cute-loader-dots i:nth-child(2){animation-delay:.15s;}
+.cute-loader-dots i:nth-child(3){animation-delay:.3s;}
+@keyframes cuteBob{0%,100%{transform:translateY(0) scale(1,1);}15%{transform:translateY(0) scale(1.08,.92);}50%{transform:translateY(-14%) scale(.97,1.03);}85%{transform:translateY(0) scale(1.04,.96);}}
+@keyframes cuteShadow{0%,100%{transform:scaleX(1);opacity:.9;}50%{transform:scaleX(.6);opacity:.4;}}
+@keyframes cuteBlink{0%,44%,50%,100%{transform:scaleY(1);}47%{transform:scaleY(.1);}}
+@keyframes cuteSpin{to{transform:rotate(360deg);}}
+@keyframes cuteDot{0%,100%{transform:translateY(0);opacity:.4;}40%{transform:translateY(-4px);opacity:1;}}
+@keyframes cuteMsgIn{from{opacity:0;transform:translateY(4px);}to{opacity:1;transform:none;}}
+@media (prefers-reduced-motion:reduce){.cute-loader *{animation:none!important;}}
+
+/* 小地方的一般轉圈圈（CuteLoader.jsx 的 Spinner，2026-12-02） */
+.ui-spinner{display:inline-flex;align-items:center;gap:8px;padding:6px 0;font-size:12.5px;color:var(--ink-soft);}
+.ui-spinner-ring{flex:none;width:16px;height:16px;border-radius:50%;border:2px solid var(--line);border-top-color:var(--accent);animation:cuteSpin .8s linear infinite;}
+@media (prefers-reduced-motion:reduce){.ui-spinner-ring{animation-duration:2.4s}}

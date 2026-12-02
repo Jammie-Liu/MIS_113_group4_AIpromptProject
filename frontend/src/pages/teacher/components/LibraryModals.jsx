@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import Modal from './Modal.jsx'
-import { GROUP_COUNT, STU_NUM, STAGE_MINUTES, VERSION_LABELS, averageScore, formatTime, parseTags } from '../library.js'
-import { getIssue, regenerateBasicAnswers } from '../../../api/teacher.js'
+import { Spinner } from './CuteLoader.jsx'
+import { GROUP_COUNT, PRESET_TAG_GROUPS, PRESET_TAGS, STU_NUM, STAGE_MINUTES, VERSION_LABELS, averageScore, formatTime, parseTags } from '../library.js'
+import { getIssue, getLabels, regenerateBasicAnswers } from '../../../api/teacher.js'
 
 function VisibilityChips({ value, onChange }) {
   return (
@@ -15,30 +16,102 @@ function VisibilityChips({ value, onChange }) {
 /*
   建立／編輯題庫：標題（topic）、內容描述（content）、標籤、是否公開。
   editing 是別人的題庫時，存檔會另存成「我的改編版本」，不會改到原本那份（規則見 library.js saveBank）。
+
+  標籤（2026-12-02）：**必填**，至少一個、最多 10 個，每個最多 20 字（後端 docs/api-teacher-competition.md 2.3 的限制）。
+  不讓老師直接打字，先從標籤庫點選，可以選好幾個：
+  - 主題：預設標籤（library.js PRESET_TAG_GROUPS）
+  - 自訂：老師們之前用「其他」新增過的標籤（後端 GET /teacher/labels：自己的題庫＋公開題庫上用過的標籤，扣掉預設的）
+  標籤庫裡沒有的，點「其他」才會出現輸入框，自己打（逗號或空白隔開）；存檔後後端會自動把新標籤加進標籤庫，
+  下次新增題庫就出現在「自訂」，首頁的「標籤分類」也會因為這份題庫有這個標籤而列出它。
+  編輯舊題庫時，題庫原本的標籤都會變成已選的按鈕（不在清單裡的也一起放進「自訂」）。
 */
+const TAG_LIMITS = { max: 10, maxLength: 20 }
+
+function emptyBankForm() {
+  return { topic: '', content: '', picked: [], otherOn: false, otherText: '', visibility: 'public' }
+}
+
+function TagPicker({ form, setForm, library, error }) {
+  // 自訂＝標籤庫裡的＋這份題庫原本就有的，扣掉預設主題標籤
+  const custom = [...new Set([...library, ...form.picked])].filter((t) => !PRESET_TAGS.includes(t)).sort((x, y) => x.localeCompare(y, 'zh-Hant'))
+  const groups = [...PRESET_TAG_GROUPS, ...(custom.length ? [{ name: '自訂', tags: custom }] : [])]
+
+  function toggle(t) {
+    setForm((f) => ({ ...f, picked: f.picked.includes(t) ? f.picked.filter((x) => x !== t) : [...f.picked, t] }))
+  }
+  return (
+    <div className="lib-tag-picker">
+      {groups.map((g) => (
+        <div key={g.name} className="lib-tag-group" role="group" aria-label={`${g.name}標籤`}>
+          <span className="lib-tag-group-name">{g.name}</span>
+          <div className="lib-tag-options">
+            {g.tags.map((t) => (
+              <button key={t} type="button" aria-pressed={form.picked.includes(t)} className={form.picked.includes(t) ? 'on' : ''} onClick={() => toggle(t)}>#{t}</button>
+            ))}
+          </div>
+        </div>
+      ))}
+      <div className="lib-tag-group">
+        <span className="lib-tag-group-name" />
+        <div className="lib-tag-options">
+          <button type="button" aria-pressed={form.otherOn} aria-expanded={form.otherOn} className={`lib-tag-other${form.otherOn ? ' on' : ''}`} onClick={() => setForm((f) => ({ ...f, otherOn: !f.otherOn }))}>＋ 其他</button>
+        </div>
+      </div>
+      {form.otherOn && (
+        <input id="bfTags" type="text" maxLength={80} placeholder="自己輸入標籤，用逗號或空白隔開" value={form.otherText} autoFocus
+          onChange={(e) => setForm((f) => ({ ...f, otherText: e.target.value }))} />
+      )}
+      {error}
+    </div>
+  )
+}
+
+// 點選的標籤＋「其他」打的標籤，去掉重複（「其他」沒打開時不算它的內容）
+function collectTags(form) {
+  return [...new Set([...form.picked, ...(form.otherOn ? parseTags(form.otherText) : [])])]
+}
+
+function tagError(tags) {
+  if (tags.length === 0) return '請至少選一個標籤'
+  if (tags.length > TAG_LIMITS.max) return `標籤最多 ${TAG_LIMITS.max} 個（目前 ${tags.length} 個）`
+  const long = tags.find((t) => t.length > TAG_LIMITS.maxLength)
+  if (long) return `「${long}」太長了，每個標籤最多 ${TAG_LIMITS.maxLength} 個字`
+  return ''
+}
+
 export function BankFormModal({ show, editing, user, onClose, onSave }) {
-  const [form, setForm] = useState({ topic: '', content: '', tags: '', visibility: 'public' })
+  const [form, setForm] = useState(emptyBankForm)
   const [tried, setTried] = useState(false)
+  // 標籤庫：每次打開視窗跟後端拿一次（別的老師剛新增的標籤也拿得到）；拿不到就只顯示預設標籤
+  const [library, setLibrary] = useState([])
   const isFork = Boolean(editing && editing.ownerId !== user.id)
+
+  useEffect(() => {
+    if (!show) return undefined
+    let alive = true
+    getLabels().then((res) => { if (alive) setLibrary(res.labels ?? []) }).catch(() => {})
+    return () => { alive = false }
+  }, [show])
 
   useEffect(() => {
     if (!show) return
     setTried(false)
     setForm(editing
-      ? { topic: isFork ? `${editing.topic}（改編）` : editing.topic, content: editing.content, tags: editing.tags.join('、'), visibility: isFork ? 'public' : editing.visibility }
-      : { topic: '', content: '', tags: '', visibility: 'public' })
+      ? { topic: isFork ? `${editing.topic}（改編）` : editing.topic, content: editing.content, picked: [...editing.tags], otherOn: false, otherText: '', visibility: isFork ? 'public' : editing.visibility }
+      : emptyBankForm())
   }, [show, editing, isFork])
 
   const errors = {
     topic: !form.topic.trim() ? '請填標題' : '',
     content: !form.content.trim() ? '請填內容描述' : '',
+    tags: tagError(collectTags(form)),
   }
 
   function submit(e) {
     e.preventDefault()
     setTried(true)
-    if (errors.topic || errors.content) return
-    onSave({ topic: form.topic.trim(), content: form.content.trim(), tags: parseTags(form.tags), visibility: form.visibility })
+    if (errors.topic || errors.content || errors.tags) return
+    onSave({ topic: form.topic.trim(), content: form.content.trim(), tags: collectTags(form), visibility: form.visibility })
   }
 
   const set = (field) => (e) => setForm((f) => ({ ...f, [field]: e.target.value }))
@@ -67,12 +140,9 @@ export function BankFormModal({ show, editing, user, onClose, onSave }) {
           <textarea id="bfContent" maxLength={5000} rows={6} placeholder="議題背景、利害關係人、要學生處理的兩難" value={form.content} onChange={set('content')} />
           {showErr('content')}
         </div>
-        <label htmlFor="bfTags">標籤</label>
+        <label>標籤<span className="required-mark">＊</span></label>
         <div className="cf-field">
-          <input id="bfTags" type="text" maxLength={80} placeholder="用逗號或空白隔開，例：行銷、定價、困難" value={form.tags} onChange={set('tags')} />
-          {parseTags(form.tags).length > 0 && (
-            <div className="lib-tags" aria-label="標籤預覽">{parseTags(form.tags).map((t) => <span key={t} className="lib-tag">#{t}</span>)}</div>
-          )}
+          <TagPicker form={form} setForm={setForm} library={library} error={showErr('tags')} />
         </div>
         <label>是否公開<span className="required-mark">＊</span></label>
         <VisibilityChips value={form.visibility} onChange={(v) => setForm((f) => ({ ...f, visibility: v }))} />
@@ -135,11 +205,13 @@ function BasicAnswers({ bankId, mine, onToast, onStatus }) {
   }
 
   if (error) return <section className="lib-basic"><h3>基本答案</h3><p className="lib-basic-note">{error}</p></section>
-  if (!detail) return <section className="lib-basic"><h3>基本答案</h3><p className="lib-basic-note">載入中…</p></section>
+  if (!detail) return <section className="lib-basic"><h3>基本答案</h3><Spinner label="基本答案載入中" /></section>
   return (
     <section className="lib-basic" aria-label="基本答案">
       <h3>基本答案 <small>由 AI 產生</small></h3>
-      {detail.baselineStatus === 'generating' && <p className="lib-basic-note">AI 正在產生基本答案…（假 AI 幾秒內就好；真的 AI 可能要幾十秒）</p>}
+      {detail.baselineStatus === 'generating' && (
+        <Spinner label="AI 正在產生基本答案（真的 AI 可能要幾十秒，好了會自動出現）" />
+      )}
       {detail.baselineStatus === 'failed' && (
         <p className="lib-basic-note">AI 產生失敗。{mine && <button type="button" className="lib-link" onClick={regenerate}>重新產生</button>}</p>
       )}

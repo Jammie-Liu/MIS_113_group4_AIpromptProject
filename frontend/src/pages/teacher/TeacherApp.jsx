@@ -8,6 +8,8 @@ import NewHome from './screens/NewHome.jsx'
 import TeacherAuth from './screens/TeacherAuth.jsx'
 import Account from './screens/Account.jsx'
 import History from './screens/History.jsx'
+import CuteLoader from './components/CuteLoader.jsx'
+import HistoryDetail from './screens/HistoryDetail.jsx'
 import { BankFormModal, BankDetailModal, LaunchModal } from './components/LibraryModals.jsx'
 import CourseDetail from './screens/CourseDetail.jsx'
 import Arena from './screens/Arena.jsx'
@@ -89,6 +91,9 @@ export default function TeacherApp({ onBack }) {
   const [user, setUser] = useState(null)
   // 瀏覽器還存著老師的通行碼時，先去後端確認，確認完之前不顯示登入頁（免得閃一下）
   const [checkingLogin, setCheckingLogin] = useState(hasTeacherToken())
+  // 登入後第一次讀題庫和競賽還沒回來：首頁、歷史紀錄先顯示 loading，不要先跳「你還沒有題庫」讓人以為資料不見了。
+  // 之後新增、修改完重新讀（loadAll）不會再顯示，免得畫面一直閃
+  const [dataLoaded, setDataLoaded] = useState(false)
   // 新版首頁的題庫與競賽（進行中＋歷史）
   const [library, setLibrary] = useState([])
   const [competitions, setCompetitions] = useState([])
@@ -98,6 +103,8 @@ export default function TeacherApp({ onBack }) {
   const [launch, setLaunch] = useState({ show: false, bankId: null })
   // 監控台的「返回」要回到進來的地方：從首頁的競賽卡片進來就回首頁，從課程發起就回課程
   const [arenaFrom, setArenaFrom] = useState('teacher-home')
+  // 歷史競賽紀錄點進去看的是哪一場（screens/HistoryDetail.jsx）
+  const [historyDetailId, setHistoryDetailId] = useState(null)
   const [screen, setScreen] = useState('teacher-home')
   // 課程（可新增、可加學生與審核加入申請）與過往競賽紀錄（含競賽結束後寫入的 4D 統計）
   const [courses, setCourses] = useState(COURSES)
@@ -133,7 +140,8 @@ export default function TeacherApp({ onBack }) {
 
   // 登入後（或換人登入）載入題庫和競賽
   useEffect(() => {
-    if (user) loadAll()
+    setDataLoaded(false)
+    if (user) loadAll().finally(() => setDataLoaded(true))
   }, [user?.id])
 
   // 從後端重新拿題庫（我的＋共享）和競賽（進行中＋歷史），新增、修改、發起競賽之後都呼叫一次
@@ -387,9 +395,9 @@ export default function TeacherApp({ onBack }) {
     return (
       <div className="app teacher-app">
         <TeacherBackground />
-        {!checkingLogin && (
-          <TeacherAuth onBack={onBack} onAuthed={(t) => { setUser(toUser(t)); setScreen('teacher-home') }} />
-        )}
+        {checkingLogin
+          ? <CuteLoader messages={['正在確認你的身分', '幫你把教室的燈打開', '馬上就好']} />
+          : <TeacherAuth onBack={onBack} onAuthed={(t) => { setUser(toUser(t)); setScreen('teacher-home') }} />}
       </div>
     )
   }
@@ -398,6 +406,11 @@ export default function TeacherApp({ onBack }) {
   const shared = sharedBanks(library, user.id)
   const activeCompetitions = competitions.filter((c) => c.ownerId === user.id && c.status === 'active')
   const history = competitions.filter((c) => c.ownerId === user.id && c.status === 'ended')
+  // 歷史紀錄點進去的那一場，和它用的題庫（別人的私人題庫看不到，就不給「看題庫」）
+  const historyDetail = history.find((c) => c.id === historyDetailId) ?? null
+  const historyDetailBank = historyDetail
+    ? library.find((b) => b.id === historyDetail.bankId && (b.visibility === 'public' || b.ownerId === user.id)) ?? null
+    : null
 
   async function handleRename(name) {
     try {
@@ -436,10 +449,9 @@ export default function TeacherApp({ onBack }) {
             )}
             {screen === 'teacher-home' && (
               <NewHome
+                loading={!dataLoaded}
                 user={user}
                 competitions={activeCompetitions}
-                historyCount={history.length}
-                onOpenHistory={() => goto('history')}
                 mine={mine}
                 shared={shared}
                 onOpenCompetition={handleOpenCompetition}
@@ -452,7 +464,10 @@ export default function TeacherApp({ onBack }) {
               <TeacherHome userName={user.name} courses={courses} onSelectCourse={handleSelectCourse} onCreateCourse={handleCreateCourse} />
             )}
             {screen === 'history' && (
-              <History history={history} banks={library} user={user} onOpenBank={setDetailBank} />
+              <History loading={!dataLoaded} history={history} banks={library} user={user} onOpenBank={setDetailBank} onOpenDetail={(c) => { setHistoryDetailId(c.id); goto('history-detail') }} />
+            )}
+            {screen === 'history-detail' && historyDetail && (
+              <HistoryDetail competition={historyDetail} bank={historyDetailBank} onBack={() => goto('history')} onOpenBank={setDetailBank} />
             )}
             {screen === 'account' && (
               <Account user={user} onRename={handleRename} onLogout={handleLogout} />
