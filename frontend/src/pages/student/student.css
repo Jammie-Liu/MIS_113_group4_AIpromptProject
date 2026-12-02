@@ -760,6 +760,8 @@
   border: 1.5px dashed var(--line); border-radius: 12px; padding: 8px 10px; background: var(--card);
   width: 160px;
 }
+/* 滑鼠移到基本答案框上時整個框提到最上層（方框是 z-index 3），星星的提示字才不會被旁邊的答案方框蓋住 */
+.stu-kmap-center:hover, .stu-kmap-center:focus-within { z-index: 6; }
 .stu-kmap-origin { position: absolute; left: 50%; top: 50%; width: 0; height: 0; }
 .stu-kmap-origin .stu-kmap-lines { position: absolute; left: 0; top: 0; overflow: visible; z-index: 1; }
 /* 方框的寬度、字級、padding 都由 layoutKmap 算好用 inline style 帶進來（每行 10 個字是 JS 切好的，

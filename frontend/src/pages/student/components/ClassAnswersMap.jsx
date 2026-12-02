@@ -90,7 +90,8 @@ function layoutKmap(clusters) {
     const boxH = Math.ceil(lines.length * fontSize * 1.4) + padY * 2 + 4;
     const w = Math.max(boxW, cluster.teams.length * KMAP_TAG_W);
     const h = boxH + KMAP_TAG_H;
-    const baseAngle = (index * 137.5 - 90) * (Math.PI / 180);
+    // 第一個方框從左邊開始放（180°），之後用黃金角錯開；畫布是寬的，左右擺比上下擺更不會撐高整張圖
+    const baseAngle = (index * 137.5 + 180) * (Math.PI / 180);
     let spot = null;
     for (let r = 60; r < 2000 && !spot; r += 10) {
       for (let k = 0; k < 24 && !spot; k += 1) {
@@ -130,8 +131,10 @@ export default function ClassAnswersMap({ basicList, revealed, buzzList, emptyTe
   const [kmapTip, setKmapTip] = useState(null);
   const buzzClusters = clusterPublicBuzz(buzzList);
   const kmapLayout = layoutKmap(buzzClusters);
-  // 畫布放不下全部方框時整體縮小（只縮不放大），四周留 16px
-  const kmapFit = Math.min(1, (kmapCanvasSize.width / 2 - 16) / kmapLayout.halfW, (kmapCanvasSize.height / 2 - 16) / kmapLayout.halfH);
+  // 預設視角：整張圖等比例縮放到剛好填滿畫布，四周留 24px。
+  // 放不下就縮小；答案少、圖很小時也會放大，但最多 1.6 倍，不然只有一兩個答案時字會大得誇張
+  const KMAP_FIT_MAX = 1.6;
+  const kmapFit = Math.min(KMAP_FIT_MAX, (kmapCanvasSize.width / 2 - 24) / kmapLayout.halfW, (kmapCanvasSize.height / 2 - 24) / kmapLayout.halfH);
 
   // 心智圖像地圖一樣可以縮放／拖曳平移：縮放用 wheel 滾輪（也給 +/- 按鈕，滑鼠沒有滾輪或在
   // 觸控裝置上也能用），平移用拖曳（pointer event，滑鼠／觸控都支援）。拖曳只記「這次拖曳的
