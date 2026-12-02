@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import Modal from './Modal.jsx'
-import { GROUP_COUNT, STU_NUM, STAGE_MINUTES, VERSION_LABELS, averageScore, formatTime, parseTags } from '../library.js'
+import { GROUP_COUNT, PRESET_TAG_GROUPS, PRESET_TAGS, STU_NUM, STAGE_MINUTES, VERSION_LABELS, averageScore, formatTime, parseTags } from '../library.js'
 import { getIssue, regenerateBasicAnswers } from '../../../api/teacher.js'
 
 function VisibilityChips({ value, onChange }) {
@@ -15,9 +15,57 @@ function VisibilityChips({ value, onChange }) {
 /*
   建立／編輯題庫：標題（topic）、內容描述（content）、標籤、是否公開。
   editing 是別人的題庫時，存檔會另存成「我的改編版本」，不會改到原本那份（規則見 library.js saveBank）。
+
+  標籤（2026-12-02）：不讓老師直接打字，先從預設標籤（library.js PRESET_TAG_GROUPS）點選，可以選好幾個；
+  預設裡沒有的，點「其他」才會出現輸入框，自己打（逗號或空白隔開）。
+  編輯舊題庫時，不在預設清單裡的標籤會自動放進「其他」的輸入框。
 */
+function emptyBankForm() {
+  return { topic: '', content: '', presetTags: [], otherOn: false, otherText: '', visibility: 'public' }
+}
+
+function splitTags(tags) {
+  const presetTags = tags.filter((t) => PRESET_TAGS.includes(t))
+  const others = tags.filter((t) => !PRESET_TAGS.includes(t))
+  return { presetTags, otherOn: others.length > 0, otherText: others.join('、') }
+}
+
+function TagPicker({ form, setForm }) {
+  function toggle(t) {
+    setForm((f) => ({ ...f, presetTags: f.presetTags.includes(t) ? f.presetTags.filter((x) => x !== t) : [...f.presetTags, t] }))
+  }
+  return (
+    <div className="lib-tag-picker">
+      {PRESET_TAG_GROUPS.map((g) => (
+        <div key={g.name} className="lib-tag-group" role="group" aria-label={`${g.name}標籤`}>
+          <span className="lib-tag-group-name">{g.name}</span>
+          <div className="lib-tag-options">
+            {g.tags.map((t) => (
+              <button key={t} type="button" aria-pressed={form.presetTags.includes(t)} className={form.presetTags.includes(t) ? 'on' : ''} onClick={() => toggle(t)}>#{t}</button>
+            ))}
+          </div>
+        </div>
+      ))}
+      <div className="lib-tag-group">
+        <span className="lib-tag-group-name" />
+        <div className="lib-tag-options">
+          <button type="button" aria-pressed={form.otherOn} aria-expanded={form.otherOn} className={`lib-tag-other${form.otherOn ? ' on' : ''}`} onClick={() => setForm((f) => ({ ...f, otherOn: !f.otherOn }))}>＋ 其他</button>
+        </div>
+      </div>
+      {form.otherOn && (
+        <input id="bfTags" type="text" maxLength={80} placeholder="自己輸入標籤，用逗號或空白隔開" value={form.otherText} autoFocus
+          onChange={(e) => setForm((f) => ({ ...f, otherText: e.target.value }))} />
+      )}
+    </div>
+  )
+}
+
+// 預設標籤＋「其他」打的標籤，去掉重複（「其他」沒打開時不算它的內容）
+function collectTags(form) {
+  return [...new Set([...form.presetTags, ...(form.otherOn ? parseTags(form.otherText) : [])])]
+}
 export function BankFormModal({ show, editing, user, onClose, onSave }) {
-  const [form, setForm] = useState({ topic: '', content: '', tags: '', visibility: 'public' })
+  const [form, setForm] = useState(emptyBankForm)
   const [tried, setTried] = useState(false)
   const isFork = Boolean(editing && editing.ownerId !== user.id)
 
@@ -25,8 +73,8 @@ export function BankFormModal({ show, editing, user, onClose, onSave }) {
     if (!show) return
     setTried(false)
     setForm(editing
-      ? { topic: isFork ? `${editing.topic}（改編）` : editing.topic, content: editing.content, tags: editing.tags.join('、'), visibility: isFork ? 'public' : editing.visibility }
-      : { topic: '', content: '', tags: '', visibility: 'public' })
+      ? { topic: isFork ? `${editing.topic}（改編）` : editing.topic, content: editing.content, ...splitTags(editing.tags), visibility: isFork ? 'public' : editing.visibility }
+      : emptyBankForm())
   }, [show, editing, isFork])
 
   const errors = {
@@ -38,7 +86,7 @@ export function BankFormModal({ show, editing, user, onClose, onSave }) {
     e.preventDefault()
     setTried(true)
     if (errors.topic || errors.content) return
-    onSave({ topic: form.topic.trim(), content: form.content.trim(), tags: parseTags(form.tags), visibility: form.visibility })
+    onSave({ topic: form.topic.trim(), content: form.content.trim(), tags: collectTags(form), visibility: form.visibility })
   }
 
   const set = (field) => (e) => setForm((f) => ({ ...f, [field]: e.target.value }))
@@ -67,12 +115,9 @@ export function BankFormModal({ show, editing, user, onClose, onSave }) {
           <textarea id="bfContent" maxLength={5000} rows={6} placeholder="議題背景、利害關係人、要學生處理的兩難" value={form.content} onChange={set('content')} />
           {showErr('content')}
         </div>
-        <label htmlFor="bfTags">標籤</label>
+        <label>標籤</label>
         <div className="cf-field">
-          <input id="bfTags" type="text" maxLength={80} placeholder="用逗號或空白隔開，例：行銷、定價、困難" value={form.tags} onChange={set('tags')} />
-          {parseTags(form.tags).length > 0 && (
-            <div className="lib-tags" aria-label="標籤預覽">{parseTags(form.tags).map((t) => <span key={t} className="lib-tag">#{t}</span>)}</div>
-          )}
+          <TagPicker form={form} setForm={setForm} />
         </div>
         <label>是否公開<span className="required-mark">＊</span></label>
         <VisibilityChips value={form.visibility} onChange={(v) => setForm((f) => ({ ...f, visibility: v }))} />

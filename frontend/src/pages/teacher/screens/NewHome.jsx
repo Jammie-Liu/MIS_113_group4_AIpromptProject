@@ -6,7 +6,7 @@ import { STATUS_LABELS } from '../apiAdapters.js'
 /*
   新版教師首頁（docs/system-flow.md 八）：
   1. 「進行中的競賽」：已建立、還沒結束，點了進監控台。標題旁邊「查看歷史競賽紀錄」開另一個畫面（screens/History.jsx）。
-  2. 「題庫」：工具列左邊切「我的題庫」／「共享題庫」，右邊是標籤篩選器（不做搜尋）。
+  2. 「題庫」：工具列左邊切「我的題庫」／「共享題庫」，右邊是「排序方式」「標籤分類」兩顆按鈕（不做搜尋）。
      題庫一律依平均分數由高到低排，還沒有分數的排最後。
   3. 畫面最下面正中間固定一顆「＋」：選「新增題庫」或「發起競賽」，捲到哪裡都按得到。
 */
@@ -48,7 +48,10 @@ export default function NewHome({ user, competitions, historyCount, mine, shared
             <button type="button" role="tab" aria-selected={tab === 'mine'} className={tab === 'mine' ? 'on' : ''} onClick={() => setTab('mine')}>我的題庫 <small>{mine.length}</small></button>
             <button type="button" role="tab" aria-selected={tab === 'shared'} className={tab === 'shared' ? 'on' : ''} onClick={() => setTab('shared')}>共享題庫 <small>{shared.length}</small></button>
           </div>
-          <TagFilter allTags={allTags} list={list} selected={activeTags} onChange={setTags} sort={sort} onSortChange={setSort} />
+          <div className="nh-filters">
+            <SortMenu sort={sort} onChange={setSort} />
+            <TagMenu allTags={allTags} list={list} selected={activeTags} onChange={setTags} />
+          </div>
         </div>
 
         {shown.length === 0 ? (
@@ -119,13 +122,46 @@ function ActiveCompetitions({ competitions, onOpen }) {
   )
 }
 
+const FUNNEL_ICON = <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 5h16l-6 7.5V19l-4 1.5v-8z" /></svg>
+const SORT_ICON = <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 4v16M7 20l-3-3M7 20l3-3M17 20V4M17 4l-3 3M17 4l3 3" /></svg>
+
 /*
-  篩選器：按鈕上顯示目前的排序和選了哪些標籤，點開分兩塊——
-  1. 排序方式（單選，預設平均分數高 → 低，選項見 library.js SORT_OPTIONS）
-  2. 標籤（可以勾好幾個，題庫只要有其中「任一個」標籤就會顯示；都不勾＝全部）
-  「重設」把排序和標籤都回到預設。
+  題庫工具列右邊兩顆獨立的按鈕（2026-12-02 從同一個「篩選」拆開）：
+  - 排序方式：單選，預設平均分數高 → 低（選項見 library.js SORT_OPTIONS），選了就收起來
+  - 標籤分類：可以勾好幾個，題庫只要有其中「任一個」標籤就顯示；都不勾＝全部
+  兩顆按鈕各自顯示目前的選擇；不是預設值時按鈕會亮起來。
 */
-function TagFilter({ allTags, list, selected, onChange, sort, onSortChange }) {
+function SortMenu({ sort, onChange }) {
+  const [open, setOpen] = useState(false)
+  const ref = useRef(null)
+  useOutsideClose(open, ref, () => setOpen(false))
+  const label = SORT_OPTIONS.find((o) => o.id === sort)?.label ?? SORT_OPTIONS[0].label
+
+  return (
+    <div className="nh-filter" ref={ref}>
+      <button type="button" className={`nh-filter-btn${sort !== DEFAULT_SORT ? ' active' : ''}`} aria-haspopup="true" aria-expanded={open} onClick={() => setOpen((v) => !v)} title={`排序方式：${label}`}>
+        {SORT_ICON}
+        <span>排序方式：{label}</span>
+        <span className="nh-filter-caret" aria-hidden="true">▾</span>
+      </button>
+      {open && (
+        <div className="nh-filter-pop" role="radiogroup" aria-label="排序方式">
+          <div className="nh-filter-list nh-sort-list">
+            {SORT_OPTIONS.map((o) => (
+              <label key={o.id} className={sort === o.id ? 'on' : ''}>
+                <input type="radio" name="nhSort" checked={sort === o.id} onChange={() => { onChange(o.id); setOpen(false) }} />
+                <span>{o.label}</span>
+                {o.id === DEFAULT_SORT && <small>預設</small>}
+              </label>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}
+
+function TagMenu({ allTags, list, selected, onChange }) {
   const [open, setOpen] = useState(false)
   const ref = useRef(null)
   useOutsideClose(open, ref, () => setOpen(false))
@@ -134,35 +170,20 @@ function TagFilter({ allTags, list, selected, onChange, sort, onSortChange }) {
     onChange(selected.includes(t) ? selected.filter((x) => x !== t) : [...selected, t])
   }
 
-  const tagLabel = selected.length === 0 ? '全部標籤' : selected.length <= 2 ? selected.map((t) => `#${t}`).join('、') : `已選 ${selected.length} 個標籤`
-  const sortLabel = SORT_OPTIONS.find((o) => o.id === sort)?.label ?? SORT_OPTIONS[0].label
-  const changed = selected.length > 0 || sort !== DEFAULT_SORT
+  const label = selected.length === 0 ? '全部' : selected.length <= 2 ? selected.map((t) => `#${t}`).join('、') : `已選 ${selected.length} 個`
 
   return (
     <div className="nh-filter" ref={ref}>
-      <button type="button" className={`nh-filter-btn${changed ? ' active' : ''}`} aria-haspopup="true" aria-expanded={open} onClick={() => setOpen((v) => !v)} title={`${sortLabel}・${tagLabel}`}>
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 5h16l-6 7.5V19l-4 1.5v-8z" /></svg>
-        <span>篩選：{tagLabel}<span className="nh-filter-sort">・{sortLabel}</span></span>
+      <button type="button" className={`nh-filter-btn${selected.length ? ' active' : ''}`} aria-haspopup="true" aria-expanded={open} onClick={() => setOpen((v) => !v)} title={`標籤分類：${label}`}>
+        {FUNNEL_ICON}
+        <span>標籤分類：{label}</span>
         <span className="nh-filter-caret" aria-hidden="true">▾</span>
       </button>
       {open && (
-        <div className="nh-filter-pop" role="group" aria-label="排序與標籤篩選">
+        <div className="nh-filter-pop" role="group" aria-label="標籤分類">
           <div className="nh-filter-head">
-            <b>排序方式</b>
-            <button type="button" className="lib-link" onClick={() => { onChange([]); onSortChange(DEFAULT_SORT) }} disabled={!changed}>重設</button>
-          </div>
-          <div className="nh-filter-list nh-sort-list" role="radiogroup" aria-label="排序方式">
-            {SORT_OPTIONS.map((o) => (
-              <label key={o.id} className={sort === o.id ? 'on' : ''}>
-                <input type="radio" name="nhSort" checked={sort === o.id} onChange={() => onSortChange(o.id)} />
-                <span>{o.label}</span>
-                {o.id === DEFAULT_SORT && <small>預設</small>}
-              </label>
-            ))}
-          </div>
-          <div className="nh-filter-head nh-filter-sep">
-            <b>標籤</b>
             <span>符合任一個就顯示</span>
+            <button type="button" className="lib-link" onClick={() => onChange([])} disabled={selected.length === 0}>清除</button>
           </div>
           {allTags.length === 0 && <div className="nh-filter-none">這裡的題庫都還沒有標籤</div>}
           <div className="nh-filter-list">

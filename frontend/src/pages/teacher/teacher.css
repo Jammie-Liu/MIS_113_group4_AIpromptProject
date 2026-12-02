@@ -1925,3 +1925,25 @@ input[type=datetime-local]::-webkit-calendar-picker-indicator:hover{opacity:1;}
 .lib-basic-stage{margin:6px 0 10px;font-size:13.5px;}
 .lib-basic-stage ol{margin:4px 0 0;padding-left:20px;line-height:1.7;}
 .lib-basic-note{margin:4px 0;font-size:13px;color:var(--ink-soft);}
+
+/* 題庫工具列右邊：「排序方式」「標籤分類」兩顆獨立按鈕（2026-12-02） */
+.nh-filters{display:flex;gap:10px;flex-wrap:wrap;}
+@media (max-width:640px){.nh-filters{width:100%}.nh-filters .nh-filter{flex:1 1 160px}.nh-filters .nh-filter-btn{width:100%;max-width:none}}
+
+/* 新增題庫：標籤改成點選預設標籤，「其他」才能自己打（2026-12-02） */
+.lib-tag-picker{display:grid;gap:10px;padding-top:4px;}
+.lib-tag-group{display:grid;grid-template-columns:36px 1fr;gap:8px;align-items:start;}
+.lib-tag-group-name{font-size:12px;color:var(--ink-faint);padding-top:6px;}
+.lib-tag-options{display:flex;flex-wrap:wrap;gap:6px;}
+.lib-tag-options button{appearance:none;border:1.5px solid var(--line);background:transparent;color:var(--ink-soft);padding:5px 11px;border-radius:99px;font:inherit;font-size:12.5px;cursor:pointer;transition:border-color .15s ease,color .15s ease,background .15s ease;}
+.lib-tag-options button:hover{border-color:var(--accent);color:var(--ink);}
+.lib-tag-options button.on{border-color:var(--accent);background:var(--accent-bg);color:var(--accent);font-weight:700;}
+.lib-tag-options .lib-tag-other{border-style:dashed;}
+.lib-bank-form .lib-tag-picker input{margin-left:44px;width:calc(100% - 44px);}
+@media (max-width:640px){.lib-tag-group{grid-template-columns:1fr}.lib-tag-group-name:empty{display:none}.lib-bank-form .lib-tag-picker input{margin-left:0;width:100%}}
+
+/* 歷史競賽紀錄：七欄（2026-12-02 加作答平均分數、平均 4D 分數、比賽時長） */
+.hist-row{grid-template-columns:2fr 1.2fr 1.1fr .9fr .9fr .8fr 1.2fr;}
+.hist-num{font-family:'JetBrains Mono',monospace;}
+@media (max-width:1000px){.hist-table{overflow-x:auto}.hist-row{min-width:900px}}
+@media (max-width:760px){.hist-row.head{display:grid}}
