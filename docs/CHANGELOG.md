@@ -113,6 +113,21 @@
 - 後端回傳作答平均分數、平均 4D 分數、開始時間（見上）。
 - 預設標籤目前寫在前端；如果之後要讓管理者調整，可以改成後端提供清單。
 
+### 2026-12-02｜苡瑄（Claude Code 協助）｜全班答案地圖：星星提示不被擋住、預設放大
+
+- `student.css`：滑鼠移到中間「基本答案」框時，整個框提到最上層，星星的答案提示字不會再被旁邊的答案方框蓋住。
+- `components/ClassAnswersMap.jsx`：
+  - 預設視角會自動放大填滿畫布（最多 1.6 倍，四周留 24px）；原本只會縮小不會放大，答案少時整張圖很小。
+  - 第一個答案方框改從基本答案的左邊開始放（原本是正上方），畫布是寬的，左右擺才不會把整張圖撐高、被迫縮小。
+
+### 2026-12-02｜苡瑄（Claude Code 協助）｜結果頁全班答案改成跟賽場一樣的地圖
+
+- 新增 `components/ClassAnswersMap.jsx`：把賽場「全班的答案」地圖（版面計算、縮放拖曳、小標題＋滑鼠移上去看完整答案）從 `Arena.jsx` 整段搬出來變成共用元件，props 是 `basicList`、`revealed`、`buzzList`、`emptyText`。
+- `screens/Arena.jsx`：改用 `ClassAnswersMap`（`key={subqId}`，換階段時重新掛載、視角自動重置），畫面跟原本一樣。
+- `screens/Results.jsx`：「全班答案」分頁不再用教師端的 `FinalKnowledgeMap` 面向表格，改用 `ClassAnswersMap`，上方切換階段一（原因）／階段二（解方）。
+- `StudentApp.jsx`：結果頁多傳 `arenaState`，用賽場最後一次同步到的答案；沒有賽場資料時用 `data.js` 新增的 `DEMO_CLASS_ANSWERS`。
+- `student.css`：新增 `.stu-res-classmap`（結果頁地圖外框的高度）。
+- `docs/system-flow.md`：競賽結束段落補上學生端結果頁全班答案的新樣子（共用檔案，PR 時請相關組員 review）。
 ### 2026-12-03｜Celine-MuMu（Claude Code 協助）｜教師端 4D API（全班、小組、個人）
 **做了什麼：**
 - 新增 `GET /teacher/competitions/:id/fourd`（`docs/api-teacher-competition.md` 3.6）：全班、每一組、每個人的 4D（D1 委託、D2 描述、D3 辨識、D4 盡責，各 25，總分 100）

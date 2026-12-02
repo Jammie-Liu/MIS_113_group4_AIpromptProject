@@ -1,9 +1,8 @@
 import { useState } from 'react';
-import { containsBannedWord, ARENA_CASE, DEMO_RANKING } from '../data.js';
-// 全班答案沿用教師端結果頁的集體知識地圖（同一個元件、同一份 demo 隊伍資料），
-// 樣式在 teacher.css 的 .fk 系列；之後接後端時兩邊改吃同一支 API
-import FinalKnowledgeMap from '../../teacher/components/FinalKnowledgeMap.jsx';
-import { RESULT_TEAMS } from '../../teacher/data.js';
+import { containsBannedWord, stageName, DEMO_RANKING, DEMO_CLASS_ANSWERS } from '../data.js';
+// 全班答案跟賽場裡「全班的答案」長得一樣（同一個元件）：中間基本答案星星、四周各隊搶答的答案，
+// 上面切換原因／解方兩個階段。資料用賽場最後一次同步到的內容（arenaState），沒有的話用示範資料
+import ClassAnswersMap from '../components/ClassAnswersMap.jsx';
 
 const RES_TABS = [
   { id: 'kmap-s', label: '全班答案' },
@@ -24,7 +23,12 @@ const PEER_CARDS_INIT = [
   },
 ];
 
-export default function Results({ showToast }) {
+export default function Results({ showToast, arenaState }) {
+  const classAnswers = arenaState
+    ? [1, 2].map((n) => ({ basicList: arenaState.basicLists[n] ?? [], revealed: arenaState.stages[n]?.revealed ?? [], buzzList: arenaState.publicBuzz[n] ?? [] }))
+    : DEMO_CLASS_ANSWERS;
+  const [answerStage, setAnswerStage] = useState(1);
+  const shownAnswers = classAnswers[answerStage - 1];
   const [activeTab, setActiveTab] = useState('kmap-s');
   // 成績單：解方排名、4D 排名切換（跟排名揭曉畫面一樣）
   const [rankKind, setRankKind] = useState('solution');
@@ -62,9 +66,25 @@ export default function Results({ showToast }) {
       </div>
 
       {activeTab === 'kmap-s' && (
-        <div className="panel stu-res-kmap">
-          <FinalKnowledgeMap teams={RESULT_TEAMS} caseName={ARENA_CASE.tag} showPresent={false} />
-        </div>
+        <>
+          <div className="stu-res-tabs stu-rank-tabs" role="tablist" aria-label="切換階段" style={{ margin: '0 auto 16px' }}>
+            {[1, 2].map((n) => (
+              <button
+                type="button"
+                role="tab"
+                aria-selected={answerStage === n}
+                className={`stu-res-tab${answerStage === n ? ' stu-res-tab-active' : ''}`}
+                key={n}
+                onClick={() => setAnswerStage(n)}
+              >
+                {stageName(n)}
+              </button>
+            ))}
+          </div>
+          <div className="panel stu-res-classmap">
+            <ClassAnswersMap key={answerStage} basicList={shownAnswers.basicList} revealed={shownAnswers.revealed} buzzList={shownAnswers.buzzList} emptyText="這個階段沒有人搶答。" />
+          </div>
+        </>
       )}
 
       {activeTab === 'peer-s' && (
