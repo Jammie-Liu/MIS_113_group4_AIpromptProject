@@ -10,6 +10,7 @@ import {
   listBasicAnswers, listPublicAnswers, listRevealed, submitAnswers,
 } from '../Models/answerModel.js'
 import { replyToStudent } from '../Services/aiService.js'
+import { listHintsForStudent } from '../Models/hintModel.js'
 import {
   BASIC_SCORE, PUBLIC_SCORE, bestBasicMatch, isDuplicate,
 } from '../Services/answerMatch.js'
@@ -222,5 +223,13 @@ export async function getPublicAnswers(req, res) {
       answerId: a.stu_ans_id, groupId: a.group_id, studentName: a.name,
       content: a.content, score: Number(a.score), time: a.time,
     })),
+  })
+}
+
+// 8.5 GET /student/hints：推給全班的＋推給自己這組的教師提示
+export async function getHints(req, res) {
+  const hints = await listHintsForStudent(req.student.com_id, req.student.group_id)
+  res.json({
+    hints: hints.map((h) => ({ hintId: h.hint_id, content: h.content, toGroup: h.group_id !== null, time: h.time })),
   })
 }

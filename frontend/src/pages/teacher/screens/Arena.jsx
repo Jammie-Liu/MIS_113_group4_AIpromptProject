@@ -6,6 +6,7 @@ import Modal from '../components/Modal.jsx'
 import RoundSuggestion from '../components/RoundSuggestion.jsx'
 import KnowledgeMap from '../components/KnowledgeMap.jsx'
 import { playToggle, playSuccess } from '../sound.js'
+import LiveHints from '../components/LiveHints.jsx'
 
 function pad(n) { return String(n).padStart(2, '0') }
 
@@ -398,6 +399,8 @@ export default function Arena({ config, onBack, backLabel, onOpenTeam, onEnd, on
                 </div>
               )}
             </div>
+            {/* 真的競賽（接後端）才有：推播提示給全班或某一組，學生端會跳提醒視窗 */}
+            {config.competitionId && <LiveHints competitionId={config.competitionId} groupCount={config.groupCount} onToast={onToast} />}
             <div className="arena-popover-wrap">
               <button type="button" className="arena-tool-btn" onClick={() => togglePopover('hints')} aria-expanded={popover === 'hints'} disabled={isPaused || !playing}>推送引導卡 ▾</button>
               {popover === 'hints' && (
