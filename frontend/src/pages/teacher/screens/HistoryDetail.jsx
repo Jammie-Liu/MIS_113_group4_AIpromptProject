@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { getMonitor } from '../../../api/teacher.js'
 import { competitionDate, formatDuration } from '../apiAdapters.js'
 import { fmtScore } from './History.jsx'
+import CuteLoader from '../components/CuteLoader.jsx'
 
 /*
   單場歷史競賽的詳細資訊（2026-12-02）：從「歷史競賽紀錄」點一列進來。
@@ -65,7 +66,7 @@ export default function HistoryDetail({ competition, bank, onBack, onOpenBank })
       </section>
 
       {error && <div className="nh-empty" role="alert">讀不到這場的詳細資料：{error}</div>}
-      {!error && !data && <div className="nh-empty" role="status">讀取中…</div>}
+      {!error && !data && <CuteLoader messages={['正在整理各組的成績', '把搶答區的答案一張張撿回來', '快好了，再等一下下']} />}
 
       {data && (
         <>

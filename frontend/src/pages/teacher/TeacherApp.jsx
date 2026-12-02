@@ -8,6 +8,7 @@ import NewHome from './screens/NewHome.jsx'
 import TeacherAuth from './screens/TeacherAuth.jsx'
 import Account from './screens/Account.jsx'
 import History from './screens/History.jsx'
+import CuteLoader from './components/CuteLoader.jsx'
 import HistoryDetail from './screens/HistoryDetail.jsx'
 import { BankFormModal, BankDetailModal, LaunchModal } from './components/LibraryModals.jsx'
 import CourseDetail from './screens/CourseDetail.jsx'
@@ -90,6 +91,9 @@ export default function TeacherApp({ onBack }) {
   const [user, setUser] = useState(null)
   // 瀏覽器還存著老師的通行碼時，先去後端確認，確認完之前不顯示登入頁（免得閃一下）
   const [checkingLogin, setCheckingLogin] = useState(hasTeacherToken())
+  // 登入後第一次讀題庫和競賽還沒回來：首頁、歷史紀錄先顯示 loading，不要先跳「你還沒有題庫」讓人以為資料不見了。
+  // 之後新增、修改完重新讀（loadAll）不會再顯示，免得畫面一直閃
+  const [dataLoaded, setDataLoaded] = useState(false)
   // 新版首頁的題庫與競賽（進行中＋歷史）
   const [library, setLibrary] = useState([])
   const [competitions, setCompetitions] = useState([])
@@ -136,7 +140,8 @@ export default function TeacherApp({ onBack }) {
 
   // 登入後（或換人登入）載入題庫和競賽
   useEffect(() => {
-    if (user) loadAll()
+    setDataLoaded(false)
+    if (user) loadAll().finally(() => setDataLoaded(true))
   }, [user?.id])
 
   // 從後端重新拿題庫（我的＋共享）和競賽（進行中＋歷史），新增、修改、發起競賽之後都呼叫一次
@@ -390,9 +395,9 @@ export default function TeacherApp({ onBack }) {
     return (
       <div className="app teacher-app">
         <TeacherBackground />
-        {!checkingLogin && (
-          <TeacherAuth onBack={onBack} onAuthed={(t) => { setUser(toUser(t)); setScreen('teacher-home') }} />
-        )}
+        {checkingLogin
+          ? <CuteLoader messages={['正在確認你的身分', '幫你把教室的燈打開', '馬上就好']} />
+          : <TeacherAuth onBack={onBack} onAuthed={(t) => { setUser(toUser(t)); setScreen('teacher-home') }} />}
       </div>
     )
   }
@@ -444,6 +449,7 @@ export default function TeacherApp({ onBack }) {
             )}
             {screen === 'teacher-home' && (
               <NewHome
+                loading={!dataLoaded}
                 user={user}
                 competitions={activeCompetitions}
                 mine={mine}
@@ -458,7 +464,7 @@ export default function TeacherApp({ onBack }) {
               <TeacherHome userName={user.name} courses={courses} onSelectCourse={handleSelectCourse} onCreateCourse={handleCreateCourse} />
             )}
             {screen === 'history' && (
-              <History history={history} banks={library} user={user} onOpenBank={setDetailBank} onOpenDetail={(c) => { setHistoryDetailId(c.id); goto('history-detail') }} />
+              <History loading={!dataLoaded} history={history} banks={library} user={user} onOpenBank={setDetailBank} onOpenDetail={(c) => { setHistoryDetailId(c.id); goto('history-detail') }} />
             )}
             {screen === 'history-detail' && historyDetail && (
               <HistoryDetail competition={historyDetail} bank={historyDetailBank} onBack={() => goto('history')} onOpenBank={setDetailBank} />

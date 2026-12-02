@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import Modal from './Modal.jsx'
+import CuteLoader from './CuteLoader.jsx'
 import { GROUP_COUNT, PRESET_TAG_GROUPS, PRESET_TAGS, STU_NUM, STAGE_MINUTES, VERSION_LABELS, averageScore, formatTime, parseTags } from '../library.js'
 import { getIssue, regenerateBasicAnswers } from '../../../api/teacher.js'
 
@@ -180,11 +181,13 @@ function BasicAnswers({ bankId, mine, onToast, onStatus }) {
   }
 
   if (error) return <section className="lib-basic"><h3>基本答案</h3><p className="lib-basic-note">{error}</p></section>
-  if (!detail) return <section className="lib-basic"><h3>基本答案</h3><p className="lib-basic-note">載入中…</p></section>
+  if (!detail) return <section className="lib-basic"><h3>基本答案</h3><CuteLoader size="inline" label="基本答案載入中" /></section>
   return (
     <section className="lib-basic" aria-label="基本答案">
       <h3>基本答案 <small>由 AI 產生</small></h3>
-      {detail.baselineStatus === 'generating' && <p className="lib-basic-note">AI 正在產生基本答案…（假 AI 幾秒內就好；真的 AI 可能要幾十秒）</p>}
+      {detail.baselineStatus === 'generating' && (
+        <CuteLoader size="inline" messages={['AI 正在想基本答案', '真的 AI 可能要幾十秒', '好了會自動出現']} />
+      )}
       {detail.baselineStatus === 'failed' && (
         <p className="lib-basic-note">AI 產生失敗。{mine && <button type="button" className="lib-link" onClick={regenerate}>重新產生</button>}</p>
       )}

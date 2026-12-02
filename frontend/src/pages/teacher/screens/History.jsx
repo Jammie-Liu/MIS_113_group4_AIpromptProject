@@ -1,4 +1,5 @@
 import { competitionDate, formatDuration } from '../apiAdapters.js'
+import CuteLoader from '../components/CuteLoader.jsx'
 
 /*
   歷史競賽紀錄（2026-11-25）：首頁「進行中的競賽」標題旁邊按「查看歷史競賽紀錄」進來，
@@ -9,7 +10,7 @@ import { competitionDate, formatDuration } from '../apiAdapters.js'
   整列可以點，點了進這場的詳細資訊（screens/HistoryDetail.jsx）；競賽名稱是題庫的超連結（不再顯示賽場代碼）。
   從右上角頭像選單的「歷史競賽紀錄」進來（2026-12-02 從首頁移過去）。
 */
-export default function History({ history, banks, user, onOpenBank, onOpenDetail }) {
+export default function History({ loading, history, banks, user, onOpenBank, onOpenDetail }) {
   return (
     <section className="home-section" aria-labelledby="histTitle">
       <div className="home-section-heading">
@@ -18,7 +19,8 @@ export default function History({ history, banks, user, onOpenBank, onOpenDetail
           <h2 id="histTitle">歷史競賽紀錄</h2>
         </div>
       </div>
-      {history.length === 0 ? <div className="nh-empty">還沒有結束的競賽。</div> : <HistoryTable history={history} banks={banks} user={user} onOpenBank={onOpenBank} onOpenDetail={onOpenDetail} />}
+      {loading ? <CuteLoader messages={['正在翻閱過去的競賽', '把成績單一張張排好', '快好了，再等一下下']} />
+        : history.length === 0 ? <div className="nh-empty">還沒有結束的競賽。</div> : <HistoryTable history={history} banks={banks} user={user} onOpenBank={onOpenBank} onOpenDetail={onOpenDetail} />}
     </section>
   )
 }

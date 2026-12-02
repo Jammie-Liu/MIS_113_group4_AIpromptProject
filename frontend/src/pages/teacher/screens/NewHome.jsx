@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { DEFAULT_SORT, SORT_OPTIONS, averageScore, formatTime, sortBanks } from '../library.js'
 import { STATUS_LABELS } from '../apiAdapters.js'
+import CuteLoader from '../components/CuteLoader.jsx'
 
 /*
   新版教師首頁（docs/system-flow.md 八）：
@@ -10,7 +11,7 @@ import { STATUS_LABELS } from '../apiAdapters.js'
      題庫一律依平均分數由高到低排，還沒有分數的排最後。
   3. 畫面最下面正中間固定一顆「＋」：選「新增題庫」或「發起競賽」，捲到哪裡都按得到。
 */
-export default function NewHome({ user, competitions, mine, shared, onOpenCompetition, onOpenBank, onCreateBank, onLaunch }) {
+export default function NewHome({ loading, user, competitions, mine, shared, onOpenCompetition, onOpenBank, onCreateBank, onLaunch }) {
   const [tab, setTab] = useState('mine')
   const [tags, setTags] = useState([])
   const [sort, setSort] = useState(DEFAULT_SORT)
@@ -19,6 +20,9 @@ export default function NewHome({ user, competitions, mine, shared, onOpenCompet
   // 切換我的／共享時，另一邊沒有的標籤自動不算
   const activeTags = tags.filter((t) => allTags.includes(t))
   const shown = sortBanks(activeTags.length ? list.filter((b) => activeTags.some((t) => b.tags.includes(t))) : list, sort)
+
+  // 第一次讀資料還沒回來：整頁先放 loading（「＋」也先不出現，資料都還沒有，按了也選不到題庫）
+  if (loading) return <CuteLoader messages={['正在把你的題庫搬過來', '幫你整理進行中的競賽', '小星球努力搬運中']} />
 
   return (
     <>
