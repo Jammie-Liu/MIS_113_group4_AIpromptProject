@@ -1798,7 +1798,7 @@ input[type=datetime-local]::-webkit-calendar-picker-indicator:hover{opacity:1;}
 .auth-note{margin:6px 0 0;font-size:12px;color:var(--ink-soft);line-height:1.6;}
 .auth-back{align-self:flex-start;border:0;background:none;color:var(--ink-soft);font-size:12.5px;cursor:pointer;padding:0;}
 
-/* 首頁：進行中的競賽 */
+/* 首頁：已建立的競賽（原「進行中的競賽」） */
 .nh-empty{padding:22px;border:1.5px dashed var(--line);border-radius:16px;text-align:center;font-size:13px;color:var(--ink-soft);background:var(--card);}
 .nh-comp-grid,.nh-bank-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;}
 .nh-comp-card,.nh-bank-card{--course-accent:var(--accent);display:flex;flex-direction:column;gap:8px;text-align:left;font-family:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:17px;padding:18px 19px 14px;cursor:pointer;transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease;}

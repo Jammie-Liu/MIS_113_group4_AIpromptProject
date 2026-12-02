@@ -258,7 +258,7 @@ export default function TeacherApp({ onBack }) {
     if (comp.bankId) setLibrary((list) => list.map((b) => (b.id === comp.bankId ? { ...b, scores: [...b.scores, avgScore] } : b)))
   }
 
-  // 從課程頁發起的競賽，也記成「進行中的競賽」，首頁才看得到、可以再點回監控台
+  // 從課程頁發起的競賽，也記成「已建立的競賽」，首頁才看得到、可以再點回監控台
   function handleStartArena(config) {
     updateCourse(activeCourse.id, (c) => ({ ...c, competitionCount: c.competitionCount + 1 }))
     const id = `K-${config.code}`

@@ -1,12 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { DEFAULT_SORT, SORT_OPTIONS, averageScore, formatTime, sortBanks } from '../library.js'
-import { STATUS_LABELS } from '../apiAdapters.js'
 import CuteLoader from '../components/CuteLoader.jsx'
 
 /*
   新版教師首頁（docs/system-flow.md 八）：
-  1. 「進行中的競賽」：已建立、還沒結束，點了進監控台。歷史競賽紀錄 2026-12-02 移到右上角頭像選單（screens/History.jsx）。
+  1. 「已建立的競賽」（2026-12-02 從「進行中的競賽」改名）：已建立、還沒結束，點了進監控台；卡片右上角標「未開始」（灰）／「進行中」（紅）。歷史競賽紀錄 2026-12-02 移到右上角頭像選單（screens/History.jsx）。
   2. 「題庫」：工具列左邊切「我的題庫」／「共享題庫」，右邊是「排序方式」「標籤分類」兩顆按鈕（不做搜尋）。
      題庫一律依平均分數由高到低排，還沒有分數的排最後。
   3. 畫面最下面正中間固定一顆「＋」：選「新增題庫」或「發起競賽」，捲到哪裡都按得到。
@@ -22,7 +21,7 @@ export default function NewHome({ loading, user, competitions, mine, shared, onO
   const shown = sortBanks(activeTags.length ? list.filter((b) => activeTags.some((t) => b.tags.includes(t))) : list, sort)
 
   // 第一次讀資料還沒回來：整頁先放 loading（「＋」也先不出現，資料都還沒有，按了也選不到題庫）
-  if (loading) return <CuteLoader messages={['正在把你的題庫搬過來', '幫你整理進行中的競賽', '小星球努力搬運中']} />
+  if (loading) return <CuteLoader messages={['正在把你的題庫搬過來', '幫你整理已建立的競賽', '小星球努力搬運中']} />
 
   return (
     <>
@@ -30,7 +29,7 @@ export default function NewHome({ loading, user, competitions, mine, shared, onO
         <div className="home-section-heading">
           <div>
             <p className="home-section-kicker">LIVE</p>
-            <h2 id="nhCompTitle">進行中的競賽</h2>
+            <h2 id="nhCompTitle">已建立的競賽</h2>
           </div>
         </div>
         <ActiveCompetitions competitions={competitions} onOpen={onOpenCompetition} />
@@ -91,7 +90,7 @@ export default function NewHome({ loading, user, competitions, mine, shared, onO
 }
 
 function ActiveCompetitions({ competitions, onOpen }) {
-  if (competitions.length === 0) return <div className="nh-empty">目前沒有進行中的競賽，按畫面下方的「＋」發起一場。</div>
+  if (competitions.length === 0) return <div className="nh-empty">目前沒有已建立的競賽，按畫面下方的「＋」發起一場。</div>
   return (
     <div className="nh-comp-grid">
       {competitions.map((c) => (
@@ -99,13 +98,17 @@ function ActiveCompetitions({ competitions, onOpen }) {
           <div className="nh-comp-top">
             <span className="nh-live-dot" aria-hidden="true" />
             <span>賽場代碼 <b className="mono">{c.code}</b></span>
+            {/* 狀態標籤：還沒按「開始競賽」是灰色「未開始」，開始之後（含暫停、待確認評分）是紅色「進行中」 */}
+            {c.serverStatus === 'waiting'
+              ? <span className="nh-comp-status idle">未開始</span>
+              : <span className="nh-comp-status live">進行中</span>}
           </div>
           <h3>{c.title}</h3>
           <ul>
             {/* 接後端後：應到人數、每階段分鐘數（固定兩個階段）；舊的假資料還是每組上限、回合數 */}
             {c.stageMinutes ? (
               <>
-                <li>{STATUS_LABELS[c.serverStatus] ?? ''}・已加入 {c.joinedCount}／應到 {c.stuNum} 人</li>
+                <li>已加入 {c.joinedCount}／應到 {c.stuNum} 人</li>
                 <li>{c.groupCount} 組・2 階段，每階段 {c.stageMinutes} 分鐘</li>
               </>
             ) : (
