@@ -102,9 +102,6 @@ export default function Arena({ config, onBack, backLabel, onOpenTeam, onEnd, on
   const lowTime = playing && totalSeconds > 0 && totalSeconds <= 120
   const criticalTime = playing && totalSeconds > 0 && totalSeconds <= 10
   const ended = !playing // 不在「進行中」就不再產生即時動態、不能加時或推送提示
-  const submittedPeople = TEAMS.reduce((sum, team) => sum + team.submitted, 0)
-  const totalPeople = TEAMS.reduce((sum, team) => sum + team.members, 0)
-  const submittedTeams = TEAMS.filter((team) => team.submitted === team.members).length
   const now = Date.now()
   const covByTeam = Object.fromEntries(TEAMS.map((team) => [team.name, teamCoverage(kmap, team.name.slice(0, 1))]))
   const leadingCov = Math.max(...Object.values(covByTeam))
@@ -537,21 +534,6 @@ export default function Arena({ config, onBack, backLabel, onOpenTeam, onEnd, on
         <section className="arena-more" aria-label="更多資訊">
           <div className="arena-more-title">更多即時資訊 <span>點選卡片開啟詳細內容</span></div>
           <div className="arena-more-grid">
-            <button type="button" className="arena-more-card tone-submit" onClick={() => setTab('submit')}>
-              <span className="arena-more-icon" aria-hidden="true">
-                {/* 繳交：剪貼板＋打勾 */}
-                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
-                  <rect x="5" y="4.5" width="14" height="16" rx="2.2" />
-                  <path d="M9 4.5V3.6c0-.6.4-1.1 1-1.1h4c.6 0 1 .5 1 1.1v.9" />
-                  <path d="M8.8 12.6l2.3 2.3 4.2-4.6" />
-                </svg>
-              </span>
-              <span className="arena-more-main">
-                <b>繳交情況</b>
-                <small>{submittedPeople} / {totalPeople} 人已提交・{submittedTeams} 隊全員提交</small>
-              </span>
-              <span className="arena-more-go" aria-hidden="true">查看 ↗</span>
-            </button>
             <button type="button" className={`arena-more-card tone-feed${unseenFeed > 0 ? ' alert' : ''}`} onClick={() => setTab('feed')}>
               <span className="arena-more-icon" aria-hidden="true">LIVE</span>
               <span className="arena-more-main">
@@ -587,23 +569,6 @@ export default function Arena({ config, onBack, backLabel, onOpenTeam, onEnd, on
             </button>
           </div>
         </section>
-
-        <Modal show={tab === 'submit'} onClose={() => setTab(null)} boxClassName="arena-modal" boxStyle={{ maxWidth: 520 }} labelledBy="submit-modal-title">
-          <div className="modal-head" id="submit-modal-title">
-            <div className="name">繳交情況</div>
-            <div className="arena-modal-sub">學生完成後按「提交」送出個人結果；時間還沒到但都提交了，可以按「結束第 {round} 回合」提早進入評分</div>
-          </div>
-          <div className="arena-4d-list">
-            {TEAMS.map((team) => (
-              <div className={`arena-4d-row${team.submitted === team.members ? ' done' : ''}`} key={team.name} style={{ '--d4-color': team.dot }}>
-                <span className="arena-4d-name">{team.name}</span>
-                <span className="arena-4d-track"><i style={{ width: `${(team.submitted / team.members) * 100}%` }} /></span>
-                <span className="arena-4d-pct">{team.submitted}/{team.members}</span>
-              </div>
-            ))}
-          </div>
-          <div className="arena-4d-tip">時間到還沒提交的同學，以聊天室中的最終結果作為個人結果。</div>
-        </Modal>
 
         <Modal show={tab === 'feed'} onClose={() => setTab(null)} boxClassName="arena-modal" boxStyle={{ maxWidth: 560 }} labelledBy="feed-modal-title">
           <div className="modal-head" id="feed-modal-title">

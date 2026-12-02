@@ -254,3 +254,7 @@ html body:has(.app.teacher-app) .lf-grid{display:grid;grid-template-columns:repe
 
 /* 監控台「投影（測試）」按鈕：投影中變青色 */
 html body:has(.app.teacher-app) .arena-project-btn.on{background:var(--accent);border-color:var(--accent);color:#04161B;}
+
+/* 監控台拿掉「繳交情況」卡片後剩 3 張（2026-12-02），一排放 3 張 */
+html body:has(.app.teacher-app) .arena-more-grid{grid-template-columns:repeat(3,minmax(0,1fr));}
+@media (max-width:900px){html body:has(.app.teacher-app) .arena-more-grid{grid-template-columns:1fr;}}
