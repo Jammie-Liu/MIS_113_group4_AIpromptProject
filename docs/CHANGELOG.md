@@ -37,6 +37,21 @@
 
 ## 修改紀錄
 
+### 2026-12-03｜Celine-MuMu（Claude Code 協助）｜基本答案接上真的 AI（Amazon Nova）：設定說明
+**做了什麼：**
+- `backend/.env.example` 預設 `AI_MODE=nova`、`NOVA_MODEL=us.amazon.nova-2-lite-v1:0`；`backend/README.md` 加「用真的 AI」
+- 程式不用改：新增題庫時本來就會呼叫 AI 層的 `generateBaseline`，之前只是預設用假 AI（mock）
+
+**為什麼：**
+- 讓組員也能用真的 AI 產生基本答案
+
+**怎麼跑起來 / 怎麼驗證：**
+- **已經有 `.env` 的組員**：在 `.env` 加 `AI_MODE=nova` 和 `NOVA_MODEL=us.amazon.nova-2-lite-v1:0` 兩行，重開後端
+- 已實際測過：Nova 回一句話 1.9 秒；新增題庫「超商咖啡大排長龍」約 22 秒產生原因 6 格、解方 14 格（測完已刪掉）
+
+**還沒做完 / 下一步：**
+- AI 產生的解方太多、有意思重複的（例：「自助結帳機」和「引入自動結帳系統」），請串 AI 的組員調整 `baseline.js`：意思相近的合併
+- 學生端的 AI 回覆、答案判斷、4D 評分還是假的
 ### 2026-12-03｜Celine-MuMu（Claude Code 協助）｜題庫改編（複製別人的公開題庫成自己的）
 **做了什麼：**
 - 後端 `POST /teacher/issues/:id/fork`（`api-teacher-competition.md` 2.5.5）：複製一份成自己的，`source_issue_id` 指回原本那份；**原本那份不動**；基本答案一起複製（原本那份還沒產生好就改由 AI 產生）

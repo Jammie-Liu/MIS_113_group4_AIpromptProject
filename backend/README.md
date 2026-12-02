@@ -70,6 +70,27 @@ npm run seed
 | `migrations/` | 資料表變更的 SQL 檔 |
 | `certs/` | AWS 官方公開的 RDS 憑證，用來確認連到的是真的 AWS 資料庫（不是機密） |
 
+## 用真的 AI
+
+AI 的程式在 `Services/ai/`（說明見那裡的 README），用 `.env` 的 `AI_MODE` 切換：
+
+| `AI_MODE` | 用什麼 |
+|---|---|
+| `nova` | Amazon Nova：真的 AI，用 AWS 免費方案額度 |
+| `mock`（沒設就是這個） | 假 AI：不花錢、不用連 AWS |
+| `bedrock` | Claude：AWS 帳號升級成付費方案後才能用 |
+
+**已經有 `.env` 的人**，在 `.env` 最後加這兩行，重開後端就是真的 AI：
+
+```
+AI_MODE=nova
+NOVA_MODEL=us.amazon.nova-2-lite-v1:0
+```
+
+- 不用另外的 API 金鑰：跟資料庫一樣，用 `aws login` 登入的身分去呼叫（模型在 `us-east-1`，跟資料庫在雪梨沒關係）
+- 目前用到 AI 的地方：老師新增題庫時產生基本答案（真的 AI 大約 20 秒）；學生端的 AI 回覆、答案判斷、4D 評分還是假的，之後再接
+- 會用到 AWS 的額度，只是測畫面的話可以改回 `AI_MODE=mock`
+
 ## 常見錯誤
 
 | 訊息 | 原因 |
