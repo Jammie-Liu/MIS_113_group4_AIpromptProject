@@ -425,6 +425,10 @@ main{padding:28px;}
 /* 用 #pauseBtn 才蓋得過上面 #pauseBtn 的橘色（id 選擇器優先權比 class 高） */
 #pauseBtn.start{background:var(--accent);border-color:var(--accent);box-shadow:0 4px 0 var(--accent-dark),inset 0 1px 0 rgba(255,255,255,.4);color:#04161B;}
 #pauseBtn.start:active{box-shadow:0 1px 0 var(--accent-dark);}
+/* 圖示跟文字上下置中：原本照文字基線對齊，圖示底邊貼在基線上會看起來偏上 */
+#pauseBtn{display:inline-flex;align-items:center;justify-content:center;gap:6px;}
+#pauseBtn .btn-ic{margin-right:0;}
+#pauseBtn .btn-ic svg{display:block;}
 .arena-dashboard{grid-template-columns:minmax(0,1fr);gap:14px;}
 .arena-main-column,.arena-side-column{gap:14px;}
 .arena-panel{padding:19px;border-color:rgba(177,193,235,.11);border-radius:19px;background:linear-gradient(145deg,#222740,#1D2238);box-shadow:0 9px 25px rgba(5,8,18,.12);}
