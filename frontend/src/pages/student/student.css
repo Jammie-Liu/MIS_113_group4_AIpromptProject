@@ -737,6 +737,9 @@
 
    畫布高度現在是 flex 彈性撐出來的，不是寫死的 px（這樣才能讓圖例固定在底部還同時吃滿剩下的
    空間）。 */
+/* 結果頁的全班答案：沿用賽場的地圖（ClassAnswersMap），外框給固定高度，畫布才撐得開 */
+.stu-res-classmap { height: min(calc(70vh / var(--ui-zoom, 1)), 620px); min-height: 380px; display: flex; flex-direction: column; box-sizing: border-box; }
+.stu-res-classmap .stu-kmap-view { margin-top: 0; }
 .stu-kmap-view { display: flex; flex-direction: column; flex: 1; min-height: 0; margin-top: 10px; }
 .stu-kmap-canvas { position: relative; flex: 1; min-height: 220px; overflow: hidden; cursor: grab; touch-action: none; user-select: none; }
 .stu-kmap-canvas:active { cursor: grabbing; }
@@ -757,6 +760,8 @@
   border: 1.5px dashed var(--line); border-radius: 12px; padding: 8px 10px; background: var(--card);
   width: 160px;
 }
+/* 滑鼠移到基本答案框上時整個框提到最上層（方框是 z-index 3），星星的提示字才不會被旁邊的答案方框蓋住 */
+.stu-kmap-center:hover, .stu-kmap-center:focus-within { z-index: 6; }
 .stu-kmap-origin { position: absolute; left: 50%; top: 50%; width: 0; height: 0; }
 .stu-kmap-origin .stu-kmap-lines { position: absolute; left: 0; top: 0; overflow: visible; z-index: 1; }
 /* 方框的寬度、字級、padding 都由 layoutKmap 算好用 inline style 帶進來（每行 10 個字是 JS 切好的，

@@ -505,7 +505,7 @@ export default function StudentApp({ onBack }) {
           )}
           {screen === 'team' && <TeamForm myStudentId={myStudentId} onStart={enterArena} onLost={handleLostSession} />}
           {screen === 'ranking-student' && <RankingReveal onDone={() => goto('results-student')} />}
-          {screen === 'results-student' && <Results showToast={showToast} />}
+          {screen === 'results-student' && <Results showToast={showToast} arenaState={arenaState} />}
           </div>
         </main>
       </div>
