@@ -1,16 +1,19 @@
 import { useEffect, useId, useState } from 'react'
+import { createPortal } from 'react-dom'
 
 /*
-  可愛的 loading（2026-12-02）：等後端回應時不要讓畫面空白。
+  可愛的 loading（2026-12-02）：整塊畫面在等後端時用（重新整理確認登入、首頁讀題庫和競賽、單場詳細）。
   一顆有表情的小星球上下彈跳、眨眼，旁邊一顆小星星繞著它轉，下面一句會換的提示＋三個跳動的點。
-  - size="page"：整塊區域在等（重新整理確認登入、首頁讀題庫和競賽、單場詳細），置中、大一點
-  - size="inline"：小地方在等（題庫詳細裡的基本答案），小小一顆、跟文字排一列
+  - 一律固定在「視窗」正中間，捲動也不會跑掉：用 createPortal 掛到 body，position: fixed。
+    （放在畫面內容裡的話，外層 .screen-pop 有 transform，fixed 會變成跟著那一層走。）
+    不擋滑鼠（pointer-events: none），上方選單列還是可以點。
+  - 小地方在等（例如題庫詳細裡的基本答案）用下面的 Spinner：一般的轉圈圈＋一行字。
   messages：要輪流顯示的提示，每 2.4 秒換一句；只給一句就不換。
   系統開「減少動態效果」時不跑動畫（teacher.css 的 prefers-reduced-motion）。
 */
 const DEFAULT_MESSAGES = ['資料正在趕來的路上', '小星球努力搬運中', '快好了，再等一下下']
 
-export default function CuteLoader({ size = 'page', messages = DEFAULT_MESSAGES, label }) {
+export default function CuteLoader({ messages = DEFAULT_MESSAGES, label }) {
   const [i, setI] = useState(0)
   // 同一頁可能同時有好幾個 loader，漸層的 id 要不一樣，不然會互相拿錯顏色
   const fillId = `cuteLoaderFill${useId().replace(/:/g, '')}`
@@ -23,8 +26,8 @@ export default function CuteLoader({ size = 'page', messages = DEFAULT_MESSAGES,
 
   const text = label ?? messages[i % messages.length]
 
-  return (
-    <div className={`cute-loader ${size}`} role="status" aria-live="polite">
+  return createPortal(
+    <div className="cute-loader" role="status" aria-live="polite">
       <div className="cute-loader-stage" aria-hidden="true">
         <svg className="cute-loader-orbit" viewBox="0 0 100 100">
           <path className="cute-loader-spark" d="M50 6l2.6 5.4 5.9.8-4.3 4.1 1 5.9L50 19.4l-5.3 2.8 1-5.9-4.3-4.1 5.9-.8z" />
@@ -57,6 +60,17 @@ export default function CuteLoader({ size = 'page', messages = DEFAULT_MESSAGES,
         <span key={text} className="cute-loader-msg">{text}</span>
         <span className="cute-loader-dots"><i>.</i><i>.</i><i>.</i></span>
       </p>
+    </div>,
+    document.body,
+  )
+}
+
+// 小地方在等用的一般轉圈圈（2026-12-02），跟文字排一列
+export function Spinner({ label }) {
+  return (
+    <div className="ui-spinner" role="status" aria-live="polite">
+      <span className="ui-spinner-ring" aria-hidden="true" />
+      {label && <span>{label}</span>}
     </div>
   )
 }
