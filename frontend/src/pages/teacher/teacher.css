@@ -421,6 +421,10 @@ main{padding:28px;}
 .arena-time-add .time-add-btn{border:1px solid rgba(0,240,255,.2);border-radius:8px;background:rgba(0,240,255,.09);color:#A8FAFF;font-size:10px;}
 .arena-pause{background:linear-gradient(180deg,#FFD78A,#F0AC51 60%,#D98A32);box-shadow:0 3px 0 #A96826;color:#2D2330;}
 .arena-pause.resumed{background:linear-gradient(180deg,#00F0FF,#00C8DA 60%,#8BBC34);box-shadow:0 3px 0 #0A8FA0;color:#04161B;}
+/* 同一顆按鈕在「開始競賽／開始第 N 回合」時用主色亮青，跟暫停的橘色分開（2026-12-02） */
+/* 用 #pauseBtn 才蓋得過上面 #pauseBtn 的橘色（id 選擇器優先權比 class 高） */
+#pauseBtn.start{background:var(--accent);border-color:var(--accent);box-shadow:0 4px 0 var(--accent-dark),inset 0 1px 0 rgba(255,255,255,.4);color:#04161B;}
+#pauseBtn.start:active{box-shadow:0 1px 0 var(--accent-dark);}
 .arena-dashboard{grid-template-columns:minmax(0,1fr);gap:14px;}
 .arena-main-column,.arena-side-column{gap:14px;}
 .arena-panel{padding:19px;border-color:rgba(177,193,235,.11);border-radius:19px;background:linear-gradient(145deg,#222740,#1D2238);box-shadow:0 9px 25px rgba(5,8,18,.12);}

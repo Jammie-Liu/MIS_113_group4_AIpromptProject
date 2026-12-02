@@ -358,7 +358,7 @@ export default function Arena({ config, onBack, backLabel, onOpenTeam, onEnd, on
           <div className="arena-bar-title">
             <div className="arena-eyebrow"><span className="arena-live-dot" /> LIVE</div>
             <h2>{config.caseName}</h2>
-            <div className="arena-context-line">共 {rounds} 回合・每回合 {config.timeLimit} 分鐘{config.groupCount ? `・${config.groupCount} 組・每組上限 ${config.groupCap} 人` : ''}</div>
+            <div className="arena-context-line">共 {rounds} 回合・每回合 {config.timeLimit} 分鐘{config.groupCount ? `・${config.groupCount} 組` : ''}{config.groupCap ? `・每組上限 ${config.groupCap} 人` : ''}</div>
             <ol className="arena-rounds" aria-label="回合進度">
               {Array.from({ length: rounds }, (_, i) => i + 1).map((n) => {
                 const done = completedRounds.includes(n)
@@ -413,9 +413,18 @@ export default function Arena({ config, onBack, backLabel, onOpenTeam, onEnd, on
                 </div>
               )}
             </div>
-            <button className={`hint-btn arena-pause${isPaused ? ' resumed' : ''}`} id="pauseBtn" disabled={!playing} onClick={togglePause}>
-              <span className="btn-ic">{isPaused ? <IconPlay size={14} /> : <IconPause size={14} />}</span>{isPaused ? '恢復' : '暫停'}
-            </button>
+            {/* 開始／暫停是同一顆按鈕（2026-12-02）：
+                等待開始 → 「開始競賽」；回合之間 → 「開始第 N 回合」；作答中 → 「暫停」／「恢復」；
+                評分中、全部結束 → 停用的「暫停」 */}
+            {phase === 'ready' || phase === 'between' ? (
+              <button className="hint-btn arena-pause start" id="pauseBtn" onClick={phase === 'ready' ? startCompetition : startNextRound}>
+                <span className="btn-ic"><IconPlay size={14} /></span>{phase === 'ready' ? '開始競賽' : `開始第 ${round + 1} 回合`}
+              </button>
+            ) : (
+              <button className={`hint-btn arena-pause${isPaused ? ' resumed' : ''}`} id="pauseBtn" disabled={!playing} onClick={togglePause}>
+                <span className="btn-ic">{isPaused ? <IconPlay size={14} /> : <IconPause size={14} />}</span>{isPaused ? '恢復' : '暫停'}
+              </button>
+            )}
             <button type="button" className="arena-tool-btn" disabled={!playing} onClick={endRoundEarly} title="只結束這一回合，直接進入評分">結束第 {round} 回合</button>
             <button className="hint-btn end-comp-btn" onClick={endCompetition} title="提前結束整場競賽，直接前往評分">結束整場並評分 <span aria-hidden="true">→</span></button>
           </div>
@@ -426,8 +435,7 @@ export default function Arena({ config, onBack, backLabel, onOpenTeam, onEnd, on
         )}
         {phase === 'ready' && (
           <div className="arena-alert phase-alert next" role="status">
-            <span className="alert-text">學生已經看得到題目，但還不能作答。準備好就按「開始競賽」：學生開始作答，同時開始倒數（{statTime}）。</span>
-            <button type="button" className="hint-btn sm" onClick={startCompetition}>開始競賽 →</button>
+            <span className="alert-text">學生已經看得到題目，但還不能作答。準備好就按上方的「開始競賽」：學生開始作答，同時開始倒數（{statTime}）。</span>
           </div>
         )}
         {phase === 'scoring' && (
@@ -437,10 +445,9 @@ export default function Arena({ config, onBack, backLabel, onOpenTeam, onEnd, on
           <div className="arena-alert phase-alert next" role="status">
             <span className="alert-text">
               {suggestStatus[round] === 'generating' ? <i className="sg-spinner" aria-hidden="true" /> : <IconCheckCircle />} 第 {round} 回合結束，AI 評分完成。
-              {suggestStatus[round] === 'generating' ? 'AI 正在產生本回合改善建議（不影響開始下一回合）…' : '先看本回合改善建議，準備好再開始下一回合（學生的對話記憶會清空）。'}
+              {suggestStatus[round] === 'generating' ? 'AI 正在產生本回合改善建議（不影響開始下一回合）…' : '先看本回合改善建議，準備好再按上方的「開始第 ' + (round + 1) + ' 回合」（學生的對話記憶會清空）。'}
             </span>
             {suggestStatus[round] === 'ready' && <button type="button" className="arena-tool-btn" onClick={() => openSuggestion(round)}>本回合改善建議</button>}
-            <button type="button" className="hint-btn sm" onClick={startNextRound}>開始第 {round + 1} 回合 →</button>
           </div>
         )}
         {phase === 'finished' && (
