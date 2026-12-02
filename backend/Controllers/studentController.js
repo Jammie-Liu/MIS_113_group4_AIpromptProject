@@ -186,6 +186,7 @@ export async function postAnswers(req, res) {
       basicCount: count('basic'),
       publicCount: count('public'),
       duplicateCount: count('duplicate'),
+      noneCount: count('none'), // 答非所問：串 AI 之後才會出現
       totalScore: results.reduce((sum, r) => sum + r.score, 0),
     },
   })

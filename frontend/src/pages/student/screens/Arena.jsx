@@ -348,6 +348,7 @@ export default function Arena({ arenaState, onUpdate, onEndCompetition, onReplay
       if (summary.basicCount > 0) parts.push(`命中基本答案 ${summary.basicCount} 格（+${summary.basicScore} 分）`);
       if (summary.publicCount > 0) parts.push(`搶答成功 ${summary.publicCount} 項（+${summary.publicScore} 分）`);
       if (summary.dupCount > 0) parts.push(`重複不計分 ${summary.dupCount} 項`);
+      if (summary.noneCount > 0) parts.push(`跟題目無關 ${summary.noneCount} 項`);
       showToast(`送出 ${texts.length} 項：${parts.join('、')}`);
     } catch (err) {
       showToast(err.message || '送出失敗，請再試一次');

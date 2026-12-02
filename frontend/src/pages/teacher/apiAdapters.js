@@ -60,7 +60,33 @@ export function toCompetition(c, ownerId) {
     createdAt: toLocalStr(c.createdAt),
     endedAt: toLocalStr(c.endedAt),
     avgScore: null,
+    // 歷史競賽紀錄要顯示的三個數字（2026-12-02）。後端目前還沒有回傳，先接好欄位：
+    //   avgAnswerScore 參賽者作答平均分數、avg4dScore 參賽者 prompt 的平均 4D 分數、
+    //   startedAt 老師按「開始競賽」的時間（比賽時長＝endedAt − startedAt）。沒有就顯示「—」
+    avgAnswerScore: c.avgAnswerScore ?? null,
+    avg4dScore: c.avg4dScore ?? null,
+    durationMin: durationMinutes(c.startedAt, c.endedAt),
+    startedAt: toLocalStr(c.startedAt),
   }
+}
+
+// 競賽日期：有開始時間用開始那天，沒有就用結束那天，再沒有就用建立那天（YYYY-MM-DD）
+export function competitionDate(c) {
+  return (c.startedAt ?? c.endedAt ?? c.createdAt ?? '').slice(0, 10) || '—'
+}
+
+// 兩個 ISO 時間差幾分鐘（四捨五入）；缺一個就是 null
+export function durationMinutes(startIso, endIso) {
+  if (!startIso || !endIso) return null
+  const ms = new Date(endIso) - new Date(startIso)
+  return Number.isFinite(ms) && ms >= 0 ? Math.round(ms / 60000) : null
+}
+
+// 分鐘數 → 「1 小時 5 分」「45 分」
+export function formatDuration(min) {
+  if (min === null || min === undefined) return '—'
+  if (min < 60) return `${min} 分`
+  return `${Math.floor(min / 60)} 小時${min % 60 ? ` ${min % 60} 分` : ''}`
 }
 
 export const STATUS_LABELS = { waiting: '等待開始', running: '進行中', paused: '暫停中', ended: '已結束' }

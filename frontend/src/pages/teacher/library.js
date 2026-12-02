@@ -30,6 +30,16 @@ export function newId(prefix) {
   return `${prefix}${Date.now().toString(36)}${seq}`
 }
 
+/*
+  新增題庫時讓老師直接點選的預設標籤（2026-12-02）。
+  不放難度：難度要依參賽者的作答分數評出來，還沒被用來比賽過的題庫不會有難度，所以不讓老師自己標。
+  不在這裡的標籤，老師點「其他」再自己打。要增減預設標籤改這裡就好。
+*/
+export const PRESET_TAG_GROUPS = [
+  { name: '主題', tags: ['行銷', '定價', '品牌', '財務', '預算', '人資', '勞動', '供應鏈', '營運', 'ESG', '企業倫理', '法遵', '公關危機', '平台經濟', '科技與 AI'] },
+]
+export const PRESET_TAGS = PRESET_TAG_GROUPS.flatMap((g) => g.tags)
+
 export function parseTags(text) {
   return [...new Set(text.split(/[,，、\s]+/).map((t) => t.trim().replace(/^#/, '')).filter(Boolean))]
 }

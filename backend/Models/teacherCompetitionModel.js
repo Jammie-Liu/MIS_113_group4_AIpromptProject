@@ -80,7 +80,7 @@ export async function listStudentsWithActivity(comId) {
 // 這場所有送出的答案（算每組亮了哪幾格、每組總分、公開搶答區）
 export async function listAnswers(comId) {
   const { rows } = await query(
-    `SELECT a.stu_ans_id, a.q_id, a.content, a.basic_ans_id, a.score, a.time, s.group_id, s.name
+    `SELECT a.stu_ans_id, a.q_id, a.content, a.basic_ans_id, a.score, a.result, a.time, s.group_id, s.name
        FROM stu_ans a JOIN student s ON s.stu_id = a.stu_id
       WHERE s.com_id = $1 ORDER BY a.time, a.stu_ans_id`,
     [comId],
