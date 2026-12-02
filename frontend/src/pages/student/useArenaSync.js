@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import {
-  ApiError, getBoard, getCompetition, getMe, getMessages, getPublicAnswers, secondsLeft,
+  ApiError, getBoard, getCompetition, getHints, getMe, getMessages, getPublicAnswers, secondsLeft,
   sendMessage, submitAnswers,
 } from '../../api/student.js';
 
@@ -14,7 +14,8 @@ import {
   - 老師結束競賽（status = ended）→ onEnded()；通行碼失效 → onLost()
   送訊息、送答案則用下面的 sendArenaMessage、submitArenaAnswersLive（Arena.jsx 呼叫）。
 
-  沒接後端的部分先維持示範：教師提示（hints）、本場累計分數（myScore，只算這次送出拿到的分，重新整理會歸零）。
+  教師提示（hints）也從後端拿（GET /student/hints）：多了一則，StudentApp 就會跳出「老師傳來提示」的視窗。
+  沒接後端的部分先維持示範：本場累計分數（myScore，只算這次送出拿到的分，重新整理會歸零）。
 */
 
 const POLL_MS = 2000;
@@ -85,10 +86,15 @@ async function refresh(setArenaState) {
   const opened = [1, 2].filter((n) => n <= c.currentStage);
   const boards = await Promise.all(opened.map((n) => getBoard(n)));
   const buzzes = await Promise.all(opened.map((n) => getPublicAnswers(n)));
+  const { hints } = await getHints();
 
   setArenaState((prev) => {
     if (!prev) return prev;
     const next = { ...prev, ...timingFields(c, receivedAt), stages: { ...prev.stages }, publicBuzz: { ...prev.publicBuzz }, basicLists: { ...prev.basicLists } };
+    // 教師提示：只有數量變了才換掉（不然每 2 秒都是新陣列，會一直觸發畫面更新）
+    if (hints.length !== (prev.hints?.length ?? 0)) {
+      next.hints = hints.map((h) => ({ text: h.content, at: new Date(h.time).getTime() }));
+    }
     // 老師開放了新的階段：自動切過去
     if (c.currentStage > prev.unlockedSubQ) next.currentSubQ = c.currentStage;
     opened.forEach((n, i) => {

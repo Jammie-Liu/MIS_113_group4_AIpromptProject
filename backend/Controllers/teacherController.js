@@ -11,6 +11,7 @@ import {
 } from '../Models/teacherCompetitionModel.js'
 import { CONTROL_ACTIONS, controlCompetition } from '../Models/competitionControl.js'
 import { startBaselineGeneration } from '../Services/baselineService.js'
+import { createHint, listHints } from '../Models/hintModel.js'
 
 /* 教師端 API，規格見 docs/api-teacher-competition.md（節號標在每支前面） */
 
@@ -417,4 +418,26 @@ export async function getFourD(req, res) {
     groups,
     students: studentList,
   })
+}
+
+/* ---------- 3.7 教師推播提示 ---------- */
+
+const toHint = (h) => ({ hintId: h.hint_id, groupId: h.group_id, content: h.content, time: h.time })
+
+// POST /teacher/competitions/:competitionId/hints
+export async function postHint(req, res) {
+  const c = await ownCompetition(req)
+  const content = text(req.body?.content, '提示內容', 1, 500)
+  const groupId = req.body?.groupId ?? null
+  if (groupId !== null && (!Number.isInteger(groupId) || groupId < 1 || groupId > c.grp_num)) {
+    throw new HttpError(400, 'GROUP_OUT_OF_RANGE', `組別要在 1～${c.grp_num} 之間（全班就不要填）`)
+  }
+  if (c.status === 'ended') throw new HttpError(409, 'INVALID_STATE', '競賽已經結束，不能再送提示')
+  res.status(201).json(toHint(await createHint(c.com_id, groupId, content)))
+}
+
+// GET /teacher/competitions/:competitionId/hints
+export async function getHints(req, res) {
+  const c = await ownCompetition(req)
+  res.json({ hints: (await listHints(c.com_id)).map(toHint) })
 }

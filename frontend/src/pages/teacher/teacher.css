@@ -2012,3 +2012,12 @@ div.hist-link:hover .hist-arrow{color:var(--accent);transform:translateX(3px);}
 .ui-spinner{display:inline-flex;align-items:center;gap:8px;padding:6px 0;font-size:12.5px;color:var(--ink-soft);}
 .ui-spinner-ring{flex:none;width:16px;height:16px;border-radius:50%;border:2px solid var(--line);border-top-color:var(--accent);animation:cuteSpin .8s linear infinite;}
 @media (prefers-reduced-motion:reduce){.ui-spinner-ring{animation-duration:2.4s}}
+
+/* 教師推播提示（接後端，components/LiveHints.jsx） */
+.live-hints{position:relative;display:inline-block;}
+.live-hints-pop{position:absolute;top:calc(100% + 6px);left:0;z-index:30;width:320px;display:flex;flex-direction:column;gap:10px;}
+.live-hints-pop form{display:flex;flex-direction:column;gap:8px;}
+.live-hints-row{display:flex;align-items:center;gap:8px;font-size:13px;}
+.live-hints-pop textarea{width:100%;resize:vertical;font:inherit;font-size:13px;}
+.live-hints-list{margin:0;padding-left:18px;max-height:160px;overflow:auto;font-size:12.5px;line-height:1.6;}
+.live-hints-list b{margin-right:6px;}

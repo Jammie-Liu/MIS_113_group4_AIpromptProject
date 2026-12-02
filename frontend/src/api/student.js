@@ -198,3 +198,10 @@ export function poll(fetcher, onData, intervalMs = 2000, onError) {
 export function devCompetition(action) {
   return request('POST', `/dev/competition/${action}`, undefined, '/api/v1');
 }
+
+/* ---------- 8.5 教師提示 ---------- */
+
+// 推給全班的＋推給自己這組的提示：{ hints: [{ hintId, content, toGroup, time }] }
+export function getHints() {
+  return request('GET', '/hints');
+}
