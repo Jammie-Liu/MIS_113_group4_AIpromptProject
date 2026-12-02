@@ -37,6 +37,33 @@
 
 ## 修改紀錄
 
+### 2026-12-02 · Claude Code（協助 AI 邏輯負責人亭慧，4D 改成逐則評分、回合取平均＋AI 層程式）
+**做了什麼：**
+- `docs/scoring-design.md` 第四節「計分方式」改寫：
+  - **逐則評分**：每則學生訊息只評「這一則」，前面的對話當背景；送出答案時另外評一次盡-4；**回合分數＝平均**，回合結束不另外評。
+  - 新增「**看觸發條件有沒有出現**」的說明：每個指標都有一個前提，前提成立才算有機會；不成立＝不適用、不進平均；成立但沒做＝0；
+    不確定時算有機會；整回合都不適用＝0（練習「要提示」提早結束＝未觀察到）。指標表加「**觸發條件**」欄。
+  - 公式：先算每個指標在有機會那幾則的平均，再套原本的維度公式；盡-1 任何一則觸發扣一次 5 分；附例子與後端注意事項。
+  - 第一、五、七、九、十節同步；取代上一則的「回合中最後一次評分＝回合分數」。
+- `docs/system-flow.md`、`docs/ai-roles.md`、`docs/api-teacher.md` 同步。
+- AI 層（`backend/Services/ai/`）：
+  - `indicators4D.js`：每個指標加 `trigger`（觸發條件），判斷卡改成單則的 0／1／2；盡-4 改標 `answerOnly`。
+  - `fourD.js`：`judge4D` 拆成 `judge4DMessage`（評最後一則，可回 `na`）與 `judge4DAnswer`（只評盡-4）；判斷卡放固定 system prompt（方便提示快取）；
+    `normalizeMessage`／`normalizeAnswer` 防呆（不適用沒理由→0 等）；練習可用 `only` 只評適用指標。
+  - `score4D.js`：`score4D` 改成 `scoreRound(items, { only, missingAs })`，依上面規則算回合／即時分數。
+  - `score4D.test.js` 改寫（逐則平均、不適用、整回合不適用、盡-4、盡-1、練習 only、normalize）；`try4D.js` 改成逐則示範；`README.md` 更新。
+
+**為什麼：**
+- 團隊確認 4D 的意思是「每則各評一次、最後取平均」，並要求把「觸發條件」寫進規格。
+
+**怎麼跑起來 / 怎麼驗證：**
+- `cd backend/Services/ai && node --test`：15 個測試全過。
+- `node try4D.js`：mock 示範每則之後的即時分數與回合分數（數字跟 scoring-design 第四節的例子一致）。
+
+**還沒做完 / 下一步：**
+- 後端：每則呼叫 `judge4DMessage`、送出答案呼叫 `judge4DAnswer`；**每次的指標判斷要存下來**（回合分數要重新平均），`score_4d` 每則存一組即時分數。
+- 判斷卡改成單則版本後，要用真實對話驗證 AI 判斷觸發條件準不準（尤其「不適用」會不會被濫用）。
+
 ### 2026-12-02 · Claude Code（協助 AI 邏輯負責人亭慧，scoring-design 補 4D 算分說明、解方評分改成現行規則）
 **做了什麼：**
 - `docs/scoring-design.md`：

@@ -29,14 +29,17 @@
 | `generateBaseline({ issue, questions })`（`baseline.js`） | 老師新增題目後，一次 | `issue`（`topic`、`content`）、這個 issue 的 `question`（`q_id`、`type`），原因和解方一起問 | `{ prompt, answers, rows }`；`rows` 是要存進 `basic_ans` 的 `[{ q_id, content }]`，一個面向一列 |
 | `judgeAnswers({ stage, contents, basicAnswers, publicAnswers })`（`grader.js`） | 學生送出答案 | `stage`＝`question.type`；`contents`＝這次勾選的幾項；`basicAnswers`＝這個階段的 `basic_ans`（`basic_ans_id`、`content`）；`publicAnswers`＝全班搶答成功的 `stu_ans`（`stu_ans_id`、`content`） | 每一項的判斷 `{ content, match: basic／public／duplicate／none, basic_ans_id, stu_ans_id, reason }` |
 | `scoreAnswers(judgements, revealedIds)`（`scoring.js`） | 接在 `judgeAnswers` 後 | 判斷結果、這一組（`group_id`）在這個階段已經亮過的 `basic_ans_id` | `{ rows, total }`；`rows` 每一項就是一列 `stu_ans`：`{ content, basic_ans_id, score }`，加上 `result`、`reason`（不呼叫 AI） |
-| `judge4D({ stage, messages, isFinal, answers })`（`fourD.js`） | 學生每送出一則訊息、每上傳一次答案（2026-12 決定；一律傳 `isFinal: true`，才會評盡-4） | 這位學生這個階段到目前為止的 `message`，加上他到目前為止送出的 `stu_ans.content` 陣列（還沒送出就傳 `[]`，盡-4 評 0） | 每個指標的 0／1／2 與證據（只在程式裡用來算分，不存）、盡-1 檢查、每個維度的 `suggestion` |
-| `score4D(judgement)`、`teamScore4D(scores)`（`score4D.js`） | 接在 `judge4D` 後 | `judge4D` 的結果；組員的個人分數 | `{ isFinal, rows, total }`；`rows` 就是 `score_4d` 的四列 `{ type: "D1"～"D4", score, suggestion }`；小組取組員平均（不呼叫 AI） |
+| `judge4DMessage({ stage, messages, only })`（`fourD.js`） | 學生**每送出一則訊息**（逐則評分，2026-12 決定） | 這位學生這個階段到**這一則為止**的 `message`（最後一則必須是學生）；練習題用 `only` 傳該題的適用指標編號，競賽不傳 | 這一則的判斷：每個指標 0／1／2 或不適用（`na`）＋理由、盡-1 有沒有觸發、每個維度一句 `suggestion` |
+| `judge4DAnswer({ stage, messages, answers })`（`fourD.js`） | 學生**每送出一次答案** | 到目前為止的 `message`、到目前為止送出的 `stu_ans.content` 陣列 | 只有盡-4 的判斷（附證據） |
+| `scoreRound(items, { only, missingAs })`、`teamScore4D(scores)`（`score4D.js`） | 每次評完都可以算：傳「到目前為止」的 items＝即時分數；傳整回合＝回合分數 | 這位學生這個階段**每一次**的判斷結果（上面兩個函式的回傳，依時間排序）；組員的回合分數 | `{ rows, total, indicators, uncertain }`；`rows` 就是 `score_4d` 的四列 `{ type: "D1"～"D4", score, suggestion }`；`indicators` 是每個指標的平均與有機會的次數；小組取組員平均（不呼叫 AI） |
 
 **D1～D4 對應**（照老師端 `frontend/src/pages/teacher/data.js` 的 `DIM_4D`）：D1 委託、D2 描述、D3 辨識、D4 盡責。
 
 計分規則見 [docs/scoring-design.md](../../../docs/scoring-design.md)：
 - 評分：`basic` 這一組第一次答到 0.5 分（同一組已經亮過 → `duplicate` 0 分）；`public` 全班第一個提出 1 分；`duplicate` 已經有人搶答過 0 分；`none` 離題 0 分、不進公開搶答區。
-- 4D：維度分數 ＝ 核心得分 ÷ 核心滿分 × 25 ＋ 進階得分（最高 25）；盡-1 觸發 D4 −5（最低 0），直接算進分數。暫定評分時盡-4 不評，D4 只看盡-3。
+- 4D（逐則評分）：每則只評「這一則」，前面的對話當背景。每個指標先看**觸發條件**（`indicators4D.js` 的 `trigger`），前提不成立＝不適用、不列入平均。
+  每個指標的回合分數＝有機會那幾則的平均（整回合都不適用 → 0；練習用「要提示」提早結束時傳 `missingAs: null`＝未觀察到）。
+  維度分數 ＝ 核心平均加總 ÷ 核心滿分 × 25 ＋ 進階平均加總（最高 25）；盡-4 只在送出答案時評；盡-1 任何一則觸發 → D4 扣一次 5 分（最低 0）。
 
 **AI 只負責判斷，分數一律由程式計算**；AI 回傳的編號不存在、分數不在 0～2、證據不是學生訊息等情況，由各檔案的 `normalize` 擋下並標記。
 
@@ -45,7 +48,11 @@
 - `result` 多了 `none`（離題、客套話）：0 分、不進公開搶答區。`docs/api-student.md` 的 `summary` 可能要加 `noneCount`。
 - 分數：基本答案 0.5、搶答 1（`answerMatch.js` 目前是 2 和 1～3）。
 - `stu_ans` 加判斷理由的欄位，存 `scoreAnswers` 回傳的 `reason`。
-- `score_4d` 維持「每則訊息一組 D1～D4」（以 `mess_id` 對到觸發評分的那則訊息，跟目前的表一致）；回合分數＝這位學生這個階段**最後一則**評分的那組。上傳答案觸發的評分要對到哪一則訊息（或另加 `stu_ans_id`），請後端決定。
+- **逐則評分要存每一則的指標判斷**：回合分數是重新用「全部 items」算平均，所以每次 `judge4DMessage`／`judge4DAnswer` 的回傳
+  （每個指標的 0／1／2／不適用、盡-1）要存起來，例如新增一張表或在 `score_4d` 旁加一個 JSON 欄位。只存 D1～D4 算不回平均。
+- `score_4d` 建議每則訊息存一組「到這則為止」的 `scoreRound` 結果（即時分數），回合分數＝這位學生這個階段**最後一則**的那組（就是整回合的平均）。
+  學生連續快速送出時，評分完成順序可能會亂：要依訊息順序重新算，不要依完成時間。
+- 每則都要呼叫一次評分 AI，次數跟回答 AI 一樣多；判斷卡已經放在固定的 system prompt（階段放在對話內容裡），換 Claude 後可以開提示快取。
 
 ## 怎麼跑
 
@@ -53,9 +60,9 @@
 cd backend
 npm install
 cd Services/ai
-node --test            # 自動測試（計分規則，10 個）
+node --test            # 自動測試（計分規則）
 node tryGrade.js       # mock：示範評分規則（stu_ans 格式）
-node try4D.js          # mock：示範暫定／正式 4D 計分（score_4d 格式）；AI_MODE=nova/bedrock 時會請真的模型評
+node try4D.js          # mock：示範逐則評分，每則之後的即時分數與回合分數（score_4d 格式）；AI_MODE=nova/bedrock 時會請真的模型評
 node makeBaseline.js   # 用 issue.json（模擬資料庫）產生基礎答案 → basic_ans-issue1.json
 node realGrade.js      # 讀 basic_ans-issue1.json，請真的模型評分（要 AI_MODE=nova 或 bedrock）
 node chat.js           # 在終端機跟回答 AI 對話，輸入 Q 結束
