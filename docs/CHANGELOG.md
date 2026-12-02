@@ -37,6 +37,16 @@
 
 ## 修改紀錄
 
+### 2026-12-02｜苡瑄（Claude Code 協助）｜監控台「開始競賽」接後端，首頁標籤跟著變
+
+- `screens/Arena.jsx`：
+  - 「開始競賽」：接後端的競賽（有 `competitionId`）會先呼叫 `POST /teacher/competitions/:id/start`（`api/teacher.js` 的 `controlCompetition`），成功才切成作答中，失敗跳提示、畫面不變；送出中按鈕停用。成功後用新的 `onStatusChange` 通知 TeacherApp。
+  - 一進監控台照後端狀態決定樣子：已經開始過的（running／paused）直接是作答中，不會又出現「開始競賽」。
+- `TeacherApp.jsx`：新增 `handleCompetitionStatus`，把那場競賽的 `serverStatus` 改成 running，首頁卡片標籤從「未開始」變「進行中」；監控台設定加上 `serverStatus`。
+- `docs/system-flow.md`：補上標籤依「開始競賽」變化（共用檔案，PR 時請相關組員 review）。
+
+**還沒接：** 暫停／恢復、加時、開始第 2 回合、結束目前還是只改監控台畫面，沒有呼叫後端。
+
 ### 2026-12-02｜苡瑄（Claude Code 協助）｜題庫卡片青色微光再加濃
 
 - `teacher-theme.css`：`.nh-bank-card` 頂部青光濃度 .18 → .28、往下延伸到 58%（原本 50%），邊框 .40 → .55，滑鼠移上去的青色陰影 .22 → .30。

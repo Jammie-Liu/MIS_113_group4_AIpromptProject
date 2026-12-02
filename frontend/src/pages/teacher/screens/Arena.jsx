@@ -6,6 +6,7 @@ import Modal from '../components/Modal.jsx'
 import RoundSuggestion from '../components/RoundSuggestion.jsx'
 import KnowledgeMap from '../components/KnowledgeMap.jsx'
 import { playToggle, playSuccess } from '../sound.js'
+import { controlCompetition } from '../../../api/teacher.js'
 
 function pad(n) { return String(n).padStart(2, '0') }
 
@@ -42,11 +43,13 @@ const ARENA_CACHE = new Map()
 const CLOCK_LABEL = { ready: '等待開始競賽', playing: '本回合剩餘', scoring: 'AI 評分中', between: '回合結束', finished: '競賽結束' }
 const PHASE_LABEL = { ready: '等待開始', playing: '進行中', scoring: '評分中', between: '已結束', finished: '已結束' }
 
-export default function Arena({ config, onBack, backLabel, onOpenTeam, onEnd, onToast }) {
+export default function Arena({ config, onBack, backLabel, onOpenTeam, onEnd, onToast, onStatusChange }) {
   const rounds = config.rounds ?? 2
   const saved = ARENA_CACHE.get(config.code)
   const [round, setRound] = useState(saved?.round ?? 1)
-  const [phase, setPhase] = useState(saved?.phase ?? 'ready')
+  // 接後端的競賽：照後端狀態決定一進來的樣子，已經開始過的不會又出現「開始競賽」
+  const serverStarted = config.serverStatus && config.serverStatus !== 'waiting'
+  const [phase, setPhase] = useState(saved?.phase ?? (serverStarted ? 'playing' : 'ready'))
   const [completedRounds, setCompletedRounds] = useState(saved?.completedRounds ?? [])
   // 每回合改善建議的狀態：{ [回合]: 'generating' | 'ready' }；suggestRound 是建議視窗正在看第幾回合
   const [suggestStatus, setSuggestStatus] = useState(saved?.suggestStatus ?? {})
@@ -57,7 +60,7 @@ export default function Arena({ config, onBack, backLabel, onOpenTeam, onEnd, on
     只有作答中才能送（回合之間學生沒在作答）；回合之間寫好的會留在清單，下一回合開始後再送。
   */
   const [hintDrafts, setHintDrafts] = useState([])
-  const [isPaused, setIsPaused] = useState(saved?.isPaused ?? false)
+  const [isPaused, setIsPaused] = useState(saved?.isPaused ?? config.serverStatus === 'paused')
   const [totalSeconds, setTotalSeconds] = useState(() => saved?.totalSeconds ?? config.timeLimit * 60)
   const [popover, setPopover] = useState(null)
   const [tab, setTab] = useState(null)
@@ -189,7 +192,23 @@ export default function Arena({ config, onBack, backLabel, onOpenTeam, onEnd, on
   }, [alertsOpen])
 
   // 老師按「開始競賽」（第 1 回合）：學生從這時候起才能作答，同時開始倒數
-  function startCompetition() {
+  // 接後端的競賽（有 competitionId）先呼叫 start（docs/api-teacher-competition.md 3.4），成功才切畫面，
+  // 再通知 TeacherApp 把這場的狀態改成 running，首頁卡片的標籤就會從「未開始」變「進行中」
+  const [starting, setStarting] = useState(false)
+  async function startCompetition() {
+    if (starting) return
+    if (config.competitionId) {
+      setStarting(true)
+      try {
+        await controlCompetition(config.competitionId, 'start')
+      } catch (err) {
+        onToast(err.message || '開始競賽失敗，請再試一次')
+        return
+      } finally {
+        setStarting(false)
+      }
+      onStatusChange?.(config.competitionId, 'running')
+    }
     setPhase('playing')
     pushEvent({ team: '全班', kind: 'hint', text: `競賽開始：學生開始作答，第 1 回合開始倒數（${statTime}）` })
     playSuccess()
@@ -417,7 +436,7 @@ export default function Arena({ config, onBack, backLabel, onOpenTeam, onEnd, on
                 等待開始 → 「開始競賽」；回合之間 → 「開始第 N 回合」；作答中 → 「暫停」／「恢復」；
                 評分中、全部結束 → 停用的「暫停」 */}
             {phase === 'ready' || phase === 'between' ? (
-              <button className="hint-btn arena-pause start" id="pauseBtn" onClick={phase === 'ready' ? startCompetition : startNextRound}>
+              <button className="hint-btn arena-pause start" id="pauseBtn" disabled={starting} onClick={phase === 'ready' ? startCompetition : startNextRound}>
                 <span className="btn-ic"><IconPlay size={14} /></span>{phase === 'ready' ? '開始競賽' : `開始第 ${round + 1} 回合`}
               </button>
             ) : (
