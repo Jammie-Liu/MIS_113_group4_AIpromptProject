@@ -245,3 +245,9 @@ html body:has(.app.teacher-app) .lf-stage-tabs button.on{background:var(--accent
 html body:has(.app.teacher-app) .lf-members{display:flex;flex-direction:column;gap:10px;max-height:60vh;overflow-y:auto;padding-right:4px;}
 html body:has(.app.teacher-app) .lf-member{display:flex;flex-direction:column;gap:9px;padding:12px 14px;border-radius:12px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.03);}
 html body:has(.app.teacher-app) .lf-card-total small.lf-avg-label{font-weight:700;color:#B8C2D9;margin-right:2px;}
+
+/* 監控台主畫面改成集體知識地圖、4D 移到「更多即時資訊」卡片（2026-12-02） */
+html body:has(.app.teacher-app) .arena-more-card.tone-fourd{--more-tone:#00F0FF;}
+html body:has(.app.teacher-app) .lf-board-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;}
+html body:has(.app.teacher-app) .lf-board-head p{margin:0;color:#8A94AD;font-size:12.5px;}
+html body:has(.app.teacher-app) .lf-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:11px;}

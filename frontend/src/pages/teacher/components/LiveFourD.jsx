@@ -4,11 +4,13 @@ import { getFourD } from '../../../api/teacher.js'
 import { DEMO_FOURD } from '../data.js'
 
 /*
-  監控台「各組 4D 能力（即時）」（2026-12-02，取代原本的「隊伍戰況」）：
-  - 主畫面每一組一張卡片，大方向是秀出「各組的平均 4D 能力」：組平均＝組員個人 4D 的平均（只算已經有分數的組員，
+  監控台「各組平均 4D 能力（即時）」（2026-12-02，取代原本的「隊伍戰況」）：
+  - 2026-12-02 晚：監控台主畫面改成集體知識地圖，4D 移到「更多即時資訊」的卡片，點了用視窗打開這個面板。
+    所以資料抓取拆成 useFourD（Arena 一進來就開始輪詢，卡片上的摘要也要用），畫面是 LiveFourD（只負責顯示）。
+  - 每一組一張卡片，大方向是秀出「各組的平均 4D 能力」：組平均＝組員個人 4D 的平均（只算已經有分數的組員，
     後端算好給 groups[].overall），顯示總分（滿分 100）＋委託、描述、辨識、盡責四條長條（各滿分 25），
     並標出這組目前最需要加強的維度（平均分數最低的那個）。
-  - 點一組 → 彈出視窗列出這組每位同學的 4D，可以切換「整體／階段一／階段二」。
+  - 點一組 → 再彈出一層視窗列出這組每位同學的 4D，可以切換「整體／階段一／階段二」。
   資料：接後端的競賽（有 competitionId）每 5 秒問一次 GET /teacher/competitions/:id/fourd
   （docs/api-teacher-competition.md 3.6，學生每問 AI 一次就評一次，後端整理成個人、小組的平均）；
   沒有 competitionId 的示範競賽用 data.js 的 DEMO_FOURD。還沒被評過的組、同學分數是 null，顯示「還沒有評分」。
@@ -54,13 +56,11 @@ function DimBars({ scores, weakKey }) {
   )
 }
 
-export default function LiveFourD({ competitionId }) {
+// 抓 4D 分數：接後端的競賽一進監控台先抓一次，之後每 5 秒更新；離開監控台（元件卸載）就停
+export function useFourD(competitionId) {
   const [data, setData] = useState(competitionId ? null : DEMO_FOURD)
   const [error, setError] = useState('')
-  const [openGroup, setOpenGroup] = useState(null) // 點開的是哪一組（groupId）
-  const [stageKey, setStageKey] = useState('overall')
 
-  // 接後端：一進來先抓一次，之後每 5 秒更新；離開監控台就停
   useEffect(() => {
     if (!competitionId) return undefined
     let stopped = false
@@ -77,6 +77,22 @@ export default function LiveFourD({ competitionId }) {
     return () => { stopped = true; clearInterval(timer) }
   }, [competitionId])
 
+  return { data, error }
+}
+
+// 摘要（給「更多即時資訊」卡片用）：幾組有分數、全班平均
+export function summarizeFourD(data) {
+  if (!data) return '讀取中…'
+  const groups = data.groups ?? []
+  const scored = groups.filter((g) => g.overall).length
+  const avg = data.class?.overall ? `・全班平均 ${data.class.overall.total.toFixed(1)}` : ''
+  return `${scored} / ${groups.length} 組已有評分${avg}`
+}
+
+export default function LiveFourD({ data, error }) {
+  const [openGroup, setOpenGroup] = useState(null) // 點開的是哪一組（groupId）
+  const [stageKey, setStageKey] = useState('overall')
+
   const groups = data?.groups ?? []
   const students = data?.students ?? []
   const scoredGroups = groups.filter((g) => g.overall).length
@@ -85,12 +101,9 @@ export default function LiveFourD({ competitionId }) {
   const scoredCount = (groupId) => students.filter((s) => s.groupId === groupId && s.overall).length
 
   return (
-    <section className="arena-panel arena-teams-panel" aria-labelledby="teams-heading">
-      <div className="arena-section-heading">
-        <div>
-          <h3 id="teams-heading">各組平均 4D 能力（即時）</h3>
-          <p>{data ? `${scoredGroups} / ${groups.length} 組已有評分・點任一組看組員` : '讀取中…'}{error && <span className="lf-error">（{error}）</span>}</p>
-        </div>
+    <div className="lf-board">
+      <div className="lf-board-head">
+        <p>{data ? `${scoredGroups} / ${groups.length} 組已有評分・點任一組看組員` : '讀取中…'}{error && <span className="lf-error">（{error}）</span>}</p>
         {data?.class?.overall && (
           <div className="lf-class-avg" title="全班有分數的學生平均">全班平均 <b>{data.class.overall.total.toFixed(1)}</b></div>
         )}
@@ -153,6 +166,6 @@ export default function LiveFourD({ competitionId }) {
           </>
         )}
       </Modal>
-    </section>
+    </div>
   )
 }
