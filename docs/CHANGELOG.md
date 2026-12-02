@@ -37,6 +37,11 @@
 
 ## 修改紀錄
 
+### 2026-12-02｜苡瑄（Claude Code 協助）｜監控台 4D 卡片標明是「組平均」
+
+- `LiveFourD.jsx`：標題改「各組平均 4D 能力（即時）」，每張組卡的總分前加「組平均」，人數旁多顯示「M 人有分數」（組平均只算有分數的組員，跟後端 3.6 的算法一樣）。
+- `teacher-theme.css`：「組平均」小字樣式。`docs/system-flow.md`：同步說明（共用檔案，PR 時請相關組員 review）。
+
 ### 2026-12-02｜苡瑄（Claude Code 協助）｜監控台「隊伍戰況」改成各組即時 4D 能力
 
 - 新增 `pages/teacher/components/LiveFourD.jsx`：監控台的「隊伍戰況」整塊換成「各組 4D 能力（即時）」。

@@ -5,8 +5,9 @@ import { DEMO_FOURD } from '../data.js'
 
 /*
   監控台「各組 4D 能力（即時）」（2026-12-02，取代原本的「隊伍戰況」）：
-  - 主畫面每一組一張卡片：4D 總分（滿分 100）＋委託、描述、辨識、盡責四條長條（各滿分 25），
-    並標出這組目前最需要加強的維度（分數最低的那個）。
+  - 主畫面每一組一張卡片，大方向是秀出「各組的平均 4D 能力」：組平均＝組員個人 4D 的平均（只算已經有分數的組員，
+    後端算好給 groups[].overall），顯示總分（滿分 100）＋委託、描述、辨識、盡責四條長條（各滿分 25），
+    並標出這組目前最需要加強的維度（平均分數最低的那個）。
   - 點一組 → 彈出視窗列出這組每位同學的 4D，可以切換「整體／階段一／階段二」。
   資料：接後端的競賽（有 competitionId）每 5 秒問一次 GET /teacher/competitions/:id/fourd
   （docs/api-teacher-competition.md 3.6，學生每問 AI 一次就評一次，後端整理成個人、小組的平均）；
@@ -80,12 +81,14 @@ export default function LiveFourD({ competitionId }) {
   const students = data?.students ?? []
   const scoredGroups = groups.filter((g) => g.overall).length
   const members = openGroup == null ? [] : students.filter((s) => s.groupId === openGroup)
+  // 每組有幾位組員已經有分數（組平均只算這些人）
+  const scoredCount = (groupId) => students.filter((s) => s.groupId === groupId && s.overall).length
 
   return (
     <section className="arena-panel arena-teams-panel" aria-labelledby="teams-heading">
       <div className="arena-section-heading">
         <div>
-          <h3 id="teams-heading">各組 4D 能力（即時）</h3>
+          <h3 id="teams-heading">各組平均 4D 能力（即時）</h3>
           <p>{data ? `${scoredGroups} / ${groups.length} 組已有評分・點任一組看組員` : '讀取中…'}{error && <span className="lf-error">（{error}）</span>}</p>
         </div>
         {data?.class?.overall && (
@@ -107,8 +110,8 @@ export default function LiveFourD({ competitionId }) {
             >
               <div className="lf-card-top">
                 <span className="lf-card-name">{groupName(g.groupId)}</span>
-                <span className="lf-card-members">{g.memberCount} 人</span>
-                <span className="lf-card-total">{g.overall ? <>{g.overall.total.toFixed(1)}<small> / 100</small></> : <small>還沒有評分</small>}</span>
+                <span className="lf-card-members">{g.memberCount} 人・{scoredCount(g.groupId)} 人有分數</span>
+                <span className="lf-card-total">{g.overall ? <><small className="lf-avg-label">組平均 </small>{g.overall.total.toFixed(1)}<small> / 100</small></> : <small>還沒有評分</small>}</span>
               </div>
               <DimBars scores={g.overall} weakKey={weak?.key} />
               {weak && <div className="lf-weak-tag">待加強：{weak.label}</div>}

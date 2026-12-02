@@ -244,3 +244,4 @@ html body:has(.app.teacher-app) .lf-stage-tabs button{padding:6px 12px;border-ra
 html body:has(.app.teacher-app) .lf-stage-tabs button.on{background:var(--accent);border-color:var(--accent);color:#04161B;font-weight:700;}
 html body:has(.app.teacher-app) .lf-members{display:flex;flex-direction:column;gap:10px;max-height:60vh;overflow-y:auto;padding-right:4px;}
 html body:has(.app.teacher-app) .lf-member{display:flex;flex-direction:column;gap:9px;padding:12px 14px;border-radius:12px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.03);}
+html body:has(.app.teacher-app) .lf-card-total small.lf-avg-label{font-weight:700;color:#B8C2D9;margin-right:2px;}
