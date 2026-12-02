@@ -1830,8 +1830,10 @@ input[type=datetime-local]::-webkit-calendar-picker-indicator:hover{opacity:1;}
 .nh-fab.open .nh-fab-btn{transform:rotate(45deg);}
 .nh-fab-btn:active{box-shadow:0 2px 0 var(--accent-dark);}
 .nh-fab-menu{display:flex;gap:10px;animation:slotPop .2s ease both;}
-.nh-fab-menu button{display:flex;align-items:center;gap:9px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:11px 18px;border-radius:14px;font:700 14px 'IBM Plex Mono','Noto Sans TC',monospace;cursor:pointer;box-shadow:0 8px 20px rgba(0,0,0,.35);white-space:nowrap;}
-.nh-fab-menu button:hover{border-color:var(--accent);color:var(--accent);}
+/* 選單兩顆按鈕跟中間的＋／✕ 同一個亮青色底、深色字、下方實心陰影（2026-12-02） */
+.nh-fab-menu button{display:flex;align-items:center;gap:9px;border:0;background:var(--accent);color:#04161B;padding:11px 18px;border-radius:14px;font:700 14px 'IBM Plex Mono','Noto Sans TC',monospace;cursor:pointer;box-shadow:0 4px 0 var(--accent-dark),0 10px 24px rgba(0,240,255,.22);white-space:nowrap;transition:filter .15s ease,transform .15s ease;}
+.nh-fab-menu button:hover{filter:brightness(1.08);transform:translateY(-1px);}
+.nh-fab-menu button:active{transform:translateY(2px);box-shadow:0 2px 0 var(--accent-dark);}
 .nh-fab-spacer{height:96px;}
 @media (max-width:640px){.nh-fab{bottom:16px}.nh-fab-menu{flex-direction:column}.home-section-heading{flex-wrap:wrap}}
 
