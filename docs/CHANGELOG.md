@@ -37,6 +37,24 @@
 
 ## 修改紀錄
 
+### 2026-12-03｜Celine-MuMu（Claude Code 協助）｜stu_ans 加 result（基本／新的／重複／答非所問）
+**做了什麼：**
+- 資料庫 `005`（**已經套用到 AWS**）：`stu_ans` 加 `result`（`basic`、`public`、`duplicate`、`none`），必填；舊資料已照原本規則補上
+- 送答案的 API 寫入 `result`；`summary` 多 `noneCount`（答非所問，串 AI 之後才會出現）
+- 公開搶答區（學生端、教師監控台）改成直接看 `result = 'public'`
+- 學生端送出後的提示多「跟題目無關 N 項」
+- `docs/api-student.md` 補上 `result` 的說明
+
+**為什麼：**
+- 「重複」和「答非所問」都是沒對到基本答案、0 分，只看 `basic_ans_id`、`score` 分不出來；串 AI 之後 `result` 就是 AI 的判斷結果
+
+**怎麼跑起來 / 怎麼驗證：**
+- ⚠️ `005` 跑完後 `result` 是必填，**舊版程式送答案會失敗，請抓最新 main**
+- 已實際測過：基本答案存 `basic`、新想法存 `public`、別組送一樣的存 `duplicate`；搶答區、監控台只列 `public`；測完已刪掉測試資料
+
+**還沒做完 / 下一步：**
+- `none` 要等 AI 接進送答案（`grader.js`）才會出現
+
 ### 2026-12-02｜苡瑄（Claude Code 協助）｜全班答案地圖：星星提示不被擋住、預設放大
 
 - `student.css`：滑鼠移到中間「基本答案」框時，整個框提到最上層，星星的答案提示字不會再被旁邊的答案方框蓋住。

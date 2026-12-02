@@ -275,10 +275,11 @@
     { "content": "平台沒有稽核供應商", "result": "basic", "boardIndex": 2, "score": 0.5 },
     { "content": "消費者不在意", "result": "public", "score": 1 }
   ],
-  "summary": { "basicCount": 2, "publicCount": 1, "duplicateCount": 0, "totalScore": 2 }
+  "summary": { "basicCount": 2, "publicCount": 1, "duplicateCount": 0, "noneCount": 0, "totalScore": 2 }
 }
 ```
 
+- `result`：`basic`（基本答案）、`public`（搶答成功）、`duplicate`（重複）、`none`（答非所問：離題、客套話，0 分、不進公開搶答區；**串 AI 之後才會出現**）。存在 `stu_ans.result`（migration 005）
 - `boardIndex`：亮的是第幾格（從 0 開始，跟第 7 節的 `index` 對應）
 - 分數（評分規格，2026-11-26 確認）：
   - 對到基本答案、這組第一次答到：**0.5 分**；這組已經答過：0 分
