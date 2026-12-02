@@ -892,3 +892,28 @@ export function summarize4D(my4D) {
   const weak = sorted[sorted.length - 1];
   return `強項是「${best.label}」，最需要加強「${weak.label}」：${weak.comment}`;
 }
+
+// 結果頁「全班答案」沒有賽場資料時（沒接後端、直接看結果頁）用的示範資料，格式跟賽場一樣：
+// 每個階段 { basicList：基本答案（null＝沒人答中）, revealed：答中的格子, buzzList：各隊搶答 }
+export const DEMO_CLASS_ANSWERS = [
+  {
+    basicList: ['沒有定期稽核供應商', null, '採購只看價格', '過度依賴單一供應商'],
+    revealed: [0, 2, 3],
+    buzzList: [
+      { team: 'A', text: '供應鏈透明度不足：公司沒有定期稽核供應商的勞動條件，問題發生前完全沒有預警。', score: 3 },
+      { team: 'B', text: '合約沒有勞動條件罰則：供應商違規也不用付出代價。', score: 2 },
+      { team: 'D', text: '社群擴散太快，公關回應慢了一步', score: 1 },
+      { team: 'E', text: '內部檢舉管道不暢通：員工反映的問題沒有被往上報。', score: 2 },
+    ],
+  },
+  {
+    basicList: ['限期改善並派人稽核', '找第二家供應商', null],
+    revealed: [0, 1],
+    buzzList: [
+      { team: 'A', text: '第三方稽核：每季請外部單位稽核，結果公開。', score: 3 },
+      { team: 'C', text: '對外發聲明：說明處理進度和時程，降低輿論壓力。', score: 2 },
+      { team: 'E', text: '合約加入勞動條件條款和罰則', score: 2 },
+    ],
+  },
+];
+
