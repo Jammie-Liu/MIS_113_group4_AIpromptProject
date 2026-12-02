@@ -84,10 +84,17 @@ export default function Arena({ config, onBack, backLabel, onOpenTeam, onEnd, on
   const [questionMore, setQuestionMore] = useState(false) // 題目面板是否展開「角色與立場」等完整內容
   // 投影（測試用）：另開的投影視窗；null 表示沒在投影
   const [projectorWin, setProjectorWin] = useState(null)
+  const projectorRef = useRef(null) // 離開監控台時要關掉投影視窗，用 ref 拿得到最新的視窗
+  projectorRef.current = projectorWin
+  useEffect(() => () => { if (projectorRef.current && !projectorRef.current.closed) projectorRef.current.close() }, [])
 
-  async function toggleProjector() {
-    if (projectorWin) { setProjectorWin(null); return } // 再按一次＝結束投影（ProjectorWindow 卸載時會關掉視窗）
-    const win = await openProjectorWindow()
+  function toggleProjector() {
+    if (projectorWin) { // 再按一次＝結束投影
+      if (!projectorWin.closed) projectorWin.close()
+      setProjectorWin(null)
+      return
+    }
+    const win = openProjectorWindow()
     if (!win) { onToast('瀏覽器擋住了投影視窗，請允許這個網站開彈出視窗後再按一次'); return }
     win.focus()
     setProjectorWin(win)

@@ -20,20 +20,27 @@ import './projector.css'
   - 其他情況開成一般視窗，老師自己拖到投影的螢幕，再按視窗裡的「全螢幕」。
 */
 
-// 在按鈕的 click 裡呼叫（瀏覽器只允許使用者操作時開新視窗）；回傳新視窗，被擋就回 null
-export async function openProjectorWindow() {
-  let features = 'popup,width=1280,height=760'
+// 在按鈕的 click 裡呼叫（瀏覽器只允許使用者操作「當下」開新視窗）；回傳新視窗，被擋就回 null。
+// 一定要先同步開視窗、再慢慢搬：如果先 await 詢問螢幕權限再開，等太久就不算使用者操作，會被當成廣告彈窗擋掉
+export function openProjectorWindow() {
+  const win = window.open('', 'mis113-projector', 'popup,width=1280,height=760')
+  if (win) moveToOtherScreen(win)
+  return win
+}
+
+// 有接第二個螢幕、瀏覽器也支援（Chrome、Edge）時，把投影視窗搬到另一個螢幕並撐滿；
+// 第一次會跳「視窗管理」權限詢問，老師不允許或不支援就留在原地讓老師自己拖
+async function moveToOtherScreen(win) {
   try {
-    // screen.isExtended：電腦有沒有接第二個螢幕；getScreenDetails：拿到每個螢幕的位置（第一次會跳權限詢問）
-    if (window.screen.isExtended && 'getScreenDetails' in window) {
-      const details = await window.getScreenDetails()
-      const other = details.screens.find((s) => s !== details.currentScreen)
-      if (other) features = `popup,left=${other.availLeft},top=${other.availTop},width=${other.availWidth},height=${other.availHeight}`
-    }
+    if (!window.screen.isExtended || !('getScreenDetails' in window)) return
+    const details = await window.getScreenDetails()
+    const other = details.screens.find((s) => s !== details.currentScreen)
+    if (!other || win.closed) return
+    win.moveTo(other.availLeft, other.availTop)
+    win.resizeTo(other.availWidth, other.availHeight)
   } catch (e) {
-    /* 老師不允許或瀏覽器不支援：用一般視窗 */
+    /* 不允許或不支援：維持一般視窗 */
   }
-  return window.open('', 'mis113-projector', features)
 }
 
 // 把目前頁面的樣式（vite 開發時是 <style>，build 後是 <link>，還有字型）複製到投影視窗
@@ -60,10 +67,11 @@ export default function ProjectorWindow({ win, title, onClose, children }) {
 
     // 老師直接關掉投影視窗 → 通知監控台（按鈕變回「投影」）
     const timer = setInterval(() => { if (win.closed) onClose() }, 800)
+    // 注意：這裡「不能」關視窗。開發模式的 React StrictMode 會故意把 effect 先清掉再跑一次，
+    // 如果在這裡關，視窗一打開就被關掉。關視窗交給 Arena（按「結束投影」、離開監控台時）。
     return () => {
       clearInterval(timer)
       setContainer(null)
-      if (!win.closed) win.close() // 離開監控台或按「結束投影」就一起關掉
     }
     // onClose 每次 render 都是新的函式，不放進依賴，避免一直重開
     // eslint-disable-next-line react-hooks/exhaustive-deps

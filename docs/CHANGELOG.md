@@ -37,6 +37,13 @@
 
 ## 修改紀錄
 
+### 2026-12-02｜苡瑄（Claude Code 協助）｜修好「投影」視窗一打開就被關掉
+
+- 原因：開發模式的 React StrictMode 會故意把 effect 先清掉再跑一次，而 `ProjectorWindow` 在清掉時會關視窗，所以投影視窗一開就被關。之前用 iframe 代替新視窗測，iframe 的 `close()` 沒作用，所以沒測出來。
+- `components/ProjectorWindow.jsx`：effect 清掉時不再關視窗；改成先同步開視窗（不先 await 詢問螢幕權限，避免超過使用者操作時效被當成廣告擋掉），開好後再把視窗搬到第二個螢幕（`moveTo`／`resizeTo`）。
+- `screens/Arena.jsx`：關視窗改由監控台負責——按「結束投影」或離開監控台時才關。
+- 驗證：preview 開發模式（有 StrictMode）用會記錄 `close()` 的假視窗測：打開後 2.5 秒仍在、內容正常，按結束投影才關一次；`npx vite build` 通過。實際接第二個螢幕還沒測。
+
 ### 2026-12-02｜苡瑄（Claude Code 協助）｜知識地圖表格的圓點可以點開看回答；即時動態拿掉已提交
 
 - `components/KnowledgeMap.jsx`：表格模式（面向 × 隊伍）的彩色圓點改成按鈕，點了在那一列下面展開那隊的回答（同學名字、隊伍、面向、回答內容），再點同一個點或按 × 收起；點別的點直接換。資料用原本心智圖分支的 `node.answers`。
