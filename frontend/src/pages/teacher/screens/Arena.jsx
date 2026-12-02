@@ -5,6 +5,7 @@ import { TEAMS, KMAP_INITIAL, teamCoverage, INITIAL_LIVE_EVENTS, LIVE_EVENT_POOL
 import Modal from '../components/Modal.jsx'
 import RoundSuggestion from '../components/RoundSuggestion.jsx'
 import KnowledgeMap from '../components/KnowledgeMap.jsx'
+import LiveFourD from '../components/LiveFourD.jsx'
 import { playToggle, playSuccess } from '../sound.js'
 import { controlCompetition } from '../../../api/teacher.js'
 
@@ -504,49 +505,8 @@ export default function Arena({ config, onBack, backLabel, onOpenTeam, onEnd, on
         )}
 
         <div className="arena-dashboard">
-          <section className="arena-panel arena-teams-panel" aria-labelledby="teams-heading">
-            <div className="arena-section-heading">
-              <div>
-                <h3 id="teams-heading">隊伍戰況</h3>
-                <p>{submittedTeams} / {TEAMS.length} 隊全員已提交・點任一隊查看細節</p>
-              </div>
-            </div>
-
-            <div className="arena-team-grid">
-              {TEAMS.map((team, idx) => {
-                const cov = covByTeam[team.name]
-                const isLeading = cov === leadingCov && Object.values(covByTeam).filter((v) => v === leadingCov).length === 1
-                return (
-                  <button
-                    key={team.name}
-                    className={`arena-team-card pop-in${team.stalled ? ' stalled' : ''}${isLeading ? ' leading' : ''}`}
-                    style={{ animationDelay: `${idx * 0.05}s`, '--team-color': team.dot, '--team-progress': `${cov}%` }}
-                    onClick={() => onOpenTeam(team.name)}
-                    type="button"
-                    aria-label={`查看${team.name}，目前${team.status}，已提交 ${team.submitted} / ${team.members} 人，解方覆蓋率 ${cov}%`}
-                  >
-                    <div className="arena-team-top">
-                      <div className="arena-team-identity">
-                        <span className="arena-team-mark">{team.name.slice(0, 1)}</span>
-                        <span className="arena-team-name">{team.name}</span>
-                        {isLeading && <span className="arena-leading-tag"><IconCrown size={12} /> 領先</span>}
-                      </div>
-                      <span className="arena-team-status"><i />{team.status}</span>
-                    </div>
-                    <div className="arena-coverage-row"><span>已提交</span><strong>{team.submitted}<small> / {team.members} 人</small></strong></div>
-                    <div className="arena-coverage-row"><span>解方覆蓋率（即時）</span><strong>{cov}<small>%</small></strong></div>
-                    <div className="arena-coverage-track"><span /></div>
-                    {(team.flags.length > 0 || hintedTeams.has(team.name)) && (
-                      <div className="arena-team-flags">
-                        {hintedTeams.has(team.name) && <span className="arena-flag hinted">✉ 已發提示</span>}
-                        {team.flags.map((flag, flagIdx) => <span className={`arena-flag ${flag.c}`} key={flagIdx}>{flag.t}</span>)}
-                      </div>
-                    )}
-                  </button>
-                )
-              })}
-            </div>
-          </section>
+          {/* 原本的「隊伍戰況」（已提交人數、解方覆蓋率）2026-12-02 改成各組即時 4D 能力，點一組看組員個人的 4D */}
+          <LiveFourD competitionId={config.competitionId} />
 
         </div>
 

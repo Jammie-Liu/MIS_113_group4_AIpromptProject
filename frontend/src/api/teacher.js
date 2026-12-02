@@ -147,3 +147,8 @@ export function controlCompetition(competitionId, action, minutes) {
 export function getMonitor(competitionId) {
   return request('GET', `/competitions/${competitionId}/monitor`);
 }
+
+// 3.6 全班的 4D 能力（小組＋個人），監控台「各組 4D 能力（即時）」每 5 秒問一次
+export function getFourD(competitionId) {
+  return request('GET', `/competitions/${competitionId}/fourd`);
+}

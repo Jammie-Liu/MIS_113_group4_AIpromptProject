@@ -211,3 +211,36 @@ body:has(.app.teacher-app) .km-dot { text-shadow: 0 0 3px rgba(0, 0, 0, .65); }
 .teacher-app .nh-bank-card p { min-height: calc(3 * 1.6em); }
 .teacher-app .nh-bank-card .lib-tags { flex-wrap: nowrap; overflow: hidden; min-height: 24px; }
 .teacher-app .nh-bank-card .lib-tags .lib-tag { flex: none; }
+
+/* ===== 監控台「各組 4D 能力（即時）」（LiveFourD.jsx，2026-12-02 取代隊伍戰況） ===== */
+html body:has(.app.teacher-app) .lf-class-avg{align-self:center;padding:6px 12px;border-radius:999px;border:1px solid rgba(0,240,255,.4);background:rgba(0,240,255,.08);color:#B8C2D9;font-size:12px;white-space:nowrap;}
+html body:has(.app.teacher-app) .lf-class-avg b{color:var(--accent);font-size:16px;margin-left:4px;}
+html body:has(.app.teacher-app) .lf-error{color:#FF7A8E;margin-left:4px;}
+html body:has(.app.teacher-app) .lf-card{display:flex;flex-direction:column;gap:10px;text-align:left;padding:13px 14px;border-radius:14px;border:1px solid rgba(0,240,255,.35);background:linear-gradient(180deg,rgba(0,240,255,.14),rgba(0,240,255,0) 55%),#161B2B;color:#E6ECF8;cursor:pointer;font:inherit;transition:transform .15s,box-shadow .15s,border-color .15s;}
+html body:has(.app.teacher-app) .lf-card:hover{transform:translateY(-2px);border-color:rgba(0,240,255,.7);box-shadow:0 0 18px rgba(0,240,255,.22);}
+html body:has(.app.teacher-app) .lf-card:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+html body:has(.app.teacher-app) .lf-card-top,
+html body:has(.app.teacher-app) .lf-member-top{display:flex;align-items:baseline;gap:8px;}
+html body:has(.app.teacher-app) .lf-card-name,
+html body:has(.app.teacher-app) .lf-member-name{font-weight:800;font-size:15px;color:#fff;}
+html body:has(.app.teacher-app) .lf-card-members,
+html body:has(.app.teacher-app) .lf-member-count{font-size:11px;color:#8A94AD;}
+html body:has(.app.teacher-app) .lf-card-total{margin-left:auto;font-size:20px;font-weight:800;color:var(--accent);font-variant-numeric:tabular-nums;}
+html body:has(.app.teacher-app) .lf-card-total small{font-size:11px;font-weight:600;color:#8A94AD;}
+html body:has(.app.teacher-app) .lf-bars{display:flex;flex-direction:column;gap:6px;}
+html body:has(.app.teacher-app) .lf-bar-row{display:grid;grid-template-columns:30px 1fr 34px;align-items:center;gap:8px;font-size:11.5px;color:#B8C2D9;}
+html body:has(.app.teacher-app) .lf-bar-track{height:7px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden;}
+html body:has(.app.teacher-app) .lf-bar-track span{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#0A8FA0,var(--accent));transition:width .6s ease;}
+html body:has(.app.teacher-app) .lf-bar-value{text-align:right;font-variant-numeric:tabular-nums;color:#E6ECF8;}
+html body:has(.app.teacher-app) .lf-bar-row.weak .lf-bar-label,
+html body:has(.app.teacher-app) .lf-bar-row.weak .lf-bar-value{color:#FFC857;font-weight:700;}
+html body:has(.app.teacher-app) .lf-bar-row.weak .lf-bar-track span{background:linear-gradient(90deg,#C98A1E,#FFC857);}
+html body:has(.app.teacher-app) .lf-weak-tag{align-self:flex-start;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:700;color:#FFC857;background:rgba(255,200,87,.12);border:1px solid rgba(255,200,87,.4);}
+html body:has(.app.teacher-app) .lf-empty{color:#8A94AD;font-size:13px;}
+html body:has(.app.teacher-app) .lf-modal{width:min(640px,calc(100vw - 32px));}
+html body:has(.app.teacher-app) .lf-modal h3{margin:0 0 12px;}
+html body:has(.app.teacher-app) .lf-stage-tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px;}
+html body:has(.app.teacher-app) .lf-stage-tabs button{padding:6px 12px;border-radius:999px;border:1px solid rgba(0,240,255,.3);background:transparent;color:#B8C2D9;font:inherit;font-size:12.5px;cursor:pointer;}
+html body:has(.app.teacher-app) .lf-stage-tabs button.on{background:var(--accent);border-color:var(--accent);color:#04161B;font-weight:700;}
+html body:has(.app.teacher-app) .lf-members{display:flex;flex-direction:column;gap:10px;max-height:60vh;overflow-y:auto;padding-right:4px;}
+html body:has(.app.teacher-app) .lf-member{display:flex;flex-direction:column;gap:9px;padding:12px 14px;border-radius:12px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.03);}

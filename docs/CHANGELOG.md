@@ -37,6 +37,17 @@
 
 ## 修改紀錄
 
+### 2026-12-02｜苡瑄（Claude Code 協助）｜監控台「隊伍戰況」改成各組即時 4D 能力
+
+- 新增 `pages/teacher/components/LiveFourD.jsx`：監控台的「隊伍戰況」整塊換成「各組 4D 能力（即時）」。
+  - 每組一張卡片：4D 總分（/100）＋委託、描述、辨識、盡責四條長條（各 /25），分數最低的維度用黃色標「待加強」；右上角顯示全班平均。
+  - 點一組 → 彈出視窗列出組員個人的 4D，可切換「整體／階段一（原因）／階段二（解方）」。還沒被評過的顯示「還沒有評分」。
+  - 接後端的競賽每 5 秒呼叫一次 `GET /teacher/competitions/:id/fourd`（規格見 `docs/api-teacher-competition.md` 3.6），離開監控台就停；示範競賽用 `data.js` 新增的 `DEMO_FOURD`。
+- `api/teacher.js`：新增 `getFourD(competitionId)`（共用的 API 檔，PR 時請寫這支檔案的組員 review）。
+- `screens/Arena.jsx`：拿掉原本的隊伍戰況區塊，改放 `<LiveFourD />`。`teacher-theme.css`：新增 `lf-*` 樣式。
+- `docs/system-flow.md`：後台監控補上即時 4D，並把「競賽中不做即時 4D」改成只有解方、幻覺不即時評（共用檔案，PR 時請相關組員 review）。
+- 驗證：preview 用假的後端回應進監控台，卡片、點開組員視窗、切換階段、5 秒自動更新都正常；`npx vite build` 通過。
+
 ### 2026-12-02｜苡瑄（Claude Code 協助）｜題庫卡片統一大小
 
 - `teacher-theme.css`：首頁題庫卡片不管內容多寡都一樣高——標題固定 2 行高（多的截斷）、內容固定 3 行高、標籤固定 1 行（放不下的藏起來），網格每一排一樣高（`grid-auto-rows: 1fr`）。原本卡片高度跟著內容變，只有同一排會對齊。
