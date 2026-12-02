@@ -17,5 +17,6 @@ router.post('/student/messages', requireStudent, student.postMessage)
 router.post('/student/answers', requireStudent, student.postAnswers)
 router.get('/student/board', requireStudent, student.getBoard)
 router.get('/student/public-answers', requireStudent, student.getPublicAnswers)
+router.get('/student/hints', requireStudent, student.getHints)
 
 export default router

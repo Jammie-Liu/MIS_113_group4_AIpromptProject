@@ -396,6 +396,34 @@
 
 資料表：`score_4d`、`message`、`question`、`student`
 
+### 3.7 教師推播提示
+
+老師在比賽中傳提示給**全班**或**某一組**，學生端會跳出「老師傳來提示」的視窗（學生端拿提示見 [api-student.md](api-student.md) 第 8.5 節）。
+
+#### 送出提示
+
+`POST /teacher/competitions/:competitionId/hints`
+
+送（`groupId` 是 `null` 或不送＝全班）：
+
+```json
+{ "content": "試試看從供應商窗口的角度問 AI", "groupId": 2 }
+```
+
+| 規則 | 錯誤 |
+|---|---|
+| `content` 1～500 字 | `400 VALIDATION_ERROR` |
+| `groupId` 是 `null`，或 1～組別數的整數 | `400 GROUP_OUT_OF_RANGE` |
+| 競賽還沒結束（`waiting`、`running`、`paused` 都可以送） | `409 INVALID_STATE` |
+
+回 `201`：`{ "hintId": 5, "groupId": 2, "content": "…", "time": "2026-12-03T08:35:00Z" }`
+
+#### 已送出的提示
+
+`GET /teacher/competitions/:competitionId/hints` → `{ "hints": [ …（同上格式），依時間由舊到新 ] }`
+
+資料表：`hint`（migration 004）
+
 ---
 
 ## 4. 錯誤碼
@@ -420,7 +448,6 @@
 
 ## 5. 第二批（這份還沒定義）
 
-- **教師推播提示**（學生端已經有提醒視窗）：要新增資料表
 - **結果頁、確認評分**（`system-flow.md`：比賽打完、老師按「確認評分」才算真的結束；排名、4D）：要等 4D 評分接上資料庫
 - **題庫改編、版本紀錄**（`system-flow.md` 八）：改編可以先做（複製一份、填 `source_issue_id`）；版本紀錄要新增資料表
 - **平均分數 `avgScore`**：要等 4D 評分接上資料庫

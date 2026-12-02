@@ -147,3 +147,14 @@ export function controlCompetition(competitionId, action, minutes) {
 export function getMonitor(competitionId) {
   return request('GET', `/competitions/${competitionId}/monitor`);
 }
+
+/* ---------- 3.7 教師推播提示 ---------- */
+
+// groupId：null＝全班，數字＝第幾組
+export function sendHint(competitionId, content, groupId = null) {
+  return request('POST', `/competitions/${competitionId}/hints`, { content, groupId });
+}
+
+export function getHints(competitionId) {
+  return request('GET', `/competitions/${competitionId}/hints`);
+}

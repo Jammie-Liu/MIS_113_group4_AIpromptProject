@@ -27,6 +27,9 @@ router.get('/teacher/competitions', requireTeacher, teacher.getCompetitions)
 router.get('/teacher/competitions/:competitionId', requireTeacher, teacher.getCompetition)
 router.get('/teacher/competitions/:competitionId/monitor', requireTeacher, teacher.getMonitor)
 router.get('/teacher/competitions/:competitionId/fourd', requireTeacher, teacher.getFourD)
+// 提示要寫在 /:action 前面，不然 hints 會被當成控制動作
+router.get('/teacher/competitions/:competitionId/hints', requireTeacher, teacher.getHints)
+router.post('/teacher/competitions/:competitionId/hints', requireTeacher, teacher.postHint)
 router.post('/teacher/competitions/:competitionId/:action', requireTeacher, teacher.controlAction)
 
 export default router
