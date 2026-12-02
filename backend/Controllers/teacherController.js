@@ -313,7 +313,7 @@ export async function getMonitor(req, res) {
     const stage = stageOfQ.get(a.q_id)
     if (group) group.score += Number(a.score ?? 0)
     if (a.basic_ans_id && group && stage) group.revealed[stage].add(indexOf.get(a.basic_ans_id))
-    if (!a.basic_ans_id && Number(a.score) > 0 && stage) {
+    if (a.result === 'public' && stage) {
       publicAnswers[stage].push({
         answerId: a.stu_ans_id, groupId: a.group_id, studentName: a.name,
         content: a.content, score: Number(a.score), time: a.time,

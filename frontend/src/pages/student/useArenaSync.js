@@ -163,6 +163,7 @@ export async function submitArenaAnswersLive(stage, texts) {
       publicCount: summary.publicCount,
       publicScore: results.filter((r) => r.result === 'public').reduce((s, r) => s + r.score, 0),
       dupCount: summary.duplicateCount,
+      noneCount: summary.noneCount ?? 0, // 答非所問（串 AI 之後才會有）
       totalScore: summary.totalScore,
     },
   };

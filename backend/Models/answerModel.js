@@ -20,12 +20,12 @@ export async function listRevealed(comId, groupId, qId) {
   return rows
 }
 
-// 公開搶答區：搶答成功的（沒對到基本答案、分數 > 0），依送出時間
+// 公開搶答區：搶答成功的（result = public，migration 005），依送出時間
 export async function listPublicAnswers(comId, qId, db = { query }) {
   const { rows } = await db.query(
     `SELECT a.stu_ans_id, a.content, a.score, a.time, s.group_id, s.name
        FROM stu_ans a JOIN student s ON s.stu_id = a.stu_id
-      WHERE s.com_id = $1 AND a.q_id = $2 AND a.basic_ans_id IS NULL AND a.score > 0
+      WHERE s.com_id = $1 AND a.q_id = $2 AND a.result = 'public'
       ORDER BY a.time, a.stu_ans_id`,
     [comId, qId],
   )
@@ -36,7 +36,7 @@ export async function listPublicAnswers(comId, qId, db = { query }) {
   送出答案：在同一個交易裡「讀目前狀態 → 判斷 → 寫入」。
   先用 pg_advisory_xact_lock 把「這場競賽的這個階段」鎖住，同時有人送出時會排隊，
   避免同組兩個人同時答到同一格都算分、或兩個人同時搶到同一則搶答。
-  judge(state) 回傳要寫入的每一筆 { content, basicAnsId, score }。
+  judge(state) 回傳要寫入的每一筆 { content, basicAnsId, score, result }（result：basic／public／duplicate／none）。
 */
 export async function submitAnswers({ comId, groupId, qId, stuId }, judge) {
   const client = await pool.connect()
@@ -55,8 +55,8 @@ export async function submitAnswers({ comId, groupId, qId, stuId }, judge) {
     })
     for (const d of decisions) {
       await client.query(
-        'INSERT INTO stu_ans (stu_id, q_id, content, basic_ans_id, score) VALUES ($1, $2, $3, $4, $5)',
-        [stuId, qId, d.content, d.basicAnsId, d.score],
+        'INSERT INTO stu_ans (stu_id, q_id, content, basic_ans_id, score, result) VALUES ($1, $2, $3, $4, $5, $6)',
+        [stuId, qId, d.content, d.basicAnsId, d.score, d.result],
       )
     }
     await client.query('COMMIT')
