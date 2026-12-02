@@ -18,6 +18,7 @@ import History from './screens/History.jsx';
 import Arena from './screens/Arena.jsx';
 import Results from './screens/Results.jsx';
 import TeamForm from './screens/TeamForm.jsx';
+import RankingReveal from './screens/RankingReveal.jsx';
 import {
   seedDemoProgress, allProblemIdsInOrder, isProblemClickable, freshPracticeState,
   DEFAULT_MY_NAME, DEFAULT_MY_EMAIL, DEFAULT_VISIBILITY, DEMO_HINT_TEXT,
@@ -140,8 +141,25 @@ export default function StudentApp({ onBack }) {
   const demoFailureShownRef = useRef(false);
   const toastTimerRef = useRef(null);
   const teacherHintTimerRef = useRef(null);
+  // 教師推播提示的提醒視窗：賽場資料裡的 hints 多了一則，就把最新那則跳出來，要按「知道了」才關。
+  // 用 ref 記上一次看到幾則，只有「變多」才跳；看過的提示還是留在賽場的「教師提示」清單裡。
+  // 之後教師端推播接上後端，只要同步時把提示放進 arenaState.hints，這裡不用改就會跳。
+  const [hintPopup, setHintPopup] = useState(null);
+  const hintCountRef = useRef(0);
   const warnedFiveMinRef = useRef(false);
   const screenBeforeArenaRef = useRef('home');
+
+  useEffect(() => {
+    const hints = arenaState?.hints ?? [];
+    if (hints.length > hintCountRef.current) setHintPopup(hints[hints.length - 1].text);
+    hintCountRef.current = hints.length;
+  }, [arenaState?.hints]);
+  useEffect(() => {
+    if (!hintPopup) return undefined;
+    const onKey = (e) => { if (e.key === 'Escape') setHintPopup(null); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [hintPopup]);
 
   // 重新整理頁面時：瀏覽器還存著通行碼，就直接找回自己，回到選組畫面（已經開始的話選組畫面會自動進賽場）
   useEffect(() => {
@@ -294,7 +312,7 @@ export default function StudentApp({ onBack }) {
 
   function handleEndCompetition() {
     setHasActiveMatch(false);
-    goto('results-student');
+    goto('ranking-student'); // 先揭曉排名，按「查看完整結果」才到結果頁
   }
 
   function openCodeModal() {
@@ -377,9 +395,9 @@ export default function StudentApp({ onBack }) {
   return (
     <div className="stu-root" data-theme={COMPETITION_ONLY ? 'arena' : (darkMode ? 'dark' : 'light')}>
       {COMPETITION_ONLY ? (
-        <div className={`stu-arena-bg${screen === 'arena-student' || screen === 'results-student' ? ' stu-arena-bg-play' : ''}`} aria-hidden="true">
+        <div className={`stu-arena-bg${screen === 'arena-student' || screen === 'ranking-student' || screen === 'results-student' ? ' stu-arena-bg-play' : ''}`} aria-hidden="true">
           {/* 賽場代碼頁、選擇組別、賽場和結果頁都用首頁的星點、方塊、泡泡（HeroBackground lite）當動態背景 */}
-          {(screen === 'join' || screen === 'team' || screen === 'arena-student' || screen === 'results-student') && <HeroBackground lite />}
+          {(screen === 'join' || screen === 'team' || screen === 'arena-student' || screen === 'ranking-student' || screen === 'results-student') && <HeroBackground lite />}
         </div>
       ) : <StuBgDecor />}
       {showAppChrome && <Sidebar screen={sidebarScreen} onGoto={goto} name={myName} collapsed={!sidebarOpen} />}
@@ -486,6 +504,7 @@ export default function StudentApp({ onBack }) {
             />
           )}
           {screen === 'team' && <TeamForm myStudentId={myStudentId} onStart={enterArena} onLost={handleLostSession} />}
+          {screen === 'ranking-student' && <RankingReveal onDone={() => goto('results-student')} />}
           {screen === 'results-student' && <Results showToast={showToast} />}
           </div>
         </main>
@@ -495,6 +514,23 @@ export default function StudentApp({ onBack }) {
         <div className="stu-mascot-wrap">
           <button type="button" className="stu-mascot" aria-label={inArena ? '賽場出口' : '賽場入口'} onClick={handleMascotClick} />
           <div className="stu-mascot-label">{inArena ? '賽場出口' : '賽場入口'}</div>
+        </div>
+      )}
+
+      {hintPopup && (
+        <div className="stu-modal-veil stu-modal-veil-show" onClick={() => setHintPopup(null)}>
+          <div className="stu-modal-box stu-hint-popup" role="alertdialog" aria-modal="true" aria-labelledby="stu-hint-popup-title" onClick={(e) => e.stopPropagation()}>
+            <div className="stu-hint-popup-head">
+              <span className="stu-hint-popup-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" /><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" /></svg>
+              </span>
+              <h3 id="stu-hint-popup-title">老師傳來提示</h3>
+            </div>
+            <p className="stu-hint-popup-text">{hintPopup}</p>
+            <div className="stu-modal-actions">
+              <button type="button" className="stu-btn stu-btn-sm" autoFocus onClick={() => setHintPopup(null)}>知道了</button>
+            </div>
+          </div>
         </div>
       )}
 

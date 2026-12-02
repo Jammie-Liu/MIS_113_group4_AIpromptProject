@@ -131,6 +131,21 @@ function splitKmapLines(text) {
   return lines;
 }
 
+// 方框只顯示答案的小標題，完整答案滑鼠移上去才看得到（見下面 kmapTip）。
+// 小標題怎麼取：答案裡有「：」就用冒號前面那段（AI 的列點常是「重點：說明」）；
+// 沒有就取第一個逗號／句號之前那一句。超過兩行（20 個中文字寬）就截斷加「…」。
+const KMAP_TITLE_MAX = KMAP_LINE_CHARS * 2;
+function kmapTitle(text) {
+  const t = text.trim().replace(/^[-•*\s]+/, '');
+  const colon = t.match(/^(.+?)[：:]/);
+  let title = colon ? colon[1] : t.split(/[，,。；;！!？?\n]/)[0];
+  title = title.trim() || t;
+  if (kmapTextUnits(title) <= KMAP_TITLE_MAX) return title;
+  let cut = '';
+  for (const ch of title) { if (kmapTextUnits(cut + ch) > KMAP_TITLE_MAX - 1) break; cut += ch; }
+  return `${cut.trimEnd()}…`;
+}
+
 function rectsOverlap(a, b, gap) {
   return a.x < b.x + b.w + gap && b.x < a.x + a.w + gap && a.y < b.y + b.h + gap && b.y < a.y + a.h + gap;
 }
@@ -140,7 +155,8 @@ function layoutKmap(clusters) {
   const placed = [];
   const nodes = clusters.map((cluster, index) => {
     const fontSize = Math.min(14 + (cluster.teams.length - 1) * 4, 26);
-    const lines = splitKmapLines(cluster.text);
+    const title = kmapTitle(cluster.text);
+    const lines = splitKmapLines(title);
     const padX = Math.round(fontSize * 0.8);
     const padY = Math.round(fontSize * 0.6);
     const boxW = Math.ceil(Math.max(...lines.map(kmapTextUnits)) * fontSize) + padX * 2 + 4;
@@ -162,7 +178,7 @@ function layoutKmap(clusters) {
       }
     }
     placed.push(spot.rect);
-    return { cluster, fontSize, lines, padX, padY, boxW, x: spot.cx, y: spot.cy };
+    return { cluster, title, fontSize, lines, padX, padY, boxW, x: spot.cx, y: spot.cy };
   });
   // 以正中央為準量左右、上下最遠到哪裡（對稱），縮放時中間框才會維持在正中間
   let halfW = KMAP_CENTER.w / 2;
@@ -200,6 +216,8 @@ export default function Arena({ arenaState, onUpdate, onEndCompetition, onReplay
   const manualInputRef = useRef(null);
   const threadRef = useRef(null);
   const kmapDragRef = useRef(null);
+  // 滑鼠停在哪個方框上：{ cluster, x, y, below }，x／y 是相對畫布的座標（顯示完整答案的浮動框用）
+  const [kmapTip, setKmapTip] = useState(null);
   // 記「使用者上一次點進去打字的是哪一個輸入框」（AI 對話框還是中欄手動輸入），不是用 state
   // （不需要為了這個觸發重新渲染，純粹給下面的全域鍵盤監聽查）。使用者點擊畫面空白處時會被
   // 清成 null，打字才不會搶焦點——只有「上一個用過的輸入框」還算數時才自動幫使用者把焦點
@@ -512,6 +530,31 @@ export default function Arena({ arenaState, onUpdate, onEndCompetition, onReplay
     if (e.button !== undefined && e.button !== 0) return;
     e.currentTarget.setPointerCapture(e.pointerId);
     kmapDragRef.current = { startX: e.clientX, startY: e.clientY, originX: kmapPan.x, originY: kmapPan.y };
+    setKmapTip(null);
+  }
+  // 浮動框不放在會縮放的那一層裡（不然字會跟著縮小／放大），而是放在畫布上：
+  // 用方框跟畫布的 getBoundingClientRect 算出方框在畫布中的位置，方框上面、下面哪邊空間大
+  // 就放哪邊，高度最多到畫布邊緣（太長就在框裡捲動）。getBoundingClientRect 會被外層的
+  // --ui-zoom 縮放影響，所以要除以 scale 換回畫布自己的 px。拖曳中不顯示。
+  function showKmapTip(e, cluster) {
+    if (kmapDragRef.current) return;
+    const canvas = e.currentTarget.closest('.stu-kmap-canvas');
+    if (!canvas) return;
+    const box = e.currentTarget.getBoundingClientRect();
+    const area = canvas.getBoundingClientRect();
+    const scale = area.width / canvas.clientWidth || 1;
+    const top = (box.top - area.top) / scale - 26; // 方框上面還有一列隊伍標籤
+    const bottom = (box.bottom - area.top) / scale + 8;
+    const spaceAbove = top - 8;
+    const spaceBelow = canvas.clientHeight - bottom - 8;
+    const below = spaceBelow > spaceAbove;
+    setKmapTip({
+      cluster,
+      x: (box.left + box.width / 2 - area.left) / scale,
+      y: below ? bottom : top,
+      below,
+      maxHeight: Math.max(80, below ? spaceBelow : spaceAbove),
+    });
   }
   function handleKmapPointerMove(e) {
     const drag = kmapDragRef.current;
@@ -605,11 +648,11 @@ export default function Arena({ arenaState, onUpdate, onEndCompetition, onReplay
           })}
         </nav>
         <div className="stu-timer-wrap">
-          <div className="stu-timer">
+          {/* 只顯示數字（拿掉「全場剩餘時間」字樣），螢幕閱讀器仍會念出這是剩餘時間 */}
+          <div className="stu-timer" role="timer" aria-label="全場剩餘時間">
             {state.isArenaPaused && <span className="stu-timer-paused" title="競賽已暫停" aria-label="競賽已暫停"><PauseIcon /></span>}
             {formatMatchTime(state.matchSecondsLeft)}
           </div>
-          <div className="stu-timer-label">全場剩餘時間</div>
         </div>
       </div>
       <div className={`stu-timebar${timeLeftClass}`} role="progressbar" aria-label="全場剩餘時間" aria-valuemin={0} aria-valuemax={state.matchTotalSeconds} aria-valuenow={state.matchSecondsLeft}>
@@ -685,7 +728,17 @@ export default function Arena({ arenaState, onUpdate, onEndCompetition, onReplay
                   </div>
 
                     {kmapLayout.nodes.map((node) => (
-                      <div className="stu-kmap-node" style={{ left: node.x, top: node.y, width: node.boxW, fontSize: node.fontSize, padding: `${node.padY}px ${node.padX}px` }} key={node.cluster.text}>
+                      <div
+                        className="stu-kmap-node"
+                        style={{ left: node.x, top: node.y, width: node.boxW, fontSize: node.fontSize, padding: `${node.padY}px ${node.padX}px` }}
+                        key={node.cluster.text}
+                        tabIndex={0}
+                        aria-label={`${node.cluster.teams.join('、')}：${node.cluster.text}`}
+                        onMouseEnter={(e) => showKmapTip(e, node.cluster)}
+                        onMouseLeave={() => setKmapTip(null)}
+                        onFocus={(e) => showKmapTip(e, node.cluster)}
+                        onBlur={() => setKmapTip(null)}
+                      >
                         <div className="stu-kmap-node-teams">
                           {node.cluster.teams.map((team, i) => (
                             <span className="stu-kmap-node-team" style={{ background: avatarColorFor(team) }} key={team}>
@@ -698,6 +751,22 @@ export default function Arena({ arenaState, onUpdate, onEndCompetition, onReplay
                     ))}
                   </div>
                 </div>
+
+                {kmapTip && (
+                  <div
+                    className={`stu-kmap-tip${kmapTip.below ? ' below' : ''}`}
+                    style={{ left: Math.min(Math.max(kmapTip.x, 128), kmapCanvasSize.width - 128), top: kmapTip.y, maxHeight: kmapTip.maxHeight }}
+                    aria-hidden="true"
+                  >
+                    {/* 意思相近、併在同一個方框的答案，每一隊的原文都列出來 */}
+                    {kmapTip.cluster.entries.map((entry, i) => (
+                      <div className="stu-kmap-tip-item" key={i}>
+                        <span className="stu-kmap-node-team" style={{ background: avatarColorFor(entry.team) }}>{entry.team}</span>
+                        <p>{entry.text}</p>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
 
               {buzzList.length === 0 ? (
@@ -764,9 +833,8 @@ export default function Arena({ arenaState, onUpdate, onEndCompetition, onReplay
         <div className="panel stu-candidates-panel">
           <div className="eyebrow">AI 列點答案統整<span className="stu-live-badge">勾選想送出的答案</span></div>
           <div className="stu-lpanel-scroll stu-candidates-scroll">
-            {candidateList.length === 0 ? (
-              <div className="stu-observed-empty">先跟右邊的 AI 討論，AI 回覆的列點會自動整理到這裡。</div>
-            ) : (
+            {/* 還沒有 AI 列點時留白，不放說明文字 */}
+            {candidateList.length === 0 ? null : (
               candidateList.map((c, i) => (
                 <div className={`stu-candidate-row${c.submitted ? ' stu-candidate-row-disabled' : ''}`} key={i}>
                   <label className="stu-candidate-row-main">
@@ -811,7 +879,7 @@ export default function Arena({ arenaState, onUpdate, onEndCompetition, onReplay
             <input
               ref={manualInputRef}
               type="text"
-              placeholder="自己打字提出想法，按 Enter 直接送出…"
+              placeholder="自己打字提出想法…"
               value={manualInput}
               disabled={!interactive}
               onFocus={() => { lastActiveInputRef.current = 'manual'; }}
@@ -828,10 +896,9 @@ export default function Arena({ arenaState, onUpdate, onEndCompetition, onReplay
           <div className="eyebrow">與 AI 對話 · {stageName(subqId)}：{caseInfo.stages[subqId - 1].title}</div>
           <div className="stu-chat-conv">
             <div className="stu-chat-thread" ref={threadRef}>
+              {/* 還沒有對話時：可以作答就留白（不放提示文字）；不能作答（例如看舊階段）才提示沒有紀錄 */}
               {stage.messages.length === 0 ? (
-                <div className="stu-chat-empty">
-                  {interactive ? '送出第一則訊息，開始跟 AI 討論這個階段吧。' : '這裡還沒有任何對話紀錄。'}
-                </div>
+                !interactive && <div className="stu-chat-empty">這裡還沒有任何對話紀錄。</div>
               ) : (
                 stage.messages.map((m, mi) => (
                   <div className={`stu-bubble stu-bubble-${m.role}${m.pending ? ' stu-bubble-pending' : ''}`} key={mi}>

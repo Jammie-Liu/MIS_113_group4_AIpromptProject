@@ -78,8 +78,14 @@
 .stu-root[data-theme="arena"] .stu-case-item-active { color: var(--stu-accent); }
 .stu-root[data-theme="arena"] .stu-pause-banner { border-color: var(--d1); }
 .stu-root[data-theme="arena"] .stu-basic-chip-tip { background: var(--stu-muted-bg); color: var(--ink); border: 1px solid var(--line); }
-.stu-root[data-theme="arena"] .stu-total-card { border: 1px solid rgba(0, 240, 255, .4); }
-.stu-root[data-theme="arena"] .stu-total-card .stu-rank { color: var(--ink-soft); }
+/* 成績單總分：填滿底色＋淡青色框，大大的分數和名次在框裡上下置中 */
+.stu-root[data-theme="arena"] .stu-total-card {
+  background: var(--card); border: 1px solid rgba(0, 240, 255, .4); border-radius: 14px; padding: 24px 22px;
+  box-shadow: 0 0 24px rgba(0, 240, 255, .1);
+  display: flex; flex-direction: column; justify-content: center; align-items: center;
+}
+.stu-root[data-theme="arena"] .stu-total-card .stu-num { font-size: 88px; line-height: 1; color: var(--stu-accent); text-shadow: 0 0 24px rgba(0, 240, 255, .45); }
+.stu-root[data-theme="arena"] .stu-total-card .stu-rank { margin-top: 14px; font-size: 22px; font-weight: 700; color: var(--ink); }
 
 /* 這幾個輸入框原本沒寫底色，用的是瀏覽器預設的白底黑字 */
 .stu-root[data-theme="arena"] .stu-code-input,

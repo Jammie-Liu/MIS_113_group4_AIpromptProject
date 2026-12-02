@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { DEFAULT_SORT, SORT_OPTIONS, averageScore, formatTime, sortBanks } from '../library.js'
+import { STATUS_LABELS } from '../apiAdapters.js'
 
 /*
   新版教師首頁（docs/system-flow.md 八）：
@@ -97,8 +98,18 @@ function ActiveCompetitions({ competitions, onOpen }) {
           </div>
           <h3>{c.title}</h3>
           <ul>
-            <li>{c.groupCount} 組・每組上限 {c.groupCap} 人</li>
-            <li>{c.rounds} 回合・每回合 {c.timeLimit} 分鐘</li>
+            {/* 接後端後：應到人數、每階段分鐘數（固定兩個階段）；舊的假資料還是每組上限、回合數 */}
+            {c.stageMinutes ? (
+              <>
+                <li>{STATUS_LABELS[c.serverStatus] ?? ''}・已加入 {c.joinedCount}／應到 {c.stuNum} 人</li>
+                <li>{c.groupCount} 組・2 階段，每階段 {c.stageMinutes} 分鐘</li>
+              </>
+            ) : (
+              <>
+                <li>{c.groupCount} 組・每組上限 {c.groupCap} 人</li>
+                <li>{c.rounds} 回合・每回合 {c.timeLimit} 分鐘</li>
+              </>
+            )}
             <li>建立於 {formatTime(c.createdAt)}</li>
           </ul>
           <div className="course-card-footer"><span>{c.stage === 'grading' ? '比賽結束，待確認評分' : '進入監控台'}</span><span className="course-arrow" aria-hidden="true">↗</span></div>

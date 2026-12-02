@@ -1,0 +1,66 @@
+/*
+  後端資料 → 教師端畫面原本用的資料格式（接後端時不用改畫面那幾百行）。
+  畫面原本的格式見 library.js 的 SEED_BANKS、SEED_COMPETITIONS。
+*/
+
+// ISO 時間 → 畫面用的「YYYY-MM-DDTHH:mm」（本地時間），formatTime、排序都吃這個格式
+export function toLocalStr(iso) {
+  if (!iso) return null
+  const d = new Date(iso)
+  const pad = (n) => String(n).padStart(2, '0')
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`
+}
+
+// 老師：user.id 用資料庫的 teacherId（題庫的 ownerId 跟它比），畫面上顯示的 ID 用 loginId
+export function toUser(t) {
+  return { id: t.teacherId, loginId: t.loginId, name: t.name }
+}
+
+// 題目（issue）→ 題庫卡片
+export function toBank(i) {
+  return {
+    id: i.issueId,
+    topic: i.topic,
+    content: i.content,
+    tags: i.labels,
+    visibility: i.publicity ? 'public' : 'private',
+    ownerId: i.owner.teacherId,
+    ownerName: i.owner.name,
+    createdAt: toLocalStr(i.createdAt),
+    updatedAt: toLocalStr(i.updatedAt),
+    forkOf: null, // 改編還沒接（第二批）
+    scores: [], // 平均分數要等 4D 評分接上（avgScore 目前一律 null）
+    competitionCount: i.competitionCount,
+    versions: [], // 版本紀錄還沒接（第二批）
+    baselineStatus: i.baselineStatus,
+  }
+}
+
+// 畫面上的題庫欄位 → 後端要的格式
+export function toIssuePayload(data) {
+  return { topic: data.topic, content: data.content, labels: data.tags, publicity: data.visibility === 'public' }
+}
+
+// 競賽 → 首頁卡片／歷史紀錄
+export function toCompetition(c, ownerId) {
+  return {
+    id: c.competitionId,
+    competitionId: c.competitionId,
+    code: c.code,
+    ownerId,
+    bankId: c.issue.issueId,
+    title: c.issue.topic,
+    groupCount: c.groupCount,
+    stuNum: c.stuNum,
+    joinedCount: c.joinedCount,
+    stageMinutes: c.stageMinutes,
+    currentStage: c.currentStage,
+    serverStatus: c.status, // waiting／running／paused／ended
+    status: c.status === 'ended' ? 'ended' : 'active', // 畫面原本只分 active／ended
+    createdAt: toLocalStr(c.createdAt),
+    endedAt: toLocalStr(c.endedAt),
+    avgScore: null,
+  }
+}
+
+export const STATUS_LABELS = { waiting: '等待開始', running: '進行中', paused: '暫停中', ended: '已結束' }

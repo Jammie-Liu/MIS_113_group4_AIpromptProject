@@ -17,7 +17,12 @@ import BankManage from './screens/BankManage.jsx'
 import Settings from './screens/Settings.jsx'
 import Modal from './components/Modal.jsx'
 import { COURSES, PAST_COMPETITIONS, INITIAL_BANK, CATEGORIES, OTHER_CATEGORY, CATEGORY_COLORS, DEFAULT_TASK, generateArenaCode } from './data.js'
-import { SEED_ACCOUNTS, SEED_BANKS, SEED_COMPETITIONS, myBanks, sharedBanks, saveBank, nowLocal } from './library.js'
+import { myBanks, sharedBanks, nowLocal } from './library.js'
+import {
+  createCompetition, createIssue, getCompetitions, getIssues, getMe, hasTeacherToken, logout as apiLogout,
+  updateIssue, updateMyName,
+} from '../../api/teacher.js'
+import { toBank, toCompetition, toIssuePayload, toUser } from './apiAdapters.js'
 import { playClick, playSuccess, playDelete } from './sound.js'
 import { applyUiScale, getUiScaleId, resetUiScale } from './uiScale.js'
 
@@ -80,11 +85,13 @@ function isClickAction(target) {
 
 export default function TeacherApp({ onBack }) {
   // 登入狀態（docs/system-flow.md 一）：還沒登入只顯示登入／註冊畫面。帳號只有 ID＋姓名，密碼之後再做
-  const [accounts, setAccounts] = useState(SEED_ACCOUNTS)
+  // 已經接後端（docs/api-teacher-competition.md）：帳號、題庫、競賽都從後端拿，格式用 apiAdapters.js 轉成畫面原本的樣子
   const [user, setUser] = useState(null)
-  // 新版首頁的題庫（含版本紀錄）與競賽（進行中＋歷史），規則見 library.js
-  const [library, setLibrary] = useState(SEED_BANKS)
-  const [competitions, setCompetitions] = useState(SEED_COMPETITIONS)
+  // 瀏覽器還存著老師的通行碼時，先去後端確認，確認完之前不顯示登入頁（免得閃一下）
+  const [checkingLogin, setCheckingLogin] = useState(hasTeacherToken())
+  // 新版首頁的題庫與競賽（進行中＋歷史）
+  const [library, setLibrary] = useState([])
+  const [competitions, setCompetitions] = useState([])
   const [activeCompetitionId, setActiveCompetitionId] = useState(null)
   const [bankForm, setBankForm] = useState({ show: false, editing: null, thenLaunch: false })
   const [detailBank, setDetailBank] = useState(null)
@@ -110,9 +117,38 @@ export default function TeacherApp({ onBack }) {
   const [catName, setCatName] = useState('')
   const allCategories = [...categories, OTHER_CATEGORY]
   const [toast, setToast] = useState('')
+  const [toastWho, setToastWho] = useState('')
   const toastTimer = useRef(null)
   const appRef = useRef(null)
 
+
+  // 重新整理時：還存著通行碼就直接找回登入的老師
+  useEffect(() => {
+    if (!hasTeacherToken()) return
+    getMe()
+      .then((t) => setUser(toUser(t)))
+      .catch(() => { /* 通行碼失效（已自動清掉），顯示登入頁 */ })
+      .finally(() => setCheckingLogin(false))
+  }, [])
+
+  // 登入後（或換人登入）載入題庫和競賽
+  useEffect(() => {
+    if (user) loadAll()
+  }, [user?.id])
+
+  // 從後端重新拿題庫（我的＋共享）和競賽（進行中＋歷史），新增、修改、發起競賽之後都呼叫一次
+  async function loadAll() {
+    try {
+      const [mineRes, sharedRes, activeRes, historyRes] = await Promise.all([
+        getIssues('mine'), getIssues('shared'), getCompetitions('active'), getCompetitions('history'),
+      ])
+      setLibrary([...mineRes.issues, ...sharedRes.issues].map(toBank))
+      setCompetitions([...activeRes.competitions, ...historyRes.competitions].map((c) => toCompetition(c, user.id)))
+    } catch (err) {
+      if (err.status === 401) { setUser(null); return }
+      notify(err.message || '讀取題庫失敗')
+    }
+  }
 
   // 教師端整頁放大（要投影展示用），離開教師端時還原，不影響其他頁面
   useEffect(() => {
@@ -141,10 +177,16 @@ export default function TeacherApp({ onBack }) {
     onBack()
   }
 
-  function showToast(text) {
+  // 原本的提示條是「學生端會看到的內容預覽」；notify 用同一個提示條顯示系統訊息（例如儲存失敗）
+  function showToast(text, who = '（預覽）學生端會看到 ——') {
+    setToastWho(who)
     setToast(text)
     window.clearTimeout(toastTimer.current)
     toastTimer.current = window.setTimeout(() => setToast(''), 4000)
+  }
+
+  function notify(text) {
+    showToast(text, '系統訊息')
   }
 
   function handleSelectCourse(course) {
@@ -226,7 +268,9 @@ export default function TeacherApp({ onBack }) {
     if (c.config) return c.config
     const bank = library.find((b) => b.id === c.bankId)
     return {
-      code: c.code, caseName: c.title, rounds: c.rounds, timeLimit: c.timeLimit, groupCount: c.groupCount, groupCap: c.groupCap,
+      // 接後端的競賽沒有 rounds／timeLimit：固定 2 個階段、每階段 stageMinutes 分鐘
+      code: c.code, caseName: c.title, rounds: c.rounds ?? 2, timeLimit: c.timeLimit ?? c.stageMinutes, groupCount: c.groupCount, groupCap: c.groupCap,
+      competitionId: c.competitionId,
       caseData: { bg: bank?.content ?? '', task: DEFAULT_TASK, tension: '', roles: '' },
     }
   }
@@ -239,24 +283,40 @@ export default function TeacherApp({ onBack }) {
     goto(c.stage === 'grading' ? 'results-teacher' : 'arena-teacher')
   }
 
-  function handleLaunchCompetition({ bank, groupCount, groupCap, rounds, timeLimit }) {
-    const { code } = generateArenaCode()
-    const comp = { id: `K-${code}`, code, ownerId: user.id, bankId: bank.id, title: bank.topic, groupCount, groupCap, rounds, timeLimit, status: 'active', createdAt: nowLocal() }
-    setCompetitions((list) => [comp, ...list])
-    setLaunch({ show: false, bankId: null })
-    setDetailBank(null)
-    playSuccess()
-    handleOpenCompetition(comp)
+  // 發起競賽（接後端，docs/api-teacher-competition.md 3.1）：後端產生賽場代碼，建好後進監控台
+  async function handleLaunchCompetition({ bank, groupCount, stuNum, stageMinutes }) {
+    try {
+      const created = await createCompetition({ issueId: bank.id, groupCount, stuNum, stageMinutes })
+      const comp = toCompetition(created, user.id)
+      setCompetitions((list) => [comp, ...list])
+      setLaunch({ show: false, bankId: null })
+      setDetailBank(null)
+      playSuccess()
+      handleOpenCompetition(comp)
+    } catch (err) {
+      notify(err.message || '發起競賽失敗')
+    }
   }
 
-  function handleSaveBank(data) {
-    const { banks, saved } = saveBank(library, { editing: bankForm.editing, data, user })
-    setLibrary(banks)
-    const thenLaunch = bankForm.thenLaunch
-    setBankForm({ show: false, editing: null, thenLaunch: false })
-    playSuccess()
-    if (thenLaunch) setLaunch({ show: true, bankId: saved.id })
-    else setDetailBank(saved)
+  // 新增／修改題庫（接後端，2.3、2.4）。新增後基本答案由 AI 在背景產生，打開詳細就看得到進度
+  async function handleSaveBank(data) {
+    const editing = bankForm.editing
+    if (editing && editing.ownerId !== user.id) {
+      notify('改編別人的題庫還沒接後端（第二批），目前只能直接用這份發起競賽')
+      return
+    }
+    try {
+      const saved = editing ? await updateIssue(editing.id, toIssuePayload(data)) : await createIssue(toIssuePayload(data))
+      const bank = toBank(saved)
+      setLibrary((list) => (editing ? list.map((b) => (b.id === bank.id ? bank : b)) : [bank, ...list]))
+      const thenLaunch = bankForm.thenLaunch
+      setBankForm({ show: false, editing: null, thenLaunch: false })
+      playSuccess()
+      if (thenLaunch) setLaunch({ show: true, bankId: bank.id })
+      else setDetailBank(bank)
+    } catch (err) {
+      notify(err.message || '儲存題庫失敗')
+    }
   }
 
   // 監控台按「結束整場並評分」或最後一回合結束：競賽還沒結束（老師還沒確認評分），先標成待評分
@@ -327,12 +387,9 @@ export default function TeacherApp({ onBack }) {
     return (
       <div className="app teacher-app">
         <TeacherBackground />
-        <TeacherAuth
-          accounts={accounts}
-          onBack={onBack}
-          onLogin={(account) => { setUser(account); setScreen('teacher-home') }}
-          onRegister={(account) => { setAccounts((list) => [...list, account]); setUser(account); setScreen('teacher-home') }}
-        />
+        {!checkingLogin && (
+          <TeacherAuth onBack={onBack} onAuthed={(t) => { setUser(toUser(t)); setScreen('teacher-home') }} />
+        )}
       </div>
     )
   }
@@ -342,10 +399,15 @@ export default function TeacherApp({ onBack }) {
   const activeCompetitions = competitions.filter((c) => c.ownerId === user.id && c.status === 'active')
   const history = competitions.filter((c) => c.ownerId === user.id && c.status === 'ended')
 
-  function handleRename(name) {
+  async function handleRename(name) {
+    try {
+      await updateMyName(name)
+    } catch (err) {
+      notify(err.message || '改名失敗')
+      return
+    }
     const next = { ...user, name }
     setUser(next)
-    setAccounts((list) => list.map((a) => (a.id === user.id ? next : a)))
     setLibrary((list) => list.map((b) => ({
       ...b,
       ownerName: b.ownerId === user.id ? name : b.ownerName,
@@ -354,7 +416,10 @@ export default function TeacherApp({ onBack }) {
   }
 
   function handleLogout() {
+    apiLogout()
     setUser(null)
+    setLibrary([])
+    setCompetitions([])
     setDetailBank(null)
   }
 
@@ -437,6 +502,8 @@ export default function TeacherApp({ onBack }) {
         onOpenBank={setDetailBank}
         onEdit={(bank) => { setDetailBank(null); setBankForm({ show: true, editing: bank, thenLaunch: false }) }}
         onLaunch={(bank) => setLaunch({ show: true, bankId: bank.id })}
+        onToast={notify}
+        onBaselineStatus={(id, status) => setLibrary((list) => list.map((b) => (b.id === id && b.baselineStatus !== status ? { ...b, baselineStatus: status } : b)))}
       />
       <BankFormModal show={bankForm.show} editing={bankForm.editing} user={user} onClose={() => setBankForm({ show: false, editing: null, thenLaunch: false })} onSave={handleSaveBank} />
       <LaunchModal
@@ -450,7 +517,7 @@ export default function TeacherApp({ onBack }) {
       />
 
       <div className={`toast-hint${toast ? ' show' : ''}`}>
-        <div className="who">（預覽）學生端會看到 ——</div>
+        <div className="who">{toastWho}</div>
         <div className="body">{toast || '—'}</div>
       </div>
     </div>

@@ -51,7 +51,10 @@ npm run seed
 
 ## API
 
-學生端 API 規格見 [docs/api-student.md](../docs/api-student.md)。
+- 學生端：[docs/api-student.md](../docs/api-student.md)
+- 教師端：[docs/api-teacher-competition.md](../docs/api-teacher-competition.md)
+  - 測試時直接用假資料的老師 **T001**、**T002** 登入（目前沒有密碼）
+  - 新增題目時基本答案由 AI 在背景產生；開發時 `AI_MODE` 預設是 `mock`（假 AI），不用連 AWS
 
 ## 資料夾
 

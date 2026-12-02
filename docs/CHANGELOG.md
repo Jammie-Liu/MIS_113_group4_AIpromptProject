@@ -37,6 +37,180 @@
 
 ## 修改紀錄
 
+### 2026-12-02｜Celine-MuMu（Claude Code 協助）｜教師端前後端串接（一）：登入、題庫、發起競賽
+**做了什麼：**
+- 新增 `frontend/src/api/teacher.js`：教師端 API 包成函式（通行碼存 localStorage，7 天有效）
+- 新增 `frontend/src/pages/teacher/apiAdapters.js`：後端資料轉成畫面原本用的格式（題庫卡片、競賽卡片）
+- 教師端畫面改接後端：
+  - `TeacherAuth.jsx`：登入／註冊（ID 不分大小寫）；重新整理不用再登入
+  - `TeacherApp.jsx`：題庫（我的＋共享）、競賽（進行中＋歷史）從後端載入；新增／修改題庫、發起競賽、改姓名、登出都接 API
+  - `LibraryModals.jsx`：題庫詳細加「基本答案（由 AI 產生）」，產生中自動更新、失敗可以重新產生；
+    **發起競賽表單改成「組別數、應到人數、每階段時間」**（拿掉每組上限、回合數）；版本紀錄沒有資料就不顯示
+  - `NewHome.jsx`、`History.jsx`：競賽卡片顯示狀態、已加入／應到人數、2 階段每階段幾分鐘
+- 原本的假資料（`library.js` 的 SEED_*）沒刪，只是不再使用
+
+**為什麼：**
+- 教師端從全前端假資料改成接後端（規格 `docs/api-teacher-competition.md`）
+
+**怎麼跑起來 / 怎麼驗證：**
+- 前後端都開，教師端用 **T001** 登入；已在瀏覽器實際走過：錯誤 ID、登入、重新整理、新增題庫（看到 AI 產生的基本答案）、發起競賽
+- 測試時修掉兩個問題：基本答案好了首頁還以為在產生中；後端的題庫 ID 是數字、下拉選單是字串，比對不到
+
+**還沒做完 / 下一步：**
+- **監控台（`screens/Arena.jsx`）還是假資料**：要接開始／暫停／繼續／加時／開放解方／結束、各組狀態、搶答區（下一步）
+- 改編別人的題庫、版本紀錄、平均分數、結果頁：後端第二批
+- 課程相關畫面（課程管理、課程詳情、題庫管理）沒動
+
+### 2026-12-02｜Celine-MuMu（Claude Code 協助）｜教師端 API（帳號、題庫、競賽、監控台）＋資料庫 004
+**做了什麼：**
+- 新增 `docs/api-teacher-competition.md`：改版後（只有競賽）教師端的 API 規格；舊的 `api-teacher.md` 沒動
+- 資料庫 `004`（**已經套用到 AWS**）：`issue` 加 `created_at`、`updated_at`、`baseline_status`；
+  `competition` 加 `created_at`、`ended_at`、`graded_at`；新增 `hint`（教師推播提示，可以推給全班或某一組）；`stu_ans` 加 `reason`
+- 教師端 API（`backend/Routes/teacher.js`、`Controllers/teacherController.js`）：
+  - 帳號：註冊、登入（ID 不分大小寫，目前沒有密碼）、我的資料、改姓名；通行碼用密鑰簽章（`Middleware/teacherAuth.js`），不存資料庫
+  - 題庫：我的／共享列表（標籤篩選）、詳情、新增、修改、基本答案修改／刪除／重新產生、標籤列表
+  - **新增題目時基本答案由 AI 在背景產生**（`Services/baselineService.js` 呼叫 AI 層的 `generateBaseline`，`baseline_status` 看進度）
+  - 競賽：發起（產生 6 碼代碼）、進行中／歷史列表、詳情、開始／暫停／繼續／加時／開放解方／結束、監控台
+- 競賽控制的邏輯抽成 `Models/competitionControl.js`，教師端和 `Routes/dev.js`（學生端 Demo 按鈕）共用；結束時會填 `ended_at`
+- seed：假題目的 `baseline_status` 是 `ready`；清空時也清 `hint`
+- `.env.example` 加 `AUTH_SECRET`、`AI_MODE` 說明（開發時都可以不設）
+
+**為什麼：**
+- 教師端前端要能接後端；學生端的 Demo 老師按鈕之後可以換成真的教師操作
+
+**怎麼跑起來 / 怎麼驗證：**
+- `cd backend && npm install`（AI 層新增了套件）→ `npm run dev`；用 T001 登入
+- 已實際打過每支 API（正常與錯誤情況、權限、跟學生端一起跑一場完整競賽），測完已清掉測試資料
+
+**還沒做完 / 下一步：**
+- 教師端前端（苡瑄）照文件串接；發起競賽表單要改成「組別數、應到人數、每階段分鐘數」
+- 第二批：教師推播提示 API、結果頁與確認評分、題庫改編與版本紀錄、平均分數、密碼
+- AI 層要的 `score_4d` 改設計、判斷結果 `none`：待跟串 AI 的組員確認
+
+### 2026-12-01｜苡瑄（Claude Code 協助）｜教師推播提示改成跳出提醒視窗
+
+- `StudentApp.jsx`：賽場資料的教師提示（`arenaState.hints`）多一則，就在畫面中間跳出提醒視窗「老師傳來提示」＋提示內容，按「知道了」、Esc 或點旁邊暗的地方關掉。用 ref 記上次看到幾則，只有變多才跳。提示內容還是留在賽場的「教師提示」清單。
+- `student.css`：新增 `.stu-hint-popup` 系列樣式（鈴鐺圖示、放大的提示文字、彈出動畫）。
+- `docs/system-flow.md`：學生端「提示」改成提醒視窗（共用檔案，PR 時請相關組員 review）。
+
+**還沒做：** 教師提示還沒有後端，目前只有賽場下方的「（Demo）教師推播提示」按鈕會觸發。之後教師端推播接上後端時，只要同步時把提示放進 `arenaState.hints`，提醒視窗不用改就會跳。
+
+### 2026-12-01｜苡瑄（Claude Code 協助）｜排名揭曉加上自己的 4D 能力指標和小結
+
+- `screens/RankingReveal.jsx`：揭曉完自己隊伍名次後，下面多一張「你的 4D 能力指標」卡：委託、描述、辨識、盡責四條分數長條（2×2 排），加一句小結。個人的，切換解方／4D 排名時不變。
+- `data.js`：新增 `DEMO_MY_4D`（假資料）和 `summarize4D`（小結＝最高分的維度是強項、最低分的維度要加強，再接上那個維度的評語）。
+- `student.css`：新增 `.stu-my4d` 系列樣式；視窗比較矮時頒獎台再縮短，按鈕才不會被擠出畫面。
+- `docs/system-flow.md`：競賽結束段落補上個人 4D 能力指標（共用檔案，PR 時請相關組員 review）。
+
+**不用另外叫 AI：** 4D 評分 AI（`backend/Services/ai/fourD.js`）回合結束的正式評分已經會回傳每個維度的分數和評語（`score_4d` 的 score、suggestion），之後接後端時直接拿來用；小結由前端依分數組，不用再呼叫 AI。
+
+### 2026-12-01｜苡瑄（Claude Code 協助）｜全班的答案只顯示小標題，滑鼠移上去看完整答案
+
+- `screens/Arena.jsx`：「全班的答案」每張卡片只顯示答案的小標題，滑鼠移上去（或用 Tab 鍵選到）才在旁邊跳出完整答案。
+  - 小標題規則：答案有「：」就取冒號前面那段（AI 列點常是「重點：說明」）；沒有就取第一個逗號／句號前那一句；超過 20 個中文字寬就截斷加「…」。
+  - 意思相近、併在同一張卡片的答案，浮動框會把每一隊的原文都列出來。
+  - 浮動框放在畫布上、不在縮放層裡，字的大小不會跟著地圖放大縮小；放在卡片上方或下方空間比較大的那一邊，太長就限制高度。拖曳地圖時不顯示。
+- `student.css`：新增 `.stu-kmap-tip` 浮動框樣式，卡片滑鼠移上去時邊框變亮青色。
+- `docs/system-flow.md`：「全班的答案」補上卡片只顯示小標題的說明（共用檔案，PR 時請相關組員 review）。
+
+### 2026-11-28｜Jammie-Liu（Claude Code 協助）｜AI 層欄位改成跟資料庫一致
+**做了什麼：**
+- `backend/Services/ai/` 的輸入輸出改用資料庫的欄位名稱：
+  - 基礎答案：`question` 已經沒有 `description`，階段任務文字改成固定（原因＝找出問題發生的原因、解方＝提出應對方案，跟學生端標題一致）；`issue.json` 拿掉 `description`。
+  - 回答 AI：對話角色用 `message.role` 的 `student`／`ai`；回覆的列點用「- 」開頭，可以直接存進 `message.content`。
+  - 評分 AI：改成 `judgeAnswers({ stage, contents, basicAnswers, publicAnswers })`，一項答案一個判斷，跟 `stu_ans` 一列對一列；回傳 `basic_ans_id`、`result`（`basic`／`public`／`duplicate`，多一個 `none`）、`score`。拿掉自己產生的 F 編號面向板，改吃全班搶答成功的 `stu_ans`；組別由後端依 `group_id` 傳入已亮的格子。
+  - 4D 評分 AI：回傳 `score_4d` 的四列 `{ type: D1～D4, score, suggestion }`，D1～D4 照老師端 `DIM_4D`（委託、描述、辨識、盡責）；盡-1 直接算進 D4；新增暫定評分（`isFinal: false`，盡-4 不評）。
+- 測試改寫成新格式，共 10 個。
+- `docs/scoring-design.md` 第四、七節補上 4D 暫定評分與正式評分：回合中每 2 分鐘暫定評分、只評有新訊息的學生、回合結束再評正式分數；排名只用正式分數。
+
+**為什麼：**
+- 對齊芷琳的資料表（`backend/migrations/`），後端接的時候不用再轉換欄位名稱。
+
+**怎麼跑起來 / 怎麼驗證：**
+- `cd backend/Services/ai && node --test`（10 個全過），`node tryGrade.js`、`node try4D.js` 看 mock 結果。
+
+**還沒做完 / 下一步：**
+- 資料庫待調整：`result` 加 `none`、`stu_ans` 加判斷理由欄位、`score_4d` 改成「學生＋階段＋評分時間＋是否正式分數」（建議欄位見 `backend/Services/ai/README.md`）。
+- 4D 暫定評分「每 2 分鐘、只評有新訊息的學生」要由後端計時。
+
+### 2026-11-26｜苡瑄（Claude Code 協助）｜選擇組別拿掉「你還沒有組別」提示
+
+- `screens/TeamForm.jsx`：還沒選組時，方框下面不再顯示「你還沒有組別：點一個方框加入。」；選好組後的「你在第 N 組…等待老師開始競賽…」和競賽已開始的提示不變。
+
+### 2026-11-26｜苡瑄（Claude Code 協助）｜成績單總分加回框和底色
+
+- `arena-theme.css`：總分卡加回填滿底色（`var(--card)`）和淡青色框，跟旁邊的分數組成一樣高；放大的分數、名次和拿掉的說明維持上一版。
+
+### 2026-11-26｜苡瑄（Claude Code 協助）｜成績單總分拿掉框，分數和名次放大
+
+- `screens/Results.jsx`：拿掉總分下面的隱私說明（「未進入前三名的隊伍名次僅該隊自己看得到…」）。
+- `arena-theme.css`：總分卡拿掉框和底色，直接在分數組成旁邊上下置中顯示；分數放大到 88px、亮青色發光，名次放大到 22px。`student.css` 刪掉不再用到的 `.stu-privacy-note`。
+
+### 2026-11-26｜苡瑄（Claude Code 協助）｜成績單頒獎台拿掉標題
+
+- `screens/Results.jsx`：「我的成績單」頒獎台上方的「本場競賽解方排名／4D 排名前三名（全班可見）」拿掉，上面的切換鈕已經標出是哪個排名。
+
+### 2026-11-26｜苡瑄（Claude Code 協助）｜學生端各組互評拿掉「只是回饋，不計分」說明
+
+- `screens/Results.jsx`：各組互評每一隊展開後，拿掉「各組留給這一隊的文字評論，只是回饋，不計分。」。教師端評分畫面的同類說明沒動。
+
+### 2026-11-26｜苡瑄（Claude Code 協助）｜結果頁「我的成績單」也可以切換解方、4D 排名
+
+- `screens/Results.jsx`：成績單上方加「解方排名／4D 排名」切換鈕，頒獎台、分數組成、總分卡跟著換；隱私說明拿掉「（例如 D 隊）」（D 隊在 4D 排名是前三名，例子會矛盾）。
+- `data.js`：`DEMO_RANKING` 兩個排名各加 `breakdown`（分數組成）：解方是互評、AI 評分、獨特貢獻、幻覺扣分、老師調整；4D 是委託、描述、辨識、盡責（各 /25）＋老師調整。
+
+### 2026-11-26｜苡瑄（Claude Code 協助）｜排名揭曉改成解方、4D 兩個排名切換
+
+- `screens/RankingReveal.jsx`：上方加「解方排名／4D 排名」切換鈕。一進來先揭曉解方排名；第一次切到 4D 排名，那個排名的頒獎台也從頭揭曉一次（不用再等標題，節奏快一點）；已揭曉過的切回去直接顯示。彩帶只在第一名剛升起時灑，切回已揭曉的排名不重灑。自己隊伍的名次跟著目前的排名變（進前三名顯示「恭喜！」）。
+- `data.js`：`DEMO_RANKING` 拆成 `solution`、`fourD` 兩個排名（假資料）；`screens/Results.jsx` 的頒獎台用解方排名。
+- `student.css`：切換鈕置中；視窗比較矮時頒獎台縮短，「查看完整結果」不會被擠出畫面。
+- `docs/system-flow.md` 同步更新（共用檔，需 review）。
+
+### 2026-11-26｜苡瑄（Claude Code 協助）｜學生端競賽結束後先揭曉排名（頒獎台動畫）
+
+- 新增 `screens/RankingReveal.jsx`：競賽結束先到「排名揭曉」——「競賽結束！揭曉前三名…」→ 第三名、第二名、第一名的頒獎台依序從底部升起、獎牌隊名分數彈出 → 第一名柱子發光、灑彩帶 → 顯示自己隊伍名次和「查看完整結果 →」。右上角可「跳過」；系統設定減少動態時直接顯示最後結果。
+- `StudentApp.jsx`：`handleEndCompetition` 改成先到 `ranking-student`，按「查看完整結果」才到結果頁；背景跟賽場一樣。
+- `data.js`：新增 `DEMO_RANKING`（前三名＋自己隊伍，假資料），`screens/Results.jsx` 的頒獎台和總分卡改成讀同一份，兩個畫面的名次一定一致。
+- `student.css`：揭曉畫面、頒獎台升起、彩帶動畫樣式。
+- `docs/system-flow.md`「競賽結束」補上學生端排名揭曉（共用檔，需 review）。
+
+### 2026-11-26｜苡瑄（Claude Code 協助）｜學生端解方階段標題拿掉「與替代選項」
+
+- 階段二（解方）的標題從「提出應對方案與替代選項」改成「提出應對方案」：`data.js`（前端假資料）和 `useArenaSync.js`（接後端時用的標題）兩處一起改。
+
+### 2026-11-26｜苡瑄（Claude Code 協助）｜學生端「AI 列點答案統整」拿掉空白時的說明
+
+- `screens/Arena.jsx`：還沒有 AI 列點時，左側清單改成留白，不再顯示「先跟右邊的 AI 討論，AI 回覆的列點會自動整理到這裡。」。
+
+### 2026-11-26｜苡瑄（Claude Code 協助）｜學生端手動輸入框提示拿掉「按 Enter 直接送出」
+
+- `screens/Arena.jsx`：左側「自己打字提出想法」輸入框的提示文字改成「自己打字提出想法…」；按 Enter 送出的功能不變。
+
+### 2026-11-26｜苡瑄（Claude Code 協助）｜學生端賽場對話框拿掉「送出第一則訊息…」提示
+
+- `screens/Arena.jsx`：還沒有對話時，可以作答的階段對話框改成留白，不再顯示「送出第一則訊息，開始跟 AI 討論這個階段吧。」；不能作答的階段（例如回頭看舊階段）仍顯示「這裡還沒有任何對話紀錄。」。練習題（`Dojo.jsx`）的提示沒動。
+
+### 2026-11-25｜苡瑄（Claude Code 協助）｜學生端賽場計時器拿掉「全場剩餘時間」，數字放大
+
+- `screens/Arena.jsx`：計時器下面的「全場剩餘時間」字樣刪掉，只留數字；計時器加 `role="timer"`、`aria-label="全場剩餘時間"`，螢幕閱讀器還是知道這是什麼。
+- `student.css`：計時數字從 22.5px 放大到 36px，暫停圖示跟著放大到 30px；刪掉不再用到的 `.stu-timer-label`。
+### 2026-11-26｜Celine-MuMu（Claude Code 協助）｜學生端送出答案改用確認後的分數規則
+**做了什麼：**
+- 後端 `POST /student/answers` 的分數改成評分規格（亭慧訂的，跟 `backend/Services/ai/scoring.js` 一致）：
+  - 對到基本答案、這組第一次答到：**0.5 分**；這組已經答過：0 分
+  - 全新的答案、第一個提出：**1 分**（原本依相似度給 1～3 分，拿掉）；別人已經提過：0 分
+- 改 `backend/Services/answerMatch.js`、`backend/Controllers/studentController.js`
+- 文件：`docs/api-student.md`（範例與分數說明）、`docs/student-integration-status.md`
+
+**為什麼：**
+- 評分規格確認了，原本沿用 demo 的分數（2 分、1～3 分）要換掉
+
+**怎麼跑起來 / 怎麼驗證：**
+- 已實際打 API 測過：同組第一次對到基本答案 0.5、再送 0；別組對到同一格 0.5；全新答案 1、別組再送 0
+- 前端不用改（分數由後端算好傳回來）；後端要重開才會用到新分數
+
+**還沒做完 / 下一步：**
+- 之後換成 AI 判斷時，用 `backend/Services/ai/scoring.js` 取代 `answerMatch.js` 的判斷，分數規則已經一致
 ### 2026-11-26｜芊穎（Claude Code 協助）｜設定頁拿掉描述性的句子
 
 - `screens/Settings.jsx`：拿掉每個設定項目底下的灰色說明（停滯隊伍警示通知、畫面大小、互動音效、音效風格、停滯警示門檻），只留項目名稱和開關／選項。滑鼠移到「畫面大小」「音效風格」的選項上，原本的提示（title）還在。
