@@ -107,6 +107,11 @@ export function updateIssue(issueId, changes) {
   return request('PATCH', `/issues/${issueId}`, changes);
 }
 
+// 改編別人的公開題庫：複製一份成我的（原本那份不動），基本答案一起複製。data 同 createIssue
+export function forkIssue(issueId, data) {
+  return request('POST', `/issues/${issueId}/fork`, data);
+}
+
 export function regenerateBasicAnswers(issueId) {
   return request('POST', `/issues/${issueId}/regenerate-basic-answers`);
 }
