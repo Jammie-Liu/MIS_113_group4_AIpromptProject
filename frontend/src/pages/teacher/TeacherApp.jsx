@@ -21,7 +21,7 @@ import Modal from './components/Modal.jsx'
 import { COURSES, PAST_COMPETITIONS, INITIAL_BANK, CATEGORIES, OTHER_CATEGORY, CATEGORY_COLORS, DEFAULT_TASK, generateArenaCode } from './data.js'
 import { myBanks, sharedBanks, nowLocal } from './library.js'
 import {
-  createCompetition, createIssue, getCompetitions, getIssues, getMe, hasTeacherToken, logout as apiLogout,
+  createCompetition, createIssue, forkIssue, getCompetitions, getIssues, getMe, hasTeacherToken, logout as apiLogout,
   updateIssue, updateMyName,
 } from '../../api/teacher.js'
 import { toBank, toCompetition, toIssuePayload, toUser } from './apiAdapters.js'
@@ -306,17 +306,18 @@ export default function TeacherApp({ onBack }) {
     }
   }
 
-  // 新增／修改題庫（接後端，2.3、2.4）。新增後基本答案由 AI 在背景產生，打開詳細就看得到進度
+  // 新增／修改／改編題庫（接後端，2.3、2.4、2.5.5）。新增後基本答案由 AI 在背景產生；
+  // 改編（editing 是別人的題庫）會另存一份我的，基本答案從原本那份複製，原本那份不動
   async function handleSaveBank(data) {
     const editing = bankForm.editing
-    if (editing && editing.ownerId !== user.id) {
-      notify('改編別人的題庫還沒接後端（第二批），目前只能直接用這份發起競賽')
-      return
-    }
+    const isFork = Boolean(editing && editing.ownerId !== user.id)
     try {
-      const saved = editing ? await updateIssue(editing.id, toIssuePayload(data)) : await createIssue(toIssuePayload(data))
+      const payload = toIssuePayload(data)
+      const saved = isFork ? await forkIssue(editing.id, payload)
+        : editing ? await updateIssue(editing.id, payload)
+        : await createIssue(payload)
       const bank = toBank(saved)
-      setLibrary((list) => (editing ? list.map((b) => (b.id === bank.id ? bank : b)) : [bank, ...list]))
+      setLibrary((list) => (editing && !isFork ? list.map((b) => (b.id === bank.id ? bank : b)) : [bank, ...list]))
       const thenLaunch = bankForm.thenLaunch
       setBankForm({ show: false, editing: null, thenLaunch: false })
       playSuccess()

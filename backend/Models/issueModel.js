@@ -15,7 +15,14 @@ const ISSUE_FIELDS = `
   COALESCE((SELECT array_agg(l.l_name ORDER BY l.l_name)
               FROM issue_label il JOIN label l ON l.l_id = il.l_id
              WHERE il.issue_id = i.issue_id), '{}') AS labels,
-  (SELECT count(*)::int FROM competition c WHERE c.issue_id = i.issue_id) AS competition_count`
+  (SELECT count(*)::int FROM competition c WHERE c.issue_id = i.issue_id) AS competition_count,
+  src.topic AS source_topic, srcp.name AS source_owner_name`
+
+// 改編自哪一份（原創的就是空的）
+const ISSUE_JOINS = `
+  JOIN professor p ON p.prof_id = i.prof_id
+  LEFT JOIN issue src ON src.issue_id = i.source_issue_id
+  LEFT JOIN professor srcp ON srcp.prof_id = src.prof_id`
 
 // scope：'mine' 自己的、'shared' 別人公開的；labels：有其中任一個就列出
 export async function listIssues(profId, scope, labels) {
@@ -27,7 +34,7 @@ export async function listIssues(profId, scope, labels) {
                             WHERE il.issue_id = i.issue_id AND l.l_name = ANY($2))`
   }
   const { rows } = await query(
-    `SELECT ${ISSUE_FIELDS} FROM issue i JOIN professor p ON p.prof_id = i.prof_id
+    `SELECT ${ISSUE_FIELDS} FROM issue i ${ISSUE_JOINS}
       WHERE ${where} ORDER BY i.issue_id DESC`,
     params,
   )
@@ -37,7 +44,7 @@ export async function listIssues(profId, scope, labels) {
 // 看得到才回傳（自己的或公開的），否則 null
 export async function findVisibleIssue(issueId, profId) {
   const { rows } = await query(
-    `SELECT ${ISSUE_FIELDS} FROM issue i JOIN professor p ON p.prof_id = i.prof_id
+    `SELECT ${ISSUE_FIELDS} FROM issue i ${ISSUE_JOINS}
       WHERE i.issue_id = $1 AND (i.prof_id = $2 OR i.publicity)`,
     [issueId, profId],
   )
@@ -97,6 +104,39 @@ export async function createIssue(profId, { topic, content, labels, publicity })
     }
     await replaceLabels(client, issue.issue_id, labels)
     return issue.issue_id
+  })
+}
+
+/*
+  改編（docs/api-teacher-competition.md 2.5.5）：新增一份自己的題目，source_issue_id 指回原本那份，
+  兩題 question＋標籤，基本答案從原本那份複製。原本那份完全不動。同一個交易。
+  回傳 { issueId, copied }：copied＝兩個階段都有複製到基本答案（沒有的話 controller 會叫 AI 重新產生）。
+*/
+export async function forkIssue(profId, sourceId, { topic, content, labels, publicity }) {
+  return inTransaction(async (client) => {
+    const { rows: [src] } = await client.query('SELECT baseline_status FROM issue WHERE issue_id = $1', [sourceId])
+    const { rows: [issue] } = await client.query(
+      `INSERT INTO issue (topic, content, publicity, prof_id, source_issue_id) VALUES ($1, $2, $3, $4, $5)
+       RETURNING issue_id`,
+      [topic, content, publicity, profId, sourceId],
+    )
+    let copiedStages = 0
+    for (const type of Object.values(STAGE_TYPES)) {
+      const { rows: [q] } = await client.query(
+        'INSERT INTO question (issue_id, type) VALUES ($1, $2) RETURNING q_id', [issue.issue_id, type])
+      if (src.baseline_status !== 'ready') continue // 原本那份還沒好：不複製，改由 AI 產生
+      const { rowCount } = await client.query(
+        `INSERT INTO basic_ans (q_id, content)
+         SELECT $1, b.content FROM basic_ans b JOIN question sq ON sq.q_id = b.q_id
+          WHERE sq.issue_id = $2 AND sq.type = $3 ORDER BY b.basic_ans_id`,
+        [q.q_id, sourceId, type],
+      )
+      if (rowCount > 0) copiedStages++
+    }
+    const copied = copiedStages === 2
+    if (copied) await client.query(`UPDATE issue SET baseline_status = 'ready' WHERE issue_id = $1`, [issue.issue_id])
+    await replaceLabels(client, issue.issue_id, labels)
+    return { issueId: issue.issue_id, copied }
   })
 }
 
