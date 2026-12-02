@@ -8,6 +8,7 @@ import NewHome from './screens/NewHome.jsx'
 import TeacherAuth from './screens/TeacherAuth.jsx'
 import Account from './screens/Account.jsx'
 import History from './screens/History.jsx'
+import HistoryDetail from './screens/HistoryDetail.jsx'
 import { BankFormModal, BankDetailModal, LaunchModal } from './components/LibraryModals.jsx'
 import CourseDetail from './screens/CourseDetail.jsx'
 import Arena from './screens/Arena.jsx'
@@ -98,6 +99,8 @@ export default function TeacherApp({ onBack }) {
   const [launch, setLaunch] = useState({ show: false, bankId: null })
   // 監控台的「返回」要回到進來的地方：從首頁的競賽卡片進來就回首頁，從課程發起就回課程
   const [arenaFrom, setArenaFrom] = useState('teacher-home')
+  // 歷史競賽紀錄點進去看的是哪一場（screens/HistoryDetail.jsx）
+  const [historyDetailId, setHistoryDetailId] = useState(null)
   const [screen, setScreen] = useState('teacher-home')
   // 課程（可新增、可加學生與審核加入申請）與過往競賽紀錄（含競賽結束後寫入的 4D 統計）
   const [courses, setCourses] = useState(COURSES)
@@ -398,6 +401,11 @@ export default function TeacherApp({ onBack }) {
   const shared = sharedBanks(library, user.id)
   const activeCompetitions = competitions.filter((c) => c.ownerId === user.id && c.status === 'active')
   const history = competitions.filter((c) => c.ownerId === user.id && c.status === 'ended')
+  // 歷史紀錄點進去的那一場，和它用的題庫（別人的私人題庫看不到，就不給「看題庫」）
+  const historyDetail = history.find((c) => c.id === historyDetailId) ?? null
+  const historyDetailBank = historyDetail
+    ? library.find((b) => b.id === historyDetail.bankId && (b.visibility === 'public' || b.ownerId === user.id)) ?? null
+    : null
 
   async function handleRename(name) {
     try {
@@ -452,7 +460,10 @@ export default function TeacherApp({ onBack }) {
               <TeacherHome userName={user.name} courses={courses} onSelectCourse={handleSelectCourse} onCreateCourse={handleCreateCourse} />
             )}
             {screen === 'history' && (
-              <History history={history} banks={library} user={user} onOpenBank={setDetailBank} />
+              <History history={history} onOpenDetail={(c) => { setHistoryDetailId(c.id); goto('history-detail') }} />
+            )}
+            {screen === 'history-detail' && historyDetail && (
+              <HistoryDetail competition={historyDetail} bank={historyDetailBank} onBack={() => goto('history')} onOpenBank={setDetailBank} />
             )}
             {screen === 'account' && (
               <Account user={user} onRename={handleRename} onLogout={handleLogout} />

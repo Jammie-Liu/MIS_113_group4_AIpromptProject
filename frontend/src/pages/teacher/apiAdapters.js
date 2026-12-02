@@ -66,7 +66,13 @@ export function toCompetition(c, ownerId) {
     avgAnswerScore: c.avgAnswerScore ?? null,
     avg4dScore: c.avg4dScore ?? null,
     durationMin: durationMinutes(c.startedAt, c.endedAt),
+    startedAt: toLocalStr(c.startedAt),
   }
+}
+
+// 競賽日期：有開始時間用開始那天，沒有就用結束那天，再沒有就用建立那天（YYYY-MM-DD）
+export function competitionDate(c) {
+  return (c.startedAt ?? c.endedAt ?? c.createdAt ?? '').slice(0, 10) || '—'
 }
 
 // 兩個 ISO 時間差幾分鐘（四捨五入）；缺一個就是 null

@@ -135,13 +135,14 @@ function SortMenu({ sort, onChange }) {
   const [open, setOpen] = useState(false)
   const ref = useRef(null)
   useOutsideClose(open, ref, () => setOpen(false))
+  // 按鈕上只寫「排序方式」（2026-12-02，原本連目前選的一起寫太長）；目前選哪個看展開的清單，或滑鼠移上去看提示
   const label = SORT_OPTIONS.find((o) => o.id === sort)?.label ?? SORT_OPTIONS[0].label
 
   return (
     <div className="nh-filter" ref={ref}>
       <button type="button" className={`nh-filter-btn${sort !== DEFAULT_SORT ? ' active' : ''}`} aria-haspopup="true" aria-expanded={open} onClick={() => setOpen((v) => !v)} title={`排序方式：${label}`}>
         {SORT_ICON}
-        <span>排序方式：{label}</span>
+        <span>排序方式</span>
         <span className="nh-filter-caret" aria-hidden="true">▾</span>
       </button>
       {open && (
