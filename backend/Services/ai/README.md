@@ -26,7 +26,7 @@
 | 函式 | 什麼時候呼叫 | 傳入 | 回傳 |
 |---|---|---|---|
 | `askAnswerAI(history, content)`（`answerAI.js`） | 學生每送出一則訊息 | 這位學生這個階段之前的 `message`：`[{ role: "student" \| "ai", content }]`、這則訊息 | 更新後的完整對話（一樣用 `student`／`ai`），最後一則是 AI 回覆，**一律是列點**（「- 」開頭，格式不對的程式會自動整理），可以直接存進 `message.content`；要拆成 `{ intro, points }` 給前端勾選，用 `toIntroAndPoints(內容)` |
-| `generateBaseline({ issue, questions })`（`baseline.js`） | 老師新增題目後，一次 | `issue`（`topic`、`content`）、這個 issue 的 `question`（`q_id`、`type`），原因和解方一起問 | `{ prompt, answers, rows }`；`rows` 是要存進 `basic_ans` 的 `[{ q_id, content }]`，一個面向一列 |
+| `generateBaseline({ issue, questions })`（`baseline.js`） | 老師新增題目後，一次 | `issue`（`topic`、`content`）、這個 issue 的 `question`（`q_id`、`type`），原因和解方一起問 | `{ prompt, answers, rows }`；`rows` 是要存進 `basic_ans` 的 `[{ q_id, content }]`，一個面向一列（**意思相近的已經合併成一列**） |
 | `judgeAnswers({ stage, contents, basicAnswers, publicAnswers })`（`grader.js`） | 學生送出答案 | `stage`＝`question.type`；`contents`＝這次勾選的幾項；`basicAnswers`＝這個階段的 `basic_ans`（`basic_ans_id`、`content`）；`publicAnswers`＝全班搶答成功的 `stu_ans`（`stu_ans_id`、`content`） | 每一項的判斷 `{ content, match: basic／public／duplicate／none, basic_ans_id, stu_ans_id, reason }` |
 | `scoreAnswers(judgements, revealedIds)`（`scoring.js`） | 接在 `judgeAnswers` 後 | 判斷結果、這一組（`group_id`）在這個階段已經亮過的 `basic_ans_id` | `{ rows, total }`；`rows` 每一項就是一列 `stu_ans`：`{ content, basic_ans_id, score }`，加上 `result`、`reason`（不呼叫 AI） |
 | **`update4DMessage({ state, stage, messages, only })`**（`round4D.js`，後端用這個） | 學生**每送出一則訊息** | 資料庫存的 `state`（第一則之前用 `emptyState()`）、到這一則為止的 `message`；練習題用 `only` | `{ state, rows, total, indicators, uncertain }`：把 `state`（JSON）和 `rows`（`score_4d` 的 D1～D4）**原封不動存起來**；`rows` 就是到目前為止的回合分數 |
@@ -91,6 +91,7 @@ PowerShell 切換模式：`$env:AI_MODE="nova"`、`$env:NOVA_MODEL="us.amazon.no
 
 ## 用 Nova 測試時發現（換 Claude 後要再確認）
 
-- 基礎答案整理時沒有合併同義項目（原因 12 項、解方 17 項有明顯重複）→ 考慮在 prompt 限制數量。
+- 基礎答案整理時沒有合併同義項目（原因 12 項、解方 17 項有明顯重複；另一次 14 項裡 3 項相近）→ 2026-12 已處理：
+  整理的指示寫明「意思相近也合併」，並多一步 `mergeSimilar` 再檢查一次每個階段的清單（AI 回傳看不懂時維持原清單，不會弄丟項目）。
 - 4D：描-8 和辨-3 混淆；理由與分數不一致；`indicators` 回成物件、編號寫成簡稱（程式已處理）。
 - 同一段對話兩次評分不同 → Nova 已設 `temperature: 0`。
