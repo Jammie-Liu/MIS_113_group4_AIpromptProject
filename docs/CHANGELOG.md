@@ -37,6 +37,24 @@
 
 ## 修改紀錄
 
+### 2026-12-02 · Claude Code（協助 AI 邏輯負責人亭慧，回答 AI 一律列點）
+**做了什麼：**
+- `backend/Services/ai/answerAI.js`：
+  - 回答 AI 的指示改成**一律用列點**：每點「- 」開頭、一句能單獨看懂的完整的話（約 15～50 字）、不分子項目、不加粗體或總結；追問、查證、修改時也用列點。
+  - 新增 `normalizeBullets`：模型用「1.」「*」「•」「（1）」開頭或加粗體時，自動整理成「- 」開頭，後端才拆得出列點；`askAnswerAI` 存進對話前會先整理。
+  - 新增 `toIntroAndPoints(內容)`：拆成後端要的 `{ intro, points }`（跟 `Services/aiService.js` 的回傳格式一樣）。
+- 新增 `answerAI.test.js`（3 個測試）；`backend/Services/ai/README.md`、`docs/ai-roles.md` 同步。
+
+**為什麼：**
+- 學生要從 AI 的列點勾選答案再送出，列點要格式一致、每點都能單獨當一個答案。
+
+**怎麼跑起來 / 怎麼驗證：**
+- `cd backend/Services/ai && node --test`：22 個測試全過。
+
+**還沒做完 / 下一步：**
+- 後端的 `Services/aiService.js` 目前還是假回覆；接真的 AI 時改呼叫 `askAnswerAI`，再用 `toIntroAndPoints` 拆成 `{ intro, points }`。
+- 換真的模型後實際試幾次，確認列點長度與格式。
+
 ### 2026-12-02 · Claude Code（協助 AI 邏輯負責人亭慧，AI 層算好回合分數、資料庫只負責存）
 **做了什麼：**
 - 新增 `backend/Services/ai/round4D.js`：後端用的入口 `update4DMessage`／`update4DAnswer`（評分 AI 判斷這一則 → 更新累計 → 套公式），
