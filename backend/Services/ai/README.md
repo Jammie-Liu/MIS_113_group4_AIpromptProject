@@ -29,7 +29,7 @@
 | `generateBaseline({ issue, questions })`（`baseline.js`） | 老師新增題目後，一次 | `issue`（`topic`、`content`）、這個 issue 的 `question`（`q_id`、`type`），原因和解方一起問 | `{ prompt, answers, rows }`；`rows` 是要存進 `basic_ans` 的 `[{ q_id, content }]`，一個面向一列 |
 | `judgeAnswers({ stage, contents, basicAnswers, publicAnswers })`（`grader.js`） | 學生送出答案 | `stage`＝`question.type`；`contents`＝這次勾選的幾項；`basicAnswers`＝這個階段的 `basic_ans`（`basic_ans_id`、`content`）；`publicAnswers`＝全班搶答成功的 `stu_ans`（`stu_ans_id`、`content`） | 每一項的判斷 `{ content, match: basic／public／duplicate／none, basic_ans_id, stu_ans_id, reason }` |
 | `scoreAnswers(judgements, revealedIds)`（`scoring.js`） | 接在 `judgeAnswers` 後 | 判斷結果、這一組（`group_id`）在這個階段已經亮過的 `basic_ans_id` | `{ rows, total }`；`rows` 每一項就是一列 `stu_ans`：`{ content, basic_ans_id, score }`，加上 `result`、`reason`（不呼叫 AI） |
-| `judge4D({ stage, messages, isFinal, answers })`（`fourD.js`） | 回合中每 2 分鐘（`isFinal: false`，只評有新訊息的學生）；回合結束（`isFinal: true`） | 這位學生這個階段到目前為止的 `message`；正式評分時加上他送出的 `stu_ans.content` 陣列（盡-4 用） | 每個指標的 0／1／2 與證據（只在程式裡用來算分，不存）、盡-1 檢查、每個維度的 `suggestion` |
+| `judge4D({ stage, messages, isFinal, answers })`（`fourD.js`） | 學生每送出一則訊息、每上傳一次答案（2026-12 決定；一律傳 `isFinal: true`，才會評盡-4） | 這位學生這個階段到目前為止的 `message`，加上他到目前為止送出的 `stu_ans.content` 陣列（還沒送出就傳 `[]`，盡-4 評 0） | 每個指標的 0／1／2 與證據（只在程式裡用來算分，不存）、盡-1 檢查、每個維度的 `suggestion` |
 | `score4D(judgement)`、`teamScore4D(scores)`（`score4D.js`） | 接在 `judge4D` 後 | `judge4D` 的結果；組員的個人分數 | `{ isFinal, rows, total }`；`rows` 就是 `score_4d` 的四列 `{ type: "D1"～"D4", score, suggestion }`；小組取組員平均（不呼叫 AI） |
 
 **D1～D4 對應**（照老師端 `frontend/src/pages/teacher/data.js` 的 `DIM_4D`）：D1 委託、D2 描述、D3 辨識、D4 盡責。
@@ -45,7 +45,7 @@
 - `result` 多了 `none`（離題、客套話）：0 分、不進公開搶答區。`docs/api-student.md` 的 `summary` 可能要加 `noneCount`。
 - 分數：基本答案 0.5、搶答 1（`answerMatch.js` 目前是 2 和 1～3）。
 - `stu_ans` 加判斷理由的欄位，存 `scoreAnswers` 回傳的 `reason`。
-- `score_4d` 改成「學生＋階段＋評分時間」：建議欄位 `stu_id`、`q_id`、`type`（D1～D4）、`score`、`suggestion`、`is_final`（是不是回合結束的正式分數）、`time`（評分時間），拿掉 `mess_id`。回合中每 2 分鐘只評有新訊息的學生；排名只用 `is_final` 的分數。
+- `score_4d` 維持「每則訊息一組 D1～D4」（以 `mess_id` 對到觸發評分的那則訊息，跟目前的表一致）；回合分數＝這位學生這個階段**最後一則**評分的那組。上傳答案觸發的評分要對到哪一則訊息（或另加 `stu_ans_id`），請後端決定。
 
 ## 怎麼跑
 
