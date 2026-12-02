@@ -1,15 +1,11 @@
 /*
-  判斷答案「像不像」。⚠️ 目前是暫時的做法，跟學生端 demo（frontend/src/pages/student/data.js）一樣：
-  把標點、空白拿掉後，算兩段文字共同字元的比例。不是真的語意判斷，之後換成 AI。
-  分數照評分規格（亭慧訂的，同 Services/ai/scoring.js）：
-    - 對到基本答案、這組第一次答到：0.5 分；這組已經答過：0 分
-    - 全新的答案、第一個提出：1 分；別人已經提過：0 分
+  判斷答案「像不像」的簡單文字比對：把標點、空白拿掉後，算兩段文字共同字元的比例，不是真的語意判斷。
+  現在只當「備用」：AI_MODE 是 mock（假 AI），或評分 AI 暫時失敗時才用（Services/answerJudge.js）。
+  分數不在這裡算，一律由 AI 層的 scoreAnswers（Services/ai/scoring.js）算。
 */
 
 export const BASIC_MATCH_THRESHOLD = 0.5
 export const PUBLIC_DUPLICATE_THRESHOLD = 0.65
-export const BASIC_SCORE = 0.5
-export const PUBLIC_SCORE = 1
 
 function normalize(text) {
   return text.replace(/[\s，。、！？「」『』（）()[\]{}：:；;,.!?~]/g, '').toLowerCase()
