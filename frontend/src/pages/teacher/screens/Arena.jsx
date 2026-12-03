@@ -498,11 +498,6 @@ export default function Arena({ config, onBack, backLabel, onOpenTeam, onEnd, on
         {isPaused && (
           <div className="arena-alert paused-alert" role="status"><IconPause size={14} /> 競賽已暫停，學生端目前無法送出提示。</div>
         )}
-        {phase === 'ready' && (
-          <div className="arena-alert phase-alert next" role="status">
-            <span className="alert-text">學生已經看得到題目，但還不能作答。準備好就按上方的「開始競賽」：學生開始作答，同時開始倒數（{statTime}）。</span>
-          </div>
-        )}
         {phase === 'scoring' && (
           <div className="arena-alert phase-alert" role="status"><span className="alert-text"><IconScoring /> 時間到，評分 AI 正在為第 {round} 回合評分…</span></div>
         )}
