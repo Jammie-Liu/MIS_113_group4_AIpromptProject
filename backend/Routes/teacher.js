@@ -17,6 +17,7 @@ router.post('/teacher/issues', requireTeacher, teacher.postIssue)
 router.get('/teacher/issues/:issueId', requireTeacher, teacher.getIssue)
 router.patch('/teacher/issues/:issueId', requireTeacher, teacher.patchIssue)
 router.post('/teacher/issues/:issueId/regenerate-basic-answers', requireTeacher, teacher.regenerateBasicAnswers)
+router.post('/teacher/issues/:issueId/fork', requireTeacher, teacher.postFork)
 router.patch('/teacher/basic-answers/:basicAnswerId', requireTeacher, teacher.patchBasicAnswer)
 router.delete('/teacher/basic-answers/:basicAnswerId', requireTeacher, teacher.removeBasicAnswer)
 router.get('/teacher/labels', requireTeacher, teacher.getLabels)
@@ -27,6 +28,9 @@ router.get('/teacher/competitions', requireTeacher, teacher.getCompetitions)
 router.get('/teacher/competitions/:competitionId', requireTeacher, teacher.getCompetition)
 router.get('/teacher/competitions/:competitionId/monitor', requireTeacher, teacher.getMonitor)
 router.get('/teacher/competitions/:competitionId/fourd', requireTeacher, teacher.getFourD)
+// 提示要寫在 /:action 前面，不然 hints 會被當成控制動作
+router.get('/teacher/competitions/:competitionId/hints', requireTeacher, teacher.getHints)
+router.post('/teacher/competitions/:competitionId/hints', requireTeacher, teacher.postHint)
 router.post('/teacher/competitions/:competitionId/:action', requireTeacher, teacher.controlAction)
 
 export default router

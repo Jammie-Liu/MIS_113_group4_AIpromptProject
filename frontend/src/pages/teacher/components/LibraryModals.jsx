@@ -125,7 +125,7 @@ export function BankFormModal({ show, editing, user, onClose, onSave }) {
         {/* 改編別人的題庫時留這段提醒：存檔不會改到原本那份，是規則不是說明文字 */}
         {isFork && (
           <div style={{ fontSize: 12.5, color: 'var(--ink-soft)', marginTop: 6 }}>
-            這份是 {editing.ownerName} 的題庫。存檔後會變成你自己的一份改編版本，原本那份不會被改到；設為公開的話，你的改編會出現在原題庫的版本紀錄。
+            這份是 {editing.ownerName} 的題庫。存檔後會變成你自己的一份改編版本，原本那份不會被改到；基本答案會一起複製過來，之後可以再改。
           </div>
         )}
       </div>

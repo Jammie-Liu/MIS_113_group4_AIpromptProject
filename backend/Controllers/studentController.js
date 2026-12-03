@@ -9,10 +9,11 @@ import { insertExchange, listMessages, toPoints } from '../Models/messageModel.j
 import {
   listBasicAnswers, listPublicAnswers, listRevealed, submitAnswers,
 } from '../Models/answerModel.js'
-import { replyToStudent } from '../Services/aiService.js'
-import {
-  BASIC_SCORE, PUBLIC_SCORE, bestBasicMatch, isDuplicate,
-} from '../Services/answerMatch.js'
+import { askAnswerAI } from '../Services/ai/answerAI.js'
+import { listHintsForStudent } from '../Models/hintModel.js'
+import { isDuplicate } from '../Services/answerMatch.js'
+import { judgeStudentAnswers } from '../Services/answerJudge.js'
+import { scoreAnswers } from '../Services/ai/scoring.js'
 
 /* 學生端 API，規格見 docs/api-student.md（節號標在每支前面） */
 
@@ -131,7 +132,10 @@ export async function getMessages(req, res) {
   res.json({ stage, messages: messages.map(toMessage) })
 }
 
-// 5.2 POST /student/messages：送訊息、拿 AI 回覆（目前是假回覆）
+// 5.2 POST /student/messages：送訊息、拿 AI 回覆
+//   回答 AI 是 AI 層的 askAnswerAI（Services/ai/answerAI.js）：帶著這個階段之前的對話一起問，
+//   回覆的列點用「- 」開頭，直接存進 message.content，讀的時候拆成 points（Models/messageModel.js）。
+//   AI_MODE 沒設（mock）時是 AI 層的假回覆；AI 失敗時兩則都不存，回 502 讓學生再送一次。
 export async function postMessage(req, res) {
   const stage = parseStage(req.body?.stage)
   const content = typeof req.body?.content === 'string' ? req.body.content.trim() : ''
@@ -139,8 +143,14 @@ export async function postMessage(req, res) {
   assertCanAct(req.student, stage)
 
   const qId = await findQuestionId(req.student.com_id, stage)
-  const ai = await replyToStudent({ stageType: STAGE_TYPES[stage], content })
-  const aiContent = [ai.intro, ...ai.points.map((p) => `- ${p}`)].join('\n')
+  const history = (await listMessages(req.student.stu_id, qId)).map((m) => ({ role: m.role, content: m.content }))
+  let aiContent
+  try {
+    aiContent = (await askAnswerAI(history, content)).at(-1).content
+  } catch (err) {
+    console.error('回答 AI 失敗：', err.message)
+    throw new HttpError(502, 'AI_UNAVAILABLE', 'AI 暫時沒有回應，請再送一次')
+  }
   const saved = await insertExchange(req.student.stu_id, qId, content, aiContent)
   res.status(201).json({ studentMessage: toMessage(saved.studentMessage), aiMessage: toMessage(saved.aiMessage) })
 }
@@ -161,20 +171,23 @@ export async function postAnswers(req, res) {
   const basicAnswers = await listBasicAnswers(qId)
   const indexOf = new Map(basicAnswers.map((b, i) => [b.basic_ans_id, i]))
 
-  // 一項一項判斷；前面亮的格子、搶到的內容，後面的項目也要算進去
-  const decisions = await submitAnswers({ comId: com_id, groupId: group_id, qId, stuId: stu_id }, ({ revealedIds, publicTexts }) =>
-    texts.map((content) => {
-      const match = bestBasicMatch(content, basicAnswers, revealedIds)
-      if (match) {
-        revealedIds.add(match.basic_ans_id)
-        return { content, basicAnsId: match.basic_ans_id, score: BASIC_SCORE, result: 'basic' }
-      }
-      // 對到的是自己這組「已經亮過」的格子：不計分，也不進公開搶答區
-      if (bestBasicMatch(content, basicAnswers, new Set())) return { content, basicAnsId: null, score: 0, result: 'duplicate' }
-      if (isDuplicate(content, publicTexts)) return { content, basicAnsId: null, score: 0, result: 'duplicate' }
-      publicTexts.push(content)
-      return { content, basicAnsId: null, score: PUBLIC_SCORE, result: 'public' }
-    }))
+  // 1. 先判斷（AI 要等幾秒，不能鎖著資料庫等）：用現在的搶答區、這組已經亮的格子
+  const publicBefore = await listPublicAnswers(com_id, qId)
+  const revealedBefore = (await listRevealed(com_id, group_id, qId)).map((r) => r.basic_ans_id)
+  const judgements = await judgeStudentAnswers({
+    stage: STAGE_TYPES[stage], contents: texts, basicAnswers, publicAnswers: publicBefore, revealedIds: revealedBefore,
+  })
+
+  // 2. 再鎖住這場這個階段、讀最新狀態、算分、寫入（Models/answerModel.js 的 submitAnswers）
+  //    判斷的這幾秒內別組剛好先搶答了一樣的，就改成重複；這組剛亮的格子，scoreAnswers 會算成重複
+  const beforeIds = new Set(publicBefore.map((p) => p.stu_ans_id))
+  const decisions = await submitAnswers({ comId: com_id, groupId: group_id, qId, stuId: stu_id }, ({ revealedIds, publicAnswers }) => {
+    const justAdded = publicAnswers.filter((p) => !beforeIds.has(p.stu_ans_id)).map((p) => p.content)
+    const adjusted = judgements.map((j) => (j.match === 'public' && isDuplicate(j.content, justAdded)
+      ? { ...j, match: 'duplicate', reason: '剛剛已經有人先搶答了很像的' } : j))
+    return scoreAnswers(adjusted, [...revealedIds]).rows
+      .map((r) => ({ content: r.content, basicAnsId: r.basic_ans_id, score: r.score, result: r.result, reason: r.reason }))
+  })
 
   const results = decisions.map((d) => (d.result === 'basic'
     ? { content: d.content, result: 'basic', boardIndex: indexOf.get(d.basicAnsId), score: d.score }
@@ -222,5 +235,13 @@ export async function getPublicAnswers(req, res) {
       answerId: a.stu_ans_id, groupId: a.group_id, studentName: a.name,
       content: a.content, score: Number(a.score), time: a.time,
     })),
+  })
+}
+
+// 8.5 GET /student/hints：推給全班的＋推給自己這組的教師提示
+export async function getHints(req, res) {
+  const hints = await listHintsForStudent(req.student.com_id, req.student.group_id)
+  res.json({
+    hints: hints.map((h) => ({ hintId: h.hint_id, content: h.content, toGroup: h.group_id !== null, time: h.time })),
   })
 }
