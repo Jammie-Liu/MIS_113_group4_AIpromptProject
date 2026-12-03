@@ -153,6 +153,11 @@ export function getMonitor(competitionId) {
   return request('GET', `/competitions/${competitionId}/monitor`);
 }
 
+// 3.6 全班的 4D 能力（小組＋個人），監控台「各組 4D 能力（即時）」每 5 秒問一次
+export function getFourD(competitionId) {
+  return request('GET', `/competitions/${competitionId}/fourd`);
+}
+
 /* ---------- 3.7 教師推播提示 ---------- */
 
 // groupId：null＝全班，數字＝第幾組

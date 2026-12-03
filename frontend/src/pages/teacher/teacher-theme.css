@@ -181,3 +181,94 @@ body:has(.app.teacher-app) .km-dot { text-shadow: 0 0 3px rgba(0, 0, 0, .65); }
 .tl-switch { margin: 2px 0 0; text-align: center; font-size: 13px; color: var(--ink-soft); }
 .tl-switch button { padding: 0; border: 0; background: none; color: var(--accent); font: inherit; font-weight: 700; cursor: pointer; text-decoration: underline; }
 .tl-notice { margin: -4px 0 0; padding: 8px 10px; border-radius: 8px; background: var(--d3-bg); color: var(--d3); font-size: 13px; }
+
+/* 首頁題庫卡片、已建立的競賽卡片「頂部微光」（2026-12-02 從六款底色裡選的）：上緣一層淡青色漸層往下淡出，
+   底色比 --card 稍亮、邊框帶一點青色，卡片跟深色背景分得比較開，又跟主色呼應。滑鼠移上去邊框整條變亮青色 */
+.teacher-app .nh-bank-card, .teacher-app .nh-comp-card {
+  background: linear-gradient(180deg, rgba(0, 240, 255, .28), rgba(0, 240, 255, 0) 58%), #161B2B;
+  border-color: rgba(0, 240, 255, .55);
+}
+.teacher-app .nh-bank-card:hover, .teacher-app .nh-comp-card:hover { border-color: var(--accent); box-shadow: 0 12px 26px rgba(0, 240, 255, .3); }
+/* 已建立的競賽卡片的微光改成綠色（跟「進行中」狀態點同一個綠 --d3），一眼分得出是正在進行的賽場、不是題庫 */
+.teacher-app .nh-comp-card {
+  background: linear-gradient(180deg, rgba(92, 255, 177, .20), rgba(92, 255, 177, 0) 50%), #161B2B;
+  border-color: rgba(92, 255, 177, .45);
+}
+.teacher-app .nh-comp-card:hover { border-color: var(--d3); box-shadow: 0 12px 26px rgba(92, 255, 177, .22); }
+/* 已建立的競賽卡片右上角的狀態標籤：未開始灰色、進行中紅色（2026-12-02） */
+.teacher-app .nh-comp-status { margin-left: auto; padding: 2px 10px; border-radius: 99px; font-size: 11.5px; font-weight: 700; letter-spacing: .04em; border: 1px solid; }
+.teacher-app .nh-comp-status.idle { color: var(--ink-soft); background: rgba(174, 184, 208, .12); border-color: rgba(174, 184, 208, .3); }
+.teacher-app .nh-comp-status.live { color: #FF7A8E; background: rgba(255, 92, 120, .14); border-color: rgba(255, 92, 120, .45); }
+
+/* 題庫卡片統一大小（2026-12-02）：不管標題、內容、標籤多寡，每張卡片一樣高。
+   做法是每一區都佔固定高度——標題固定 2 行、內容固定 3 行（多的截斷加…）、標籤固定 1 行（放不下的藏起來），
+   網格每一排也一樣高（grid-auto-rows:1fr），不會有的排高、有的排矮 */
+.teacher-app .nh-bank-grid { grid-auto-rows: 1fr; }
+.teacher-app .nh-bank-card h3 {
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  min-height: calc(2 * 1.4em);
+}
+.teacher-app .nh-bank-card p { min-height: calc(3 * 1.6em); }
+.teacher-app .nh-bank-card .lib-tags { flex-wrap: nowrap; overflow: hidden; min-height: 24px; }
+.teacher-app .nh-bank-card .lib-tags .lib-tag { flex: none; }
+
+/* ===== 監控台「各組 4D 能力（即時）」（LiveFourD.jsx，2026-12-02 取代隊伍戰況） ===== */
+html body:has(.app.teacher-app) .lf-class-avg{align-self:center;padding:6px 12px;border-radius:999px;border:1px solid rgba(0,240,255,.4);background:rgba(0,240,255,.08);color:#B8C2D9;font-size:12px;white-space:nowrap;}
+html body:has(.app.teacher-app) .lf-class-avg b{color:var(--accent);font-size:16px;margin-left:4px;}
+html body:has(.app.teacher-app) .lf-error{color:#FF7A8E;margin-left:4px;}
+html body:has(.app.teacher-app) .lf-card{display:flex;flex-direction:column;gap:10px;text-align:left;padding:13px 14px;border-radius:14px;border:1px solid rgba(0,240,255,.35);background:linear-gradient(180deg,rgba(0,240,255,.14),rgba(0,240,255,0) 55%),#161B2B;color:#E6ECF8;cursor:pointer;font:inherit;transition:transform .15s,box-shadow .15s,border-color .15s;}
+html body:has(.app.teacher-app) .lf-card:hover{transform:translateY(-2px);border-color:rgba(0,240,255,.7);box-shadow:0 0 18px rgba(0,240,255,.22);}
+html body:has(.app.teacher-app) .lf-card:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+html body:has(.app.teacher-app) .lf-card-top,
+html body:has(.app.teacher-app) .lf-member-top{display:flex;align-items:baseline;gap:8px;}
+html body:has(.app.teacher-app) .lf-card-name,
+html body:has(.app.teacher-app) .lf-member-name{font-weight:800;font-size:15px;color:#fff;}
+html body:has(.app.teacher-app) .lf-card-members,
+html body:has(.app.teacher-app) .lf-member-count{font-size:11px;color:#8A94AD;}
+html body:has(.app.teacher-app) .lf-card-total{margin-left:auto;font-size:20px;font-weight:800;color:var(--accent);font-variant-numeric:tabular-nums;}
+html body:has(.app.teacher-app) .lf-card-total small{font-size:11px;font-weight:600;color:#8A94AD;}
+html body:has(.app.teacher-app) .lf-bars{display:flex;flex-direction:column;gap:6px;}
+html body:has(.app.teacher-app) .lf-bar-row{display:grid;grid-template-columns:30px 1fr 34px;align-items:center;gap:8px;font-size:11.5px;color:#B8C2D9;}
+html body:has(.app.teacher-app) .lf-bar-track{height:7px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden;}
+html body:has(.app.teacher-app) .lf-bar-track span{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#0A8FA0,var(--accent));transition:width .6s ease;}
+html body:has(.app.teacher-app) .lf-bar-value{text-align:right;font-variant-numeric:tabular-nums;color:#E6ECF8;}
+html body:has(.app.teacher-app) .lf-bar-row.weak .lf-bar-label,
+html body:has(.app.teacher-app) .lf-bar-row.weak .lf-bar-value{color:#FFC857;font-weight:700;}
+html body:has(.app.teacher-app) .lf-bar-row.weak .lf-bar-track span{background:linear-gradient(90deg,#C98A1E,#FFC857);}
+html body:has(.app.teacher-app) .lf-weak-tag{align-self:flex-start;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:700;color:#FFC857;background:rgba(255,200,87,.12);border:1px solid rgba(255,200,87,.4);}
+html body:has(.app.teacher-app) .lf-empty{color:#8A94AD;font-size:13px;}
+html body:has(.app.teacher-app) .lf-modal{width:min(640px,calc(100vw - 32px));}
+html body:has(.app.teacher-app) .lf-modal h3{margin:0 0 12px;}
+html body:has(.app.teacher-app) .lf-stage-tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px;}
+html body:has(.app.teacher-app) .lf-stage-tabs button{padding:6px 12px;border-radius:999px;border:1px solid rgba(0,240,255,.3);background:transparent;color:#B8C2D9;font:inherit;font-size:12.5px;cursor:pointer;}
+html body:has(.app.teacher-app) .lf-stage-tabs button.on{background:var(--accent);border-color:var(--accent);color:#04161B;font-weight:700;}
+html body:has(.app.teacher-app) .lf-members{display:flex;flex-direction:column;gap:10px;max-height:60vh;overflow-y:auto;padding-right:4px;}
+html body:has(.app.teacher-app) .lf-member{display:flex;flex-direction:column;gap:9px;padding:12px 14px;border-radius:12px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.03);}
+html body:has(.app.teacher-app) .lf-card-total small.lf-avg-label{font-weight:700;color:#B8C2D9;margin-right:2px;}
+
+/* 監控台主畫面改成集體知識地圖、4D 移到「更多即時資訊」卡片（2026-12-02） */
+html body:has(.app.teacher-app) .arena-more-card.tone-fourd{--more-tone:#00F0FF;}
+html body:has(.app.teacher-app) .lf-board-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;}
+html body:has(.app.teacher-app) .lf-board-head p{margin:0;color:#8A94AD;font-size:12.5px;}
+html body:has(.app.teacher-app) .lf-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:11px;}
+
+/* 監控台「投影（測試）」按鈕：投影中變青色 */
+html body:has(.app.teacher-app) .arena-project-btn.on{background:var(--accent);border-color:var(--accent);color:#04161B;}
+
+/* 監控台拿掉「繳交情況」卡片後剩 3 張（2026-12-02），一排放 3 張 */
+html body:has(.app.teacher-app) .arena-more-grid{grid-template-columns:repeat(3,minmax(0,1fr));}
+@media (max-width:900px){html body:has(.app.teacher-app) .arena-more-grid{grid-template-columns:1fr;}}
+
+/* 知識地圖「表格」：圓點可以點，點了在那一列下面展開那隊的回答（2026-12-02） */
+html body:has(.app.teacher-app) .km-cell-btn{appearance:none;display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;padding:0;border:0;border-radius:50%;background:transparent;cursor:pointer;transition:transform .15s;}
+html body:has(.app.teacher-app) .km-cell-btn .km-cell-on{background:var(--dot);box-shadow:0 0 10px color-mix(in srgb,var(--dot) 55%,transparent);}
+html body:has(.app.teacher-app) .km-cell-btn:hover{transform:scale(1.18);}
+html body:has(.app.teacher-app) .km-cell-btn.on{box-shadow:0 0 0 2px var(--dot);}
+html body:has(.app.teacher-app) .km-cell-btn:focus-visible{outline:2px solid #00F0FF;outline-offset:2px;}
+html body:has(.app.teacher-app) .km-matrix tr.picked td{background:rgba(0,240,255,.05);}
+html body:has(.app.teacher-app) .km-matrix-detail td{padding:0 14px 12px !important;text-align:left !important;background:rgba(0,240,255,.05);}
+html body:has(.app.teacher-app) .km-matrix-answer{position:relative;padding:11px 40px 11px 14px;border-radius:12px;border:1px solid color-mix(in srgb,var(--dot) 55%,transparent);border-left:4px solid var(--dot);background:#161B2B;animation:kmAnswerIn .2s ease-out;}
+html body:has(.app.teacher-app) .km-matrix-answer p{margin:6px 0 0;font-size:13px;line-height:1.6;color:#DCE3F2;}
+html body:has(.app.teacher-app) .km-matrix-answer-close{position:absolute;top:8px;right:8px;width:24px;height:24px;border-radius:6px;border:1px solid rgba(177,193,235,.25);background:transparent;color:#AEB9D5;cursor:pointer;line-height:1;}
+html body:has(.app.teacher-app) .km-matrix-answer-close:hover{color:#fff;border-color:#00F0FF;}
+@keyframes kmAnswerIn{from{opacity:0;transform:translateY(-4px);}to{opacity:1;transform:none;}}

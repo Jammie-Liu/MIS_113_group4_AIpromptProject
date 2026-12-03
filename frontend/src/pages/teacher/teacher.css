@@ -421,6 +421,14 @@ main{padding:28px;}
 .arena-time-add .time-add-btn{border:1px solid rgba(0,240,255,.2);border-radius:8px;background:rgba(0,240,255,.09);color:#A8FAFF;font-size:10px;}
 .arena-pause{background:linear-gradient(180deg,#FFD78A,#F0AC51 60%,#D98A32);box-shadow:0 3px 0 #A96826;color:#2D2330;}
 .arena-pause.resumed{background:linear-gradient(180deg,#00F0FF,#00C8DA 60%,#8BBC34);box-shadow:0 3px 0 #0A8FA0;color:#04161B;}
+/* 同一顆按鈕在「開始競賽／開始第 N 回合」時用主色亮青，跟暫停的橘色分開（2026-12-02） */
+/* 用 #pauseBtn 才蓋得過上面 #pauseBtn 的橘色（id 選擇器優先權比 class 高） */
+#pauseBtn.start{background:var(--accent);border-color:var(--accent);box-shadow:0 4px 0 var(--accent-dark),inset 0 1px 0 rgba(255,255,255,.4);color:#04161B;}
+#pauseBtn.start:active{box-shadow:0 1px 0 var(--accent-dark);}
+/* 圖示跟文字上下置中：原本照文字基線對齊，圖示底邊貼在基線上會看起來偏上 */
+#pauseBtn{display:inline-flex;align-items:center;justify-content:center;gap:6px;}
+#pauseBtn .btn-ic{margin-right:0;}
+#pauseBtn .btn-ic svg{display:block;}
 .arena-dashboard{grid-template-columns:minmax(0,1fr);gap:14px;}
 .arena-main-column,.arena-side-column{gap:14px;}
 .arena-panel{padding:19px;border-color:rgba(177,193,235,.11);border-radius:19px;background:linear-gradient(145deg,#222740,#1D2238);box-shadow:0 9px 25px rgba(5,8,18,.12);}
@@ -1790,7 +1798,7 @@ input[type=datetime-local]::-webkit-calendar-picker-indicator:hover{opacity:1;}
 .auth-note{margin:6px 0 0;font-size:12px;color:var(--ink-soft);line-height:1.6;}
 .auth-back{align-self:flex-start;border:0;background:none;color:var(--ink-soft);font-size:12.5px;cursor:pointer;padding:0;}
 
-/* 首頁：進行中的競賽 */
+/* 首頁：已建立的競賽（原「進行中的競賽」） */
 .nh-empty{padding:22px;border:1.5px dashed var(--line);border-radius:16px;text-align:center;font-size:13px;color:var(--ink-soft);background:var(--card);}
 .nh-comp-grid,.nh-bank-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;}
 .nh-comp-card,.nh-bank-card{--course-accent:var(--accent);display:flex;flex-direction:column;gap:8px;text-align:left;font-family:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:17px;padding:18px 19px 14px;cursor:pointer;transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease;}
@@ -1830,8 +1838,10 @@ input[type=datetime-local]::-webkit-calendar-picker-indicator:hover{opacity:1;}
 .nh-fab.open .nh-fab-btn{transform:rotate(45deg);}
 .nh-fab-btn:active{box-shadow:0 2px 0 var(--accent-dark);}
 .nh-fab-menu{display:flex;gap:10px;animation:slotPop .2s ease both;}
-.nh-fab-menu button{display:flex;align-items:center;gap:9px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:11px 18px;border-radius:14px;font:700 14px 'IBM Plex Mono','Noto Sans TC',monospace;cursor:pointer;box-shadow:0 8px 20px rgba(0,0,0,.35);white-space:nowrap;}
-.nh-fab-menu button:hover{border-color:var(--accent);color:var(--accent);}
+/* 選單兩顆按鈕跟中間的＋／✕ 同一個亮青色底、深色字、下方實心陰影（2026-12-02） */
+.nh-fab-menu button{display:flex;align-items:center;gap:9px;border:0;background:var(--accent);color:#04161B;padding:11px 18px;border-radius:14px;font:700 14px 'IBM Plex Mono','Noto Sans TC',monospace;cursor:pointer;box-shadow:0 4px 0 var(--accent-dark),0 10px 24px rgba(0,240,255,.22);white-space:nowrap;transition:filter .15s ease,transform .15s ease;}
+.nh-fab-menu button:hover{filter:brightness(1.08);transform:translateY(-1px);}
+.nh-fab-menu button:active{transform:translateY(2px);box-shadow:0 2px 0 var(--accent-dark);}
 .nh-fab-spacer{height:96px;}
 @media (max-width:640px){.nh-fab{bottom:16px}.nh-fab-menu{flex-direction:column}.home-section-heading{flex-wrap:wrap}}
 

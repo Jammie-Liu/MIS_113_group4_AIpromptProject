@@ -5,12 +5,16 @@ import { TEAMS, KMAP_INITIAL, teamCoverage, INITIAL_LIVE_EVENTS, LIVE_EVENT_POOL
 import Modal from '../components/Modal.jsx'
 import RoundSuggestion from '../components/RoundSuggestion.jsx'
 import KnowledgeMap from '../components/KnowledgeMap.jsx'
+import LiveFourD, { useFourD, summarizeFourD } from '../components/LiveFourD.jsx'
+import ProjectorWindow, { ProjectorView, openProjectorWindow } from '../components/ProjectorWindow.jsx'
 import { playToggle, playSuccess } from '../sound.js'
+import { controlCompetition } from '../../../api/teacher.js'
 import LiveHints from '../components/LiveHints.jsx'
 
 function pad(n) { return String(n).padStart(2, '0') }
 
-const EVENT_ICON = { newDim: '+', submitted: '✓', hint: '✉', redundant: '=' }
+// 2026-12-02 拿掉「已提交」動態（監控台不再顯示繳交情況）
+const EVENT_ICON = { newDim: '+', hint: '✉', redundant: '=' }
 const BROADCAST_CARDS = PUSH_SUGGESTIONS.filter((card) => card.key !== 'time').map((card) => {
   const [title, desc] = card.label.split('：')
   return { ...card, title, desc }
@@ -43,11 +47,13 @@ const ARENA_CACHE = new Map()
 const CLOCK_LABEL = { ready: '等待開始競賽', playing: '本回合剩餘', scoring: 'AI 評分中', between: '回合結束', finished: '競賽結束' }
 const PHASE_LABEL = { ready: '等待開始', playing: '進行中', scoring: '評分中', between: '已結束', finished: '已結束' }
 
-export default function Arena({ config, onBack, backLabel, onOpenTeam, onEnd, onToast }) {
+export default function Arena({ config, onBack, backLabel, onOpenTeam, onEnd, onToast, onStatusChange }) {
   const rounds = config.rounds ?? 2
   const saved = ARENA_CACHE.get(config.code)
   const [round, setRound] = useState(saved?.round ?? 1)
-  const [phase, setPhase] = useState(saved?.phase ?? 'ready')
+  // 接後端的競賽：照後端狀態決定一進來的樣子，已經開始過的不會又出現「開始競賽」
+  const serverStarted = config.serverStatus && config.serverStatus !== 'waiting'
+  const [phase, setPhase] = useState(saved?.phase ?? (serverStarted ? 'playing' : 'ready'))
   const [completedRounds, setCompletedRounds] = useState(saved?.completedRounds ?? [])
   // 每回合改善建議的狀態：{ [回合]: 'generating' | 'ready' }；suggestRound 是建議視窗正在看第幾回合
   const [suggestStatus, setSuggestStatus] = useState(saved?.suggestStatus ?? {})
@@ -58,7 +64,7 @@ export default function Arena({ config, onBack, backLabel, onOpenTeam, onEnd, on
     只有作答中才能送（回合之間學生沒在作答）；回合之間寫好的會留在清單，下一回合開始後再送。
   */
   const [hintDrafts, setHintDrafts] = useState([])
-  const [isPaused, setIsPaused] = useState(saved?.isPaused ?? false)
+  const [isPaused, setIsPaused] = useState(saved?.isPaused ?? config.serverStatus === 'paused')
   const [totalSeconds, setTotalSeconds] = useState(() => saved?.totalSeconds ?? config.timeLimit * 60)
   const [popover, setPopover] = useState(null)
   const [tab, setTab] = useState(null)
@@ -74,7 +80,35 @@ export default function Arena({ config, onBack, backLabel, onOpenTeam, onEnd, on
   const [feedSeen, setFeedSeen] = useState(() => Date.now())
   const [kmap, setKmap] = useState(() => KMAP_INITIAL.map((node) => ({ ...node, teams: [...node.teams], answers: { ...node.answers } })))
   const [kmapFlash, setKmapFlash] = useState(null)
+  // 各組平均 4D（即時）：一進監控台就開始輪詢，卡片摘要和點開的視窗共用同一份資料
+  const fourd = useFourD(config.competitionId)
   const [questionMore, setQuestionMore] = useState(false) // 題目面板是否展開「角色與立場」等完整內容
+  // 投影（測試用）：另開的投影視窗；null 表示沒在投影
+  const [projectorWin, setProjectorWin] = useState(null)
+  const projectorRef = useRef(null) // 離開監控台時要關掉投影視窗，用 ref 拿得到最新的視窗
+  projectorRef.current = projectorWin
+  useEffect(() => () => { if (projectorRef.current && !projectorRef.current.closed) projectorRef.current.close() }, [])
+
+  // 投影分成「題目」「全班答案」兩個按鈕，共用同一個投影視窗（2026-12-02）：
+  // 已經在投影時按另一個按鈕＝直接切換內容，視窗留在投影螢幕上、全螢幕也不會跑掉；按正在投影的那個＝結束投影
+  const [projectMode, setProjectMode] = useState('question') // 'question' 題目／'answers' 全班答案
+  function toggleProjector(mode) {
+    if (projectorWin && !projectorWin.closed) {
+      if (projectMode === mode) { // 再按一次同一個＝結束投影
+        projectorWin.close()
+        setProjectorWin(null)
+      } else {
+        setProjectMode(mode)
+        projectorWin.focus()
+      }
+      return
+    }
+    const win = openProjectorWindow()
+    if (!win) { onToast('瀏覽器擋住了投影視窗，請允許這個網站開彈出視窗後再按一次'); return }
+    win.focus()
+    setProjectMode(mode)
+    setProjectorWin(win)
+  }
   const kmapRef = useRef(kmap)
   kmapRef.current = kmap
   const barRef = useRef(null)
@@ -86,9 +120,6 @@ export default function Arena({ config, onBack, backLabel, onOpenTeam, onEnd, on
   const lowTime = playing && totalSeconds > 0 && totalSeconds <= 120
   const criticalTime = playing && totalSeconds > 0 && totalSeconds <= 10
   const ended = !playing // 不在「進行中」就不再產生即時動態、不能加時或推送提示
-  const submittedPeople = TEAMS.reduce((sum, team) => sum + team.submitted, 0)
-  const totalPeople = TEAMS.reduce((sum, team) => sum + team.members, 0)
-  const submittedTeams = TEAMS.filter((team) => team.submitted === team.members).length
   const now = Date.now()
   const covByTeam = Object.fromEntries(TEAMS.map((team) => [team.name, teamCoverage(kmap, team.name.slice(0, 1))]))
   const leadingCov = Math.max(...Object.values(covByTeam))
@@ -190,7 +221,23 @@ export default function Arena({ config, onBack, backLabel, onOpenTeam, onEnd, on
   }, [alertsOpen])
 
   // 老師按「開始競賽」（第 1 回合）：學生從這時候起才能作答，同時開始倒數
-  function startCompetition() {
+  // 接後端的競賽（有 competitionId）先呼叫 start（docs/api-teacher-competition.md 3.4），成功才切畫面，
+  // 再通知 TeacherApp 把這場的狀態改成 running，首頁卡片的標籤就會從「未開始」變「進行中」
+  const [starting, setStarting] = useState(false)
+  async function startCompetition() {
+    if (starting) return
+    if (config.competitionId) {
+      setStarting(true)
+      try {
+        await controlCompetition(config.competitionId, 'start')
+      } catch (err) {
+        onToast(err.message || '開始競賽失敗，請再試一次')
+        return
+      } finally {
+        setStarting(false)
+      }
+      onStatusChange?.(config.competitionId, 'running')
+    }
     setPhase('playing')
     pushEvent({ team: '全班', kind: 'hint', text: `競賽開始：學生開始作答，第 1 回合開始倒數（${statTime}）` })
     playSuccess()
@@ -359,7 +406,7 @@ export default function Arena({ config, onBack, backLabel, onOpenTeam, onEnd, on
           <div className="arena-bar-title">
             <div className="arena-eyebrow"><span className="arena-live-dot" /> LIVE</div>
             <h2>{config.caseName}</h2>
-            <div className="arena-context-line">共 {rounds} 回合・每回合 {config.timeLimit} 分鐘{config.groupCount ? `・${config.groupCount} 組・每組上限 ${config.groupCap} 人` : ''}</div>
+            <div className="arena-context-line">共 {rounds} 回合・每回合 {config.timeLimit} 分鐘{config.groupCount ? `・${config.groupCount} 組` : ''}{config.groupCap ? `・每組上限 ${config.groupCap} 人` : ''}</div>
             <ol className="arena-rounds" aria-label="回合進度">
               {Array.from({ length: rounds }, (_, i) => i + 1).map((n) => {
                 const done = completedRounds.includes(n)
@@ -389,6 +436,21 @@ export default function Arena({ config, onBack, backLabel, onOpenTeam, onEnd, on
           </div>
 
           <div className="arena-bar-actions">
+            {[['question', '投影題目'], ['answers', '投影全班答案']].map(([mode, label]) => {
+              const on = projectorWin && projectMode === mode
+              return (
+                <button
+                  key={mode}
+                  type="button"
+                  className={`arena-tool-btn arena-project-btn${on ? ' on' : ''}`}
+                  onClick={() => toggleProjector(mode)}
+                  aria-pressed={Boolean(on)}
+                  title={on ? '再按一次結束投影' : projectorWin ? '投影視窗切換成這個內容' : '另開投影視窗（接投影機／外接螢幕時放到那個螢幕給全班看）'}
+                >
+                  {on ? `結束${label}` : label}
+                </button>
+              )
+            })}
             <div className="arena-popover-wrap">
               <button type="button" className="arena-tool-btn" onClick={() => togglePopover('code')} aria-expanded={popover === 'code'}>分享代碼 ▾</button>
               {popover === 'code' && (
@@ -416,9 +478,18 @@ export default function Arena({ config, onBack, backLabel, onOpenTeam, onEnd, on
                 </div>
               )}
             </div>
-            <button className={`hint-btn arena-pause${isPaused ? ' resumed' : ''}`} id="pauseBtn" disabled={!playing} onClick={togglePause}>
-              <span className="btn-ic">{isPaused ? <IconPlay size={14} /> : <IconPause size={14} />}</span>{isPaused ? '恢復' : '暫停'}
-            </button>
+            {/* 開始／暫停是同一顆按鈕（2026-12-02）：
+                等待開始 → 「開始競賽」；回合之間 → 「開始第 N 回合」；作答中 → 「暫停」／「恢復」；
+                評分中、全部結束 → 停用的「暫停」 */}
+            {phase === 'ready' || phase === 'between' ? (
+              <button className="hint-btn arena-pause start" id="pauseBtn" disabled={starting} onClick={phase === 'ready' ? startCompetition : startNextRound}>
+                <span className="btn-ic"><IconPlay size={14} /></span>{phase === 'ready' ? '開始競賽' : `開始第 ${round + 1} 回合`}
+              </button>
+            ) : (
+              <button className={`hint-btn arena-pause${isPaused ? ' resumed' : ''}`} id="pauseBtn" disabled={!playing} onClick={togglePause}>
+                <span className="btn-ic">{isPaused ? <IconPlay size={14} /> : <IconPause size={14} />}</span>{isPaused ? '恢復' : '暫停'}
+              </button>
+            )}
             <button type="button" className="arena-tool-btn" disabled={!playing} onClick={endRoundEarly} title="只結束這一回合，直接進入評分">結束第 {round} 回合</button>
             <button className="hint-btn end-comp-btn" onClick={endCompetition} title="提前結束整場競賽，直接前往評分">結束整場並評分 <span aria-hidden="true">→</span></button>
           </div>
@@ -429,8 +500,7 @@ export default function Arena({ config, onBack, backLabel, onOpenTeam, onEnd, on
         )}
         {phase === 'ready' && (
           <div className="arena-alert phase-alert next" role="status">
-            <span className="alert-text">學生已經看得到題目，但還不能作答。準備好就按「開始競賽」：學生開始作答，同時開始倒數（{statTime}）。</span>
-            <button type="button" className="hint-btn sm" onClick={startCompetition}>開始競賽 →</button>
+            <span className="alert-text">學生已經看得到題目，但還不能作答。準備好就按上方的「開始競賽」：學生開始作答，同時開始倒數（{statTime}）。</span>
           </div>
         )}
         {phase === 'scoring' && (
@@ -440,10 +510,9 @@ export default function Arena({ config, onBack, backLabel, onOpenTeam, onEnd, on
           <div className="arena-alert phase-alert next" role="status">
             <span className="alert-text">
               {suggestStatus[round] === 'generating' ? <i className="sg-spinner" aria-hidden="true" /> : <IconCheckCircle />} 第 {round} 回合結束，AI 評分完成。
-              {suggestStatus[round] === 'generating' ? 'AI 正在產生本回合改善建議（不影響開始下一回合）…' : '先看本回合改善建議，準備好再開始下一回合（學生的對話記憶會清空）。'}
+              {suggestStatus[round] === 'generating' ? 'AI 正在產生本回合改善建議（不影響開始下一回合）…' : '先看本回合改善建議，準備好再按上方的「開始第 ' + (round + 1) + ' 回合」（學生的對話記憶會清空）。'}
             </span>
             {suggestStatus[round] === 'ready' && <button type="button" className="arena-tool-btn" onClick={() => openSuggestion(round)}>本回合改善建議</button>}
-            <button type="button" className="hint-btn sm" onClick={startNextRound}>開始第 {round + 1} 回合 →</button>
           </div>
         )}
         {phase === 'finished' && (
@@ -481,48 +550,15 @@ export default function Arena({ config, onBack, backLabel, onOpenTeam, onEnd, on
         )}
 
         <div className="arena-dashboard">
-          <section className="arena-panel arena-teams-panel" aria-labelledby="teams-heading">
+          {/* 主畫面：集體知識地圖（2026-12-02 跟「各組平均 4D 能力」對換，4D 移到下方「更多即時資訊」的卡片） */}
+          <section className="arena-panel arena-map-main" aria-labelledby="map-main-heading">
             <div className="arena-section-heading">
               <div>
-                <h3 id="teams-heading">隊伍戰況</h3>
-                <p>{submittedTeams} / {TEAMS.length} 隊全員已提交・點任一隊查看細節</p>
+                <h3 id="map-main-heading">集體知識地圖</h3>
+                <p>面向偵測 AI 每隊每 1～2 分鐘更新一次，只看「有沒有談到」，不是正式評分；學生端也看得到這張地圖</p>
               </div>
             </div>
-
-            <div className="arena-team-grid">
-              {TEAMS.map((team, idx) => {
-                const cov = covByTeam[team.name]
-                const isLeading = cov === leadingCov && Object.values(covByTeam).filter((v) => v === leadingCov).length === 1
-                return (
-                  <button
-                    key={team.name}
-                    className={`arena-team-card pop-in${team.stalled ? ' stalled' : ''}${isLeading ? ' leading' : ''}`}
-                    style={{ animationDelay: `${idx * 0.05}s`, '--team-color': team.dot, '--team-progress': `${cov}%` }}
-                    onClick={() => onOpenTeam(team.name)}
-                    type="button"
-                    aria-label={`查看${team.name}，目前${team.status}，已提交 ${team.submitted} / ${team.members} 人，解方覆蓋率 ${cov}%`}
-                  >
-                    <div className="arena-team-top">
-                      <div className="arena-team-identity">
-                        <span className="arena-team-mark">{team.name.slice(0, 1)}</span>
-                        <span className="arena-team-name">{team.name}</span>
-                        {isLeading && <span className="arena-leading-tag"><IconCrown size={12} /> 領先</span>}
-                      </div>
-                      <span className="arena-team-status"><i />{team.status}</span>
-                    </div>
-                    <div className="arena-coverage-row"><span>已提交</span><strong>{team.submitted}<small> / {team.members} 人</small></strong></div>
-                    <div className="arena-coverage-row"><span>解方覆蓋率（即時）</span><strong>{cov}<small>%</small></strong></div>
-                    <div className="arena-coverage-track"><span /></div>
-                    {(team.flags.length > 0 || hintedTeams.has(team.name)) && (
-                      <div className="arena-team-flags">
-                        {hintedTeams.has(team.name) && <span className="arena-flag hinted">✉ 已發提示</span>}
-                        {team.flags.map((flag, flagIdx) => <span className={`arena-flag ${flag.c}`} key={flagIdx}>{flag.t}</span>)}
-                      </div>
-                    )}
-                  </button>
-                )
-              })}
-            </div>
+            <KnowledgeMap topic={config.caseName} nodes={kmap} flash={kmapFlash} />
           </section>
 
         </div>
@@ -530,21 +566,6 @@ export default function Arena({ config, onBack, backLabel, onOpenTeam, onEnd, on
         <section className="arena-more" aria-label="更多資訊">
           <div className="arena-more-title">更多即時資訊 <span>點選卡片開啟詳細內容</span></div>
           <div className="arena-more-grid">
-            <button type="button" className="arena-more-card tone-submit" onClick={() => setTab('submit')}>
-              <span className="arena-more-icon" aria-hidden="true">
-                {/* 繳交：剪貼板＋打勾 */}
-                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
-                  <rect x="5" y="4.5" width="14" height="16" rx="2.2" />
-                  <path d="M9 4.5V3.6c0-.6.4-1.1 1-1.1h4c.6 0 1 .5 1 1.1v.9" />
-                  <path d="M8.8 12.6l2.3 2.3 4.2-4.6" />
-                </svg>
-              </span>
-              <span className="arena-more-main">
-                <b>繳交情況</b>
-                <small>{submittedPeople} / {totalPeople} 人已提交・{submittedTeams} 隊全員提交</small>
-              </span>
-              <span className="arena-more-go" aria-hidden="true">查看 ↗</span>
-            </button>
             <button type="button" className={`arena-more-card tone-feed${unseenFeed > 0 ? ' alert' : ''}`} onClick={() => setTab('feed')}>
               <span className="arena-more-icon" aria-hidden="true">LIVE</span>
               <span className="arena-more-main">
@@ -570,34 +591,16 @@ export default function Arena({ config, onBack, backLabel, onOpenTeam, onEnd, on
               </span>
               {latestReady && <span className="arena-more-go" aria-hidden="true">查看 ↗</span>}
             </button>
-            <button type="button" className={`arena-more-card tone-map${emptyDims.length > 0 ? ' alert' : ''}`} onClick={() => setTab('map')}>
-              <span className="arena-more-icon" aria-hidden="true">MAP</span>
+            <button type="button" className="arena-more-card tone-fourd" onClick={() => setTab('fourd')}>
+              <span className="arena-more-icon" aria-hidden="true">4D</span>
               <span className="arena-more-main">
-                <b>集體知識地圖</b>
-                <small>{kmap.length} 個面向，{emptyDims.length} 個尚無隊伍涵蓋</small>
+                <b>各組平均 4D 能力</b>
+                <small>{summarizeFourD(fourd.data)}</small>
               </span>
-              {emptyDims.length > 0 && <i className="tab-dot warn">{emptyDims.length}</i>}
               <span className="arena-more-go" aria-hidden="true">查看 ↗</span>
             </button>
           </div>
         </section>
-
-        <Modal show={tab === 'submit'} onClose={() => setTab(null)} boxClassName="arena-modal" boxStyle={{ maxWidth: 520 }} labelledBy="submit-modal-title">
-          <div className="modal-head" id="submit-modal-title">
-            <div className="name">繳交情況</div>
-            <div className="arena-modal-sub">學生完成後按「提交」送出個人結果；時間還沒到但都提交了，可以按「結束第 {round} 回合」提早進入評分</div>
-          </div>
-          <div className="arena-4d-list">
-            {TEAMS.map((team) => (
-              <div className={`arena-4d-row${team.submitted === team.members ? ' done' : ''}`} key={team.name} style={{ '--d4-color': team.dot }}>
-                <span className="arena-4d-name">{team.name}</span>
-                <span className="arena-4d-track"><i style={{ width: `${(team.submitted / team.members) * 100}%` }} /></span>
-                <span className="arena-4d-pct">{team.submitted}/{team.members}</span>
-              </div>
-            ))}
-          </div>
-          <div className="arena-4d-tip">時間到還沒提交的同學，以聊天室中的最終結果作為個人結果。</div>
-        </Modal>
 
         <Modal show={tab === 'feed'} onClose={() => setTab(null)} boxClassName="arena-modal" boxStyle={{ maxWidth: 560 }} labelledBy="feed-modal-title">
           <div className="modal-head" id="feed-modal-title">
@@ -684,14 +687,20 @@ export default function Arena({ config, onBack, backLabel, onOpenTeam, onEnd, on
           )}
         </Modal>
 
-        <Modal show={tab === 'map'} onClose={() => setTab(null)} boxClassName="arena-modal" boxStyle={{ maxWidth: 1120 }} labelledBy="map-modal-title">
-          <div className="modal-head" id="map-modal-title">
-            <div className="name">集體知識地圖</div>
-            <div className="arena-modal-sub">面向偵測 AI 每隊每 1～2 分鐘更新一次，只看「有沒有談到」，不是正式評分；學生端也看得到這張地圖</div>
+        <Modal show={tab === 'fourd'} onClose={() => setTab(null)} boxClassName="arena-modal" boxStyle={{ maxWidth: 900 }} labelledBy="fourd-modal-title">
+          <div className="modal-head" id="fourd-modal-title">
+            <div className="name">各組平均 4D 能力（即時）</div>
+            <div className="arena-modal-sub">組平均＝組員個人 4D 的平均（只算已經有分數的組員），每 5 秒更新；點一組看組員個人的 4D</div>
           </div>
-          <KnowledgeMap topic={config.caseName} nodes={kmap} flash={kmapFlash} />
+          <LiveFourD data={fourd.data} error={fourd.error} />
         </Modal>
       </section>
+
+      {projectorWin && (
+        <ProjectorWindow win={projectorWin} title={`${projectMode === 'question' ? '題目' : '全班答案'}｜${config.caseName}`} onClose={() => setProjectorWin(null)}>
+          <ProjectorView mode={projectMode} title={config.caseName} caseData={config.caseData} note={config.note} kmap={kmap} win={projectorWin} />
+        </ProjectorWindow>
+      )}
 
       {createPortal(
         <div className="arena-fab-wrap" ref={alertsRef}>

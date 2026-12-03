@@ -37,6 +37,134 @@
 
 ## 修改紀錄
 
+### 2026-12-03｜苡瑄（Claude Code 協助）｜把最新的 main 合併進 stuFE_1
+
+- 合併 main 新的 22 個 commit（學生端接 AI、教師推播提示、4D 逐則評分、題庫改編等），解決 4 個衝突，兩邊的改動都保留：
+  - `api/teacher.js`：同時保留 `getFourD`（3.6）和 `sendHint`／`getHints`（3.7）。
+  - `screens/Arena.jsx`：同時 import `controlCompetition` 和 `LiveHints`；推播提示按鈕留在監控台工具列。
+  - `docs/system-flow.md`：學生端加回「自己的即時 4D 分數」說明，提交那行維持「監控台不再顯示繳交情況」；後台監控維持這邊比較完整的 4D 說明（已包含逐則評分）。
+  - `docs/CHANGELOG.md`：兩邊紀錄都保留。
+- 驗證：`npx vite build` 通過；preview 進監控台，地圖主畫面、4D 卡片、投影按鈕、推播提示都正常。
+
+### 2026-12-02｜苡瑄（Claude Code 協助）｜投影分成「投影題目」「投影全班答案」
+
+- `screens/Arena.jsx`：原本一個「投影（測試）」按鈕拆成「投影題目」「投影全班答案」。兩個共用同一個投影視窗：投影中按另一個就直接切換內容（視窗留在投影螢幕上、全螢幕不會跑掉），按正在投影的那個（顯示「結束投影…」）就關掉。
+- `components/ProjectorWindow.jsx`：`ProjectorView` 多一個 `mode`（'question'／'answers'），只畫那一種內容；視窗標題跟著內容變。`projector.css`：只投題目時字再大一點。
+- `docs/system-flow.md`：更新投影說明（共用檔案，PR 時請相關組員 review）。
+- 驗證：preview 用假視窗測：投影題目 → 切到全班答案（視窗沒被關、內容和標題都換）→ 再按一次結束；`npx vite build` 通過。
+
+### 2026-12-02｜苡瑄（Claude Code 協助）｜修好「投影」視窗一打開就被關掉
+
+- 原因：開發模式的 React StrictMode 會故意把 effect 先清掉再跑一次，而 `ProjectorWindow` 在清掉時會關視窗，所以投影視窗一開就被關。之前用 iframe 代替新視窗測，iframe 的 `close()` 沒作用，所以沒測出來。
+- `components/ProjectorWindow.jsx`：effect 清掉時不再關視窗；改成先同步開視窗（不先 await 詢問螢幕權限，避免超過使用者操作時效被當成廣告擋掉），開好後再把視窗搬到第二個螢幕（`moveTo`／`resizeTo`）。
+- `screens/Arena.jsx`：關視窗改由監控台負責——按「結束投影」或離開監控台時才關。
+- 驗證：preview 開發模式（有 StrictMode）用會記錄 `close()` 的假視窗測：打開後 2.5 秒仍在、內容正常，按結束投影才關一次；`npx vite build` 通過。實際接第二個螢幕還沒測。
+
+### 2026-12-02｜苡瑄（Claude Code 協助）｜知識地圖表格的圓點可以點開看回答；即時動態拿掉已提交
+
+- `components/KnowledgeMap.jsx`：表格模式（面向 × 隊伍）的彩色圓點改成按鈕，點了在那一列下面展開那隊的回答（同學名字、隊伍、面向、回答內容），再點同一個點或按 × 收起；點別的點直接換。資料用原本心智圖分支的 `node.answers`。
+- `teacher-theme.css`：圓點 hover 放大、選中加外框、展開的回答卡片樣式。
+- `screens/Arena.jsx`、`data.js`：即時動態拿掉「已提交」這種事件（示範資料那筆和對應圖示）。
+- `docs/system-flow.md`：補上兩點（共用檔案，PR 時請相關組員 review）。
+- 驗證：preview 切到表格，點 A 隊圓點顯示回答、點 B 隊換成 B 隊、再點一次收起；即時動態沒有「已提交」；`npx vite build` 通過。
+
+### 2026-12-02｜苡瑄（Claude Code 協助）｜監控台拿掉「繳交情況」
+
+- `screens/Arena.jsx`：刪掉「更多即時資訊」的「繳交情況」卡片、它的視窗，和只給它用的已提交人數計算。剩下即時動態、改善建議、各組平均 4D 三張卡片。
+- `teacher-theme.css`：「更多即時資訊」改一排 3 張（窄螢幕一排 1 張）。
+- `docs/system-flow.md`：拿掉監控台的繳交情況（共用檔案，PR 時請相關組員 review）。學生端的「提交」本身沒動。
+
+### 2026-12-02｜苡瑄（Claude Code 協助）｜監控台新增「投影（測試）」
+
+- 新增 `pages/teacher/components/ProjectorWindow.jsx`＋`projector.css`：按監控台工具列的「投影（測試）」另開一個視窗，只顯示詳細題目和全班答案（依面向分組、只標隊伍代號不顯示姓名），給接投影機／外接螢幕時投給全班看。
+  - 用 `createPortal` 把畫面畫進新視窗，所以跟監控台的資料即時同步；打開時把目前頁面的樣式複製過去。
+  - 偵測到延伸螢幕且瀏覽器支援（Chrome、Edge 的 `getScreenDetails`）時，經老師允許直接開在另一個螢幕並蓋滿；否則開一般視窗，視窗內有「全螢幕」按鈕。
+  - 再按「結束投影」或離開監控台會一起關掉；老師自己關掉視窗，按鈕也會變回來。瀏覽器擋彈出視窗時跳提示。
+- `screens/Arena.jsx`：加按鈕和投影視窗。`teacher-theme.css`：投影中按鈕變青色。`docs/system-flow.md`：補投影說明（共用檔案，PR 時請相關組員 review）。
+- 驗證：preview 的瀏覽器會擋自動點出的彈出視窗（有正確跳提示），改用頁面內的 iframe 代替新視窗測：題目、全班答案、即時更新、結束投影都正常；`npx vite build` 通過。實際接第二個螢幕還沒測。
+
+### 2026-12-02｜苡瑄（Claude Code 協助）｜監控台主畫面改成集體知識地圖，4D 移到下方卡片
+
+- `screens/Arena.jsx`：集體知識地圖直接放在監控台主畫面（原本要點「更多即時資訊」的卡片開視窗）；「各組平均 4D 能力」改成「更多即時資訊」裡的一張卡片（顯示幾組已有評分、全班平均），點了用視窗打開，點一組再疊一層看組員。
+- `components/LiveFourD.jsx`：拆成 `useFourD`（抓資料、每 5 秒輪詢，Arena 一進監控台就開始，卡片摘要也要用）和 `LiveFourD`（只負責顯示），另有 `summarizeFourD` 給卡片摘要。
+- `teacher-theme.css`：4D 卡片色調、視窗裡的 4D 版面。`docs/system-flow.md`：補監控台版面（共用檔案，PR 時請相關組員 review）。
+- 驗證：preview 用假的後端回應進監控台，主畫面是地圖、4D 卡片摘要正確、點開視窗和組員視窗正常，按 Esc 只關上面那層；`npx vite build` 通過。
+
+### 2026-12-02｜苡瑄（Claude Code 協助）｜監控台 4D 卡片標明是「組平均」
+
+- `LiveFourD.jsx`：標題改「各組平均 4D 能力（即時）」，每張組卡的總分前加「組平均」，人數旁多顯示「M 人有分數」（組平均只算有分數的組員，跟後端 3.6 的算法一樣）。
+- `teacher-theme.css`：「組平均」小字樣式。`docs/system-flow.md`：同步說明（共用檔案，PR 時請相關組員 review）。
+
+### 2026-12-02｜苡瑄（Claude Code 協助）｜監控台「隊伍戰況」改成各組即時 4D 能力
+
+- 新增 `pages/teacher/components/LiveFourD.jsx`：監控台的「隊伍戰況」整塊換成「各組 4D 能力（即時）」。
+  - 每組一張卡片：4D 總分（/100）＋委託、描述、辨識、盡責四條長條（各 /25），分數最低的維度用黃色標「待加強」；右上角顯示全班平均。
+  - 點一組 → 彈出視窗列出組員個人的 4D，可切換「整體／階段一（原因）／階段二（解方）」。還沒被評過的顯示「還沒有評分」。
+  - 接後端的競賽每 5 秒呼叫一次 `GET /teacher/competitions/:id/fourd`（規格見 `docs/api-teacher-competition.md` 3.6），離開監控台就停；示範競賽用 `data.js` 新增的 `DEMO_FOURD`。
+- `api/teacher.js`：新增 `getFourD(competitionId)`（共用的 API 檔，PR 時請寫這支檔案的組員 review）。
+- `screens/Arena.jsx`：拿掉原本的隊伍戰況區塊，改放 `<LiveFourD />`。`teacher-theme.css`：新增 `lf-*` 樣式。
+- `docs/system-flow.md`：後台監控補上即時 4D，並把「競賽中不做即時 4D」改成只有解方、幻覺不即時評（共用檔案，PR 時請相關組員 review）。
+- 驗證：preview 用假的後端回應進監控台，卡片、點開組員視窗、切換階段、5 秒自動更新都正常；`npx vite build` 通過。
+
+### 2026-12-02｜苡瑄（Claude Code 協助）｜題庫卡片統一大小
+
+- `teacher-theme.css`：首頁題庫卡片不管內容多寡都一樣高——標題固定 2 行高（多的截斷）、內容固定 3 行高、標籤固定 1 行（放不下的藏起來），網格每一排一樣高（`grid-auto-rows: 1fr`）。原本卡片高度跟著內容變，只有同一排會對齊。
+
+### 2026-12-02｜苡瑄（Claude Code 協助）｜監控台「開始競賽」接後端，首頁標籤跟著變
+
+- `screens/Arena.jsx`：
+  - 「開始競賽」：接後端的競賽（有 `competitionId`）會先呼叫 `POST /teacher/competitions/:id/start`（`api/teacher.js` 的 `controlCompetition`），成功才切成作答中，失敗跳提示、畫面不變；送出中按鈕停用。成功後用新的 `onStatusChange` 通知 TeacherApp。
+  - 一進監控台照後端狀態決定樣子：已經開始過的（running／paused）直接是作答中，不會又出現「開始競賽」。
+- `TeacherApp.jsx`：新增 `handleCompetitionStatus`，把那場競賽的 `serverStatus` 改成 running，首頁卡片標籤從「未開始」變「進行中」；監控台設定加上 `serverStatus`。
+- `docs/system-flow.md`：補上標籤依「開始競賽」變化（共用檔案，PR 時請相關組員 review）。
+
+**還沒接：** 暫停／恢復、加時、開始第 2 回合、結束目前還是只改監控台畫面，沒有呼叫後端。
+
+### 2026-12-02｜苡瑄（Claude Code 協助）｜題庫卡片青色微光再加濃
+
+- `teacher-theme.css`：`.nh-bank-card` 頂部青光濃度 .18 → .28、往下延伸到 58%（原本 50%），邊框 .40 → .55，滑鼠移上去的青色陰影 .22 → .30。
+
+### 2026-12-02｜苡瑄（Claude Code 協助）｜題庫卡片青色微光加濃
+
+- `teacher-theme.css`：`.nh-bank-card` 頂部青光濃度 .09 → .18、往下延伸到 50%（原本 42%），邊框 .22 → .40，滑鼠移上去的青色陰影 .14 → .22。（已建立的競賽卡片有自己的綠色設定，不受影響。）
+
+### 2026-12-02｜苡瑄（Claude Code 協助）｜教師首頁「進行中的競賽」改名「已建立的競賽」，卡片加狀態標籤
+
+- `screens/NewHome.jsx`：區塊標題、空白提示、載入文字的「進行中的競賽」改成「已建立的競賽」。每張卡片右上角加狀態標籤：還沒按「開始競賽」（後端 status = waiting）是灰色「未開始」，開始之後（進行中、暫停中、待確認評分）是紅色「進行中」。卡片內原本「等待開始・已加入…」的狀態文字拿掉，避免跟標籤重複。
+- `teacher-theme.css`：新增 `.nh-comp-status`（`idle` 灰、`live` 紅）標籤樣式。
+- `TeacherApp.jsx`、`teacher.css`：註解裡的名稱跟著改。
+- `docs/system-flow.md`：教師首頁段落改名並補上狀態標籤（共用檔案，PR 時請相關組員 review）。
+
+### 2026-12-02｜苡瑄（Claude Code 協助）｜進行中的競賽卡片綠色微光加濃
+
+- `teacher-theme.css`：`.nh-comp-card` 頂部綠光濃度 .10 → .20、往下延伸到 50%（原本 42%），邊框 .26 → .45，滑鼠移上去的綠色陰影 .14 → .22。
+
+### 2026-12-02｜苡瑄（Claude Code 協助）｜進行中的競賽卡片微光改成綠色
+
+- `teacher-theme.css`：首頁「進行中的競賽」卡片的頂部微光、邊框和滑鼠移上去的效果改成綠色（`--d3` #5CFFB1，跟「進行中」狀態點同色），題庫卡片維持青色，兩種卡片一眼分得出來。
+
+### 2026-12-02｜苡瑄（Claude Code 協助）｜教師端進行中的競賽卡片也改成頂部微光
+
+- `teacher-theme.css`：首頁「進行中的競賽」卡片（`.nh-comp-card`）套用跟題庫卡片一樣的頂部微光底色、淡青色邊框和滑鼠移上去的效果。
+
+### 2026-12-02｜苡瑄（Claude Code 協助）｜監控台開始／暫停按鈕的圖示置中
+
+- `teacher.css`：`#pauseBtn` 改成 inline-flex、上下置中；原本圖示照文字基線對齊，底邊貼在基線上看起來偏上（▶ 恢復、⏸ 暫停、▶ 開始競賽都會這樣）。
+
+### 2026-12-02｜苡瑄（Claude Code 協助）｜教師端題庫卡片改成「頂部微光」底色
+
+- `teacher-theme.css`：首頁題庫卡片（`.nh-bank-card`）上緣加一層淡青色漸層往下淡出，底色 `#161B2B`、邊框帶淡青色；滑鼠移上去邊框變亮青色、陰影改成青色光。從六款底色（目前／亮一階／毛玻璃／頂部微光／深藍灰／標籤色條）比較後選的。
+
+### 2026-12-02｜苡瑄（Claude Code 協助）｜教師監控台：開始和暫停合成同一顆按鈕
+
+- `screens/Arena.jsx`：上方原本「暫停」的位置改成同一顆按鈕，依階段變化：等待開始時是「開始競賽」，回合之間是「開始第 N 回合」，作答中是「暫停」／「恢復」，評分中和全部結束時是停用的「暫停」。下方提示列拿掉原本的「開始競賽 →」「開始第 N 回合 →」按鈕，文字改成提醒按上方的按鈕。
+- `screens/Arena.jsx`：接後端的競賽沒有「每組上限」，原本會顯示「每組上限 undefined 人」；改成沒有這個值就不顯示。
+- `teacher.css`：開始狀態用主色亮青（`#pauseBtn.start`，要用 id 選擇器才蓋得過原本暫停的橘色）。
+
+### 2026-12-02｜苡瑄（Claude Code 協助）｜教師端首頁＋選單按鈕改成亮青色底
+
+- `teacher.css`：首頁底部「＋」打開後的「新增題庫」「發起競賽」兩顆按鈕，改成跟中間＋／✕ 一樣的亮青色底（`var(--accent)`）、深色字、下方實心陰影；滑鼠移上去稍微變亮上浮，按下去往下壓。
+
 ### 2026-12-03｜Celine-MuMu（Claude Code 協助）｜學生端接上 AI：回答 AI、答案判斷＋ migration 006
 **做了什麼：**
 - **AI 回覆**：`POST /student/messages` 改呼叫 AI 層的 `askAnswerAI`（帶著這個階段之前的對話）；刪掉假回覆的 `Services/aiService.js`；AI 沒回應回 `502 AI_UNAVAILABLE`

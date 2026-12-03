@@ -235,7 +235,6 @@ export const TEAMS = [
 export const INITIAL_LIVE_EVENTS = [
   { team: 'B 隊', kind: 'newDim', text: '可能的新面向「供應商違規紀錄查證」', ago: 8 },
   { team: 'A 隊', kind: 'newDim', text: '談到「倫理／法遵考量」', ago: 27 },
-  { team: 'D 隊', kind: 'submitted', text: '全隊都已提交個人結果', ago: 52 },
   { team: 'C 隊', kind: 'hint', text: '教師已發送引導提示', ago: 95 },
   { team: 'E 隊', kind: 'newDim', text: '談到「員工／客戶影響評估」', ago: 131 },
   { team: 'A 隊', kind: 'redundant', text: '「財務影響量化」已談到過', ago: 168 },
@@ -645,3 +644,45 @@ export const OTHER_CATEGORY = { name: '其他', tone: '#9AA0B3', tag: '沒有適
 
 // 新增分類時可選的顏色
 export const CATEGORY_COLORS = ['#3F97E0', '#E0709A', '#F0A030', '#35A97C', '#8B6BD6', '#E0584F', '#2BB3B1', '#7A8A9E']
+
+/*
+  監控台「各組 4D 能力（即時）」的示範資料（沒接後端的示範競賽用），格式跟後端
+  GET /teacher/competitions/:id/fourd 一樣（docs/api-teacher-competition.md 3.6）：
+  每個維度滿分 25、total 滿分 100；還沒被評過是 null。
+*/
+function demo4d(d1, d2, d3, d4) {
+  return { D1: d1, D2: d2, D3: d3, D4: d4, total: +(d1 + d2 + d3 + d4).toFixed(2) }
+}
+function avg4d(list) {
+  const scored = list.filter(Boolean)
+  if (scored.length === 0) return null
+  const mean = (k) => +(scored.reduce((sum, x) => sum + x[k], 0) / scored.length).toFixed(2)
+  return demo4d(mean('D1'), mean('D2'), mean('D3'), mean('D4'))
+}
+const DEMO_FOURD_STUDENTS = [
+  { studentId: 1, name: '王小明', groupId: 1, scoredMessages: 6, stages: { 1: demo4d(18, 20, 12.5, 19), 2: demo4d(19.5, 21, 14, 20) } },
+  { studentId: 2, name: '林佳穎', groupId: 1, scoredMessages: 4, stages: { 1: demo4d(16, 22, 15, 18), 2: null } },
+  { studentId: 3, name: '陳柏宇', groupId: 1, scoredMessages: 5, stages: { 1: demo4d(14, 17, 10, 16.5), 2: demo4d(15, 18, 11, 17) } },
+  { studentId: 4, name: '張雅婷', groupId: 2, scoredMessages: 3, stages: { 1: demo4d(12, 15, 16, 14), 2: null } },
+  { studentId: 5, name: '黃冠廷', groupId: 2, scoredMessages: 2, stages: { 1: demo4d(10, 13, 14.5, 12), 2: null } },
+  { studentId: 6, name: '李宜蓁', groupId: 3, scoredMessages: 0, stages: { 1: null, 2: null } },
+  { studentId: 7, name: '吳承翰', groupId: 3, scoredMessages: 1, stages: { 1: demo4d(9, 11, 6, 13), 2: null } },
+  { studentId: 8, name: '鄭詠晴', groupId: 4, scoredMessages: 7, stages: { 1: demo4d(21, 23, 19, 22), 2: demo4d(22, 23.5, 20, 22.5) } },
+  { studentId: 9, name: '劉子豪', groupId: 4, scoredMessages: 5, stages: { 1: demo4d(19, 18, 17.5, 21), 2: demo4d(20, 19, 18, 21) } },
+  { studentId: 10, name: '蔡欣妤', groupId: 5, scoredMessages: 0, stages: { 1: null, 2: null } },
+].map((s) => ({ ...s, overall: avg4d([s.stages[1], s.stages[2]]) }))
+
+export const DEMO_FOURD = {
+  class: { studentCount: DEMO_FOURD_STUDENTS.length, overall: avg4d(DEMO_FOURD_STUDENTS.map((s) => s.overall)) },
+  groups: [1, 2, 3, 4, 5].map((groupId) => {
+    const members = DEMO_FOURD_STUDENTS.filter((s) => s.groupId === groupId)
+    return {
+      groupId,
+      memberCount: members.length,
+      overall: avg4d(members.map((s) => s.overall)),
+      stages: { 1: avg4d(members.map((s) => s.stages[1])), 2: avg4d(members.map((s) => s.stages[2])) },
+    }
+  }),
+  students: DEMO_FOURD_STUDENTS,
+}
+

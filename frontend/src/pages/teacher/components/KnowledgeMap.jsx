@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { Fragment, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { TEAM_COLORS } from '../data.js'
 
 const TEAM_LETTERS = Object.keys(TEAM_COLORS)
@@ -39,6 +39,8 @@ export default function KnowledgeMap({ topic, nodes, flash }) {
   const [open, setOpen] = useState(() => new Set()) // 目前展開回答的面向
   const [fresh, setFresh] = useState(() => new Set()) // 收著的面向收到新回答時，在節點上標「新」
   const [paths, setPaths] = useState([])
+  // 表格模式點了哪個圓點（哪個面向、哪一隊），在那一列下面展開那隊的回答；再點一次同一個點就收起來
+  const [picked, setPicked] = useState(null)
   const [size, setSize] = useState({ w: 0, h: 0 })
   const mindRef = useRef(null)
   const centerRef = useRef(null)
@@ -240,8 +242,11 @@ export default function KnowledgeMap({ topic, nodes, flash }) {
             <tbody>
               {nodes.map((node) => {
                 const flashed = flash && flash.dim === node.dim
+                const pickedHere = picked?.dim === node.dim ? picked.letter : null
+                const pickedAnswer = pickedHere ? node.answers?.[pickedHere] : null
                 return (
-                  <tr key={`${node.dim}-${flashed ? flash.at : 0}`} className={`${node.teams.length === 0 ? 'empty' : ''}${flashed ? ' flash' : ''}`}>
+                  <Fragment key={node.dim}>
+                  <tr key={`${node.dim}-${flashed ? flash.at : 0}`} className={`${node.teams.length === 0 ? 'empty' : ''}${flashed ? ' flash' : ''}${pickedHere ? ' picked' : ''}`}>
                     <td className="km-matrix-dim">
                       {node.dim}
                       {node.origin === 'team' && <span className="km-origin-tag">自創</span>}
@@ -249,12 +254,36 @@ export default function KnowledgeMap({ topic, nodes, flash }) {
                     {TEAM_LETTERS.map((letter) => (
                       <td key={letter} className="km-matrix-cell">
                         {node.teams.includes(letter)
-                          ? <i className="km-cell-on" style={{ '--dot': TEAM_COLORS[letter] }} aria-label={`${letter} 隊已涵蓋`} />
+                          ? (
+                            <button
+                              type="button"
+                              className={`km-cell-btn${pickedHere === letter ? ' on' : ''}`}
+                              style={{ '--dot': TEAM_COLORS[letter] }}
+                              aria-expanded={pickedHere === letter}
+                              aria-label={`看 ${letter} 隊在「${node.dim}」的回答`}
+                              title="點一下看回答"
+                              onClick={() => setPicked(pickedHere === letter ? null : { dim: node.dim, letter })}
+                            >
+                              <i className="km-cell-on" />
+                            </button>
+                          )
                           : <i className="km-cell-off" aria-label={`${letter} 隊未涵蓋`} />}
                       </td>
                     ))}
                     <td className="km-matrix-count">{node.teams.length === 0 ? <em>待探索</em> : `${node.teams.length}/${TEAM_LETTERS.length}`}</td>
                   </tr>
+                  {pickedHere && (
+                    <tr className="km-matrix-detail">
+                      <td colSpan={TEAM_LETTERS.length + 2}>
+                        <div className="km-matrix-answer" style={{ '--dot': TEAM_COLORS[pickedHere] }}>
+                          <div className="km-leaf-who"><TeamDot letter={pickedHere} /><b>{pickedAnswer?.who ?? `${pickedHere} 隊`}</b><small>{pickedHere} 隊・{node.dim}</small></div>
+                          <p>{pickedAnswer ? `「${pickedAnswer.text}」` : '（這位同學的回答摘要整理中）'}</p>
+                          <button type="button" className="km-matrix-answer-close" onClick={() => setPicked(null)} aria-label="收起回答">×</button>
+                        </div>
+                      </td>
+                    </tr>
+                  )}
+                  </Fragment>
                 )
               })}
             </tbody>

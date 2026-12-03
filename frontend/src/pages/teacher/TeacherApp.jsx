@@ -258,7 +258,7 @@ export default function TeacherApp({ onBack }) {
     if (comp.bankId) setLibrary((list) => list.map((b) => (b.id === comp.bankId ? { ...b, scores: [...b.scores, avgScore] } : b)))
   }
 
-  // 從課程頁發起的競賽，也記成「進行中的競賽」，首頁才看得到、可以再點回監控台
+  // 從課程頁發起的競賽，也記成「已建立的競賽」，首頁才看得到、可以再點回監控台
   function handleStartArena(config) {
     updateCourse(activeCourse.id, (c) => ({ ...c, competitionCount: c.competitionCount + 1 }))
     const id = `K-${config.code}`
@@ -279,8 +279,16 @@ export default function TeacherApp({ onBack }) {
       // 接後端的競賽沒有 rounds／timeLimit：固定 2 個階段、每階段 stageMinutes 分鐘
       code: c.code, caseName: c.title, rounds: c.rounds ?? 2, timeLimit: c.timeLimit ?? c.stageMinutes, groupCount: c.groupCount, groupCap: c.groupCap,
       competitionId: c.competitionId,
+      serverStatus: c.serverStatus,
       caseData: { bg: bank?.content ?? '', task: DEFAULT_TASK, tension: '', roles: '' },
     }
+  }
+
+  // 監控台按了「開始競賽」（後端已經改成 running）：首頁卡片的狀態跟著改，標籤從「未開始」變「進行中」；
+  // 目前開著的監控台設定也一起改，離開再回來才不會又顯示「開始競賽」
+  function handleCompetitionStatus(competitionId, status) {
+    setCompetitions((list) => list.map((c) => (c.competitionId === competitionId ? { ...c, serverStatus: status } : c)))
+    setArenaConfig((cfg) => (cfg && cfg.competitionId === competitionId ? { ...cfg, serverStatus: status } : cfg))
   }
 
   // 首頁的競賽卡片：還在比就進監控台；已經比完、等老師確認評分的就進評分頁
@@ -484,6 +492,7 @@ export default function TeacherApp({ onBack }) {
                 onOpenTeam={handleOpenTeam}
                 onEnd={handleArenaEnd}
                 onToast={showToast}
+                onStatusChange={handleCompetitionStatus}
               />
             )}
             {screen === 'team-detail' && activeTeamName && (
