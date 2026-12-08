@@ -7,7 +7,7 @@ import {
 } from '../Models/studentModel.js'
 import { insertExchange, listMessages, toPoints } from '../Models/messageModel.js'
 import {
-  listBasicAnswers, listPublicAnswers, listRevealed, submitAnswers,
+  getScores, listBasicAnswers, listPublicAnswers, listRevealed, submitAnswers,
 } from '../Models/answerModel.js'
 import { askAnswerAI } from '../Services/ai/answerAI.js'
 import { listHintsForStudent } from '../Models/hintModel.js'
@@ -106,7 +106,8 @@ function toMessage(m) {
 
 // 4. GET /student/competition：賽場資訊（含倒數用的時間）
 export async function getCompetition(req, res) {
-  const c = await getCompetitionInfo(req.student.com_id)
+  const { com_id, group_id, stu_id } = req.student
+  const [c, scores] = await Promise.all([getCompetitionInfo(com_id), getScores(com_id, group_id, stu_id)])
   const sizeOf = (type) => c.stages.find((s) => s.type === type)?.board_size ?? 0
   res.json({
     competitionId: c.com_id,
@@ -121,6 +122,7 @@ export async function getCompetition(req, res) {
     remainingSec: c.remaining_sec,
     serverTime: c.server_time,
     stages: [1, 2].map((stage) => ({ stage, type: STAGE_TYPES[stage], boardSize: sizeOf(STAGE_TYPES[stage]) })),
+    scores, // 本場分數：{ group: 這組總分, mine: 我自己的總分 }，兩個階段加起來
   })
 }
 
