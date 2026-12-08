@@ -1,6 +1,6 @@
 import { HttpError } from '../Middleware/httpError.js'
 import {
-  findCompetitionByCode, findQuestionId, getCompetitionInfo, STAGE_TYPES,
+  findCompetitionByCode, findQuestionId, getCompetitionForResults, getCompetitionInfo, STAGE_TYPES,
 } from '../Models/competitionModel.js'
 import {
   createStudent, listStudentsInCompetition, updateGroup,
@@ -15,6 +15,7 @@ import { isDuplicate } from '../Services/answerMatch.js'
 import { judgeStudentAnswers } from '../Services/answerJudge.js'
 import { scoreAnswers } from '../Services/ai/scoring.js'
 import { gradeAnswer, gradeMessage } from '../Services/fourDService.js'
+import { computeResults } from '../Services/resultsService.js'
 
 /* 學生端 API，規格見 docs/api-student.md（節號標在每支前面） */
 
@@ -249,5 +250,41 @@ export async function getHints(req, res) {
   const hints = await listHintsForStudent(req.student.com_id, req.student.group_id)
   res.json({
     hints: hints.map((h) => ({ hintId: h.hint_id, content: h.content, toGroup: h.group_id !== null, time: h.time })),
+  })
+}
+
+/* ---------- 8.6 結果 ---------- */
+
+/*
+  ⚠️⚠️ 暫時的做法（2026-12-09，Celine 決定，為了測試方便）：比賽一結束就公布結果給學生。
+  規格（docs/scoring-design.md 八）是「老師按確認評分之後才公布」；之後要改回規格時，把這個改成 false 就好。
+  另外老師調整、評語要等 migration 007（目前結果就是 AI 分數，見 Services/resultsService.js）。
+*/
+const PUBLISH_BEFORE_GRADING = true
+
+// GET /student/results
+export async function getResults(req, res) {
+  const c = await getCompetitionForResults(req.student.com_id)
+  const published = c.status === 'ended' && (PUBLISH_BEFORE_GRADING || c.graded_at !== null)
+  if (!published) {
+    res.json({ published: false, status: c.status })
+    return
+  }
+
+  const { groups, fourd, suggestions } = await computeResults(c)
+  const myGroupId = req.student.group_id
+  const ranking = (key) => {
+    const ranked = groups.filter((g) => g[key]?.rank).map((g) => ({ groupId: g.groupId, score: g[key].final, rank: g[key].rank }))
+    const mine = ranked.find((g) => g.groupId === myGroupId) ?? null
+    return { top3: ranked.filter((g) => g.rank <= 3).sort((a, b) => a.rank - b.rank), mine }
+  }
+  const me = fourd.students.find((s) => s.studentId === req.student.stu_id)
+  res.json({
+    published: true,
+    confirmed: c.graded_at !== null,
+    myGroupId,
+    rankings: { solution: ranking('solution'), fourd: ranking('fourd') },
+    teacherComment: groups.find((g) => g.groupId === myGroupId)?.comment ?? null,
+    my4D: me?.overall ? { ...me.overall, suggestions: suggestions.get(req.student.stu_id) ?? null } : null,
   })
 }

@@ -37,6 +37,23 @@
 
 ## 修改紀錄
 
+### 2026-12-09｜Celine-MuMu（Claude Code 協助）｜結果頁 API（解方排名、4D 排名、個人 4D、確認評分）
+**做了什麼：**
+- 新增 `backend/Services/resultsService.js`：4D 彙整與結果的計算（教師 4D API、教師結果頁、學生結果頁、競賽列表共用）
+  - 解方排名＝這組兩個階段作答總分；4D 排名＝這組兩個階段組 4D 的平均；同分同名次（1、2、2、4）
+- 教師端：`GET /teacher/competitions/:id/results`、`POST …/confirm-grading`（記 `graded_at`）；競賽列表多 `avgAnswerScore`、`avg4dScore`（`api-teacher-competition.md` 3.8）
+- 學生端：`GET /student/results`：兩個排名的前三名＋自己這組、老師評語、自己的 4D 與評語（`api-student.md` 8.6）
+
+**⚠️ 暫時的做法／還沒做（文件與程式都有標）：**
+- **學生端比賽一結束就公布結果**（測試方便，2026-12-09 決定）；規格是老師確認評分後才公布 → 之後把 `studentController.js` 的 `PUBLISH_BEFORE_GRADING` 改成 `false`
+- **migration 007 先不做**：沒有老師加減分與評語（`adjust` 一律 0、`comment` 一律 null）、`startedAt` 一律 null（比賽時長顯示「—」）；007 要加 `competition.started_at` 和新表 `group_grade`
+
+**怎麼跑起來 / 怎麼驗證：**
+- 已用假 AI 實際測過：比賽中看不到、結束後看得到；解方與 4D 名次（含同分）、作答平均、平均 4D 都手算對過；沒選組的學生、確認評分、重複確認都測過；測完已刪掉測試資料
+
+**還沒做完 / 下一步：**
+- 學生端結果頁、排名揭曉、教師端結果頁的畫面接上這些 API
+
 ### 2026-12-09｜Celine-MuMu（Claude Code 協助）｜4D 評分接上 AI（每問一次評一次）＋教師 4D API 改成取最新一組
 **做了什麼：**
 - 新增 `backend/Services/fourDService.js`、`backend/Models/fourDModel.js`：

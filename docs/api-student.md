@@ -365,6 +365,55 @@
 
 ---
 
+## 8.6 結果
+
+`GET /student/results`
+
+> ⚠️ **暫時的做法（2026-12-09，為了測試方便）：比賽一結束（`status = ended`）就公布**，用 AI 分數加上老師當下的調整，
+> `confirmed` 表示老師按過確認評分了沒。**之後要改回規格**（`docs/scoring-design.md` 八）：老師確認評分之前不公布。
+> 程式在 `backend/Controllers/studentController.js` 的 `PUBLISH_BEFORE_GRADING`，改成 `false` 就是規格的做法。
+
+還沒公布時：回 `200` `{ "published": false, "status": "running" }`（`status` 是競賽目前的狀態），前端顯示「等待結果」，每 5 秒問一次。
+
+公布之後回 `200`：
+
+```json
+{
+  "published": true,
+  "confirmed": false,
+  "myGroupId": 2,
+  "rankings": {
+    "solution": {
+      "top3": [ { "groupId": 3, "score": 6.5, "rank": 1 }, { "groupId": 2, "score": 5.5, "rank": 2 }, { "groupId": 1, "score": 3, "rank": 3 } ],
+      "mine": { "groupId": 2, "score": 5.5, "rank": 2 }
+    },
+    "fourd": {
+      "top3": [ "…同上格式…" ],
+      "mine": { "groupId": 2, "score": 64.1, "rank": 1 }
+    }
+  },
+  "teacherComment": "原因找得很完整",
+  "my4D": {
+    "D1": 15.5, "D2": 18.0, "D3": 12.25, "D4": 20.0, "total": 65.75,
+    "suggestions": { "D1": "…", "D2": "…", "D3": "…", "D4": "…" }
+  }
+}
+```
+
+| 欄位 | 說明 |
+|---|---|
+| `rankings` | 解方排名、4D 排名分開（`docs/scoring-design.md` 七），分數是老師調整後的最終分數（⚠️ 老師調整要等 migration 007，目前就是 AI 分數）；**只公布前三名＋自己這組**，看不到別組的分數細節 |
+| `confirmed` | 老師按過「確認評分」了沒（暫時的做法下，沒確認也會公布，分數之後可能還會變） |
+| `teacherComment` | 老師給自己這組的評語，沒寫＝`null`（⚠️ 老師評語要等 migration 007，目前一律 `null`） |
+| `my4D` | **自己（個人）**的 4D：兩個階段（取每階段最新一組）的平均，`suggestions` 是最新一次評分的評語；還沒被評過＝`null`；只有自己看得到 |
+
+- 還沒選組的學生：`myGroupId` 是 `null`、`mine` 是 `null`、`teacherComment` 是 `null`
+- 全班答案（地圖）用第 7、8 節，結束後還是可以讀
+
+資料表：`competition`（`graded_at`）、`stu_ans`、`score_4d`、`group_grade`（待新增）
+
+---
+
 ## 9. 錯誤碼
 
 | HTTP | code | 什麼時候 |
@@ -392,4 +441,4 @@
 ## 11. 待確認
 
 - **分數**：基本答案、搶答的分數等評分規格（亭慧）定案。
-- **結果頁**的 API 之後再補。
+- 結果頁：已定義（8.6）

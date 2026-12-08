@@ -455,6 +455,93 @@
 
 資料表：`hint`（migration 004）
 
+### 3.8 結果、老師評分、確認評分
+
+規則見 `docs/scoring-design.md` 七、八（2026-12-09 寫成 API）：
+
+| | 解方排名 | 4D 排名 |
+|---|---|---|
+| AI 分數 | 這組的作答總分（兩個階段 `stu_ans.score` 加總） | 這組兩個階段的組 4D 平均（組 4D＝組員個人 4D 總分的平均，個人每階段取最新一組，見 3.6） |
+| 老師調整 | ±10 | ±10 |
+| 最終分數 | AI 分數＋調整 | AI 分數＋調整 |
+
+- 名次：分數高的在前；同分同名次（1、2、2、4）；沒人的組不排名
+- 老師的調整、評語**一改就自動存成草稿**；**確認評分**之後才公布給學生，之後不能再改
+  - ⚠️ **暫時的做法（2026-12-09，測試方便）：學生端比賽一結束就看得到結果**（AI 分數＋老師當下的調整），見 [api-student.md](api-student.md) 8.6；之後要改回規格
+- 只能在競賽**結束後**（`status = ended`）調整、確認
+- ⚠️ **migration 007 還沒做（2026-12-09 決定先不做）**，所以目前：
+  - **沒有「調整某一組」**（下面的 `PUT …/grades/:groupId` 先不實作），`adjust` 一律是 0、`final`＝`ai`、`comment` 一律是 `null`
+  - 「確認評分」可以用（只記 `graded_at`，004 就有這個欄位）
+  - 競賽列表的 `startedAt` 一律是 `null`（比賽時長顯示「—」）
+  - 007 做了之後再補：`competition.started_at`、新表 `group_grade`（見第 6 節）
+
+#### 結果頁（老師看）
+
+`GET /teacher/competitions/:competitionId/results`
+
+```json
+{
+  "competition": { "…": "同 3.3，多 gradedAt（確認評分的時間，還沒確認＝null）" },
+  "published": false,
+  "groups": [
+    {
+      "groupId": 1,
+      "members": [ { "studentId": 12, "name": "王小明" } ],
+      "revealed": { "1": 3, "2": 1 },
+      "publicCount": { "1": 2, "2": 0 },
+      "solution": { "ai": 4.5, "adjust": 1, "final": 5.5, "rank": 1 },
+      "fourd":    { "ai": 62.4, "adjust": 0, "final": 62.4, "rank": 2 },
+      "comment": "原因找得很完整"
+    }
+  ],
+  "fourdClass": { "…": "同 3.6 的 class" }
+}
+```
+
+| 欄位 | 說明 |
+|---|---|
+| `revealed` | 每個階段答出幾格基本答案 |
+| `publicCount` | 每個階段搶答成功幾則 |
+| `solution` ／ `fourd` | `ai`＝AI 分數、`adjust`＝老師調整、`final`＝最終分數、`rank`＝名次（用 `final` 排）；組裡沒有人時是 `null` |
+| `comment` | 老師評語，沒寫＝`null` |
+
+個人 4D、每一組的組員 4D 細節用 3.6。
+
+#### 調整某一組（自動存草稿）　⚠️ 等 migration 007，還沒實作
+
+`PUT /teacher/competitions/:competitionId/grades/:groupId`
+
+送（三個都可以只送要改的）：`{ "solutionAdjust": 1, "fourdAdjust": -2.5, "comment": "原因找得很完整" }`
+
+| 規則 | 錯誤 |
+|---|---|
+| `solutionAdjust`、`fourdAdjust` 是 -10～10 的數字（小數最多兩位） | `400 VALIDATION_ERROR` |
+| `comment` 0～500 字，送空字串＝清掉 | `400 VALIDATION_ERROR` |
+| 競賽已經結束、還沒確認評分 | 沒結束 `409 NOT_ENDED`、已確認 `409 ALREADY_GRADED` |
+| 組別 1～組別數 | `400 GROUP_OUT_OF_RANGE` |
+
+回 `200`：這一組（同上面 `groups[]` 的一筆）
+
+#### 確認評分（公布結果）
+
+`POST /teacher/competitions/:competitionId/confirm-grading` → 回 `200`，格式同「結果頁」，`published: true`
+
+- 記下 `competition.graded_at`；之後學生就看得到結果（[api-student.md](api-student.md) 8.6），老師不能再調整
+- 沒調整的組維持 AI 分數
+- 錯誤：沒結束 `409 NOT_ENDED`、已確認過 `409 ALREADY_GRADED`
+
+#### 競賽列表多三個值（歷史紀錄用）
+
+3.2 的每一筆多：
+
+| 欄位 | 說明 |
+|---|---|
+| `startedAt` | 老師按「開始競賽」的時間；⚠️ 要等 migration 007（`competition.started_at`），目前一律 `null` |
+| `avgAnswerScore` | 參賽者作答平均分數：每個學生 `stu_ans.score` 加總的平均；沒人作答＝`null` |
+| `avg4dScore` | 參賽者的平均 4D 總分（同 3.6 全班 `overall.total`）；沒有分數＝`null` |
+
+比賽時長＝`endedAt − startedAt`，前端自己算。
+
 ---
 
 ## 4. 錯誤碼
@@ -474,19 +561,23 @@
 | 409 | `BASELINE_GENERATING` | 基本答案正在產生中 |
 | 409 | `ISSUE_INCOMPLETE` | 發起競賽時，基本答案還沒產生好，或原因、解方有一個沒有 |
 | 409 | `INVALID_STATE` | 競賽目前的狀態不能做這個動作 |
+| 409 | `NOT_ENDED` | 競賽還沒結束，不能調整或確認評分 |
+| 409 | `ALREADY_GRADED` | 已經確認評分（公布）了，不能再改 |
 
 ---
 
 ## 5. 第二批（這份還沒定義）
 
-- **結果頁、確認評分**（`system-flow.md`：比賽打完、老師按「確認評分」才算真的結束；排名、4D）：要等 4D 評分接上資料庫
+- 結果頁、確認評分：已定義（3.8）
 - **題庫版本紀錄**（`system-flow.md` 八）：要新增資料表；改編已經做了（2.5.5）
 - **平均分數 `avgScore`**：要等 4D 評分接上資料庫
 - **密碼**
 
 ## 6. 會需要的資料庫改動
 
-依 2026-12-02 決定：**資料庫的改動整理好一次改**（一個 migration），清單另外跟 Celine 確認後再寫。
-這份 API 需要的有：`issue` 加 `created_at`、`updated_at`、`baseline_status`；`competition` 加 `created_at`、`ended_at`、`graded_at`。
+- 004 已經做了：`issue` 的 `created_at`、`updated_at`、`baseline_status`；`competition` 的 `created_at`、`ended_at`、`graded_at`；`hint`；`stu_ans.reason`
+- **3.8 需要（待確認後寫成 007；2026-12-09 決定先不做，結果頁先用 AI 分數）**：
+  - `competition` 加 `started_at`（老師按「開始競賽」的時間，比賽時長用）
+  - 新表 `group_grade`：老師對每一組的調整與評語（`com_id`、`group_id`、`solution_adjust`、`fourd_adjust`、`comment`、`updated_at`）
 
 `loginId` 不分大小寫用程式處理（一律存大寫），**不用改資料庫**。
