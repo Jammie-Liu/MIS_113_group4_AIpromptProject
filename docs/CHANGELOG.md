@@ -37,6 +37,26 @@
 
 ## 修改紀錄
 
+### 2026-12-09｜Celine-MuMu（Claude Code 協助）｜4D 評分接上 AI（每問一次評一次）＋教師 4D API 改成取最新一組
+**做了什麼：**
+- 新增 `backend/Services/fourDService.js`、`backend/Models/fourDModel.js`：
+  - 學生**每問 AI 一次**（AI 回完之後）、**每送出一次答案**，在背景呼叫 AI 層的 `update4DMessage`／`update4DAnswer`（`Services/ai/round4D.js`），學生不用等
+  - 結果寫進 `score_4d`（D1～D4，對到那則訊息或那次答案）和 `score_4d_state`（AI 層的評分紀錄）；資料庫不用改（migration 006）
+  - 同一個學生、同一個階段排隊，一則評完才評下一則
+  - `AI_MODE` 是 mock 時給一份假判斷（每個指標 1 分），沒開真的 AI 也看得到分數
+- `POST /student/answers` 的 `stu_ans` 寫入改成回傳 `stu_ans_id`（給送出答案那次的評分用）
+- 教師 4D API（`GET /teacher/competitions/:id/fourd`）：每個學生每個階段改成取**最新一組**（原本是取平均），個人整場＝兩個階段平均；文件 3.6 更新
+
+**為什麼：**
+- 2026-12-03 決定 4D 每問一次就評一次；之前 `score_4d` 一直是空的
+
+**怎麼跑起來 / 怎麼驗證：**
+- 已用真的 AI 實際測過：問 AI 後約 5 秒分數寫進去；送出答案也會評；教師 4D API 的個人、小組、全班數字手算對過；假 AI 模式也測過；測完已刪掉測試資料
+- ⚠️ 每問一次會叫 2 次 AI（回答＋4D），每送一次答案也是 2 次（判斷＋4D），會用到 AWS 額度；建議先跑一場小比賽到 Billing → Cost Explorer 看實際花費，並設預算警報
+
+**還沒做完 / 下一步：**
+- 學生的本場分數改由後端算、結果頁 API、學生／教師結果頁
+
 ### 2026-12-09｜Celine-MuMu（Claude Code 協助）｜教師監控台接上後端（開始／暫停／加時／開放解方／結束、各組即時狀況）
 **做了什麼：**
 - `screens/Arena.jsx` 加「即時模式」：真的競賽（有 `competitionId`）的階段、倒數、暫停每 2 秒跟後端同步（`GET /monitor`），

@@ -14,6 +14,7 @@ import { listHintsForStudent } from '../Models/hintModel.js'
 import { isDuplicate } from '../Services/answerMatch.js'
 import { judgeStudentAnswers } from '../Services/answerJudge.js'
 import { scoreAnswers } from '../Services/ai/scoring.js'
+import { gradeAnswer, gradeMessage } from '../Services/fourDService.js'
 
 /* 學生端 API，規格見 docs/api-student.md（節號標在每支前面） */
 
@@ -153,6 +154,8 @@ export async function postMessage(req, res) {
   }
   const saved = await insertExchange(req.student.stu_id, qId, content, aiContent)
   res.status(201).json({ studentMessage: toMessage(saved.studentMessage), aiMessage: toMessage(saved.aiMessage) })
+  // 4D：評這一則學生訊息（背景做，學生不用等；Services/fourDService.js）
+  gradeMessage({ stuId: req.student.stu_id, qId, stageType: STAGE_TYPES[stage], messId: saved.studentMessage.mess_id })
 }
 
 // 6. POST /student/answers：送出勾選的答案
@@ -188,6 +191,9 @@ export async function postAnswers(req, res) {
     return scoreAnswers(adjusted, [...revealedIds]).rows
       .map((r) => ({ content: r.content, basicAnsId: r.basic_ans_id, score: r.score, result: r.result, reason: r.reason }))
   })
+
+  // 4D：送出答案也評一次（盡-4，背景做）
+  if (decisions.length > 0) gradeAnswer({ stuId: stu_id, qId, stageType: STAGE_TYPES[stage], stuAnsId: decisions.at(-1).stuAnsId })
 
   const results = decisions.map((d) => (d.result === 'basic'
     ? { content: d.content, result: 'basic', boardIndex: indexOf.get(d.basicAnsId), score: d.score }
