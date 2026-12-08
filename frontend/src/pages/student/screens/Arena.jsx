@@ -327,6 +327,7 @@ export default function Arena({ arenaState, onUpdate, onEndCompetition, onReplay
         const st = s.stages[subqId];
         return {
           ...s,
+          // 先加上這次拿到的分數，馬上看得到；下一次同步（2 秒內）會換成後端算的這組總分
           myScore: s.myScore + summary.totalScore,
           stages: {
             ...s.stages,
