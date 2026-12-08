@@ -55,11 +55,12 @@ export async function submitAnswers({ comId, groupId, qId, stuId }, judge) {
       publicAnswers,
     })
     for (const d of decisions) {
-      await client.query(
+      const { rows: [row] } = await client.query(
         `INSERT INTO stu_ans (stu_id, q_id, content, basic_ans_id, score, result, reason)
-         VALUES ($1, $2, $3, $4, $5, $6, $7)`,
+         VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING stu_ans_id`,
         [stuId, qId, d.content, d.basicAnsId, d.score, d.result, d.reason ?? null],
       )
+      d.stuAnsId = row.stu_ans_id // 4D 評分（送出答案那次）要對到一筆 stu_ans
     }
     await client.query('COMMIT')
     return decisions

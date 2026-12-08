@@ -90,17 +90,32 @@ export async function listAnswers(comId) {
 
 /* ---------- 4D（docs/api-teacher-competition.md 3.6） ---------- */
 
-// 每個學生、每個維度的平均分數。byStage = true 時再依階段（question.type）分開
-export async function listStudentFourD(comId, byStage) {
+/*
+  每個學生、每個階段、每個維度「最新的一組」分數（migration 006：每次評分寫一組 D1～D4，
+  AI 層算好的是「到目前為止的回合分數」，所以最新的一組就是目前分數，階段結束後就是回合分數，不用再平均）。
+  評分可能對到一則訊息（mess_id）或一次送出的答案（stu_ans_id），兩種都要找回是哪個學生、哪個階段。
+  回傳 [{ stu_id, stage_type, dim, score, graded }]，graded＝這個學生這個階段被評過幾次
+*/
+export async function listStudentFourD(comId) {
   const { rows } = await query(
-    `SELECT m.stu_id, ${byStage ? 'q.type AS stage_type,' : ''} sc.type AS dim,
-            avg(sc.score)::float AS score, count(DISTINCT m.mess_id)::int AS messages
-       FROM score_4d sc
-       JOIN message m ON m.mess_id = sc.mess_id
-       JOIN student s ON s.stu_id = m.stu_id
-       ${byStage ? 'JOIN question q ON q.q_id = m.q_id' : ''}
-      WHERE s.com_id = $1
-      GROUP BY m.stu_id, ${byStage ? 'q.type,' : ''} sc.type`,
+    `WITH scored AS (
+       SELECT COALESCE(m.stu_id, a.stu_id) AS stu_id, COALESCE(m.q_id, a.q_id) AS q_id,
+              sc.type, sc.score, sc.time, sc.score_4d_id, COALESCE(sc.mess_id, -sc.stu_ans_id) AS source
+         FROM score_4d sc
+         LEFT JOIN message m ON m.mess_id = sc.mess_id
+         LEFT JOIN stu_ans a ON a.stu_ans_id = sc.stu_ans_id
+     ), latest AS (
+       SELECT DISTINCT ON (stu_id, q_id, type) stu_id, q_id, type, score
+         FROM scored ORDER BY stu_id, q_id, type, time DESC, score_4d_id DESC
+     ), counts AS (
+       SELECT stu_id, q_id, count(DISTINCT source)::int AS graded FROM scored GROUP BY stu_id, q_id
+     )
+     SELECT l.stu_id, q.type AS stage_type, l.type AS dim, l.score::float AS score, c.graded
+       FROM latest l
+       JOIN student s ON s.stu_id = l.stu_id
+       JOIN question q ON q.q_id = l.q_id
+       JOIN counts c ON c.stu_id = l.stu_id AND c.q_id = l.q_id
+      WHERE s.com_id = $1`,
     [comId],
   )
   return rows

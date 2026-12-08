@@ -380,33 +380,28 @@ const avg = (v) => v.reduce((a, b) => a + b, 0) / v.length
 // GET /teacher/competitions/:competitionId/fourd
 export async function getFourD(req, res) {
   const c = await ownCompetition(req)
-  const [students, overallRows, stageRows] = await Promise.all([
-    listStudentsWithActivity(c.com_id), listStudentFourD(c.com_id, false), listStudentFourD(c.com_id, true),
-  ])
+  // 每個階段用「最新的一組」（Models/teacherCompetitionModel.js）；個人整場＝兩個階段的平均（只算有分數的階段）
+  const [students, rows] = await Promise.all([listStudentsWithActivity(c.com_id), listStudentFourD(c.com_id)])
 
-  const overallDims = new Map()
-  const scoredMessages = new Map()
-  for (const r of overallRows) {
-    if (!overallDims.has(r.stu_id)) overallDims.set(r.stu_id, {})
-    overallDims.get(r.stu_id)[r.dim] = r.score
-    scoredMessages.set(r.stu_id, Math.max(scoredMessages.get(r.stu_id) ?? 0, r.messages))
-  }
   const stageDims = new Map() // stu_id → { 1: {D1..}, 2: {..} }
-  for (const r of stageRows) {
+  const graded = new Map()
+  for (const r of rows) {
     const stage = r.stage_type === '原因' ? 1 : 2
     if (!stageDims.has(r.stu_id)) stageDims.set(r.stu_id, { 1: {}, 2: {} })
     stageDims.get(r.stu_id)[stage][r.dim] = r.score
+    graded.set(`${r.stu_id}:${stage}`, r.graded)
   }
 
   const studentList = students.map((s) => {
     const st = stageDims.get(s.stu_id) ?? { 1: {}, 2: {} }
+    const stages = { 1: withTotal(st[1]), 2: withTotal(st[2]) }
     return {
       studentId: s.stu_id,
       name: s.name,
       groupId: s.group_id,
-      scoredMessages: scoredMessages.get(s.stu_id) ?? 0,
-      overall: withTotal(overallDims.get(s.stu_id) ?? {}),
-      stages: { 1: withTotal(st[1]), 2: withTotal(st[2]) },
+      scoredMessages: (graded.get(`${s.stu_id}:1`) ?? 0) + (graded.get(`${s.stu_id}:2`) ?? 0),
+      overall: aggregate([stages[1], stages[2]], avg),
+      stages,
     }
   })
 
