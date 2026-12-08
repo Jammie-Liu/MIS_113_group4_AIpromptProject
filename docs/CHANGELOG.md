@@ -37,6 +37,24 @@
 
 ## 修改紀錄
 
+### 2026-12-09｜Celine-MuMu（Claude Code 協助）｜結果頁畫面接上後端（學生排名揭曉、成績單、教師結果頁與確認評分）
+**做了什麼：**
+- 學生端：新增 `pages/student/useResults.js`，把 `GET /student/results` 轉成原本畫面用的格式（`DEMO_RANKING`、`DEMO_MY_4D`）
+  - `RankingReveal.jsx`：真的排名和自己的 4D（動畫、頒獎台、彩帶沒動）；不到三組的名次顯示「—」；還沒公布時顯示「等待老師公布結果」；沒分組的學生有提示
+  - `Results.jsx`：「我的成績單」用真的排名；「各組互評」規格還沒定，維持示範資料
+- 教師端：新增 `components/LiveResults.jsx`：真的競賽的結果頁（各組成績表、班級 4D、確認評分後顯示兩個排名前三名）；示範用的結果頁照舊
+- `api/student.js` 加 `getResults`；`api/teacher.js` 加 `getResults`、`confirmGrading`
+
+**⚠️ 提醒（沿用結果頁 API 的暫時做法）：**
+- 學生端比賽一結束就看得到結果；老師加減分與評語等 migration 007（成績單上「老師調整」顯示 0）
+
+**怎麼跑起來 / 怎麼驗證：**
+- 已在瀏覽器實際走過：老師結束比賽 → 教師結果頁、學生排名揭曉都是真的名次與分數；老師確認評分 → 顯示前三名；測完已刪掉測試資料
+
+**還沒做完 / 下一步：**
+- 更新 `docs/student-integration-status.md`（內容已經過時）
+- 改回規格（確認評分後才公布）、migration 007、各組互評
+
 ### 2026-12-09｜Celine-MuMu（Claude Code 協助）｜結果頁 API（解方排名、4D 排名、個人 4D、確認評分）
 **做了什麼：**
 - 新增 `backend/Services/resultsService.js`：4D 彙整與結果的計算（教師 4D API、教師結果頁、學生結果頁、競賽列表共用）

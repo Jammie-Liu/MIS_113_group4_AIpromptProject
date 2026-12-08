@@ -23,7 +23,10 @@ const PEER_CARDS_INIT = [
   },
 ];
 
-export default function Results({ showToast, arenaState }) {
+// 接後端（2026-12-09）：「我的成績單」用 results（useResults.js）的排名；沒有的話（示範）用 DEMO_RANKING。
+// 「各組互評」的規格還沒定（留言對象待定），目前還是示範資料
+export default function Results({ showToast, arenaState, results }) {
+  const RANKING = results?.published ? results.ranking : DEMO_RANKING;
   const classAnswers = arenaState
     ? [1, 2].map((n) => ({ basicList: arenaState.basicLists[n] ?? [], revealed: arenaState.stages[n]?.revealed ?? [], buzzList: arenaState.publicBuzz[n] ?? [] }))
     : DEMO_CLASS_ANSWERS;
@@ -32,7 +35,7 @@ export default function Results({ showToast, arenaState }) {
   const [activeTab, setActiveTab] = useState('kmap-s');
   // 成績單：解方排名、4D 排名切換（跟排名揭曉畫面一樣）
   const [rankKind, setRankKind] = useState('solution');
-  const ranking = DEMO_RANKING[rankKind];
+  const ranking = RANKING[rankKind];
   const [peerCards, setPeerCards] = useState(PEER_CARDS_INIT);
   const [peerInputs, setPeerInputs] = useState({ A: '', D: '' });
   // 各組互評沿用教師端評分作業的折疊區塊（rs-acc）和留言樣式；預設展開第一隊
@@ -141,7 +144,7 @@ export default function Results({ showToast, arenaState }) {
                 key={k}
                 onClick={() => setRankKind(k)}
               >
-                {DEMO_RANKING[k].label}
+                {RANKING[k].label}
               </button>
             ))}
           </div>
@@ -153,7 +156,7 @@ export default function Results({ showToast, arenaState }) {
                 const look = { 1: ['🥇', 'gold'], 2: ['🥈', 'silver'], 3: ['🥉', 'bronze'] }[place];
                 return (
                   <div className="stu-podium-slot" key={place}>
-                    <div className="stu-medal">{look[0]}</div><div className="stu-pteam">{t.team}</div><div className="stu-pscore">{t.score.toFixed(1)}</div>
+                    <div className="stu-medal">{look[0]}</div><div className="stu-pteam">{t.team}</div><div className="stu-pscore">{t.score == null ? '—' : t.score.toFixed(1)}</div>
                     <div className={`stu-podium-block stu-podium-${look[1]}`}>{place}</div>
                   </div>
                 );
@@ -168,8 +171,8 @@ export default function Results({ showToast, arenaState }) {
               ))}
             </div>
             <div className="stu-total-card">
-              <div className="stu-num">{ranking.mine.score.toFixed(1)}</div>
-              <div className="stu-rank">{ranking.label}全班第 {ranking.mine.place} 名 / 共 {ranking.mine.teamCount} 隊</div>
+              <div className="stu-num">{ranking.mine.score == null ? '—' : ranking.mine.score.toFixed(1)}</div>
+              <div className="stu-rank">{ranking.mine.score == null ? '你這場沒有分組' : `${ranking.label}全班第 ${ranking.mine.place} 名 / 共 ${ranking.mine.teamCount} 隊`}</div>
             </div>
           </div>
         </>
