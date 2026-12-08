@@ -15,7 +15,7 @@ import {
   送訊息、送答案則用下面的 sendArenaMessage、submitArenaAnswersLive（Arena.jsx 呼叫）。
 
   教師提示（hints）也從後端拿（GET /student/hints）：多了一則，StudentApp 就會跳出「老師傳來提示」的視窗。
-  沒接後端的部分先維持示範：本場累計分數（myScore，只算這次送出拿到的分，重新整理會歸零）。
+  本場分數（myScore）也從後端拿：這組兩個階段加起來的總分（GET /student/competition 的 scores.group），重新整理不會歸零。
 */
 
 const POLL_MS = 2000;
@@ -74,7 +74,7 @@ async function loadInitialState() {
     },
     hints: [],
     myTeam: teamLabel(me.groupId),
-    myScore: 0,
+    myScore: c.scores?.group ?? 0, // 這組的總分（後端算）
     live: true, // 有接後端：Arena.jsx 用這個決定要不要藏起 Demo 教師按鈕
   };
 }
@@ -90,7 +90,7 @@ async function refresh(setArenaState) {
 
   setArenaState((prev) => {
     if (!prev) return prev;
-    const next = { ...prev, ...timingFields(c, receivedAt), stages: { ...prev.stages }, publicBuzz: { ...prev.publicBuzz }, basicLists: { ...prev.basicLists } };
+    const next = { ...prev, ...timingFields(c, receivedAt), myScore: c.scores?.group ?? prev.myScore, stages: { ...prev.stages }, publicBuzz: { ...prev.publicBuzz }, basicLists: { ...prev.basicLists } };
     // 教師提示：只有數量變了才換掉（不然每 2 秒都是新陣列，會一直觸發畫面更新）
     if (hints.length !== (prev.hints?.length ?? 0)) {
       next.hints = hints.map((h) => ({ text: h.content, at: new Date(h.time).getTime() }));

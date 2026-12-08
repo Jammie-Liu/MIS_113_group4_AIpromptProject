@@ -71,3 +71,15 @@ export async function submitAnswers({ comId, groupId, qId, stuId }, judge) {
     client.release()
   }
 }
+
+// 本場分數（docs/api-student.md 第 4 節）：這組兩個階段加起來的總分、我自己的總分（stu_ans.score 加總）
+export async function getScores(comId, groupId, stuId) {
+  const { rows: [r] } = await query(
+    `SELECT COALESCE(sum(a.score) FILTER (WHERE $2::int IS NOT NULL AND s.group_id = $2), 0)::float AS group_score,
+            COALESCE(sum(a.score) FILTER (WHERE a.stu_id = $3), 0)::float AS my_score
+       FROM stu_ans a JOIN student s ON s.stu_id = a.stu_id
+      WHERE s.com_id = $1`,
+    [comId, groupId, stuId],
+  )
+  return { group: r.group_score, mine: r.my_score }
+}

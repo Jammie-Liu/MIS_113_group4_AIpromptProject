@@ -162,6 +162,7 @@
   "stageEndsAt": "2026-11-23T08:40:00Z",
   "remainingSec": null,
   "serverTime": "2026-11-23T08:33:00Z",
+  "scores": { "group": 3.5, "mine": 1.5 },
   "stages": [
     { "stage": 1, "type": "原因", "boardSize": 6 },
     { "stage": 2, "type": "解方", "boardSize": 4 }
@@ -177,6 +178,7 @@
 | `stageEndsAt` | 這個階段幾點結束（全班共用）。前端倒數＝`stageEndsAt` − 現在，所以遲到的人剩得比較少。還沒開始＝`null` |
 | `remainingSec` | 暫停時還剩幾秒，倒數停在這個數字；沒暫停＝`null`。暫停後要老師手動按繼續 |
 | `serverTime` | 伺服器現在的時間。學生電腦的時鐘可能不準，建議前端用「`stageEndsAt` − `serverTime`」算剩幾秒，再自己往下數 |
+| `scores` | 本場分數（2026-12-09 加）：`group`＝這組兩個階段加起來的總分（`stu_ans.score` 加總），`mine`＝我自己送的答案拿到的總分；還沒選組時 `group` 是 0 |
 | `boardSize` | 這個階段的基本答案板有幾格（**不含答案內容**，答案要亮起來才看得到，見第 7 節） |
 
 資料表：`competition`（含 003 的 `status`、`stage_ends_at`、`remaining_sec`）、`issue`、`question`、`basic_ans`（只算數量）
