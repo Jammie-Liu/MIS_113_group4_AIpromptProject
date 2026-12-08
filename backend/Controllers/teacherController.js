@@ -6,9 +6,10 @@ import {
   listIssues, listVisibleLabels, markBaselineGenerating, updateBasicAnswer, updateIssue,
 } from '../Models/issueModel.js'
 import {
-  createCompetition, findOwnCompetition, listAnswers, listBoard, listCompetitions, listStudentFourD,
+  confirmGrading, createCompetition, findOwnCompetition, listAnswers, listBoard, listCompetitions,
   listStudentsWithActivity,
 } from '../Models/teacherCompetitionModel.js'
+import { computeFourD, computeResults } from '../Services/resultsService.js'
 import { CONTROL_ACTIONS, controlCompetition } from '../Models/competitionControl.js'
 import { startBaselineGeneration } from '../Services/baselineService.js'
 import { createHint, listHints } from '../Models/hintModel.js'
@@ -83,6 +84,9 @@ function toCompetition(c) {
     createdAt: c.created_at,
     endedAt: c.ended_at,
     gradedAt: c.graded_at,
+    startedAt: null, // ⚠️ 要等 migration 007（competition.started_at），目前一律 null
+    avgAnswerScore: c.avg_answer_score === null || c.avg_answer_score === undefined ? null : Math.round(c.avg_answer_score * 100) / 100,
+    avg4dScore: c.avg4d ?? null, // getCompetitions 會算好放進來；其他地方沒算就是 null
   }
 }
 
@@ -276,6 +280,10 @@ export async function getCompetitions(req, res) {
   const status = req.query.status ?? 'active'
   if (status !== 'active' && status !== 'history') throw new HttpError(400, 'VALIDATION_ERROR', 'status 要是 active 或 history')
   const list = await listCompetitions(req.teacher.prof_id, status)
+  // 平均 4D（歷史紀錄用）：每場算一次全班平均總分
+  await Promise.all(list.map(async (c) => {
+    c.avg4d = (await computeFourD(c)).summary.class.overall?.total ?? null
+  }))
   res.json({ competitions: list.map(toCompetition) })
 }
 
@@ -352,83 +360,37 @@ export async function getMonitor(req, res) {
 
 /* ---------- 3.6 4D ---------- */
 
-const DIMS = ['D1', 'D2', 'D3', 'D4']
-const round2 = (x) => Math.round(x * 100) / 100
-
-// { D1, D2, D3, D4 } → 加上 total（四個加總）；四個都沒有就回 null
-function withTotal(dims) {
-  if (DIMS.every((d) => dims[d] === undefined)) return null
-  const out = {}
-  for (const d of DIMS) out[d] = dims[d] === undefined ? null : round2(dims[d])
-  out.total = round2(DIMS.reduce((sum, d) => sum + (dims[d] ?? 0), 0))
-  return out
-}
-
-// 好幾份分數的平均／最小／最大（null 的不算）
-function aggregate(list, fn) {
-  const valid = list.filter(Boolean)
-  if (valid.length === 0) return null
-  const out = {}
-  for (const key of [...DIMS, 'total']) {
-    const values = valid.map((x) => x[key]).filter((v) => v !== null)
-    out[key] = values.length ? round2(fn(values)) : null
-  }
-  return out
-}
-const avg = (v) => v.reduce((a, b) => a + b, 0) / v.length
-
-// GET /teacher/competitions/:competitionId/fourd
+// GET /teacher/competitions/:competitionId/fourd（算法在 Services/resultsService.js，結果頁也用同一份）
 export async function getFourD(req, res) {
   const c = await ownCompetition(req)
-  // 每個階段用「最新的一組」（Models/teacherCompetitionModel.js）；個人整場＝兩個階段的平均（只算有分數的階段）
-  const [students, rows] = await Promise.all([listStudentsWithActivity(c.com_id), listStudentFourD(c.com_id)])
+  res.json((await computeFourD(c)).summary)
+}
 
-  const stageDims = new Map() // stu_id → { 1: {D1..}, 2: {..} }
-  const graded = new Map()
-  for (const r of rows) {
-    const stage = r.stage_type === '原因' ? 1 : 2
-    if (!stageDims.has(r.stu_id)) stageDims.set(r.stu_id, { 1: {}, 2: {} })
-    stageDims.get(r.stu_id)[stage][r.dim] = r.score
-    graded.set(`${r.stu_id}:${stage}`, r.graded)
+/* ---------- 3.8 結果、確認評分 ---------- */
+
+async function resultsResponse(c) {
+  const r = await computeResults(c)
+  return {
+    competition: toCompetition(c),
+    published: c.graded_at !== null,
+    groups: r.groups,
+    fourdClass: r.fourd.class,
   }
+}
 
-  const studentList = students.map((s) => {
-    const st = stageDims.get(s.stu_id) ?? { 1: {}, 2: {} }
-    const stages = { 1: withTotal(st[1]), 2: withTotal(st[2]) }
-    return {
-      studentId: s.stu_id,
-      name: s.name,
-      groupId: s.group_id,
-      scoredMessages: (graded.get(`${s.stu_id}:1`) ?? 0) + (graded.get(`${s.stu_id}:2`) ?? 0),
-      overall: aggregate([stages[1], stages[2]], avg),
-      stages,
-    }
-  })
+// GET /teacher/competitions/:competitionId/results
+export async function getResults(req, res) {
+  res.json(await resultsResponse(await ownCompetition(req)))
+}
 
-  const groups = Array.from({ length: c.grp_num }, (_, i) => {
-    const members = studentList.filter((s) => s.groupId === i + 1)
-    return {
-      groupId: i + 1,
-      memberCount: members.length,
-      overall: aggregate(members.map((m) => m.overall), avg),
-      stages: {
-        1: aggregate(members.map((m) => m.stages[1]), avg),
-        2: aggregate(members.map((m) => m.stages[2]), avg),
-      },
-    }
-  })
-
-  const scored = studentList.map((s) => s.overall).filter(Boolean)
-  res.json({
-    class: {
-      studentCount: scored.length,
-      overall: aggregate(scored, avg),
-      min: aggregate(scored, (v) => Math.min(...v)),
-      max: aggregate(scored, (v) => Math.max(...v)),
-    },
-    groups,
-    students: studentList,
-  })
+// POST /teacher/competitions/:competitionId/confirm-grading
+// ⚠️ 老師調整（PUT …/grades/:groupId）要等 migration 007，現在確認評分只記 graded_at
+export async function postConfirmGrading(req, res) {
+  const c = await ownCompetition(req)
+  if (c.status !== 'ended') throw new HttpError(409, 'NOT_ENDED', '競賽還沒結束，不能確認評分')
+  if (c.graded_at) throw new HttpError(409, 'ALREADY_GRADED', '已經確認評分過了')
+  await confirmGrading(c.com_id)
+  res.json(await resultsResponse(await findOwnCompetition(c.com_id, req.teacher.prof_id)))
 }
 
 /* ---------- 3.7 教師推播提示 ---------- */

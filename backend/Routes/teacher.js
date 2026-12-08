@@ -30,6 +30,8 @@ router.get('/teacher/competitions/:competitionId/monitor', requireTeacher, teach
 router.get('/teacher/competitions/:competitionId/fourd', requireTeacher, teacher.getFourD)
 // 提示要寫在 /:action 前面，不然 hints 會被當成控制動作
 router.get('/teacher/competitions/:competitionId/hints', requireTeacher, teacher.getHints)
+router.get('/teacher/competitions/:competitionId/results', requireTeacher, teacher.getResults)
+router.post('/teacher/competitions/:competitionId/confirm-grading', requireTeacher, teacher.postConfirmGrading)
 router.post('/teacher/competitions/:competitionId/hints', requireTeacher, teacher.postHint)
 router.post('/teacher/competitions/:competitionId/:action', requireTeacher, teacher.controlAction)
 
