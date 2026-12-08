@@ -27,6 +27,7 @@ import {
 import { applyUiScale, getUiScaleId, resetUiScale } from './uiScale.js';
 import { ApiError, clearToken, getMe, hasToken, joinCompetition } from '../../api/student.js';
 import { useArenaSync } from './useArenaSync.js';
+import { useResults } from './useResults.js';
 
 /*
   背景小裝飾：做法跟教師端 TeacherApp.jsx 的 BgDecor 一樣（固定鋪在畫面後面的一層小圖示，
@@ -185,6 +186,9 @@ export default function StudentApp({ onBack }) {
     setCodeModalOpen(true);
     goto('join');
   }
+
+  // 結果（接後端，docs/api-student.md 8.6）：排名揭曉、結果頁共用
+  const results = useResults(COMPETITION_ONLY && (screen === 'ranking-student' || screen === 'results-student'));
 
   // 賽場畫面接後端：每 2 秒同步倒數、階段、答案板、搶答區；老師結束就到結果頁
   useArenaSync({
@@ -504,8 +508,8 @@ export default function StudentApp({ onBack }) {
             />
           )}
           {screen === 'team' && <TeamForm myStudentId={myStudentId} onStart={enterArena} onLost={handleLostSession} />}
-          {screen === 'ranking-student' && <RankingReveal onDone={() => goto('results-student')} />}
-          {screen === 'results-student' && <Results showToast={showToast} arenaState={arenaState} />}
+          {screen === 'ranking-student' && <RankingReveal onDone={() => goto('results-student')} results={COMPETITION_ONLY ? results : null} />}
+          {screen === 'results-student' && <Results showToast={showToast} arenaState={arenaState} results={COMPETITION_ONLY ? results : null} />}
           </div>
         </main>
       </div>

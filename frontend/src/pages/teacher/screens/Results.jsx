@@ -8,6 +8,7 @@ import FourDStatsTable from '../components/FourDStatsTable.jsx'
 import RoundSuggestion from '../components/RoundSuggestion.jsx'
 import { IconBulb, IconTrophy, IconChart } from '../icons.jsx'
 import { playSuccess, playToggle, playUnlock } from '../sound.js'
+import LiveResults from '../components/LiveResults.jsx'
 
 const signed = (n) => (n > 0 ? `+${n}` : `${n}`)
 
@@ -29,6 +30,10 @@ const MENU = [
   （直接進入結果頁、沒有經過監控台時 scoredRounds 是 undefined，就用全部回合。）
 */
 export default function Results(props) {
+  // 真的競賽（接後端）用 LiveResults；下面是示範用的結果頁
+  if (props.liveCompetitionId) {
+    return <LiveResults competitionId={props.liveCompetitionId} caseName={props.caseName} onBackHome={props.onBackHome} onToast={props.onToast} />
+  }
   if (props.scoredRounds === 0) {
     return (
       <div className="arena-screen">

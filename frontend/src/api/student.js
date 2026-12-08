@@ -205,3 +205,10 @@ export function devCompetition(action) {
 export function getHints() {
   return request('GET', '/hints');
 }
+
+/* ---------- 8.6 結果 ---------- */
+
+// { published, confirmed, myGroupId, rankings: { solution, fourd }, teacherComment, my4D }；還沒公布時 { published: false, status }
+export function getResults() {
+  return request('GET', '/results');
+}

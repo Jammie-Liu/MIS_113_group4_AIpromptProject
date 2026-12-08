@@ -168,3 +168,14 @@ export function sendHint(competitionId, content, groupId = null) {
 export function getHints(competitionId) {
   return request('GET', `/competitions/${competitionId}/hints`);
 }
+
+/* ---------- 3.8 結果、確認評分 ---------- */
+
+// { competition, published, groups: [{ groupId, members, revealed, publicCount, solution, fourd, comment }], fourdClass }
+export function getResults(competitionId) {
+  return request('GET', `/competitions/${competitionId}/results`);
+}
+
+export function confirmGrading(competitionId) {
+  return request('POST', `/competitions/${competitionId}/confirm-grading`);
+}
