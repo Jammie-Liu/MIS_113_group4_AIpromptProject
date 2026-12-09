@@ -32,6 +32,15 @@ export async function getCompetitionInfo(comId) {
   return { ...c, stages }
 }
 
+// 這場競賽的題目文字（給 AI 層挑候選答案用：只挑跟題目有關的）
+export async function getIssueText(comId) {
+  const { rows: [r] } = await query(
+    'SELECT i.topic, i.content FROM competition c JOIN issue i ON i.issue_id = c.issue_id WHERE c.com_id = $1',
+    [comId],
+  )
+  return r ? `${r.topic}\n${r.content}` : ''
+}
+
 // 階段 → 這場競賽對應的 question（1＝原因、2＝解方）
 export const STAGE_TYPES = { 1: '原因', 2: '解方' }
 

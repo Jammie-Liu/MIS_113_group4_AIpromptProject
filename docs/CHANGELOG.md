@@ -37,6 +37,27 @@
 
 ## 修改紀錄
 
+### 2026-12-09 · Claude Code（協助 AI 邏輯負責人亭慧，回答排版＋候選答案只挑這個階段、跟題目有關的）
+**做了什麼：**
+- `backend/Services/ai/answerAI.js`：
+  - **回答排版**：先一句直接回應、分成短段落（每段 1～3 句、段落間空一行）、列舉時每項一行用「1. 」編號；不用 Markdown 符號（聊天區只顯示純文字）。
+  - **候選答案改成另一次呼叫**：從回答裡挑出**這個階段**（原因階段只挑原因、解方階段只挑解方）、**跟題目有關**的內容，不新增回答裡沒有的。
+    這一步要知道題目和階段，回答 AI 本身仍然不知道題目（維持「學生要自己交代」的設計）。
+  - `askAnswerAI(history, content, { stage, topic })`：有 `stage` 才挑候選答案；沒有（產生基本答案）就只有回答。
+  - 存檔格式一律帶「【候選答案】」（沒有列點也帶），回答裡的編號清單不會被誤當成候選答案。
+- 後端：`Models/competitionModel.js` 新增 `getIssueText`；`Controllers/studentController.js` 呼叫時傳階段和題目。
+- `baseline.js` 只取回答那段；`chat.js` 可帶階段（`node chat.js 原因`）並分開印出聊天區與勾選區。
+- 測試改寫（29 個全過）；AI 層 README、`docs/ai-roles.md`、`docs/api-student.md` 同步。
+
+**為什麼：**
+- 亭慧測試後：回答要排版清楚、不要擠成一段；勾選區只要根據回答整理，第一階段只要原因，而且只能是跟題目有關的。
+
+**怎麼跑起來 / 怎麼驗證：**
+- `cd backend/Services/ai && node --test`；`AI_MODE=nova node chat.js 原因` 看聊天區與勾選區。
+
+**還沒做完 / 下一步：**
+- 每則訊息多一次 AI 呼叫（挑候選答案），回覆會慢幾秒、費用多一些；之後可評估這一步改用小模型。
+
 ### 2026-12-09｜Celine-MuMu（Claude Code 協助）｜學生端不再自動跳轉；可以換新學生；已結束的競賽不能再加入
 **做了什麼：**
 - 後端 `POST /student/join`：競賽已經結束就回 `409 COMPETITION_ENDED`「這場競賽已經結束」，不建立學生（`api-student.md` 第 1 節、錯誤碼表已補）

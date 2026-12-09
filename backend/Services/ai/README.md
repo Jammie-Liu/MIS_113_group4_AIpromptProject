@@ -25,7 +25,8 @@
 
 | 函式 | 什麼時候呼叫 | 傳入 | 回傳 |
 |---|---|---|---|
-| `askAnswerAI(history, content)`（`answerAI.js`） | 學生每送出一則訊息 | 這位學生這個階段之前的 `message`：`[{ role: "student" \| "ai", content }]`、這則訊息 | 更新後的完整對話（一樣用 `student`／`ai`），最後一則是 AI 回覆：**自然語言的回答＋最後一段「【候選答案】」列點**（只放回答裡提到的原因或解方，說明、提醒都不放；模型忘了附時會自動補挑出來），可以直接存進 `message.content`；
+| `askAnswerAI(history, content, { stage, topic })`（`answerAI.js`） | 學生每送出一則訊息 | 這位學生這個階段之前的 `message`：`[{ role: "student" \| "ai", content }]`、這則訊息；`stage`＝`question.type`、`topic`＝題目文字（issue 的 topic＋content），用來挑候選答案 | 更新後的完整對話（一樣用 `student`／`ai`），最後一則是 AI 回覆：**回答＋「【候選答案】」列點**。回答由回答 AI 產生（不知道題目和階段，排版分段）；候選答案由另一次呼叫從回答裡挑出
+**這個階段**（原因階段只挑原因）、**跟題目有關**的內容，不新增回答裡沒有的。每則訊息呼叫 AI 兩次，可以直接存進 `message.content`；
 讀的時候用 `splitReply(內容)` 拆成 `{ reply, points }`：`reply` 給聊天區、`points` 給勾選區 |
 | `generateBaseline({ issue, questions })`（`baseline.js`） | 老師新增題目後，一次 | `issue`（`topic`、`content`）、這個 issue 的 `question`（`q_id`、`type`），原因和解方一起問 | `{ prompt, answers, rows }`；`rows` 是要存進 `basic_ans` 的 `[{ q_id, content }]`，一個面向一列（**意思相近的已經合併成一列**） |
 | `judgeAnswers({ stage, contents, basicAnswers, publicAnswers })`（`grader.js`） | 學生送出答案 | `stage`＝`question.type`；`contents`＝這次勾選的幾項；`basicAnswers`＝這個階段的 `basic_ans`（`basic_ans_id`、`content`）；`publicAnswers`＝全班搶答成功的 `stu_ans`（`stu_ans_id`、`content`） | 每一項的判斷 `{ content, match: basic／public／duplicate／none, basic_ans_id, stu_ans_id, reason }` |
@@ -85,7 +86,7 @@ node tryGrade.js       # mock：示範評分規則（stu_ans 格式）
 node try4D.js          # mock：示範逐則評分，每則之後的即時分數與回合分數（score_4d 格式）；AI_MODE=nova/bedrock 時會請真的模型評
 node makeBaseline.js   # 用 issue.json（模擬資料庫）產生基礎答案 → basic_ans-issue1.json
 node realGrade.js      # 讀 basic_ans-issue1.json，請真的模型評分（要 AI_MODE=nova 或 bedrock）
-node chat.js           # 在終端機跟回答 AI 對話，輸入 Q 結束
+node chat.js 原因      # 在終端機跟回答 AI 對話（會用 issue.json 的題目挑候選答案），輸入 Q 結束
 ```
 
 PowerShell 切換模式：`$env:AI_MODE="nova"`、`$env:NOVA_MODEL="us.amazon.nova-2-lite-v1:0"`。
