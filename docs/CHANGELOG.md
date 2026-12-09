@@ -37,6 +37,20 @@
 
 ## 修改紀錄
 
+### 2026-12-09｜Celine-MuMu（Claude Code 協助）｜更新學生端串接進度文件
+**做了什麼：**
+- 改寫 `docs/student-integration-status.md`（上一版是 2026-11-25，已經過時）：賽場、教師提示、本場分數、4D 評分、排名揭曉、成績單都改成「已接後端」；補上 AI 設定（`AI_MODE`）、教師端開一場的測試步驟；seed 改成 12/3 之後的說法（不清空資料庫）並補上 `npm run reset`
+- 標出還沒做的：各組互評（規格未定）、⚠️ 結果暫時一結束就公布、⚠️ migration 007 延後；學生端 Demo 按鈕和 `dev.js` 還在
+
+**為什麼：**
+- 串接順序第 1～7 項（PR #120～#124）都合併了，文件還寫著結果頁、教師提示、本場分數是假資料
+
+**怎麼跑起來 / 怎麼驗證：**
+- 只改文件；內容對照過目前 main 的程式碼（routes、`useArenaSync.js`、`useResults.js`、`Arena.jsx`）
+
+**還沒做完 / 下一步：**
+- 改回規格（確認評分後才公布）、migration 007、各組互評
+
 ### 2026-12-09｜Celine-MuMu（Claude Code 協助）｜結果頁畫面接上後端（學生排名揭曉、成績單、教師結果頁與確認評分）
 **做了什麼：**
 - 學生端：新增 `pages/student/useResults.js`，把 `GET /student/results` 轉成原本畫面用的格式（`DEMO_RANKING`、`DEMO_MY_4D`）
