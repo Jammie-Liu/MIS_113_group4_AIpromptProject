@@ -26,7 +26,7 @@ const teamLabel = (groupId) => `第 ${groupId} 組`;
 // 後端的對話紀錄 → Arena 用的訊息格式
 function toArenaMessages(messages) {
   return messages.map((m) => (m.role === 'ai'
-    ? { role: 'ai', points: m.points ?? [], pending: false }
+    ? { role: 'ai', text: m.content ?? '', points: m.points ?? [], pending: false }
     : { role: 'user', text: m.content }));
 }
 
@@ -152,10 +152,11 @@ export function useArenaSync({ active, setArenaState, onEnded, onLost }) {
 
 /* ---------- Arena.jsx 送出用 ---------- */
 
-// 送訊息拿 AI 回覆；回傳 Arena 格式的 AI 訊息 { role: 'ai', points, pending: false }
+// 送訊息拿 AI 回覆；回傳 Arena 格式的 AI 訊息 { role: 'ai', text, points, pending: false }
+// text：聊天區顯示的自然語言回答；points：勾選區的列點
 export async function sendArenaMessage(stage, text) {
   const { aiMessage } = await sendMessage(stage, text);
-  return { role: 'ai', points: aiMessage.points ?? [], pending: false };
+  return { role: 'ai', text: aiMessage.content ?? '', points: aiMessage.points ?? [], pending: false };
 }
 
 // 送答案；回傳跟示範版一樣格式的 summary，Arena.jsx 的提示文字不用改

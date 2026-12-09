@@ -5,7 +5,7 @@ import {
 import {
   createStudent, listStudentsInCompetition, updateGroup,
 } from '../Models/studentModel.js'
-import { insertExchange, listMessages, toPoints } from '../Models/messageModel.js'
+import { insertExchange, listMessages, toPoints, toReply } from '../Models/messageModel.js'
 import {
   getScores, listBasicAnswers, listPublicAnswers, listRevealed, submitAnswers,
 } from '../Models/answerModel.js'
@@ -101,7 +101,10 @@ function requireGroup(student) {
 
 function toMessage(m) {
   const out = { messageId: m.mess_id, role: m.role, content: m.content, time: m.time }
-  if (m.role === 'ai') out.points = toPoints(m.content)
+  if (m.role === 'ai') {
+    out.content = toReply(m.content) // 聊天區顯示的回答（不含「【候選答案】」列點）
+    out.points = toPoints(m.content) // 勾選區的列點
+  }
   return out
 }
 
@@ -138,7 +141,7 @@ export async function getMessages(req, res) {
 
 // 5.2 POST /student/messages：送訊息、拿 AI 回覆
 //   回答 AI 是 AI 層的 askAnswerAI（Services/ai/answerAI.js）：帶著這個階段之前的對話一起問，
-//   回覆的列點用「- 」開頭，直接存進 message.content，讀的時候拆成 points（Models/messageModel.js）。
+//   回覆是「自然語言回答＋【候選答案】列點（只放原因／解方）」，直接存進 message.content，讀的時候拆成 content（聊天區）和 points（勾選區）。
 //   AI_MODE 沒設（mock）時是 AI 層的假回覆；AI 失敗時兩則都不存，回 502 讓學生再送一次。
 export async function postMessage(req, res) {
   const stage = parseStage(req.body?.stage)
