@@ -2270,3 +2270,10 @@ div.hist-link:hover .hist-arrow{color:var(--accent);transform:translateX(3px);}
 .gd-buzz{list-style:none;margin:0;padding:0;display:grid;gap:8px;}
 .gd-buzz li{padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.03);border-left:3px solid var(--accent);font-size:13px;line-height:1.5;}
 .gd-buzz li span{display:block;font-size:11px;color:var(--ink-faint);margin-bottom:2px;}
+/* 組別視窗裡的「送提示給這組」 */
+.gd-hint-form{display:flex;gap:8px;align-items:flex-end;}
+.gd-hint-form textarea{flex:1;min-height:56px;resize:none;padding:9px 11px;border:1.5px solid var(--line);border-radius:10px;background:rgba(255,255,255,.03);color:var(--ink);font:inherit;font-size:13px;}
+.gd-hint-form textarea:focus{border-color:var(--accent);outline:none;}
+.gd-hint-list{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px;max-height:120px;overflow-y:auto;}
+.gd-hint-list li{font-size:12.5px;color:var(--ink-soft);line-height:1.5;}
+.gd-hint-list b{display:inline-block;margin-right:6px;padding:0 7px;border-radius:6px;background:rgba(0,240,255,.12);color:var(--accent);font-size:11px;}

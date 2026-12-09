@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import Modal from './Modal.jsx'
+import { getHints, sendHint } from '../../../api/teacher.js'
 import { DIMS, DimBars, groupName, weakestDim } from './LiveFourD.jsx'
 
 /*
@@ -45,7 +46,7 @@ function Donut({ value, color }) {
   )
 }
 
-export default function LiveGroupsBoard({ monitor, fourd, error }) {
+export default function LiveGroupsBoard({ monitor, fourd, error, onToast }) {
   const [openGroup, setOpenGroup] = useState(null)
 
   if (!monitor) {
@@ -149,6 +150,7 @@ export default function LiveGroupsBoard({ monitor, fourd, error }) {
         group={groups.find((g) => g.groupId === openGroup) ?? null}
         monitor={monitor}
         fourd={fourd}
+        onToast={onToast}
         onClose={() => setOpenGroup(null)}
       />
     </section>
@@ -163,11 +165,12 @@ const STAGE_TABS = [
 
 /*
   點一組之後的詳細視窗（2026-12-09）：合併前「各組即時狀況」卡片上的資訊＋「各組平均 4D」點進去的組員 4D，全部放在這裡。
+  0. 送提示給這組（跟上方「推播提示」同一個後端 API，只是直接鎖定這組）＋這組收過的提示（含送給全班的）
   1. 組員：名字、問 AI 幾次、送答案幾個（整場都還沒問過 AI 的標出來）＋個人 4D（可以切整體／階段一／階段二）
   2. 基本答案：兩個階段的答案板，這組答出的打勾、還沒答出的變淡（老師看得到全部內容）
   3. 公開搶答：這組搶到的答案
 */
-function GroupDetailModal({ group, monitor, fourd, onClose }) {
+function GroupDetailModal({ group, monitor, fourd, onToast, onClose }) {
   const [stageKey, setStageKey] = useState('overall')
   useEffect(() => { setStageKey('overall') }, [group?.groupId])
   if (!group) return <Modal show={false} onClose={onClose}>{null}</Modal>
@@ -187,6 +190,8 @@ function GroupDetailModal({ group, monitor, fourd, onClose }) {
         <span className="gd-stat">答題分數 <b>{group.score}</b></span>
         <span className="gd-stat">4D 組平均 <b>{groupFourD ? groupFourD.total.toFixed(1) : '—'}</b></span>
       </div>
+
+      <GroupHintBox competitionId={competition.competitionId} groupId={group.groupId} onToast={onToast} />
 
       <section className="gd-section" aria-labelledby="gd-members">
         <div className="gd-section-head">
@@ -252,5 +257,60 @@ function GroupDetailModal({ group, monitor, fourd, onClose }) {
         )}
       </section>
     </Modal>
+  )
+}
+
+/*
+  在組別視窗裡直接送提示給這組（2026-12-09，補回「點進一組就能送提示」）。
+  用後端的推播提示 API（docs/api-teacher-competition.md 3.7），送出後學生端會跳「老師傳來提示」的視窗。
+  下面列出這組收過的提示：送給這組的＋送給全班的（全班的也會出現在這組學生的畫面上）。
+*/
+function GroupHintBox({ competitionId, groupId, onToast }) {
+  const [text, setText] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [hints, setHints] = useState([])
+
+  useEffect(() => {
+    setText('')
+    let alive = true
+    getHints(competitionId).then((d) => { if (alive) setHints(d.hints ?? []) }).catch(() => {})
+    return () => { alive = false }
+  }, [competitionId, groupId])
+
+  async function submit(e) {
+    e.preventDefault()
+    const content = text.trim()
+    if (!content || busy) return
+    setBusy(true)
+    try {
+      const hint = await sendHint(competitionId, content, groupId)
+      setHints((list) => [...list, hint])
+      setText('')
+      onToast?.(`已送出提示給第 ${groupId} 組`)
+    } catch (err) {
+      onToast?.(err.message || '送出失敗')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const mine = hints.filter((h) => h.groupId === groupId || h.groupId == null)
+
+  return (
+    <section className="gd-section gd-hint" aria-labelledby="gd-hint-title">
+      <h4 id="gd-hint-title">送提示給{groupName(groupId)}</h4>
+      <form onSubmit={submit} className="gd-hint-form">
+        <textarea value={text} maxLength={500} rows={2} placeholder="例：試試看從外送員的角度再問 AI 一次" onChange={(e) => setText(e.target.value)}
+          onKeyDown={(e) => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) submit(e) }} />
+        <button type="submit" className="hint-btn sm" disabled={!text.trim() || busy}>{busy ? '送出中…' : '送出'}</button>
+      </form>
+      {mine.length > 0 && (
+        <ol className="gd-hint-list" aria-label="這組收過的提示">
+          {mine.map((h) => (
+            <li key={h.hintId}><b>{h.groupId == null ? '全班' : '這組'}</b>{h.content}</li>
+          ))}
+        </ol>
+      )}
+    </section>
   )
 }

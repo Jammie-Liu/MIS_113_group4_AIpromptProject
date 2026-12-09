@@ -623,7 +623,7 @@ export default function Arena({ config, onBack, backLabel, onOpenTeam, onEnd, on
 
         <div className="mon-body">
           <MonitorQuestion caseData={config.caseData} note={config.note} attachments={config.attachments} />
-          <LiveGroupsBoard monitor={monitor.data} fourd={fourd.data} error={monitor.error} />
+          <LiveGroupsBoard monitor={monitor.data} fourd={fourd.data} error={monitor.error} onToast={onToast} />
         </div>
 
         {/* 右下角「需要你注意」在即時模式只會提醒「還沒選組」，各組狀況標題列已經有同樣的提示，所以新版面不放，空間留給各組卡片 */}
