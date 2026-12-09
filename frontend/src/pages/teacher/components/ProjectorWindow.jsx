@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { TEAM_COLORS, copyText } from '../data.js'
 import './projector.css'
+import LiveClassMap from './LiveClassMap.jsx'
 
 /*
   投影（測試用，2026-12-02）：監控台按「投影題目」或「投影全班答案」→ 另開一個瀏覽器視窗，只放那一種內容
@@ -90,7 +91,7 @@ export default function ProjectorWindow({ win, title, onClose, children }) {
   mode：'question' 題目、'answers' 全班答案、'code' 加入代碼（2026-12-09）。
   加入代碼：超大的賽場代碼，下面一顆「複製代碼」給老師用；右邊留了放 QR Code 的位置（.pj-code-qr），之後有連結就放進去。
 */
-export function ProjectorView({ mode, title, caseData, note, kmap, win, code }) {
+export function ProjectorView({ mode, title, caseData, note, kmap, win, code, monitor }) {
   const [copied, setCopied] = useState(false)
   // 按鈕是在投影視窗裡按的，要用投影視窗自己的剪貼簿（主視窗那時候沒有焦點，用主視窗的會失敗）
   function copyCode() {
@@ -144,7 +145,14 @@ export function ProjectorView({ mode, title, caseData, note, kmap, win, code }) 
         </section>
       )}
 
-      {mode === 'answers' && (
+      {/* 接後端的競賽：投影跟學生端一樣的全班答案地圖（可以縮放、拖曳），2026-12-09 */}
+      {mode === 'answers' && monitor && (
+        <section className="pj-map">
+          <LiveClassMap monitor={monitor} size="projector" />
+        </section>
+      )}
+
+      {mode === 'answers' && !monitor && (
       <section className="pj-answers">
         <h2>{covered} / {kmap.length} 個面向已有隊伍談到</h2>
         <div className="pj-grid">
