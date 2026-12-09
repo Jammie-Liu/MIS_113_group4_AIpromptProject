@@ -6,8 +6,9 @@
   --landing-bg: #FFFFFF;
   --landing-text: #141826;
   --landing-btn-text: #0D0D15;
-  --landing-accent: #00F0FF;
-  --landing-btn-edge: #0A8FA0;
+  /* 按鈕淺藍（2026-12-09 試做）：本體淺藍、下緣厚度用深一階的藍，看起來才有立體感 */
+  --landing-accent: #9DD3FF;
+  --landing-btn-edge: #5A9FDB;
   --landing-btn-ring: #A78BFF;
   min-height: 100vh;
   display: flex;
