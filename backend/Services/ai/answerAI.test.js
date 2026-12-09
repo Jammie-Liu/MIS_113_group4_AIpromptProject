@@ -20,8 +20,8 @@ test("splitReply：沒有原因／解方（例如回應道謝）→ 沒有列點
 });
 
 test("joinReply 跟 splitReply 互相還原", () => {
-  const content = joinReply("回答一段話。", ["重點一", "重點二"]);
-  assert.deepEqual(splitReply(content), { reply: "回答一段話。", points: ["重點一", "重點二"] });
+  const content = joinReply("回答一段話。", ["原因一", "原因二"]);
+  assert.deepEqual(splitReply(content), { reply: "回答一段話。", points: ["原因一", "原因二"] });
   assert.equal(joinReply("不客氣！", []), "不客氣！");
 });
 
