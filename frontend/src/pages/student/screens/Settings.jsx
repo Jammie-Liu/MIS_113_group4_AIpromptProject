@@ -3,6 +3,7 @@ import { containsBannedWord } from '../data.js';
 import { UI_SCALES, getUiScaleId, setUiScaleId } from '../uiScale.js';
 import { IconPencil } from '../icons.jsx';
 import Switch from '../components/Switch.jsx';
+import { isSubmitEnter } from '../keys.js';
 
 export default function Settings({ myName, myEmail, onSaveName, onSaveEmail, darkMode, onToggleDarkMode, showToast }) {
   const [nameDraft, setNameDraft] = useState(myName);
@@ -71,7 +72,7 @@ export default function Settings({ myName, myEmail, onSaveName, onSaveEmail, dar
                 value={nameDraft}
                 autoFocus
                 onChange={(e) => setNameDraft(e.target.value)}
-                onKeyDown={(e) => { if (e.key === 'Enter') handleSaveName(); }}
+                onKeyDown={(e) => { if (isSubmitEnter(e)) handleSaveName(); }}
               />
               <button type="button" className="stu-btn stu-btn-ghost stu-btn-sm" onClick={handleSaveName}>儲存</button>
             </div>

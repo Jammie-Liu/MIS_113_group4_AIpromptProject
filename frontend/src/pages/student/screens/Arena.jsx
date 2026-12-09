@@ -10,6 +10,7 @@ import {
 import { IconSend } from '../icons.jsx';
 import ClassAnswersMap, { STAR_PATH } from '../components/ClassAnswersMap.jsx';
 import { sendArenaMessage, submitArenaAnswersLive } from '../useArenaSync.js';
+import { isSubmitEnter } from '../keys.js';
 
 function MessageText({ text }) {
   const lines = text.split('\n');
@@ -562,7 +563,7 @@ export default function Arena({ arenaState, onUpdate, onEndCompetition, onReplay
               disabled={!interactive}
               onFocus={() => { lastActiveInputRef.current = 'manual'; }}
               onChange={(e) => setManualInput(e.target.value)}
-              onKeyDown={(e) => { if (e.key === 'Enter') handleSubmitAll(); }}
+              onKeyDown={(e) => { if (isSubmitEnter(e)) handleSubmitAll(); }}
             />
           </div>
           <button type="button" className="stu-candidate-submit-btn" disabled={!interactive || submitCount === 0 || submitting} onClick={handleSubmitAll}>
@@ -610,7 +611,7 @@ export default function Arena({ arenaState, onUpdate, onEndCompetition, onReplay
                     el.style.height = Math.min(el.scrollHeight, 160) + 'px';
                   }}
                   onKeyDown={(e) => {
-                    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendPrompt(); }
+                    if (isSubmitEnter(e) && !e.shiftKey) { e.preventDefault(); sendPrompt(); }
                   }}
                 />
                 <button type="button" className="stu-send-btn" aria-label="送出" title="送出" disabled={aiPending || !input.trim()} onClick={sendPrompt}>

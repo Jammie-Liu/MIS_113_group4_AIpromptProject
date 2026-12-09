@@ -37,6 +37,13 @@
 
 ## 修改紀錄
 
+### 2026-12-09｜苡瑄（Claude Code 協助）｜修好中文輸入法按 Enter 選字就直接送出、送出後字還留在框裡
+
+- 原因：注音／倉頡／拼音輸入法選字時按的 Enter，瀏覽器也會當成 Enter 傳給網頁。原本的程式一看到 Enter 就送出，所以字還沒選好就送出去；送出時清空輸入框後，輸入法又把剛選好的字填回去，看起來像「送出了字卻還在」。
+- 新增 `pages/student/keys.js`：`isSubmitEnter(e)`，選字中（`isComposing`）和 Safari 選字結束後補的 Enter（`keyCode 229`）都不算送出。
+- 套用到學生端所有「按 Enter 送出」的地方：賽場的 AI 對話框和「自己打字提出想法」（`screens/Arena.jsx`）、練習模式對話框（`screens/Dojo.jsx`）、結果頁留言（`screens/Results.jsx`）、設定改名字（`screens/Settings.jsx`）、加入賽場輸入名字（`StudentApp.jsx`，原本只有檢查 `isComposing`）。
+- 驗證：preview 用假的學生端後端回應進賽場，在 AI 對話框打「你好」：模擬選字中的 Enter、Safari 的 229 Enter 都不會送出、字還在；再按一次一般的 Enter 才送出，送出後輸入框是空的；`npx vite build` 通過。
+
 ### 2026-12-09｜苡瑄（Claude Code 協助）｜學生賽場：題目敘述／教師提示／全班的答案移到上方選單列
 
 - `pages/student/StudentApp.jsx`：上方選單列（logo 那排）右邊加一個空位 `#stu-nav-actions`。
