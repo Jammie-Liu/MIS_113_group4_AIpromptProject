@@ -37,6 +37,12 @@
 
 ## 修改紀錄
 
+### 2026-12-09｜苡瑄（Claude Code 協助）｜新增題庫的標籤改成選填
+
+- `components/LibraryModals.jsx`：拿掉「標籤」旁的紅色 ＊ 和「請至少選一個標籤」的檢查，不選標籤也能建立題庫；最多 10 個、每個最多 20 字的限制保留。後端本來就允許不給標籤（`docs/api-teacher-competition.md` 2.3），所以後端不用改。
+- `docs/system-flow.md`：新增題庫的標籤從「必填」改成「選填」（共用檔案，PR 時請相關組員 review）。
+- 驗證：preview 用假的後端回應新增題庫，不選任何標籤按「建立題庫」，有送出（`labels: []`），沒有錯誤提示；`npx vite build` 通過。
+
 ### 2026-12-09｜苡瑄（Claude Code 協助）｜把最新的 main 合併進 stuFE_1
 
 - 合併 main 新的 16 個 commit（監控台接後端、4D 接 AI、結果頁接後端、seed 不再清空資料庫等），解決 2 個衝突：
