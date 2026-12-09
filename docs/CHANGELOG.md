@@ -264,7 +264,6 @@
 
 **還沒做完 / 下一步：**
 - 學生端結果頁、排名揭曉、教師端結果頁的畫面接上這些 API
-=======
 ### 2026-12-09｜Celine-MuMu（Claude Code 協助）｜學生的本場分數改由後端算
 **做了什麼：**
 - `GET /student/competition` 多回傳 `scores: { group, mine }`（這組／我自己兩個階段加起來的總分，`stu_ans.score` 加總）
