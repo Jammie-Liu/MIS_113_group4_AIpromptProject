@@ -5,7 +5,7 @@ import { TEAMS, KMAP_INITIAL, teamCoverage, INITIAL_LIVE_EVENTS, LIVE_EVENT_POOL
 import Modal from '../components/Modal.jsx'
 import RoundSuggestion from '../components/RoundSuggestion.jsx'
 import KnowledgeMap from '../components/KnowledgeMap.jsx'
-import LiveFourD, { useFourD, summarizeFourD } from '../components/LiveFourD.jsx'
+import LiveFourD, { useFourD } from '../components/LiveFourD.jsx'
 import ProjectorWindow, { ProjectorView, openProjectorWindow } from '../components/ProjectorWindow.jsx'
 import { playToggle, playSuccess } from '../sound.js'
 import { controlCompetition } from '../../../api/teacher.js'
@@ -577,11 +577,6 @@ export default function Arena({ config, onBack, backLabel, onOpenTeam, onEnd, on
         {isPaused && (
           <div className="arena-alert paused-alert" role="status"><IconPause size={14} /> 競賽已暫停，學生端目前無法送出提示。</div>
         )}
-        {phase === 'ready' && (
-          <div className="arena-alert phase-alert next" role="status">
-            <span className="alert-text">學生已經看得到題目，但還不能作答。準備好就按上方的「開始競賽」：學生開始作答，同時開始倒數（{statTime}）。</span>
-          </div>
-        )}
         {live && playing && !isPaused && totalSeconds === 0 && (
           <div className="arena-alert phase-alert next" role="status">
             <span className="alert-text">本階段時間到了。{round === 1 ? '按上方的「開放階段二（解方）」進入下一階段，或' : '可以'}按「結束整場並評分」結束競賽。（時間到學生還是可以作答，要停下來請按暫停）</span>
@@ -634,21 +629,23 @@ export default function Arena({ config, onBack, backLabel, onOpenTeam, onEnd, on
         )}
 
         <div className="arena-dashboard">
-          {/* 主畫面：集體知識地圖（2026-12-02 跟「各組平均 4D 能力」對換，4D 移到下方「更多即時資訊」的卡片） */}
-          {live ? <LiveGroupsPanel data={monitor.data} error={monitor.error} /> : (
-          <section className="arena-panel arena-map-main" aria-labelledby="map-main-heading">
+          {/* 主畫面：各組平均 4D 能力（2026-12-03 再跟集體知識地圖對換回來，地圖移到下方「更多即時資訊」的卡片）；
+              接後端的競賽在下面再放「各組即時狀況」（LiveGroupsPanel） */}
+          <section className="arena-panel arena-fourd-main" aria-labelledby="fourd-main-heading">
             <div className="arena-section-heading">
               <div>
-                <h3 id="map-main-heading">集體知識地圖</h3>
-                <p>面向偵測 AI 每隊每 1～2 分鐘更新一次，只看「有沒有談到」，不是正式評分；學生端也看得到這張地圖</p>
+                <h3 id="fourd-main-heading">各組平均 4D 能力（即時）</h3>
+                <p>組平均＝組員個人 4D 的平均（只算已經有分數的組員），每 5 秒更新；點一組看組員個人的 4D</p>
               </div>
             </div>
-            <KnowledgeMap topic={config.caseName} nodes={kmap} flash={kmapFlash} />
+            <LiveFourD data={fourd.data} error={fourd.error} />
           </section>
-          )}
+          {live && <LiveGroupsPanel data={monitor.data} error={monitor.error} />}
 
         </div>
 
+        {/* 接後端的競賽：這區三張卡片（即時動態、改善建議、知識地圖）都還是示範資料，先整區不顯示 */}
+        {!live && (
         <section className="arena-more" aria-label="更多資訊">
           <div className="arena-more-title">更多即時資訊 <span>點選卡片開啟詳細內容</span></div>
           <div className="arena-more-grid">
@@ -677,16 +674,18 @@ export default function Arena({ config, onBack, backLabel, onOpenTeam, onEnd, on
               </span>
               {latestReady && <span className="arena-more-go" aria-hidden="true">查看 ↗</span>}
             </button>}
-            <button type="button" className="arena-more-card tone-fourd" onClick={() => setTab('fourd')}>
-              <span className="arena-more-icon" aria-hidden="true">4D</span>
+            {!live && <button type="button" className={`arena-more-card tone-map${emptyDims.length > 0 ? ' alert' : ''}`} onClick={() => setTab('map')}>
+              <span className="arena-more-icon" aria-hidden="true">MAP</span>
               <span className="arena-more-main">
-                <b>各組平均 4D 能力</b>
-                <small>{summarizeFourD(fourd.data)}</small>
+                <b>集體知識地圖</b>
+                <small>{kmap.length} 個面向，{emptyDims.length} 個尚無隊伍涵蓋</small>
               </span>
+              {emptyDims.length > 0 && <i className="tab-dot warn">{emptyDims.length}</i>}
               <span className="arena-more-go" aria-hidden="true">查看 ↗</span>
-            </button>
+            </button>}
           </div>
         </section>
+        )}
 
         <Modal show={tab === 'feed'} onClose={() => setTab(null)} boxClassName="arena-modal" boxStyle={{ maxWidth: 560 }} labelledBy="feed-modal-title">
           <div className="modal-head" id="feed-modal-title">
@@ -773,12 +772,12 @@ export default function Arena({ config, onBack, backLabel, onOpenTeam, onEnd, on
           )}
         </Modal>
 
-        <Modal show={tab === 'fourd'} onClose={() => setTab(null)} boxClassName="arena-modal" boxStyle={{ maxWidth: 900 }} labelledBy="fourd-modal-title">
-          <div className="modal-head" id="fourd-modal-title">
-            <div className="name">各組平均 4D 能力（即時）</div>
-            <div className="arena-modal-sub">組平均＝組員個人 4D 的平均（只算已經有分數的組員），每 5 秒更新；點一組看組員個人的 4D</div>
+        <Modal show={tab === 'map'} onClose={() => setTab(null)} boxClassName="arena-modal" boxStyle={{ maxWidth: 1120 }} labelledBy="map-modal-title">
+          <div className="modal-head" id="map-modal-title">
+            <div className="name">集體知識地圖</div>
+            <div className="arena-modal-sub">面向偵測 AI 每隊每 1～2 分鐘更新一次，只看「有沒有談到」，不是正式評分；學生端也看得到這張地圖</div>
           </div>
-          <LiveFourD data={fourd.data} error={fourd.error} />
+          <KnowledgeMap topic={config.caseName} nodes={kmap} flash={kmapFlash} />
         </Modal>
       </section>
 

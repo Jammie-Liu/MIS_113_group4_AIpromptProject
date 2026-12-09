@@ -6,7 +6,8 @@ import { DEMO_FOURD } from '../data.js'
 /*
   監控台「各組平均 4D 能力（即時）」（2026-12-02，取代原本的「隊伍戰況」）：
   - 2026-12-02 晚：監控台主畫面改成集體知識地圖，4D 移到「更多即時資訊」的卡片，點了用視窗打開這個面板。
-    所以資料抓取拆成 useFourD（Arena 一進來就開始輪詢，卡片上的摘要也要用），畫面是 LiveFourD（只負責顯示）。
+    所以資料抓取拆成 useFourD（Arena 一進來就開始輪詢），畫面是 LiveFourD（只負責顯示）。
+  - 2026-12-03：又對換回來，4D 回到監控台主畫面，地圖變回卡片。
   - 每一組一張卡片，大方向是秀出「各組的平均 4D 能力」：組平均＝組員個人 4D 的平均（只算已經有分數的組員，
     後端算好給 groups[].overall），顯示總分（滿分 100）＋委託、描述、辨識、盡責四條長條（各滿分 25），
     並標出這組目前最需要加強的維度（平均分數最低的那個）。
@@ -78,15 +79,6 @@ export function useFourD(competitionId) {
   }, [competitionId])
 
   return { data, error }
-}
-
-// 摘要（給「更多即時資訊」卡片用）：幾組有分數、全班平均
-export function summarizeFourD(data) {
-  if (!data) return '讀取中…'
-  const groups = data.groups ?? []
-  const scored = groups.filter((g) => g.overall).length
-  const avg = data.class?.overall ? `・全班平均 ${data.class.overall.total.toFixed(1)}` : ''
-  return `${scored} / ${groups.length} 組已有評分${avg}`
 }
 
 export default function LiveFourD({ data, error }) {
