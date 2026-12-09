@@ -37,6 +37,21 @@
 
 ## 修改紀錄
 
+### 2026-12-09｜Celine-MuMu（Claude Code 協助）｜學生端加「（Demo）重置測試場 000000」按鈕
+**做了什麼：**
+- 後端 `Routes/dev.js` 新增 `POST /dev/reset-demo`：把 `000000` 重置回「等待開始」（跟 `npm run reset -- 000000` 共用 `db/competitionReset.js`）。不用通行碼，但**只能重置 000000**；`NODE_ENV=production` 時整組 dev 路由不會掛上去
+- 學生端輸入代碼畫面下方加「（Demo）重置測試場 000000」（只在 `npm run dev` 時出現，`import.meta.env.DEV`），按了顯示「已重新開啟」
+- `api/student.js` 加 `devResetDemo()`；`student.css` 加 `.stu-demo-reset`；`student-integration-status.md` 補說明
+
+**為什麼：**
+- `000000` 被結束過之後，新學生加入會被擋（`COMPETITION_ENDED`）；以前要開終端機跑 reset（還要 `nvm use 22`），測試很麻煩
+
+**怎麼跑起來 / 怎麼驗證：**
+- 在瀏覽器按了一次：回 200，`000000` 清掉學生 6 人、對話 18 則、答案 37 筆、4D 60 筆，回到等待開始
+
+**還沒做完 / 下一步：**
+- 正式上線前跟其他 Demo 按鈕、`dev.js` 一起拿掉
+
 ### 2026-12-09｜芊穎（Claude Code 協助）｜監控台：推播只送全班、加時標單位、代碼點了就複製、新增投影代碼
 
 - 先把 `trFE_1` 快轉到最新的 `main`（#128 已合併；`main` 又多了學生端換新學生、回答 AI 排版、新增題庫標籤改選填等）。
