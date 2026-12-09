@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import Modal from './Modal.jsx'
 import { Spinner } from './CuteLoader.jsx'
+import AttachmentPicker from './AttachmentPicker.jsx'
 import { GROUP_COUNT, PRESET_TAG_GROUPS, PRESET_TAGS, STU_NUM, STAGE_MINUTES, VERSION_LABELS, averageScore, formatTime, parseTags } from '../library.js'
 import { getIssue, getLabels, regenerateBasicAnswers } from '../../../api/teacher.js'
 
@@ -324,11 +325,14 @@ function NumberField({ id, label, value, onChange, limits, unit, hint }) {
 */
 export function LaunchModal({ show, initialBankId, mine, shared, onClose, onLaunch, onForkFirst }) {
   const [form, setForm] = useState({ bankId: '', groupCount: '4', stuNum: '20', stageMinutes: '10' })
+  // 附件（2026-12-09 從新增題庫移過來）：這場競賽要給學生看的圖片、影片、簡報；每次打開視窗清空
+  const [attachments, setAttachments] = useState([])
   const [tried, setTried] = useState(false)
 
   useEffect(() => {
     if (!show) return
     setTried(false)
+    setAttachments([])
     setForm((f) => ({ ...f, bankId: initialBankId == null ? '' : String(initialBankId) }))
   }, [show, initialBankId])
 
@@ -351,7 +355,7 @@ export function LaunchModal({ show, initialBankId, mine, shared, onClose, onLaun
     e.preventDefault()
     setTried(true)
     if (Object.values(errors).some(Boolean)) return
-    onLaunch({ bank, groupCount: n('groupCount'), stuNum: n('stuNum'), stageMinutes: n('stageMinutes') })
+    onLaunch({ bank, groupCount: n('groupCount'), stuNum: n('stuNum'), stageMinutes: n('stageMinutes'), attachments: attachments.map((a) => a.file) })
   }
 
   return (
@@ -384,6 +388,10 @@ export function LaunchModal({ show, initialBankId, mine, shared, onClose, onLaun
           hint={showErr('stuNum') ?? <small className="lib-hint">跟實際加入的人數比對，看誰缺席；每組不設人數上限</small>} />
         <NumberField id="lmStage" label="每階段時間" value={form.stageMinutes} onChange={set('stageMinutes')} limits={STAGE_MINUTES} unit="分鐘"
           hint={showErr('stageMinutes') ?? <small className="lib-hint">固定兩個階段：原因、解方，各 {n('stageMinutes') || '?'} 分鐘</small>} />
+        <label>附件</label>
+        <div className="cf-field">
+          <AttachmentPicker files={attachments} onChange={setAttachments} />
+        </div>
         <div className="lib-form-actions">
           <button type="button" className="hint-btn ghost sm" onClick={onClose}>取消</button>
           <button type="submit" className="hint-btn sm">建立競賽</button>

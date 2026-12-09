@@ -105,6 +105,8 @@ export default function TeacherApp({ onBack }) {
   const [arenaFrom, setArenaFrom] = useState('teacher-home')
   // 歷史競賽紀錄點進去看的是哪一場（screens/HistoryDetail.jsx）
   const [historyDetailId, setHistoryDetailId] = useState(null)
+  // 發起競賽時放的附件（File 陣列，依競賽 id）：後端還沒有存檔案的功能，先存在這裡給監控台看
+  const [attachmentsByComp, setAttachmentsByComp] = useState({})
   const [screen, setScreen] = useState('teacher-home')
   // 課程（可新增、可加學生與審核加入申請）與過往競賽紀錄（含競賽結束後寫入的 4D 統計）
   const [courses, setCourses] = useState(COURSES)
@@ -280,6 +282,7 @@ export default function TeacherApp({ onBack }) {
       code: c.code, caseName: c.title, rounds: c.rounds ?? 2, timeLimit: c.timeLimit ?? c.stageMinutes, groupCount: c.groupCount, groupCap: c.groupCap,
       competitionId: c.competitionId,
       serverStatus: c.serverStatus,
+      attachments: attachmentsByComp[c.id] ?? [],
       caseData: { bg: bank?.content ?? '', task: DEFAULT_TASK, tension: '', roles: '' },
     }
   }
@@ -292,23 +295,27 @@ export default function TeacherApp({ onBack }) {
   }
 
   // 首頁的競賽卡片：還在比就進監控台；已經比完、等老師確認評分的就進評分頁
-  function handleOpenCompetition(c) {
+  // attachments：剛發起時直接帶進來（那一刻 attachmentsByComp 的 state 還沒更新）
+  function handleOpenCompetition(c, attachments) {
     setActiveCompetitionId(c.id)
-    setArenaConfig(competitionConfig(c))
+    const config = competitionConfig(c)
+    setArenaConfig(attachments ? { ...config, attachments } : config)
     setArenaFrom('teacher-home')
     goto(c.stage === 'grading' ? 'results-teacher' : 'arena-teacher')
   }
 
   // 發起競賽（接後端，docs/api-teacher-competition.md 3.1）：後端產生賽場代碼，建好後進監控台
-  async function handleLaunchCompetition({ bank, groupCount, stuNum, stageMinutes }) {
+  async function handleLaunchCompetition({ bank, groupCount, stuNum, stageMinutes, attachments = [] }) {
     try {
       const created = await createCompetition({ issueId: bank.id, groupCount, stuNum, stageMinutes })
       const comp = toCompetition(created, user.id)
+      // 附件後端還不能存：先放在記憶體，監控台的題目區用（重新整理就沒了）
+      if (attachments.length) setAttachmentsByComp((map) => ({ ...map, [comp.id]: attachments }))
       setCompetitions((list) => [comp, ...list])
       setLaunch({ show: false, bankId: null })
       setDetailBank(null)
       playSuccess()
-      handleOpenCompetition(comp)
+      handleOpenCompetition(comp, attachments)
     } catch (err) {
       notify(err.message || '發起競賽失敗')
     }

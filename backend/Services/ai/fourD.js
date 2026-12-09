@@ -1,5 +1,6 @@
 import { callAI } from "./aiClient.js";
 import { INDICATORS, MESSAGE_INDICATORS, ANSWER_INDICATORS, DIMENSIONS, PRIVACY_RULE } from "./indicators4D.js";
+import { splitReply } from "./answerAI.js";
 
 // 4D 評分 AI：逐則評分（2026-12 決定，見 docs/scoring-design.md 第四節）
 // - 學生每送出一則訊息，評「這一則」；前面的對話只當背景，讓 AI 看懂這則在回應什麼
@@ -61,9 +62,10 @@ ${cardText(ANSWER_INDICATORS)}
 }
 
 // 把對話加上編號（role 照 message 表：student／ai）
+// AI 的回覆只放聊天區那段（學生看到的就是這段），勾選區的「【候選答案】」列點不放
 function numberMessages(messages) {
   return messages
-    .map((m, i) => `#${i + 1} ${m.role === "student" ? "學生" : "AI"}：${m.content}`)
+    .map((m, i) => `#${i + 1} ${m.role === "student" ? "學生" : "AI"}：${m.role === "student" ? m.content : splitReply(m.content).reply}`)
     .join("\n");
 }
 

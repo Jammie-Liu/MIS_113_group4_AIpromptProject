@@ -15,7 +15,7 @@ export default function History({ loading, history, banks, user, onOpenBank, onO
     <section className="home-section" aria-labelledby="histTitle">
       <div className="home-section-heading">
         <div>
-          <p className="home-section-kicker">HISTORY</p>
+          <p className="home-section-kicker">過往紀錄</p>
           <h2 id="histTitle">歷史競賽紀錄</h2>
         </div>
       </div>

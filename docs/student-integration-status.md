@@ -27,7 +27,8 @@
 | 功能 | 呼叫的 API | 程式在哪 |
 |---|---|---|
 | 加入賽場（代碼＋名字） | `POST /student/join` | `StudentApp.jsx` 的 `handleNameJoin` |
-| 重新整理後自動回到原本的畫面 | `GET /student/me` | `StudentApp.jsx`（通行碼存在 sessionStorage，每個分頁各一份） |
+| 重新整理後先問「回到競賽」或「用新學生加入」，不自動跳轉；已結束的直接看結果 | `GET /student/me`、`GET /student/competition` | `StudentApp.jsx` 的 `handleResume`、`handleNewStudent`（通行碼存在 sessionStorage，每個分頁各一份） |
+| 已經結束的競賽不能再用代碼加入 | `POST /student/join` 回 `409 COMPETITION_ENDED` | `backend/Controllers/studentController.js` 的 `join` |
 | 通行碼失效（例如資料被重置）就回到輸入代碼 | 任何 API 回 401 | `StudentApp.jsx` 的 `handleLostSession` |
 | 選組、換組、離開 | `GET /student/groups`、`PUT /student/group` | `screens/TeamForm.jsx` |
 | 老師開始後自動進賽場；遲到的人選好組直接進去 | `GET /student/competition`（看 `status`） | `screens/TeamForm.jsx` |

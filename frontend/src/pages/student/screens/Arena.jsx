@@ -596,7 +596,8 @@ export default function Arena({ arenaState, onUpdate, onEndCompetition, onReplay
               ) : (
                 stage.messages.map((m, mi) => (
                   <div className={`stu-bubble stu-bubble-${m.role}${m.pending ? ' stu-bubble-pending' : ''}`} key={mi}>
-                    {m.role === 'ai' && !m.pending ? (
+                    {/* AI 回覆：有自然語言的回答就顯示回答（列點只放勾選區）；示範資料沒有回答時才顯示列點 */}
+                    {m.role === 'ai' && !m.pending && !m.text ? (
                       m.points.map((p, pi) => (
                         <div className="stu-point-row stu-point-row-readonly" key={pi}>
                           <span className="stu-point-text">・<MessageText text={p} /></span>

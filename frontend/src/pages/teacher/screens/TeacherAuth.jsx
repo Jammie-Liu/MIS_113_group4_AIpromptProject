@@ -59,7 +59,7 @@ export default function TeacherAuth({ onAuthed, onBack }) {
       <form className="tl-card" onSubmit={submit} noValidate key={mode}>
         <h3>{mode === 'login' ? '教師登入' : '教師註冊'}</h3>
         <label className="tl-field">
-          <span>ID</span>
+          <span>帳號 ID</span>
           <input type="text" autoComplete="username" maxLength={20} placeholder="例：T001" value={id} autoFocus
             onChange={(e) => { setId(e.target.value); setError('') }} />
         </label>
@@ -81,7 +81,7 @@ export default function TeacherAuth({ onAuthed, onBack }) {
           ? <p className="tl-switch">還沒有帳號？<button type="button" onClick={() => switchMode('register')}>註冊</button></p>
           : <p className="tl-switch">已經有帳號？<button type="button" onClick={() => switchMode('login')}>登入</button></p>}
         {mode === 'login' && (
-          <button type="button" className="tl-demo" onClick={() => { setId(DEMO_ID); setError('') }}>（Demo）填入示範帳號 {DEMO_ID}</button>
+          <button type="button" className="tl-demo" onClick={() => { setId(DEMO_ID); setError('') }}>（測試用）填入示範帳號 {DEMO_ID}</button>
         )}
       </form>
     </div>
