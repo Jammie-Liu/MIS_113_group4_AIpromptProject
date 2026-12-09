@@ -441,6 +441,8 @@ export default function StudentApp({ onBack }) {
               <LogoMark />
               <span>Prompt Master</span>
             </a>
+            {/* 賽場的「題目敘述／教師提示／全班的答案」按鈕畫在這裡（screens/Arena.jsx 用 createPortal），其他畫面是空的 */}
+            <div className="stu-nav-actions" id="stu-nav-actions" />
           </header>
         )}
         {showAppChrome && (

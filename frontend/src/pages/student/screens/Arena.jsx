@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   stageName, formatMatchTime, containsBannedWord, avatarColorFor,
   pushArenaUserMessage, removeCandidateText,
@@ -43,10 +44,30 @@ function LockIcon({ className }) {
 
 // 狀態列和基本答案格共用的星星形狀
 
+// 順序就是上方選單列的按鈕順序（2026-12-09 從狀態列中間移到選單列右邊）
 const LEFT_PANEL_TABS = {
-  buzz: '全班的答案',
   info: '題目敘述',
   hints: '教師提示',
+  buzz: '全班的答案',
+};
+
+// 選單列按鈕的小圖示：文件、燈泡、兩個人
+const TAB_ICONS = {
+  info: (
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" /><path d="M14 3v5h5" /><path d="M9 13h6M9 17h6" />
+    </svg>
+  ),
+  hints: (
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M9 18h6M10 21h4" /><path d="M12 3a6 6 0 0 0-3.6 10.8c.7.5 1.1 1.3 1.1 2.2h5c0-.9.4-1.7 1.1-2.2A6 6 0 0 0 12 3z" />
+    </svg>
+  ),
+  buzz: (
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <circle cx="9" cy="8" r="3.5" /><path d="M2.5 20a6.5 6.5 0 0 1 13 0" /><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.3a6.5 6.5 0 0 1 3.5 5.7" />
+    </svg>
+  ),
 };
 
 const LEFT_VIEWS = {
@@ -61,6 +82,9 @@ export default function Arena({ arenaState, onUpdate, onEndCompetition, onReplay
   // 全班答案／題目／教師提示不是主畫面：平常只在上方中間放三顆小按鈕，點了才打開一個
   // 蓋在作答區上面的視窗，後面調暗、不能操作；點暗的地方、按 Esc 或再按一次同一顆就收回
   const [leftCollapsed, setLeftCollapsed] = useState(true);
+  // 上方選單列右邊的空位（StudentApp 的 #stu-nav-actions）：賽場畫面打開後才找得到，所以放在 effect 裡拿
+  const [navSlot, setNavSlot] = useState(null);
+  useEffect(() => { setNavSlot(document.getElementById('stu-nav-actions')); }, []);
   useEffect(() => {
     if (leftCollapsed) return undefined;
     const onKey = (e) => { if (e.key === 'Escape') setLeftCollapsed(true); };
@@ -365,6 +389,32 @@ export default function Arena({ arenaState, onUpdate, onEndCompetition, onReplay
 
   return (
     <div className="stu-arena-main" onClick={handleArenaBackgroundClick}>
+      {/* 題目敘述／教師提示／全班的答案：畫在上方選單列右邊（白底按鈕）；全班的答案旁的數字＝這個階段全班已經送出的答案數 */}
+      {navSlot && createPortal(
+        <nav className="stu-nav-tabs" aria-label="輔助資訊">
+          {Object.entries(LEFT_PANEL_TABS).map(([id, label]) => {
+            const on = !leftCollapsed && leftView === id;
+            return (
+              <button
+                type="button"
+                key={id}
+                className={`stu-nav-tab${on ? ' stu-nav-tab-on' : ''}`}
+                aria-expanded={on}
+                onClick={() => {
+                  if (on) { setLeftCollapsed(true); return; }
+                  setLeftView(id);
+                  setLeftCollapsed(false);
+                }}
+              >
+                {TAB_ICONS[id]}
+                <span className="stu-nav-tab-label">{label}</span>
+                {id === 'buzz' && <span className="stu-nav-tab-count" aria-label={`${buzzList?.length ?? 0} 則`}><i />{buzzList?.length ?? 0}</span>}
+              </button>
+            );
+          })}
+        </nav>,
+        navSlot,
+      )}
       <div className="stu-arena-status-row">
         <div className="stu-status-left">
           <span className="stu-status-dot" />
@@ -378,26 +428,6 @@ export default function Arena({ arenaState, onUpdate, onEndCompetition, onReplay
           </div>
           <span className="stu-status-score">{state.myScore} 分</span>
         </div>
-        <nav className="stu-arena-extras" aria-label="輔助資訊">
-          {Object.entries(LEFT_PANEL_TABS).map(([id, label]) => {
-            const on = !leftCollapsed && leftView === id;
-            return (
-              <button
-                type="button"
-                key={id}
-                className={`stu-arena-extra-btn${on ? ' stu-arena-extra-btn-on' : ''}`}
-                aria-expanded={on}
-                onClick={() => {
-                  if (on) { setLeftCollapsed(true); return; }
-                  setLeftView(id);
-                  setLeftCollapsed(false);
-                }}
-              >
-                {label}
-              </button>
-            );
-          })}
-        </nav>
         <div className="stu-timer-wrap">
           {/* 只顯示數字（拿掉「全場剩餘時間」字樣），螢幕閱讀器仍會念出這是剩餘時間 */}
           <div className="stu-timer" role="timer" aria-label="全場剩餘時間">

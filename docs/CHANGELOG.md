@@ -37,6 +37,16 @@
 
 ## 修改紀錄
 
+### 2026-12-09｜苡瑄（Claude Code 協助）｜學生賽場：題目敘述／教師提示／全班的答案移到上方選單列
+
+- `pages/student/StudentApp.jsx`：上方選單列（logo 那排）右邊加一個空位 `#stu-nav-actions`。
+- `pages/student/screens/Arena.jsx`：三顆按鈕從狀態列中間移到選單列右邊（用 `createPortal` 畫進那個空位，按鈕開關的狀態還是留在 Arena 裡，不用搬到 StudentApp）。
+  - 順序改成「題目敘述、教師提示、全班的答案」，各加一個小圖示（文件、燈泡、兩個人）；「全班的答案」旁邊多一個深色小膠囊，顯示這個階段全班已送出的答案數。
+  - 狀態列只剩左邊組別／星星／分數、右邊倒數。
+- `student.css`：新增 `stu-nav-tab*` 樣式（白底深色字、打開中的那顆外框變青色）；刪掉舊的 `stu-arena-extras` 樣式。窄螢幕（≤780px）按鈕只留圖示；手機寬度（≤480px）賽場的選單列只留 logo 圖示，狀態列放不下時倒數換到下一行。
+- `docs/system-flow.md`：補上方選單列的按鈕說明（共用檔案，PR 時請相關組員 review）。
+- 驗證：preview 用假的學生端後端回應進賽場：三顆按鈕在選單列右邊、全班的答案旁顯示 5；點「全班的答案」打開視窗、再點一次關掉；手機寬度（375px）沒有擠在一起、沒有橫向捲動；`npx vite build` 通過。
+
 ### 2026-12-09｜苡瑄（Claude Code 協助）｜學生賽場：拿掉下方 Demo 教師按鈕，暫停視窗只留圖示和「競賽已暫停」
 
 - `pages/student/screens/Arena.jsx`：
