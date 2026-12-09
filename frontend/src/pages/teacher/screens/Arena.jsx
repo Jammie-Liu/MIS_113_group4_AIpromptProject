@@ -477,7 +477,7 @@ export default function Arena({ config, onBack, backLabel, onOpenTeam, onEnd, on
 
   const projectorEl = projectorWin && (
     <ProjectorWindow win={projectorWin} title={`${PROJECT_TITLES[projectMode] ?? '投影'}｜${config.caseName}`} onClose={() => setProjectorWin(null)}>
-      <ProjectorView mode={projectMode} title={config.caseName} caseData={config.caseData} note={config.note} kmap={kmap} win={projectorWin} code={config.code} />
+      <ProjectorView mode={projectMode} title={config.caseName} caseData={config.caseData} note={config.note} kmap={kmap} win={projectorWin} code={config.code} monitor={live ? monitor.data : null} />
     </ProjectorWindow>
   )
 
