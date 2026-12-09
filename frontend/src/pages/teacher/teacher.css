@@ -2057,3 +2057,24 @@ div.hist-link:hover .hist-arrow{color:var(--accent);transform:translateX(3px);}
 .live-results-table{display:flex;flex-direction:column;font-size:13px;border:1px solid var(--line);border-radius:12px;overflow:hidden;}
 .live-results-row{display:grid;grid-template-columns:80px 1.6fr 1fr 0.8fr 1.1fr 1.1fr;gap:8px;padding:9px 12px;border-top:1px solid var(--line);align-items:center;}
 .live-results-row.head{border-top:none;font-weight:700;color:var(--ink-soft);}
+
+/* 新增題庫的附件區塊（components/AttachmentPicker.jsx，2026-12-09） */
+.att-picker{display:grid;gap:8px;}
+.att-drop{display:flex;flex-direction:column;align-items:center;gap:6px;width:100%;padding:18px 14px;border:1.5px dashed var(--line);border-radius:12px;background:transparent;color:var(--ink-soft);font:inherit;cursor:pointer;transition:border-color .15s ease,background .15s ease,color .15s ease;}
+.att-drop b{font-size:13px;color:var(--ink);}
+.att-drop small{font-size:11.5px;color:var(--ink-faint);text-align:center;}
+.att-drop:hover:not(:disabled),.att-drop.over{border-color:var(--accent);background:var(--accent-bg);color:var(--accent);}
+.att-drop:disabled{opacity:.55;cursor:default;}
+.att-list{list-style:none;margin:0;padding:0;display:grid;gap:6px;}
+.att-item{display:flex;align-items:center;gap:10px;padding:6px 8px;border:1px solid var(--line);border-radius:10px;background:var(--card);}
+.att-thumb{flex:none;width:40px;height:40px;border-radius:8px;overflow:hidden;display:grid;place-items:center;background:var(--t-muted-bg, #EEF2F8);color:var(--ink-soft);}
+.att-thumb img{width:100%;height:100%;object-fit:cover;}
+.att-thumb.video{color:#FF8FB1;}
+.att-thumb.slides{color:#FFC93C;}
+.att-thumb.doc{color:#5BB8FF;}
+.att-info{flex:1;min-width:0;display:flex;flex-direction:column;}
+.att-name{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.att-info small{font-size:11.5px;color:var(--ink-faint);}
+.att-remove{flex:none;width:28px;height:28px;border:0;border-radius:8px;background:transparent;color:var(--ink-faint);font-size:18px;line-height:1;cursor:pointer;}
+.att-remove:hover{background:var(--d1-bg, #FDE8EB);color:var(--d1);}
+.att-pending{font-size:11.5px;color:var(--d2, #C98A00);}

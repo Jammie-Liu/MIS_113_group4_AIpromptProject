@@ -46,7 +46,7 @@ export default function HistoryDetail({ competition, bank, onBack, onOpenBank })
       <section className="home-section" aria-labelledby="hdTitle">
         <div className="home-section-heading">
           <div>
-            <p className="home-section-kicker">COMPETITION</p>
+            <p className="home-section-kicker">單場回顧</p>
             <h2 id="hdTitle">{c.title}</h2>
             <div className="hd-meta">
               <span>競賽日期 <b className="mono">{competitionDate(c)}</b></span>

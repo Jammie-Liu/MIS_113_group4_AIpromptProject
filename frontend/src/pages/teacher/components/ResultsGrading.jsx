@@ -108,7 +108,7 @@ function GradingDetail({ current, published, classAvg4D, fourDLevels, savedAt, o
         <button type="button" className="rs-back" onClick={onBack}>← 回到所有隊伍</button>
         <header className="rs-detail-head">
           <div>
-            <p className="arena-section-kicker">TEAM REVIEW</p>
+            <p className="arena-section-kicker">隊伍評分</p>
             <h3>{team.name}</h3>
             <small>{team.members.join('、')}</small>
           </div>
@@ -414,7 +414,7 @@ export default function ResultsGrading({ items, published, classAvg4D, fourDLeve
     <section className="arena-panel rs-pick" aria-label="選擇隊伍">
       <div className="rs-pick-head">
         <div>
-          <p className="arena-section-kicker">CHOOSE A TEAM</p>
+          <p className="arena-section-kicker">選擇隊伍</p>
           <h3>選擇要查看的隊伍</h3>
           <p>點選任一隊，查看 AI 的評分與標記，並在解方、4D 兩個排名分數上分開加減分（也可以不調整）。</p>
         </div>

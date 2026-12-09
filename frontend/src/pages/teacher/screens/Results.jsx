@@ -165,7 +165,7 @@ function ResultsBody({ caseName, competitionId, totalRounds = 2, scoredRounds, o
       <section className="arena-console rs-console" aria-label="評分與總覽">
         <header className="rs-bar">
           <div className="rs-bar-title">
-            <p className="arena-section-kicker">COMPETITION RESULTS</p>
+            <p className="arena-section-kicker">競賽成果</p>
             <h2>評分與總覽</h2>
             <span>{caseName}</span>
           </div>
@@ -275,7 +275,7 @@ function ResultsBody({ caseName, competitionId, totalRounds = 2, scoredRounds, o
               <div className="rs-section-body" key="suggestions">
             <section className="arena-panel" aria-labelledby="sg-heading">
               <div className="arena-section-heading compact-heading">
-                <div><p className="arena-section-kicker">ROUND SUGGESTIONS</p><h3 id="sg-heading">各回合改善建議</h3><p>評分 AI 每回合依全班評分結果整理的 4D 建議，只有老師看得到{roundCount >= totalRounds ? '；最後一回合是整場 4D 總結' : ''}</p></div>
+                <div><p className="arena-section-kicker">回合建議</p><h3 id="sg-heading">各回合改善建議</h3><p>評分 AI 每回合依全班評分結果整理的 4D 建議，只有老師看得到{roundCount >= totalRounds ? '；最後一回合是整場 4D 總結' : ''}</p></div>
               </div>
               {roundCount > 1 && (
                 <div className="rs-round-switch" role="tablist" aria-label="選擇回合">
@@ -295,7 +295,7 @@ function ResultsBody({ caseName, competitionId, totalRounds = 2, scoredRounds, o
               <div className="rs-section-body" key="stats">
             <section className="arena-panel" aria-labelledby="stats-heading">
               <div className="arena-section-heading compact-heading">
-                <div><p className="arena-section-kicker">COURSE 4D STATS</p><h3 id="stats-heading">班級 4D 統計</h3><p>這場競賽的統計已寫入課程資料庫（{fourDStats.D1.n} 位學生），可以到課程的「4D 能力成長」追蹤變化</p></div>
+                <div><p className="arena-section-kicker">課程 4D 統計</p><h3 id="stats-heading">班級 4D 統計</h3><p>這場競賽的統計已寫入課程資料庫（{fourDStats.D1.n} 位學生），可以到課程的「4D 能力成長」追蹤變化</p></div>
               </div>
               <FourDStatsTable stats={fourDStats} tone="dark" />
             </section>

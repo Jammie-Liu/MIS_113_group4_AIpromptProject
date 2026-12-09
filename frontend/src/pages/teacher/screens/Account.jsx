@@ -20,13 +20,13 @@ export default function Account({ user, onRename, onLogout }) {
     <section className="home-section" aria-labelledby="accTitle">
       <div className="home-section-heading">
         <div>
-          <p className="home-section-kicker">ACCOUNT</p>
+          <p className="home-section-kicker">個人帳號</p>
           <h2 id="accTitle">帳號資料</h2>
         </div>
         <button type="button" className="hint-btn ghost sm" onClick={onLogout}>登出</button>
       </div>
       <form className="case-form course-form acc-form" onSubmit={save}>
-        <label>ID</label>
+        <label>帳號 ID</label>
         <div className="acc-id mono">{user.loginId ?? user.id}<small>ID 註冊後不能修改</small></div>
         <label htmlFor="accName">姓名</label>
         <div className="cf-field acc-name">

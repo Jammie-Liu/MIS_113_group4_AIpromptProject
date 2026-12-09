@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import Modal from './Modal.jsx'
 import { Spinner } from './CuteLoader.jsx'
+import AttachmentPicker from './AttachmentPicker.jsx'
 import { GROUP_COUNT, PRESET_TAG_GROUPS, PRESET_TAGS, STU_NUM, STAGE_MINUTES, VERSION_LABELS, averageScore, formatTime, parseTags } from '../library.js'
 import { getIssue, getLabels, regenerateBasicAnswers } from '../../../api/teacher.js'
 
@@ -28,7 +29,7 @@ function VisibilityChips({ value, onChange }) {
 const TAG_LIMITS = { max: 10, maxLength: 20 }
 
 function emptyBankForm() {
-  return { topic: '', content: '', picked: [], otherOn: false, otherText: '', visibility: 'public' }
+  return { topic: '', content: '', picked: [], otherOn: false, otherText: '', attachments: [], visibility: 'public' }
 }
 
 function TagPicker({ form, setForm, library, error }) {
@@ -97,7 +98,7 @@ export function BankFormModal({ show, editing, user, onClose, onSave }) {
     if (!show) return
     setTried(false)
     setForm(editing
-      ? { topic: isFork ? `${editing.topic}（改編）` : editing.topic, content: editing.content, picked: [...editing.tags], otherOn: false, otherText: '', visibility: isFork ? 'public' : editing.visibility }
+      ? { topic: isFork ? `${editing.topic}（改編）` : editing.topic, content: editing.content, picked: [...editing.tags], otherOn: false, otherText: '', attachments: [], visibility: isFork ? 'public' : editing.visibility }
       : emptyBankForm())
   }, [show, editing, isFork])
 
@@ -111,7 +112,8 @@ export function BankFormModal({ show, editing, user, onClose, onSave }) {
     e.preventDefault()
     setTried(true)
     if (errors.topic || errors.content || errors.tags) return
-    onSave({ topic: form.topic.trim(), content: form.content.trim(), tags: collectTags(form), visibility: form.visibility })
+    // attachments：附件的 File 陣列，後端還沒有上傳 API，TeacherApp 目前不會用到（見 AttachmentPicker.jsx）
+    onSave({ topic: form.topic.trim(), content: form.content.trim(), tags: collectTags(form), visibility: form.visibility, attachments: form.attachments.map((a) => a.file) })
   }
 
   const set = (field) => (e) => setForm((f) => ({ ...f, [field]: e.target.value }))
@@ -139,6 +141,10 @@ export function BankFormModal({ show, editing, user, onClose, onSave }) {
         <div className="cf-field">
           <textarea id="bfContent" maxLength={5000} rows={6} placeholder="議題背景、利害關係人、要學生處理的兩難" value={form.content} onChange={set('content')} />
           {showErr('content')}
+        </div>
+        <label>附件</label>
+        <div className="cf-field">
+          <AttachmentPicker files={form.attachments} onChange={(attachments) => setForm((f) => ({ ...f, attachments }))} />
         </div>
         <label>標籤<span className="required-mark">＊</span></label>
         <div className="cf-field">

@@ -475,7 +475,7 @@ export default function Arena({ config, onBack, backLabel, onOpenTeam, onEnd, on
       <section className="arena-console" aria-label="教師即時競賽監控台">
         <div className="arena-bar" ref={barRef}>
           <div className="arena-bar-title">
-            <div className="arena-eyebrow"><span className="arena-live-dot" /> LIVE</div>
+            <div className="arena-eyebrow"><span className="arena-live-dot" /> 即時</div>
             <h2>{config.caseName}</h2>
             <div className="arena-context-line">{live
               ? `2 個階段（原因、解方）・每階段 ${config.timeLimit} 分鐘・${config.groupCount} 組`
@@ -650,7 +650,7 @@ export default function Arena({ config, onBack, backLabel, onOpenTeam, onEnd, on
           <div className="arena-more-title">更多即時資訊 <span>點選卡片開啟詳細內容</span></div>
           <div className="arena-more-grid">
             {!live && <button type="button" className={`arena-more-card tone-feed${unseenFeed > 0 ? ' alert' : ''}`} onClick={() => setTab('feed')}>
-              <span className="arena-more-icon" aria-hidden="true">LIVE</span>
+              <span className="arena-more-icon" aria-hidden="true">動態</span>
               <span className="arena-more-main">
                 <b>即時動態</b>
                 <small>{events[0] ? `${events[0].team}：${events[0].text}` : '目前沒有動態'}</small>
@@ -675,7 +675,7 @@ export default function Arena({ config, onBack, backLabel, onOpenTeam, onEnd, on
               {latestReady && <span className="arena-more-go" aria-hidden="true">查看 ↗</span>}
             </button>}
             {!live && <button type="button" className={`arena-more-card tone-map${emptyDims.length > 0 ? ' alert' : ''}`} onClick={() => setTab('map')}>
-              <span className="arena-more-icon" aria-hidden="true">MAP</span>
+              <span className="arena-more-icon" aria-hidden="true">地圖</span>
               <span className="arena-more-main">
                 <b>集體知識地圖</b>
                 <small>{kmap.length} 個面向，{emptyDims.length} 個尚無隊伍涵蓋</small>
