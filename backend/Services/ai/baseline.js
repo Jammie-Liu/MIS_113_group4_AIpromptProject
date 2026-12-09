@@ -1,5 +1,5 @@
 import { callAI } from "./aiClient.js";
-import { askAnswerAI } from "./answerAI.js";
+import { askAnswerAI, splitReply } from "./answerAI.js";
 
 const RUNS = 3; // 同一題問幾次，合併起來比較完整
 
@@ -77,7 +77,7 @@ export async function generateBaseline({ issue, questions, mock }) {
   const answers = [];
   for (let i = 0; i < RUNS; i++) {
     const history = await askAnswerAI([], prompt);
-    answers.push(history.at(-1).content);
+    answers.push(splitReply(history.at(-1).content).reply); // 只要回答，不要候選答案標記
   }
 
   const text = await callAI({
