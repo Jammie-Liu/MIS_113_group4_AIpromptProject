@@ -2172,8 +2172,6 @@ div.hist-link:hover .hist-arrow{color:var(--accent);transform:translateX(3px);}
 .mon-chip{padding:3px 10px;border-radius:999px;border:1px solid var(--line);font-size:11.5px;color:var(--ink-soft);}
 .mon-chip b{color:var(--ink);font-family:'JetBrains Mono',monospace;}
 .mon-chip.warn{border-color:rgba(255,201,60,.45);color:#FFD77F;}
-.mon-legend{margin-left:auto;display:flex;align-items:center;gap:6px;font-size:11px;color:var(--ink-faint);}
-.mon-legend i{width:12px;height:12px;border-radius:50%;border:1.5px dashed var(--ink-faint);}
 .mon-groups-body{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:var(--mon-gap);}
 /* 各組卡片只是幾條長條，不用撐滿：每列最高 190px，空間不夠時一起縮；多出來的空間留在下面 */
 .mon-grid{min-height:0;display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));grid-template-rows:repeat(var(--rows),minmax(0,190px));align-content:start;gap:10px;}

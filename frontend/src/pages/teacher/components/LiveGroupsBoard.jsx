@@ -79,7 +79,6 @@ export default function LiveGroupsBoard({ monitor, fourd, error, onToast, compet
         {competitionId && <LiveHints competitionId={competitionId} groupCount={groupCount} onToast={onToast} allOnly />}
         {classAvg != null && <span className="mon-chip">全班 4D 平均 <b>{classAvg.toFixed(1)}</b></span>}
         {ungrouped.length > 0 && <span className="mon-chip warn" title={ungrouped.map((s) => s.name).join('、')}>{ungrouped.length} 人還沒選組</span>}
-        <span className="mon-legend"><i className="dim" />還沒問過 AI</span>
       </header>
 
       <div className="mon-groups-body">
