@@ -1,11 +1,14 @@
-import { useState } from 'react'
-import { DIMS, GroupFourDModal, groupName, weakestDim } from './LiveFourD.jsx'
+import { useEffect, useState } from 'react'
+import Modal from './Modal.jsx'
+import { DIMS, DimBars, groupName, weakestDim } from './LiveFourD.jsx'
 
 /*
   監控台新版面的「各組」區塊（2026-12-09）：把原本的「各組平均 4D 能力」和「各組即時狀況」合成一塊。
   - 每組一張卡片：組名、答題總分、4D 組平均（圓環，滿分 100）、四個維度的小長條（最弱的標出來）、
     兩個階段答出幾格基本答案（星星）、組員（圓點頭像；整場都還沒問過 AI 的會變成虛線）
-  - 點卡片 → 打開組員個人 4D 的視窗（跟原本 LiveFourD 同一個）
+  - 點卡片 → 打開這組的詳細視窗（GroupDetailModal）：把合併前兩塊的資訊都放回來——
+    組員（名字、問 AI 幾次、送答案幾個＋個人 4D，可以切整體／階段一／階段二）、
+    這組在兩個階段答出／還沒答出的基本答案、這組搶到的公開搶答
   - 右邊一條「公開搶答區」，最新的在最上面
   - 組數 2～12 不一定：依組數算出幾欄幾列，讓所有卡片一次放得下、不用捲動（卡片內容會跟著縮）
   資料：monitor（GET /monitor，每 2 秒）＋ fourd（GET /fourd，每 5 秒），用 groupId 對起來。
@@ -142,7 +145,112 @@ export default function LiveGroupsBoard({ monitor, fourd, error }) {
         </aside>
       </div>
 
-      <GroupFourDModal data={fourd} groupId={openGroup} onClose={() => setOpenGroup(null)} />
+      <GroupDetailModal
+        group={groups.find((g) => g.groupId === openGroup) ?? null}
+        monitor={monitor}
+        fourd={fourd}
+        onClose={() => setOpenGroup(null)}
+      />
     </section>
+  )
+}
+
+const STAGE_TABS = [
+  { key: 'overall', label: '整體' },
+  { key: '1', label: '階段一（原因）' },
+  { key: '2', label: '階段二（解方）' },
+]
+
+/*
+  點一組之後的詳細視窗（2026-12-09）：合併前「各組即時狀況」卡片上的資訊＋「各組平均 4D」點進去的組員 4D，全部放在這裡。
+  1. 組員：名字、問 AI 幾次、送答案幾個（整場都還沒問過 AI 的標出來）＋個人 4D（可以切整體／階段一／階段二）
+  2. 基本答案：兩個階段的答案板，這組答出的打勾、還沒答出的變淡（老師看得到全部內容）
+  3. 公開搶答：這組搶到的答案
+*/
+function GroupDetailModal({ group, monitor, fourd, onClose }) {
+  const [stageKey, setStageKey] = useState('overall')
+  useEffect(() => { setStageKey('overall') }, [group?.groupId])
+  if (!group) return <Modal show={false} onClose={onClose}>{null}</Modal>
+
+  const { competition, basicAnswers, publicAnswers } = monitor
+  const stage = Math.max(1, competition.currentStage)
+  const shownStages = [1, 2].filter((n) => n <= stage)
+  const studentsById = Object.fromEntries((fourd?.students ?? []).map((st) => [st.studentId, st]))
+  const groupFourD = (fourd?.groups ?? []).find((g) => g.groupId === group.groupId)?.overall ?? null
+  const myBuzz = shownStages.flatMap((n) => publicAnswers[n].filter((a) => a.groupId === group.groupId).map((a) => ({ ...a, stage: n })))
+  const color = groupColor(group.groupId)
+
+  return (
+    <Modal show onClose={onClose} boxClassName="lf-modal gd-modal" labelledBy="gd-title">
+      <div className="gd-head" style={{ '--g': color }}>
+        <h3 id="gd-title"><i />{groupName(group.groupId)}</h3>
+        <span className="gd-stat">答題分數 <b>{group.score}</b></span>
+        <span className="gd-stat">4D 組平均 <b>{groupFourD ? groupFourD.total.toFixed(1) : '—'}</b></span>
+      </div>
+
+      <section className="gd-section" aria-labelledby="gd-members">
+        <div className="gd-section-head">
+          <h4 id="gd-members">組員 <small>{group.members.length} 人</small></h4>
+          <div className="lf-stage-tabs" role="tablist" aria-label="切換 4D 的階段">
+            {STAGE_TABS.map((t) => (
+              <button key={t.key} type="button" role="tab" aria-selected={stageKey === t.key} className={stageKey === t.key ? 'on' : ''} onClick={() => setStageKey(t.key)}>{t.label}</button>
+            ))}
+          </div>
+        </div>
+        {group.members.length === 0 ? <p className="lf-empty">這組還沒有組員。</p> : (
+          <div className="lf-members">
+            {group.members.map((m) => {
+              const st = studentsById[m.studentId]
+              const scores = st ? (stageKey === 'overall' ? st.overall : st.stages?.[stageKey] ?? null) : null
+              const weak = weakestDim(scores)
+              const idle = m.messageCount === 0 && competition.status === 'running'
+              return (
+                <div className={`lf-member${idle ? ' gd-idle' : ''}`} key={m.studentId}>
+                  <div className="lf-member-top">
+                    <span className="lf-member-name">{m.name}</span>
+                    <span className="lf-member-count">問 AI {m.messageCount} 次・送答案 {m.answerCount} 個{idle ? '・還沒問過 AI' : ''}</span>
+                    <span className="lf-card-total">{scores ? <>{scores.total.toFixed(1)}<small> / 100</small></> : <small>還沒有 4D 評分</small>}</span>
+                  </div>
+                  <DimBars scores={scores} weakKey={weak?.key} />
+                </div>
+              )
+            })}
+          </div>
+        )}
+      </section>
+
+      <section className="gd-section" aria-labelledby="gd-board">
+        <h4 id="gd-board">基本答案</h4>
+        <div className="gd-boards">
+          {shownStages.map((n) => {
+            const cells = basicAnswers[n] ?? []
+            const lit = group.revealed[n]
+            return (
+              <div key={n} className="gd-board">
+                <b>{STAGE_NAMES[n]} <small>答出 {lit.length} / {cells.length}</small></b>
+                <ol>
+                  {cells.map((c) => (
+                    <li key={c.basicAnswerId} className={lit.includes(c.index) ? 'on' : ''}>
+                      <span aria-hidden="true">{lit.includes(c.index) ? '★' : '☆'}</span>{c.content}
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            )
+          })}
+        </div>
+      </section>
+
+      <section className="gd-section" aria-labelledby="gd-buzz">
+        <h4 id="gd-buzz">搶到的公開搶答 <small>{myBuzz.length}</small></h4>
+        {myBuzz.length === 0 ? <p className="lf-empty">這組還沒有搶到公開搶答。</p> : (
+          <ul className="gd-buzz">
+            {myBuzz.map((a) => (
+              <li key={a.answerId}><span>{STAGE_NAMES[a.stage]}・{a.studentName}</span>{a.content}</li>
+            ))}
+          </ul>
+        )}
+      </section>
+    </Modal>
   )
 }

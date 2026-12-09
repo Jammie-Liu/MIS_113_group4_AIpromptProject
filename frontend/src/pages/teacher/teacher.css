@@ -2244,3 +2244,29 @@ div.hist-link:hover .hist-arrow{color:var(--accent);transform:translateX(3px);}
 @container (max-width: 160px){.mg-board{grid-template-columns:1fr auto;}.mg-board>span:first-child{display:none;}}
 /* 螢幕不夠寬（筆電）時，題目和公開搶答區窄一點，把寬度讓給各組卡片 */
 @media (max-width:1500px){.mon-q{width:236px;}.mon-groups-body{grid-template-columns:minmax(0,1fr) 196px;}.mon-q-files ul{grid-template-columns:1fr 1fr;}}
+
+/* 監控台：點一組後的詳細視窗（LiveGroupsBoard 的 GroupDetailModal，2026-12-09） */
+.gd-modal{max-width:760px;}
+.gd-head{--g:#00F0FF;display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px;padding-right:44px;}
+.gd-head h3{margin:0 6px 0 0;display:flex;align-items:center;gap:8px;font-size:19px;}
+.gd-head h3 i{width:11px;height:11px;border-radius:50%;background:var(--g);box-shadow:0 0 8px var(--g);}
+.gd-stat{padding:3px 10px;border-radius:999px;border:1px solid var(--line);font-size:12px;color:var(--ink-soft);}
+.gd-stat b{color:var(--g, var(--accent));font-family:'JetBrains Mono',monospace;}
+.gd-section{margin-top:16px;padding-top:14px;border-top:1px solid var(--line);}
+.gd-section h4{margin:0 0 10px;font-size:14px;}
+.gd-section h4 small{color:var(--ink-faint);font-weight:400;margin-left:4px;}
+.gd-section-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px;}
+.gd-section-head h4{margin:0;}
+.gd-section-head .lf-stage-tabs{margin:0;}
+.lf-member.gd-idle .lf-member-count{color:#FFC93C;}
+.gd-boards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;}
+.gd-board b{display:block;font-size:13px;margin-bottom:6px;}
+.gd-board b small{font-weight:400;color:var(--ink-faint);margin-left:4px;}
+.gd-board ol{list-style:none;margin:0;padding:0;display:grid;gap:5px;}
+.gd-board li{display:flex;gap:7px;font-size:13px;color:var(--ink-faint);line-height:1.5;}
+.gd-board li span{color:var(--ink-faint);}
+.gd-board li.on{color:var(--ink);}
+.gd-board li.on span{color:#FFC93C;}
+.gd-buzz{list-style:none;margin:0;padding:0;display:grid;gap:8px;}
+.gd-buzz li{padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.03);border-left:3px solid var(--accent);font-size:13px;line-height:1.5;}
+.gd-buzz li span{display:block;font-size:11px;color:var(--ink-faint);margin-bottom:2px;}
