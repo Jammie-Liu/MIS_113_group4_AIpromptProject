@@ -23,25 +23,7 @@ function MessageText({ text }) {
   );
 }
 
-// 計時長條上的太空人：面向右邊、手上拿旗子；旗子顏色跟著長條狀態（currentColor）
-function AstronautIcon() {
-  return (
-    <svg className="stu-timebar-astro-svg" viewBox="0 0 28 32" aria-hidden="true">
-      <line x1="21" y1="3" x2="21" y2="23" stroke="#C9CEDD" strokeWidth="1.4" strokeLinecap="round" />
-      <path d="M21 3 L28 6 L21 9 Z" fill="currentColor" />
-      <rect x="4" y="12" width="5" height="9" rx="1.5" fill="#B9BFD3" />
-      <rect x="8" y="21" width="4" height="8" rx="2" fill="#E2E5F0" />
-      <rect x="13" y="21" width="4" height="8" rx="2" fill="#E2E5F0" />
-      <rect x="7" y="12" width="11" height="11" rx="4" fill="#F0F0FF" />
-      <path d="M15 16 L21 15" stroke="#F0F0FF" strokeWidth="3" strokeLinecap="round" />
-      <circle cx="12.5" cy="8" r="6.5" fill="#F0F0FF" />
-      <ellipse cx="14" cy="8" rx="4" ry="3.2" fill="#0D0D15" />
-      <ellipse cx="15.3" cy="7" rx="1.3" ry="0.9" fill="currentColor" />
-    </svg>
-  );
-}
-
-// 暫停圖示（兩條直槓）：教師暫停競賽時放在計時器旁、暫停提示前面
+// 暫停圖示（兩條直槓）：教師暫停競賽時放在計時器旁、暫停視窗上
 function PauseIcon({ className }) {
   return (
     <svg className={className} viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true">
@@ -57,19 +39,6 @@ function LockIcon({ className }) {
     <svg className={className} viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <rect x="5" y="11" width="14" height="10" rx="2" />
       <path d="M8 11V8a4 4 0 0 1 8 0v3" />
-    </svg>
-  );
-}
-
-// 計時長條的終點
-function MoonIcon() {
-  return (
-    <svg className="stu-timebar-moon" viewBox="0 0 32 32" aria-hidden="true">
-      <circle cx="16" cy="16" r="14" fill="#E6E8F2" />
-      <circle cx="11" cy="12" r="3" fill="#C3C7D6" />
-      <circle cx="20" cy="20" r="4" fill="#C3C7D6" />
-      <circle cx="20" cy="9" r="2" fill="#C3C7D6" />
-      <circle cx="9" cy="21" r="1.6" fill="#C3C7D6" />
     </svg>
   );
 }
@@ -403,12 +372,6 @@ export default function Arena({ arenaState, onUpdate, onEndCompetition, onReplay
     // showToast(`（Demo）示範命中基本答案：${text}（+${summary.basicScore} 分）`);
   // }
 
-  // 計時長條：太空人從左邊出發，時間過了幾成就走到幾成的位置，時間到剛好抵達右邊的月球；
-  // 剩 5 分鐘變黃、剩 1 分鐘變紅
-  const timeLeftPct = Math.max(0, Math.min(100, (state.matchSecondsLeft / state.matchTotalSeconds) * 100));
-  const elapsedPct = 100 - timeLeftPct;
-  const timeLeftClass = state.matchSecondsLeft <= 60 ? ' stu-timebar-danger' : state.matchSecondsLeft <= 300 ? ' stu-timebar-warn' : '';
-
   return (
     <div className="stu-arena-main" onClick={handleArenaBackgroundClick}>
       <div className="stu-arena-status-row">
@@ -452,19 +415,20 @@ export default function Arena({ arenaState, onUpdate, onEndCompetition, onReplay
           </div>
         </div>
       </div>
-      <div className={`stu-timebar${timeLeftClass}`} role="progressbar" aria-label="全場剩餘時間" aria-valuemin={0} aria-valuemax={state.matchTotalSeconds} aria-valuenow={state.matchSecondsLeft}>
-        <div className="stu-timebar-lane">
-          <div className="stu-timebar-fill" style={{ width: `${elapsedPct}%` }} />
-          <div className="stu-timebar-astro" style={{ left: `${elapsedPct}%` }}><AstronautIcon /></div>
-        </div>
-        <MoonIcon />
-      </div>
-
-      {state.isArenaPaused && (
-        <div className="stu-pause-banner"><PauseIcon className="stu-inline-icon" />競賽已暫停</div>
-      )}
-
       <div className="stu-arena-layout-v2 stu-arena-layout-two">
+        {/* 教師暫停競賽（2026-12-09）：原本的太空人計時長條和「競賽已暫停」橫條拿掉，改成作答區整塊調暗、中間跳出小視窗。
+            遮罩只蓋作答區（候選清單＋AI 對話），上方「全班的答案／題目敘述／教師提示」三顆按鈕在遮罩外面，暫停時還是可以點；
+            點開的視窗（z-index 比暫停遮罩高）會蓋在暫停視窗上面，關掉後暫停視窗又露出來。老師按恢復，遮罩就自動消失 */}
+        {state.isArenaPaused && (
+          <>
+            <div className="stu-pause-backdrop" />
+            <div className="stu-pause-dialog" role="status" aria-live="polite">
+              <span className="stu-pause-dialog-icon"><PauseIcon /></span>
+              <b>競賽已暫停</b>
+              <p>老師暫停了競賽，恢復後就可以繼續作答。<br />暫停中還是可以看上方的「全班的答案」「題目敘述」「教師提示」。</p>
+            </div>
+          </>
+        )}
         {!leftCollapsed && <div className="stu-knowledge-backdrop" onClick={() => setLeftCollapsed(true)} />}
         {!leftCollapsed && (
         <div className="panel stu-knowledge-panel stu-knowledge-drawer" role="dialog" aria-label={LEFT_PANEL_TABS[leftView]}>
