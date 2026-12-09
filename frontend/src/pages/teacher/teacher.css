@@ -2283,3 +2283,6 @@ div.hist-link:hover .hist-arrow{color:var(--accent);transform:translateX(3px);}
 .gd-hint-list li{font-size:12.5px;color:var(--ink-soft);line-height:1.5;}
 .gd-hint-list b{display:inline-block;margin-right:6px;padding:0 7px;border-radius:6px;background:rgba(0,240,255,.12);color:var(--accent);font-size:11px;}
 .mon-groups-head .live-hints-list{padding-left:22px;}
+/* 2026-12-09：代碼按鈕點一下就複製、推播提示只送全班的說明 */
+.mon-code-btn.copied{border-color:#5CFFB1;color:#5CFFB1;}
+.live-hints-note{margin:0;font-size:12px;color:var(--ink-faint);}
