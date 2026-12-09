@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import Modal from './Modal.jsx'
 import { getHints, sendHint } from '../../../api/teacher.js'
+import LiveHints from './LiveHints.jsx'
 import { DIMS, DimBars, groupName, weakestDim } from './LiveFourD.jsx'
 
 /*
@@ -46,7 +47,7 @@ function Donut({ value, color }) {
   )
 }
 
-export default function LiveGroupsBoard({ monitor, fourd, error, onToast }) {
+export default function LiveGroupsBoard({ monitor, fourd, error, onToast, competitionId, groupCount }) {
   const [openGroup, setOpenGroup] = useState(null)
 
   if (!monitor) {
@@ -72,6 +73,8 @@ export default function LiveGroupsBoard({ monitor, fourd, error, onToast }) {
       <header className="mon-groups-head">
         <h3 id="mon-groups-title">各組狀況</h3>
         <span className="mon-chip">已加入 <b>{joined}</b> / {competition.stuNum} 人</span>
+        {/* 推播提示（全班或任一組）：2026-12-09 從上方控制列移到這裡 */}
+        {competitionId && <LiveHints competitionId={competitionId} groupCount={groupCount} onToast={onToast} />}
         {classAvg != null && <span className="mon-chip">全班 4D 平均 <b>{classAvg.toFixed(1)}</b></span>}
         {ungrouped.length > 0 && <span className="mon-chip warn" title={ungrouped.map((s) => s.name).join('、')}>{ungrouped.length} 人還沒選組</span>}
         <span className="mon-legend"><i className="dim" />還沒問過 AI</span>

@@ -2101,8 +2101,8 @@ div.hist-link:hover .hist-arrow{color:var(--accent);transform:translateX(3px);}
 .mon-stages li.done{border-color:rgba(92,255,177,.35);color:#5CFFB1;}
 
 .mon-clock{display:flex;align-items:center;gap:12px;position:relative;}
-.mon-ring{width:76px;height:76px;transform:rotate(-90deg);flex:none;}
-.mon-ring circle{fill:none;stroke-width:6;}
+.mon-ring{width:76px;height:76px;flex:none;}
+.mon-ring path{fill:none;stroke-width:5;stroke-linejoin:round;}
 .mon-ring-track{stroke:rgba(255,255,255,.08);}
 .mon-ring-fill{stroke:var(--accent);stroke-linecap:round;transition:stroke-dasharray .9s linear,stroke .3s ease;filter:drop-shadow(0 0 6px rgba(0,240,255,.5));}
 .mon-clock-copy{position:absolute;left:0;width:76px;height:76px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;}
@@ -2163,15 +2163,20 @@ div.hist-link:hover .hist-arrow{color:var(--accent);transform:translateX(3px);}
 
 /* 3. 各組：上面一條標題，下面左邊卡片格子（依組數算欄列）、右邊一條公開搶答區 */
 .mon-groups{min-height:0;display:flex;flex-direction:column;gap:10px;}
-.mon-groups-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.mon-groups-head{position:relative;z-index:6;display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+/* 推播提示（從上方控制列移過來）：放在人數旁邊，用青色外框跟其他資訊小標區分 */
+.mon-groups-head .live-hints .arena-tool-btn{padding:4px 12px;border-radius:999px;border:1px solid var(--accent);background:rgba(0,240,255,.10);color:var(--accent);font-size:11.5px;font-weight:700;cursor:pointer;}
+.mon-groups-head .live-hints .arena-tool-btn:hover{background:rgba(0,240,255,.2);}
+.mon-groups-head .live-hints-pop{background:#141826;border:1px solid var(--line);border-radius:14px;padding:12px;box-shadow:0 14px 32px rgba(0,0,0,.45);}
 .mon-groups-head h3{margin:0 6px 0 2px;font-size:15px;}
 .mon-chip{padding:3px 10px;border-radius:999px;border:1px solid var(--line);font-size:11.5px;color:var(--ink-soft);}
 .mon-chip b{color:var(--ink);font-family:'JetBrains Mono',monospace;}
 .mon-chip.warn{border-color:rgba(255,201,60,.45);color:#FFD77F;}
 .mon-legend{margin-left:auto;display:flex;align-items:center;gap:6px;font-size:11px;color:var(--ink-faint);}
 .mon-legend i{width:12px;height:12px;border-radius:50%;border:1.5px dashed var(--ink-faint);}
-.mon-groups-body{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:var(--mon-gap);}
-.mon-grid{min-height:0;display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));grid-template-rows:repeat(var(--rows),minmax(0,1fr));gap:10px;}
+.mon-groups-body{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:var(--mon-gap);}
+/* 各組卡片只是幾條長條，不用撐滿：每列最高 190px，空間不夠時一起縮；多出來的空間留在下面 */
+.mon-grid{min-height:0;display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));grid-template-rows:repeat(var(--rows),minmax(0,190px));align-content:start;gap:10px;}
 .mon-note{margin:0;font-size:12.5px;color:var(--ink-faint);}
 
 .mg-card{--g:#00F0FF;position:relative;min-height:0;overflow:hidden;container-type:size;display:flex;flex-direction:column;justify-content:space-evenly;gap:6px;padding:11px 13px;border-radius:20px;border:1px solid color-mix(in srgb,var(--g) 28%,transparent);background:radial-gradient(120% 90% at 100% 0%,color-mix(in srgb,var(--g) 14%,transparent),transparent 60%),#141826;color:var(--ink);text-align:left;font:inherit;cursor:pointer;transition:transform .15s ease,border-color .15s ease,box-shadow .15s ease;}
@@ -2243,7 +2248,7 @@ div.hist-link:hover .hist-arrow{color:var(--accent);transform:translateX(3px);}
 @container (max-width: 205px){.mg-dims{display:none;}.mg-top{flex-direction:column;align-items:flex-start;gap:0;}.mg-mid{position:static;transform:none;}.mg-boards{padding-right:0;}}
 @container (max-width: 160px){.mg-board{grid-template-columns:1fr auto;}.mg-board>span:first-child{display:none;}}
 /* 螢幕不夠寬（筆電）時，題目和公開搶答區窄一點，把寬度讓給各組卡片 */
-@media (max-width:1500px){.mon-q{width:236px;}.mon-groups-body{grid-template-columns:minmax(0,1fr) 196px;}.mon-q-files ul{grid-template-columns:1fr 1fr;}}
+@media (max-width:1500px){.mon-q{width:236px;}.mon-groups-body{grid-template-columns:minmax(0,1fr) 270px;}.mon-q-files ul{grid-template-columns:1fr 1fr;}}
 
 /* 監控台：點一組後的詳細視窗（LiveGroupsBoard 的 GroupDetailModal，2026-12-09） */
 .gd-modal{max-width:760px;}
@@ -2277,3 +2282,4 @@ div.hist-link:hover .hist-arrow{color:var(--accent);transform:translateX(3px);}
 .gd-hint-list{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px;max-height:120px;overflow-y:auto;}
 .gd-hint-list li{font-size:12.5px;color:var(--ink-soft);line-height:1.5;}
 .gd-hint-list b{display:inline-block;margin-right:6px;padding:0 7px;border-radius:6px;background:rgba(0,240,255,.12);color:var(--accent);font-size:11px;}
+.mon-groups-head .live-hints-list{padding-left:22px;}

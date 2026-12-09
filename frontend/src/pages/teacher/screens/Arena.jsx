@@ -47,6 +47,8 @@ const SCORING_SECONDS = 4
 // 改善建議：全班評分完成後，評分 AI 另外呼叫一次產生（docs/scoring-design.md 十二）；產生中不擋住老師開始下一回合。示意 5 秒。
 const SUGGEST_MS = 5000
 const ARENA_CACHE = new Map()
+// 監控台倒數的方形外框：圓角方形，從上邊正中間開始順時針畫一圈
+const SQUARE_PATH = 'M40 6 H62 A12 12 0 0 1 74 18 V62 A12 12 0 0 1 62 74 H18 A12 12 0 0 1 6 62 V18 A12 12 0 0 1 18 6 Z'
 
 const CLOCK_LABEL = { ready: '等待開始競賽', playing: '本回合剩餘', scoring: 'AI 評分中', between: '回合結束', finished: '競賽結束' }
 const PHASE_LABEL = { ready: '等待開始', playing: '進行中', scoring: '評分中', between: '已結束', finished: '已結束' }
@@ -528,7 +530,8 @@ export default function Arena({ config, onBack, backLabel, onOpenTeam, onEnd, on
 
   /*
     即時模式（接後端的競賽）的新版面（2026-12-09）：三個區塊、一個畫面放得下，不用捲動。
-    1. 上方控制列：返回、題目名稱、兩個階段的進度｜中間圓環倒數＋加時｜右邊兩排按鈕（上排主要控制、下排投影／代碼／提示）
+    1. 上方控制列：返回、題目名稱、兩個階段的進度｜中間方框倒數＋加時｜右邊兩排按鈕（上排主要控制、下排投影／代碼）
+       「推播提示」2026-12-09 移到各組狀況標題列（人數旁邊）
     2. 左邊「題目」：可以收合成一條窄邊（components/MonitorQuestion.jsx），附件也放這裡
     3. 右邊「各組狀況」：原本的「各組平均 4D 能力」和「各組即時狀況」合成一塊（components/LiveGroupsBoard.jsx）
     示範用的回合制（沒有 competitionId）還是用下面原本的版面。
@@ -536,7 +539,6 @@ export default function Arena({ config, onBack, backLabel, onOpenTeam, onEnd, on
   if (live) {
     const stageSeconds = (config.timeLimit || 1) * 60
     const ringPct = phase === 'ready' ? 1 : Math.max(0, Math.min(1, totalSeconds / stageSeconds))
-    const ringC = 2 * Math.PI * 34
     return (
       <div className="arena-screen mon-live">
         <header className="mon-bar">
@@ -561,9 +563,10 @@ export default function Arena({ config, onBack, backLabel, onOpenTeam, onEnd, on
           </div>
 
           <div className={`mon-clock${lowTime ? ' low-time' : ''}${criticalTime ? ' critical-time' : ''}${isPaused ? ' paused' : ''}`}>
+            {/* 倒數外框是圓角方形（2026-12-09 從圓形改）：pathLength=100，dasharray 直接用百分比，從上邊中間順時針減少 */}
             <svg className="mon-ring" viewBox="0 0 80 80" aria-hidden="true">
-              <circle cx="40" cy="40" r="34" className="mon-ring-track" />
-              <circle cx="40" cy="40" r="34" className="mon-ring-fill" style={{ strokeDasharray: `${ringC * ringPct} ${ringC}` }} />
+              <path className="mon-ring-track" d={SQUARE_PATH} pathLength="100" />
+              <path className="mon-ring-fill" d={SQUARE_PATH} pathLength="100" style={{ strokeDasharray: `${ringPct * 100} 100` }} />
             </svg>
             <div className="mon-clock-copy">
               <strong>{phase === 'finished' ? '— —' : statTime}</strong>
@@ -611,7 +614,6 @@ export default function Arena({ config, onBack, backLabel, onOpenTeam, onEnd, on
                   </div>
                 )}
               </div>
-              <LiveHints competitionId={config.competitionId} groupCount={config.groupCount} onToast={onToast} />
             </div>
           </div>
         </header>
@@ -623,7 +625,7 @@ export default function Arena({ config, onBack, backLabel, onOpenTeam, onEnd, on
 
         <div className="mon-body">
           <MonitorQuestion caseData={config.caseData} note={config.note} attachments={config.attachments} />
-          <LiveGroupsBoard monitor={monitor.data} fourd={fourd.data} error={monitor.error} onToast={onToast} />
+          <LiveGroupsBoard monitor={monitor.data} fourd={fourd.data} error={monitor.error} onToast={onToast} competitionId={config.competitionId} groupCount={config.groupCount} />
         </div>
 
         {/* 右下角「需要你注意」在即時模式只會提醒「還沒選組」，各組狀況標題列已經有同樣的提示，所以新版面不放，空間留給各組卡片 */}
