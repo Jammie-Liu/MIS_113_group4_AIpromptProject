@@ -11,6 +11,8 @@ import { playToggle, playSuccess } from '../sound.js'
 import { controlCompetition } from '../../../api/teacher.js'
 import LiveHints from '../components/LiveHints.jsx'
 import { LiveGroupsPanel, useMonitorSync } from '../components/LiveMonitor.jsx'
+import LiveGroupsBoard from '../components/LiveGroupsBoard.jsx'
+import MonitorQuestion from '../components/MonitorQuestion.jsx'
 import { secondsLeft } from '../../../api/student.js'
 
 function pad(n) { return String(n).padStart(2, '0') }
@@ -469,6 +471,167 @@ export default function Arena({ config, onBack, backLabel, onOpenTeam, onEnd, on
     if (alert.action.resolve) dismiss(alert.key)
   }
 
+  const projectorEl = projectorWin && (
+    <ProjectorWindow win={projectorWin} title={`${projectMode === 'question' ? '題目' : '全班答案'}｜${config.caseName}`} onClose={() => setProjectorWin(null)}>
+      <ProjectorView mode={projectMode} title={config.caseName} caseData={config.caseData} note={config.note} kmap={kmap} win={projectorWin} />
+    </ProjectorWindow>
+  )
+
+  const fabEl = createPortal(
+    <div className="arena-fab-wrap" ref={alertsRef}>
+      {alertsOpen && (
+        <div className="arena-fab-panel" role="dialog" aria-label="需要你注意">
+          <div className="arena-fab-head">
+            <div>
+              <h3>需要你注意</h3>
+              <p>只列出需要老師介入的狀況</p>
+            </div>
+            <button type="button" className="arena-fab-close" aria-label="關閉" onClick={() => setAlertsOpen(false)}>×</button>
+          </div>
+          {visibleAlerts.length === 0 ? (
+            <div className="arena-fab-empty">✓ 目前一切順利</div>
+          ) : (
+            <ul className="arena-attention-list">
+              {visibleAlerts.map((alert) => (
+                <li className={`arena-attention-item ${alert.tone}`} key={alert.key}>
+                  <div className="arena-attention-body">
+                    <b>{alert.title}</b>
+                    {alert.desc && <span>{alert.desc}</span>}
+                    {alert.action && (
+                      <button type="button" className="arena-attention-action" onClick={() => runAlert(alert)} disabled={isPaused && alert.action.resolve}>{alert.action.label} →</button>
+                    )}
+                  </div>
+                  <button type="button" className="arena-attention-dismiss" aria-label="先不處理" onClick={() => dismiss(alert.key)}>×</button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      )}
+      <button
+        type="button"
+        className={`arena-fab${visibleAlerts.length === 0 ? ' calm' : ''}${alertsOpen ? ' open' : ''}`}
+        aria-expanded={alertsOpen}
+        aria-label={visibleAlerts.length === 0 ? '需要你注意：目前一切順利' : `需要你注意：${visibleAlerts.length} 件`}
+        onClick={() => setAlertsOpen((v) => !v)}
+      >
+        <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          {visibleAlerts.length === 0
+            ? <path d="M5 12.5l4.5 4.5L19 7.5" />
+            : (<><path d="M6 10.5a6 6 0 0 1 12 0v3.3l1.6 2.7H4.4L6 13.8z" /><path d="M9.5 19a2.5 2.5 0 0 0 5 0" /></>)}
+        </svg>
+        {visibleAlerts.length > 0 && <span className="arena-fab-count">{visibleAlerts.length}</span>}
+      </button>
+    </div>,
+    document.body,
+  )
+
+  /*
+    即時模式（接後端的競賽）的新版面（2026-12-09）：三個區塊、一個畫面放得下，不用捲動。
+    1. 上方控制列：返回、題目名稱、兩個階段的進度｜中間圓環倒數＋加時｜右邊兩排按鈕（上排主要控制、下排投影／代碼／提示）
+    2. 左邊「題目」：可以收合成一條窄邊（components/MonitorQuestion.jsx），附件也放這裡
+    3. 右邊「各組狀況」：原本的「各組平均 4D 能力」和「各組即時狀況」合成一塊（components/LiveGroupsBoard.jsx）
+    示範用的回合制（沒有 competitionId）還是用下面原本的版面。
+  */
+  if (live) {
+    const stageSeconds = (config.timeLimit || 1) * 60
+    const ringPct = phase === 'ready' ? 1 : Math.max(0, Math.min(1, totalSeconds / stageSeconds))
+    const ringC = 2 * Math.PI * 34
+    return (
+      <div className="arena-screen mon-live">
+        <header className="mon-bar">
+          <div className="mon-bar-left">
+            <button type="button" className="mon-back" onClick={onBack}>{backLabel ?? '← 返回'}</button>
+            <div className="mon-title">
+              <span className="arena-live-dot" aria-hidden="true" />
+              <h2 title={config.caseName}>{config.caseName}</h2>
+            </div>
+            <ol className="mon-stages" aria-label="階段進度">
+              {[1, 2].map((n) => {
+                const done = completedRounds.includes(n)
+                const current = n === round && phase !== 'finished' && !done
+                return (
+                  <li key={n} className={done ? 'done' : current ? 'current' : ''}>
+                    <b>{n === 1 ? '階段一・原因' : '階段二・解方'}</b>
+                    <span>{done ? '✓ 已完成' : current ? (isPaused ? '暫停中' : PHASE_LABEL[phase]) : '尚未開始'}</span>
+                  </li>
+                )
+              })}
+            </ol>
+          </div>
+
+          <div className={`mon-clock${lowTime ? ' low-time' : ''}${criticalTime ? ' critical-time' : ''}${isPaused ? ' paused' : ''}`}>
+            <svg className="mon-ring" viewBox="0 0 80 80" aria-hidden="true">
+              <circle cx="40" cy="40" r="34" className="mon-ring-track" />
+              <circle cx="40" cy="40" r="34" className="mon-ring-fill" style={{ strokeDasharray: `${ringC * ringPct} ${ringC}` }} />
+            </svg>
+            <div className="mon-clock-copy">
+              <strong>{phase === 'finished' ? '— —' : statTime}</strong>
+              <span>{phase === 'playing' ? (isPaused ? '已暫停' : '本階段剩餘') : CLOCK_LABEL[phase]}</span>
+            </div>
+            <div className="mon-add">
+              <button type="button" title="全班加時 1 分鐘" disabled={!playing || controlling} onClick={() => addTime(1)}>+1</button>
+              <button type="button" title="全班加時 5 分鐘" disabled={!playing || controlling} onClick={() => addTime(5)}>+5</button>
+            </div>
+          </div>
+
+          <div className="mon-actions">
+            <div className="mon-actions-main">
+              {phase === 'ready' ? (
+                <button className="hint-btn sm arena-pause start" disabled={starting} onClick={startCompetition}>
+                  <span className="btn-ic"><IconPlay size={13} /></span>開始競賽
+                </button>
+              ) : (
+                <button className={`hint-btn sm arena-pause${isPaused ? ' resumed' : ''}`} disabled={!playing || controlling} onClick={togglePause}>
+                  <span className="btn-ic">{isPaused ? <IconPlay size={13} /> : <IconPause size={13} />}</span>{isPaused ? '恢復' : '暫停'}
+                </button>
+              )}
+              {round === 1 && playing && (
+                <button type="button" className="arena-tool-btn" disabled={controlling} onClick={openStageTwo} title="結束階段一，開放階段二（解方），倒數重新開始">開放階段二</button>
+              )}
+              <button className="hint-btn sm end-comp-btn" disabled={controlling} onClick={endCompetition} title="提前結束整場競賽，直接前往評分">結束並評分 →</button>
+            </div>
+            <div className="mon-actions-sub">
+              {[['question', '投影題目'], ['answers', '投影答案']].map(([mode, label]) => {
+                const on = projectorWin && projectMode === mode
+                return (
+                  <button key={mode} type="button" className={`mon-sub-btn${on ? ' on' : ''}`} onClick={() => toggleProjector(mode)} aria-pressed={Boolean(on)}
+                    title={on ? '再按一次結束投影' : '另開投影視窗（接投影機／外接螢幕時放到那個螢幕給全班看）'}>
+                    {on ? `結束${label}` : label}
+                  </button>
+                )
+              })}
+              <div className="arena-popover-wrap">
+                <button type="button" className="mon-sub-btn" onClick={() => togglePopover('code')} aria-expanded={popover === 'code'}>代碼 <b className="mono">{config.code}</b></button>
+                {popover === 'code' && (
+                  <div className="arena-popover code-popover" role="dialog" aria-label="學生加入代碼">
+                    <span>學生加入代碼</span>
+                    <strong className="mono">{config.code}</strong>
+                    <button type="button" className="arena-popover-copy" onClick={copyCode}>{codeCopied ? '✓ 已複製' : '複製代碼'}</button>
+                  </div>
+                )}
+              </div>
+              <LiveHints competitionId={config.competitionId} groupCount={config.groupCount} onToast={onToast} />
+            </div>
+          </div>
+        </header>
+
+        {isPaused && <div className="mon-alert" role="status"><IconPause size={13} /> 競賽已暫停，學生目前不能作答。</div>}
+        {playing && !isPaused && totalSeconds === 0 && (
+          <div className="mon-alert next" role="status">本階段時間到了。{round === 1 ? '按「開放階段二」進入下一階段，或' : '可以'}按「結束並評分」。（時間到學生還是可以作答，要停下來請按暫停）</div>
+        )}
+
+        <div className="mon-body">
+          <MonitorQuestion caseData={config.caseData} note={config.note} attachments={config.attachments} />
+          <LiveGroupsBoard monitor={monitor.data} fourd={fourd.data} error={monitor.error} />
+        </div>
+
+        {/* 右下角「需要你注意」在即時模式只會提醒「還沒選組」，各組狀況標題列已經有同樣的提示，所以新版面不放，空間留給各組卡片 */}
+        {projectorEl}
+      </div>
+    )
+  }
+
   return (
     <div className="arena-screen has-fab">
       <button className="hint-btn ghost sm arena-back" onClick={onBack}>{backLabel ?? '← 返回課程'}</button>
@@ -781,60 +944,9 @@ export default function Arena({ config, onBack, backLabel, onOpenTeam, onEnd, on
         </Modal>
       </section>
 
-      {projectorWin && (
-        <ProjectorWindow win={projectorWin} title={`${projectMode === 'question' ? '題目' : '全班答案'}｜${config.caseName}`} onClose={() => setProjectorWin(null)}>
-          <ProjectorView mode={projectMode} title={config.caseName} caseData={config.caseData} note={config.note} kmap={kmap} win={projectorWin} />
-        </ProjectorWindow>
-      )}
+      {projectorEl}
 
-      {createPortal(
-        <div className="arena-fab-wrap" ref={alertsRef}>
-          {alertsOpen && (
-            <div className="arena-fab-panel" role="dialog" aria-label="需要你注意">
-              <div className="arena-fab-head">
-                <div>
-                  <h3>需要你注意</h3>
-                  <p>只列出需要老師介入的狀況</p>
-                </div>
-                <button type="button" className="arena-fab-close" aria-label="關閉" onClick={() => setAlertsOpen(false)}>×</button>
-              </div>
-              {visibleAlerts.length === 0 ? (
-                <div className="arena-fab-empty">✓ 目前一切順利</div>
-              ) : (
-                <ul className="arena-attention-list">
-                  {visibleAlerts.map((alert) => (
-                    <li className={`arena-attention-item ${alert.tone}`} key={alert.key}>
-                      <div className="arena-attention-body">
-                        <b>{alert.title}</b>
-                        {alert.desc && <span>{alert.desc}</span>}
-                        {alert.action && (
-                          <button type="button" className="arena-attention-action" onClick={() => runAlert(alert)} disabled={isPaused && alert.action.resolve}>{alert.action.label} →</button>
-                        )}
-                      </div>
-                      <button type="button" className="arena-attention-dismiss" aria-label="先不處理" onClick={() => dismiss(alert.key)}>×</button>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </div>
-          )}
-          <button
-            type="button"
-            className={`arena-fab${visibleAlerts.length === 0 ? ' calm' : ''}${alertsOpen ? ' open' : ''}`}
-            aria-expanded={alertsOpen}
-            aria-label={visibleAlerts.length === 0 ? '需要你注意：目前一切順利' : `需要你注意：${visibleAlerts.length} 件`}
-            onClick={() => setAlertsOpen((v) => !v)}
-          >
-            <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              {visibleAlerts.length === 0
-                ? <path d="M5 12.5l4.5 4.5L19 7.5" />
-                : (<><path d="M6 10.5a6 6 0 0 1 12 0v3.3l1.6 2.7H4.4L6 13.8z" /><path d="M9.5 19a2.5 2.5 0 0 0 5 0" /></>)}
-            </svg>
-            {visibleAlerts.length > 0 && <span className="arena-fab-count">{visibleAlerts.length}</span>}
-          </button>
-        </div>,
-        document.body,
-      )}
+      {fabEl}
     </div>
   )
 }

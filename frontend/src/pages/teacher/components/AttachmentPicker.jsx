@@ -1,15 +1,16 @@
 import { useEffect, useRef, useState } from 'react'
 
 /*
-  新增／編輯題庫的「附件」區塊（2026-12-09）：讓老師放圖片、影片、簡報等補充資料。
+  發起競賽的「附件」區塊（2026-12-09；原本放在新增題庫，同一天改到發起競賽）：這場競賽要給學生的圖片、影片、簡報等補充資料。
   - 點區塊選檔，或直接把檔案拖進來；可以一次選好幾個
   - 接受：圖片（image/*）、影片（video/*）、簡報與文件（PDF、PPT／PPTX、Keynote、Word）
   - 限制：最多 10 個；影片每個最多 200 MB，其他每個最多 50 MB；同名同大小的檔案不重複加
   - 圖片顯示縮圖，其他顯示類型圖示；每個檔案都可以移除
 
   ⚠️ 後端還沒有存檔案的功能（沒有檔案的資料表、上傳 API、儲存空間），所以目前存檔時不會送出這些檔案。
-  區塊裡有一行小字講清楚，免得老師以為存好了。接後端時：BankFormModal 的 onSave 已經會帶 attachments（File 陣列），
-  TeacherApp.handleSaveBank 拿到題庫 ID 後再逐一上傳即可。
+  區塊裡有一行小字講清楚，免得老師以為存好了。目前只先存在畫面的記憶體裡（TeacherApp 的 attachmentsByComp），
+  監控台的題目區看得到，重新整理就沒了。接後端時：LaunchModal 的 onLaunch 已經會帶 attachments（File 陣列），
+  TeacherApp.handleLaunchCompetition 拿到競賽 ID 後再逐一上傳即可。
 */
 export const ATTACH_LIMITS = { maxFiles: 10, maxMB: 50, maxVideoMB: 200 }
 const ACCEPT = 'image/*,video/*,.pdf,.ppt,.pptx,.key,.doc,.docx'
@@ -116,7 +117,7 @@ export default function AttachmentPicker({ files, onChange }) {
           ))}
         </ul>
       )}
-      <small className="att-pending">附件上傳功能等後端完成後才會存檔，目前存檔時不會保存附件。</small>
+      <small className="att-pending">附件還不會存到伺服器：這次開著的監控台看得到，重新整理就沒了，學生端也還看不到。</small>
     </div>
   )
 }

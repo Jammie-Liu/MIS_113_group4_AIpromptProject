@@ -29,7 +29,7 @@ function VisibilityChips({ value, onChange }) {
 const TAG_LIMITS = { max: 10, maxLength: 20 }
 
 function emptyBankForm() {
-  return { topic: '', content: '', picked: [], otherOn: false, otherText: '', attachments: [], visibility: 'public' }
+  return { topic: '', content: '', picked: [], otherOn: false, otherText: '', visibility: 'public' }
 }
 
 function TagPicker({ form, setForm, library, error }) {
@@ -98,7 +98,7 @@ export function BankFormModal({ show, editing, user, onClose, onSave }) {
     if (!show) return
     setTried(false)
     setForm(editing
-      ? { topic: isFork ? `${editing.topic}（改編）` : editing.topic, content: editing.content, picked: [...editing.tags], otherOn: false, otherText: '', attachments: [], visibility: isFork ? 'public' : editing.visibility }
+      ? { topic: isFork ? `${editing.topic}（改編）` : editing.topic, content: editing.content, picked: [...editing.tags], otherOn: false, otherText: '', visibility: isFork ? 'public' : editing.visibility }
       : emptyBankForm())
   }, [show, editing, isFork])
 
@@ -112,8 +112,7 @@ export function BankFormModal({ show, editing, user, onClose, onSave }) {
     e.preventDefault()
     setTried(true)
     if (errors.topic || errors.content || errors.tags) return
-    // attachments：附件的 File 陣列，後端還沒有上傳 API，TeacherApp 目前不會用到（見 AttachmentPicker.jsx）
-    onSave({ topic: form.topic.trim(), content: form.content.trim(), tags: collectTags(form), visibility: form.visibility, attachments: form.attachments.map((a) => a.file) })
+    onSave({ topic: form.topic.trim(), content: form.content.trim(), tags: collectTags(form), visibility: form.visibility })
   }
 
   const set = (field) => (e) => setForm((f) => ({ ...f, [field]: e.target.value }))
@@ -141,10 +140,6 @@ export function BankFormModal({ show, editing, user, onClose, onSave }) {
         <div className="cf-field">
           <textarea id="bfContent" maxLength={5000} rows={6} placeholder="議題背景、利害關係人、要學生處理的兩難" value={form.content} onChange={set('content')} />
           {showErr('content')}
-        </div>
-        <label>附件</label>
-        <div className="cf-field">
-          <AttachmentPicker files={form.attachments} onChange={(attachments) => setForm((f) => ({ ...f, attachments }))} />
         </div>
         <label>標籤<span className="required-mark">＊</span></label>
         <div className="cf-field">
@@ -331,11 +326,14 @@ function NumberField({ id, label, value, onChange, limits, unit, hint }) {
 */
 export function LaunchModal({ show, initialBankId, mine, shared, onClose, onLaunch, onForkFirst }) {
   const [form, setForm] = useState({ bankId: '', groupCount: '4', stuNum: '20', stageMinutes: '10' })
+  // 附件（2026-12-09 從新增題庫移過來）：這場競賽要給學生看的圖片、影片、簡報；每次打開視窗清空
+  const [attachments, setAttachments] = useState([])
   const [tried, setTried] = useState(false)
 
   useEffect(() => {
     if (!show) return
     setTried(false)
+    setAttachments([])
     setForm((f) => ({ ...f, bankId: initialBankId == null ? '' : String(initialBankId) }))
   }, [show, initialBankId])
 
@@ -358,7 +356,7 @@ export function LaunchModal({ show, initialBankId, mine, shared, onClose, onLaun
     e.preventDefault()
     setTried(true)
     if (Object.values(errors).some(Boolean)) return
-    onLaunch({ bank, groupCount: n('groupCount'), stuNum: n('stuNum'), stageMinutes: n('stageMinutes') })
+    onLaunch({ bank, groupCount: n('groupCount'), stuNum: n('stuNum'), stageMinutes: n('stageMinutes'), attachments: attachments.map((a) => a.file) })
   }
 
   return (
@@ -391,6 +389,10 @@ export function LaunchModal({ show, initialBankId, mine, shared, onClose, onLaun
           hint={showErr('stuNum') ?? <small className="lib-hint">跟實際加入的人數比對，看誰缺席；每組不設人數上限</small>} />
         <NumberField id="lmStage" label="每階段時間" value={form.stageMinutes} onChange={set('stageMinutes')} limits={STAGE_MINUTES} unit="分鐘"
           hint={showErr('stageMinutes') ?? <small className="lib-hint">固定兩個階段：原因、解方，各 {n('stageMinutes') || '?'} 分鐘</small>} />
+        <label>附件</label>
+        <div className="cf-field">
+          <AttachmentPicker files={attachments} onChange={setAttachments} />
+        </div>
         <div className="lib-form-actions">
           <button type="button" className="hint-btn ghost sm" onClick={onClose}>取消</button>
           <button type="submit" className="hint-btn sm">建立競賽</button>

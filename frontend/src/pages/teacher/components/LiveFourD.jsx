@@ -29,18 +29,18 @@ const STAGE_TABS = [
   { key: '2', label: '階段二（解方）' },
 ]
 
-function groupName(groupId) {
+export function groupName(groupId) {
   return `第 ${groupId} 組`
 }
 
 // 分數最低的維度＝最需要加強的；全部都沒分數就回 null
-function weakestDim(scores) {
+export function weakestDim(scores) {
   if (!scores) return null
   return DIMS.reduce((low, d) => (low === null || scores[d.key] < scores[low.key] ? d : low), null)
 }
 
 // 四條長條（委託、描述、辨識、盡責），每條滿分 25；weak 那條用警示色
-function DimBars({ scores, weakKey }) {
+export function DimBars({ scores, weakKey }) {
   return (
     <div className="lf-bars">
       {DIMS.map((d) => {
@@ -83,12 +83,10 @@ export function useFourD(competitionId) {
 
 export default function LiveFourD({ data, error }) {
   const [openGroup, setOpenGroup] = useState(null) // 點開的是哪一組（groupId）
-  const [stageKey, setStageKey] = useState('overall')
 
   const groups = data?.groups ?? []
   const students = data?.students ?? []
   const scoredGroups = groups.filter((g) => g.overall).length
-  const members = openGroup == null ? [] : students.filter((s) => s.groupId === openGroup)
   // 每組有幾位組員已經有分數（組平均只算這些人）
   const scoredCount = (groupId) => students.filter((s) => s.groupId === groupId && s.overall).length
 
@@ -110,7 +108,7 @@ export default function LiveFourD({ data, error }) {
               type="button"
               className="lf-card pop-in"
               style={{ animationDelay: `${idx * 0.05}s` }}
-              onClick={() => { setOpenGroup(g.groupId); setStageKey('overall') }}
+              onClick={() => setOpenGroup(g.groupId)}
               aria-label={`查看${groupName(g.groupId)}組員的 4D 能力`}
             >
               <div className="lf-card-top">
@@ -126,38 +124,52 @@ export default function LiveFourD({ data, error }) {
         {data && groups.length === 0 && <div className="lf-empty">還沒有組別資料。</div>}
       </div>
 
-      <Modal show={openGroup != null} onClose={() => setOpenGroup(null)} boxClassName="lf-modal" labelledBy="lf-modal-title">
-        {openGroup != null && (
-          <>
-            <h3 id="lf-modal-title">{groupName(openGroup)}・組員 4D 能力（即時）</h3>
-            <div className="lf-stage-tabs" role="tablist" aria-label="切換階段">
-              {STAGE_TABS.map((t) => (
-                <button key={t.key} type="button" role="tab" aria-selected={stageKey === t.key} className={stageKey === t.key ? 'on' : ''} onClick={() => setStageKey(t.key)}>{t.label}</button>
-              ))}
-            </div>
-            {members.length === 0 ? (
-              <p className="lf-empty">這組還沒有組員。</p>
-            ) : (
-              <div className="lf-members">
-                {members.map((s) => {
-                  const scores = stageKey === 'overall' ? s.overall : s.stages?.[stageKey] ?? null
-                  const weak = weakestDim(scores)
-                  return (
-                    <div className="lf-member" key={s.studentId}>
-                      <div className="lf-member-top">
-                        <span className="lf-member-name">{s.name}</span>
-                        <span className="lf-member-count">已評 {s.scoredMessages} 則訊息</span>
-                        <span className="lf-card-total">{scores ? <>{scores.total.toFixed(1)}<small> / 100</small></> : <small>還沒有評分</small>}</span>
-                      </div>
-                      <DimBars scores={scores} weakKey={weak?.key} />
-                    </div>
-                  )
-                })}
-              </div>
-            )}
-          </>
-        )}
-      </Modal>
+      <GroupFourDModal data={data} groupId={openGroup} onClose={() => setOpenGroup(null)} />
     </div>
+  )
+}
+
+/*
+  點一組之後的視窗：列出這組每位同學的 4D，可以切換「整體／階段一／階段二」。
+  2026-12-09 拆成獨立元件，監控台新版面的各組卡片（LiveGroupsBoard）也用同一個。
+*/
+export function GroupFourDModal({ data, groupId, onClose }) {
+  const [stageKey, setStageKey] = useState('overall')
+  useEffect(() => { setStageKey('overall') }, [groupId])
+  const members = groupId == null ? [] : (data?.students ?? []).filter((s) => s.groupId === groupId)
+
+  return (
+    <Modal show={groupId != null} onClose={onClose} boxClassName="lf-modal" labelledBy="lf-modal-title">
+      {groupId != null && (
+        <>
+          <h3 id="lf-modal-title">{groupName(groupId)}・組員 4D 能力（即時）</h3>
+          <div className="lf-stage-tabs" role="tablist" aria-label="切換階段">
+            {STAGE_TABS.map((t) => (
+              <button key={t.key} type="button" role="tab" aria-selected={stageKey === t.key} className={stageKey === t.key ? 'on' : ''} onClick={() => setStageKey(t.key)}>{t.label}</button>
+            ))}
+          </div>
+          {members.length === 0 ? (
+            <p className="lf-empty">這組還沒有組員。</p>
+          ) : (
+            <div className="lf-members">
+              {members.map((s) => {
+                const scores = stageKey === 'overall' ? s.overall : s.stages?.[stageKey] ?? null
+                const weak = weakestDim(scores)
+                return (
+                  <div className="lf-member" key={s.studentId}>
+                    <div className="lf-member-top">
+                      <span className="lf-member-name">{s.name}</span>
+                      <span className="lf-member-count">已評 {s.scoredMessages} 則訊息</span>
+                      <span className="lf-card-total">{scores ? <>{scores.total.toFixed(1)}<small> / 100</small></> : <small>還沒有評分</small>}</span>
+                    </div>
+                    <DimBars scores={scores} weakKey={weak?.key} />
+                  </div>
+                )
+              })}
+            </div>
+          )}
+        </>
+      )}
+    </Modal>
   )
 }
