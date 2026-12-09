@@ -107,20 +107,18 @@ const NETWORK = buildNetwork(190);
 const STARS = buildStars(90);
 const WAVE = buildWave();
 
-// 首頁背景改白色（2026-12-09 版面試做，layoutFE_1 分支）：天空從深藍黑改成白色到淡藍灰，
-// 星點改成淡灰藍；賽場代碼頁用的 lite 版不受影響（還是深色）
 function drawSky(ctx, t) {
   const sky = ctx.createRadialGradient(607, 120, 0, 607, 120, 900);
-  sky.addColorStop(0, '#FFFFFF');
-  sky.addColorStop(0.55, '#F5F7FC');
-  sky.addColorStop(1, '#E8ECF6');
+  sky.addColorStop(0, '#141A3A');
+  sky.addColorStop(0.55, '#090B18');
+  sky.addColorStop(1, '#04050B');
   ctx.fillStyle = sky;
   ctx.fillRect(0, 0, WIDTH, HEIGHT);
-  drawStars(ctx, t, '#9AA8C8');
+  drawStars(ctx, t);
 }
 
-function drawStars(ctx, t, color = '#BFD4FF') {
-  ctx.fillStyle = color;
+function drawStars(ctx, t) {
+  ctx.fillStyle = '#BFD4FF';
   STARS.forEach((star) => {
     ctx.globalAlpha = 0.45 + Math.sin(t * star.speed + star.phase) * 0.35;
     ctx.beginPath();
@@ -242,10 +240,10 @@ function drawOrbit(ctx, t, half) {
   }
 }
 
-function drawFloor(ctx, t, light = false) {
+function drawFloor(ctx, t) {
   const floor = ctx.createLinearGradient(0, 500, 0, HEIGHT);
-  floor.addColorStop(0, light ? 'rgba(232, 236, 246, 0)' : 'rgba(4, 5, 11, 0)');
-  floor.addColorStop(1, light ? 'rgba(196, 206, 232, 0.8)' : 'rgba(26, 35, 72, 0.75)');
+  floor.addColorStop(0, 'rgba(4, 5, 11, 0)');
+  floor.addColorStop(1, 'rgba(26, 35, 72, 0.75)');
   ctx.fillStyle = floor;
   ctx.fillRect(0, 500, WIDTH, HEIGHT - 500);
 
@@ -323,14 +321,14 @@ function drawSolid(ctx, t, solid, index) {
   ctx.globalAlpha = 1;
 }
 
-// 文字後面墊一層底色，物件飄過去時字還是看得清楚（白色版改墊白色）
+// 文字後面墊一層暗色，物件飄過去時字還是看得清楚
 function drawTextShade(ctx) {
   ctx.save();
   ctx.translate(607, 310);
   ctx.scale(1, 0.3);
   const shade = ctx.createRadialGradient(0, 0, 0, 0, 0, 470);
-  shade.addColorStop(0, 'rgba(255, 255, 255, 0.7)');
-  shade.addColorStop(1, 'rgba(255, 255, 255, 0)');
+  shade.addColorStop(0, 'rgba(4, 5, 11, 0.5)');
+  shade.addColorStop(1, 'rgba(4, 5, 11, 0)');
   ctx.fillStyle = shade;
   ctx.beginPath();
   ctx.arc(0, 0, 470, 0, Math.PI * 2);
@@ -354,7 +352,7 @@ function drawScene(ctx, t, lite) {
   drawSky(ctx, t);
   drawOrbit(ctx, t, 'back');
   drawSphere(ctx, t);
-  drawFloor(ctx, t, true);
+  drawFloor(ctx, t);
   BUBBLES.forEach((bubble, index) => drawBubble(ctx, t, bubble, index));
   SOLIDS.forEach((solid, index) => drawSolid(ctx, t, solid, index));
   drawTextShade(ctx);

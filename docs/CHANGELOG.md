@@ -37,6 +37,12 @@
 
 ## 修改紀錄
 
+### 2026-12-09｜苡瑄（Claude Code 協助）｜撤回首頁白色背景和淺藍按鈕（layoutFE_1 分支）
+
+- 用 `git revert` 撤回這條分支上的兩個首頁試做（白色背景 `c973f4b`、淺藍按鈕 `31ded81`）：`pages/landing/HeroBackground.jsx`、`landing.css` 回到試做前的深色版本，跟 `stuFE_1` 一樣。
+- 那兩則試做的紀錄保留在下面，沒有刪。
+- 驗證：首頁兩個檔案跟試做前完全相同（`git diff` 沒有差異）。
+
 ### 2026-12-09｜苡瑄（Claude Code 協助）｜首頁按鈕改淺藍（試做，layoutFE_1 分支）
 
 - `pages/landing/landing.css`：Teacher／Student 按鈕從亮青色改成淺藍（`#9DD3FF`），按鈕下緣的厚度改深一階的藍（`#5A9FDB`）保留立體感；按下時的紫色光暈和回彈動畫不變。這兩個變數只有首頁按鈕用，其他頁面不受影響。
