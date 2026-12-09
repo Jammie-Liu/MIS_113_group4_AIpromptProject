@@ -3,17 +3,20 @@ import { avatarColorFor, clusterPublicBuzz } from '../data.js';
 
 /*
   「全班的答案」地圖：賽場（Arena.jsx 的「全班的答案」視窗）和競賽結束後的結果頁（Results.jsx）共用，
-  兩邊長得一樣。中間是基本答案板（星星），四周是各隊搶答的答案（意思相近的併成同一個方框），
+  兩邊長得一樣。中間是基本答案板（圓圈），四周是各隊搶答的答案（意思相近的併成同一個方框），
   可以縮放、拖曳，方框只顯示小標題、滑鼠移上去看完整答案。
   props：
   - basicList：基本答案板，每格是答案文字，還沒答中的是 null
-  - revealed：已經答中的格子編號（亮星星）
+  - revealed：已經答中的格子編號（亮圓圈）
   - buzzList：全班搶答紀錄 [{ team, text, score }]
   - emptyText：還沒有人搶答時顯示的文字
   換階段時由外層用 key 重新掛載，縮放／拖曳的視角就會重置。
 */
 
-export const STAR_PATH = 'M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z';
+// 基本答案格的形狀（2026-12-09 從星星改成圓圈）：狀態列和基本答案板共用，還沒答出是空心、答出填色發光
+export function AnswerDot({ className }) {
+  return <svg className={className} viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /></svg>;
+}
 
 // 「全班的答案」版面（仿 Slido）：中間是基本答案框，四周是意思相近的答案併成的方框。
 // 做法是先在 JS 裡算好每個方框的大小，再一個一個找不會重疊的位置放上去：
@@ -259,7 +262,7 @@ export default function ClassAnswersMap({ basicList, revealed, buzzList, emptyTe
                 const lit = revealed.includes(i);
                 return (
                   <span className={`stu-basic-chip${lit ? ' stu-basic-chip-revealed' : ''}`} key={i}>
-                    <svg className="stu-basic-chip-star" viewBox="0 0 24 24" aria-hidden="true"><path d={STAR_PATH} /></svg>
+                    <AnswerDot className="stu-basic-chip-star" />
                     <span className="stu-basic-chip-num">{i + 1}</span>
                     {lit && <span className="stu-basic-chip-tip">{answer}</span>}
                   </span>

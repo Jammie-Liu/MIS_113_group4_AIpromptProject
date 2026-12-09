@@ -8,7 +8,7 @@ import {
 // 已改接後端、先註解保留的示範版（見 data.js 對應的註解）：
 // ARENA_CASE, STAGE_COUNT, resolveArenaAIReply, submitArenaAnswers, unlockNextStage
 import { IconSend } from '../icons.jsx';
-import ClassAnswersMap, { STAR_PATH } from '../components/ClassAnswersMap.jsx';
+import ClassAnswersMap, { AnswerDot } from '../components/ClassAnswersMap.jsx';
 import { sendArenaMessage, submitArenaAnswersLive } from '../useArenaSync.js';
 import { isSubmitEnter } from '../keys.js';
 
@@ -42,8 +42,6 @@ function LockIcon({ className }) {
     </svg>
   );
 }
-
-// 狀態列和基本答案格共用的星星形狀
 
 // 順序就是上方選單列的按鈕順序（2026-12-09 從狀態列中間移到選單列右邊）
 const LEFT_PANEL_TABS = {
@@ -422,9 +420,7 @@ export default function Arena({ arenaState, onUpdate, onEndCompetition, onReplay
           <span className="stu-status-team">{state.myTeam}</span>
           <div className="stu-status-dots" title={`已答出 ${stage.revealed.length} / ${basicList.length} 格基本答案`}>
             {basicList.map((_, i) => (
-              <svg className={`stu-status-star${stage.revealed.includes(i) ? ' stu-status-star-lit' : ''}`} viewBox="0 0 24 24" aria-hidden="true" key={i}>
-                <path d={STAR_PATH} />
-              </svg>
+              <AnswerDot className={`stu-status-star${stage.revealed.includes(i) ? ' stu-status-star-lit' : ''}`} key={i} />
             ))}
           </div>
           <span className="stu-status-score">{state.myScore} 分</span>

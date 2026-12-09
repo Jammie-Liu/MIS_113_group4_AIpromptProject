@@ -37,6 +37,13 @@
 
 ## 修改紀錄
 
+### 2026-12-09｜苡瑄（Claude Code 協助）｜學生賽場：基本答案的星星改成圓圈
+
+- `pages/student/components/ClassAnswersMap.jsx`：原本共用的星星形狀 `STAR_PATH` 換成 `AnswerDot` 小元件（一個圓圈），狀態列和「全班的答案」中間的基本答案板一起用；結果頁的全班答案用同一個元件，也跟著變圓圈。
+- `pages/student/screens/Arena.jsx`：狀態列改用 `AnswerDot`。還沒答出是空心圓圈、答出一格就填色發光，動畫和顏色都沒變（CSS class 名稱沿用 `stu-status-star`、`stu-basic-chip-star`，只改註解）。
+- `docs/system-flow.md`：結果頁的說明「基本答案星星」改成圓圈（共用檔案，PR 時請相關組員 review）。教師端各組狀況卡片裡的星星沒有動。
+- 驗證：preview 用假的學生端後端回應進賽場（答出第 1 格）：狀態列 3 個圓圈亮 1 個、全班的答案的基本答案板 3 個圓圈第 1 個亮；`npx vite build` 通過。
+
 ### 2026-12-09｜苡瑄（Claude Code 協助）｜修好中文輸入法按 Enter 選字就直接送出、送出後字還留在框裡
 
 - 原因：注音／倉頡／拼音輸入法選字時按的 Enter，瀏覽器也會當成 Enter 傳給網頁。原本的程式一看到 Enter 就送出，所以字還沒選好就送出去；送出時清空輸入框後，輸入法又把剛選好的字填回去，看起來像「送出了字卻還在」。

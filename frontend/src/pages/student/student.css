@@ -576,7 +576,7 @@
 
 /* 頂部狀態列：隊名＋基本答案小圓點（答對幾格就亮幾顆，顆數依題目而定）＋總分，跟計時器分開
    左右對齊，不疊在一起 */
-/* 狀態列（2026-12-09）：中間的三顆按鈕移到上方選單列，這裡只剩左邊組別／星星／分數、右邊倒數 */
+/* 狀態列（2026-12-09）：中間的三顆按鈕移到上方選單列，這裡只剩左邊組別／圓圈／分數、右邊倒數 */
 .stu-arena-status-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; margin-bottom: 14px; gap: 10px; }
 /* 窄螢幕放不下就換行，倒數一樣靠右 */
 .stu-arena-status-row .stu-timer-wrap { margin-left: auto; }
@@ -584,7 +584,7 @@
 .stu-status-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--d2); flex: none; }
 .stu-status-team { font-weight: 700; font-size: 15px; }
 .stu-status-dots { display: flex; gap: 4px; }
-/* 基本答案的星星：還沒答出是空心，答出一格就亮起一顆（填色＋光暈），亮起時彈一下 */
+/* 基本答案的圓圈（2026-12-09 從星星改成圓圈，class 名稱沿用 star）：還沒答出是空心，答出一格就亮起一顆（填色＋光暈），亮起時彈一下 */
 .stu-status-star { width: 17px; height: 17px; fill: transparent; stroke: var(--ink-faint); stroke-width: 1.6; stroke-linejoin: round; }
 .stu-status-star-lit {
   fill: var(--d2); stroke: var(--d2); filter: drop-shadow(0 0 4px var(--d2));
@@ -718,7 +718,7 @@
 .stu-live-badge { font-size: 11px; font-weight: 700; color: var(--d4); background: var(--d4-bg); border-radius: 99px; padding: 2px 9px; margin-left: 8px; vertical-align: 1px; }
 
 .stu-basic-chip-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
-/* 基本答案格是星星：還沒答出是空心星星＋淡色數字，答出就亮起（跟狀態列的星星同一套），滑鼠移上去看答案 */
+/* 基本答案格是圓圈（2026-12-09 從星星改）：還沒答出是空心圓圈＋淡色數字，答出就亮起（跟狀態列的圓圈同一套），滑鼠移上去看答案 */
 .stu-basic-chip {
   position: relative; height: 30px; display: inline-flex; align-items: center; justify-content: center;
   font-size: 11px; font-weight: 800; color: var(--ink-faint);
@@ -784,7 +784,7 @@
   border: 1.5px dashed var(--line); border-radius: 12px; padding: 8px 10px; background: var(--card);
   width: 160px;
 }
-/* 滑鼠移到基本答案框上時整個框提到最上層（方框是 z-index 3），星星的提示字才不會被旁邊的答案方框蓋住 */
+/* 滑鼠移到基本答案框上時整個框提到最上層（方框是 z-index 3），圓圈的提示字才不會被旁邊的答案方框蓋住 */
 .stu-kmap-center:hover, .stu-kmap-center:focus-within { z-index: 6; }
 .stu-kmap-origin { position: absolute; left: 50%; top: 50%; width: 0; height: 0; }
 .stu-kmap-origin .stu-kmap-lines { position: absolute; left: 0; top: 0; overflow: visible; z-index: 1; }
