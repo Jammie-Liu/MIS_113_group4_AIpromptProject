@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { normalizeBullets, splitReply, joinReply, askAnswerAI, pickCandidates, POINTS_MARK } from "./answerAI.js";
+import { normalizeBullets, splitReply, joinReply, askAnswerAI, pickCandidates, candidatesOf, POINTS_MARK } from "./answerAI.js";
 
 test("各種列點符號、粗體都統一成「- 」開頭", () => {
   const text = "1. **淨高**太低\n2) 司機不熟路\n* 導航沒有區分車種\n• 標示不清楚\n（5）罰則太輕";
@@ -38,8 +38,18 @@ test("pickCandidates：AI 回傳的列點整理好；回傳空的就沒有候選
 
 test("pickCandidates：沒給題目時，指示裡不會要求「跟題目有關」", async () => {
   let seen = "";
-  await pickCandidates({ reply: "1. 甲\n2. 乙", stage: "原因", topic: "", mock: ({ system, messages }) => { seen = system + messages[0].content; return "- 甲\n- 乙"; } });
+  await pickCandidates({ reply: "1. 甲\n2. 乙", stage: "原因", topic: "", mock: ({ system, messages }) => { seen = system + messages[0].content; return '{"items":["甲","乙"]}'; } });
   assert.ok(!seen.includes("<題目>") && !seen.includes("跟題目有關"));
-  await pickCandidates({ reply: "1. 甲", stage: "原因", topic: "舊金山自駕車", mock: ({ system, messages }) => { seen = system + messages[0].content; return "- 甲"; } });
+  await pickCandidates({ reply: "1. 甲", stage: "原因", topic: "舊金山自駕車", mock: ({ system, messages }) => { seen = system + messages[0].content; return '{"items":["甲"]}'; } });
   assert.ok(seen.includes("<題目>") && seen.includes("不確定就列"));
+});
+
+test("candidatesOf：讀 JSON；空陣列＝沒有候選答案；「沒有可列出的原因」這類說明句擋掉", () => {
+  assert.deepEqual(candidatesOf('{"items":["平台壓低進貨價", "**監督不足**"]}'), ["平台壓低進貨價", "監督不足"]);
+  assert.deepEqual(candidatesOf('{"items":[]}'), []);
+  assert.deepEqual(candidatesOf("- 目前沒有可列出的原因，因為回答並沒有提供任何具體的原因。"), []);
+  assert.deepEqual(candidatesOf('{"items":["回答沒有提到原因"]}'), []);
+  assert.deepEqual(candidatesOf("- 原因甲\n- 原因乙"), ["原因甲", "原因乙"]); // 不是 JSON 時退回讀列點
+  // 一般答案裡的「沒有」「不清楚」不能被擋掉
+  assert.deepEqual(candidatesOf('{"items":["平台沒有提供員工勞健保", "限高標示不清楚，司機看不到"]}'), ["平台沒有提供員工勞健保", "限高標示不清楚，司機看不到"]);
 });
