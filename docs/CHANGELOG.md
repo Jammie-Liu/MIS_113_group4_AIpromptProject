@@ -37,6 +37,15 @@
 
 ## 修改紀錄
 
+### 2026-12-09｜苡瑄（Claude Code 協助）｜學生賽場：拿掉下方 Demo 教師按鈕，暫停視窗只留圖示和「競賽已暫停」
+
+- `pages/student/screens/Arena.jsx`：
+  - 刪掉賽場下方那排「（Demo）教師推播提示／恢復（暫停）競賽／加時 +2 分鐘／開放解方階段／結束本場競賽」按鈕，連同只給它們用的 `demoTeacher` 和註解保留的舊版按鈕；用不到的 `devCompetition`、`pushHint`、`DEMO_HINT_TEXT` import 一起拿掉。暫停、加時、開放階段、結束、推播提示現在都由教師端監控台操作。
+  - 暫停視窗拿掉兩行說明文字，只留暫停圖示和「競賽已暫停」。
+- `student.css`：暫停圖示和字放大（圖示 72px、字 26px）、視窗改窄一點；刪掉用不到的 `stu-arena-demo-row` 樣式。
+- `docs/system-flow.md`：補一句暫停視窗只有圖示和字（共用檔案，PR 時請相關組員 review）。
+- 驗證：preview 用假的學生端後端回應進賽場（暫停中）：中間只有暫停圖示和「競賽已暫停」，下方沒有任何 Demo 按鈕；`npx vite build` 通過。
+
 ### 2026-12-09｜苡瑄（Claude Code 協助）｜學生賽場：拿掉太空人計時長條和暫停橫條，暫停改成中間跳出小視窗
 
 - `pages/student/screens/Arena.jsx`：

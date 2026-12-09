@@ -3,9 +3,7 @@ import {
   stageName, formatMatchTime, containsBannedWord, avatarColorFor,
   pushArenaUserMessage, removeCandidateText,
   setCurrentSubQ,
-  DEMO_HINT_TEXT, pushHint,
 } from '../data.js';
-import { devCompetition } from '../../../api/student.js';
 // 已改接後端、先註解保留的示範版（見 data.js 對應的註解）：
 // ARENA_CASE, STAGE_COUNT, resolveArenaAIReply, submitArenaAnswers, unlockNextStage
 import { IconSend } from '../icons.jsx';
@@ -328,13 +326,6 @@ export default function Arena({ arenaState, onUpdate, onEndCompetition, onReplay
     }
   }
 
-  // Demo 教師按鈕：呼叫開發測試用的 API 改競賽狀態，畫面等下一次同步更新
-  function demoTeacher(action, message) {
-    devCompetition(action)
-      .then(() => showToast(message))
-      .catch((err) => showToast(err.message || '操作失敗'));
-  }
-
 
   // ⬇ Demo 教師按鈕的動作：暫停／加時／開放階段／結束改由後端狀態決定（老師端操作），教師提示、示範命中也一起先註解保留
   // function handlePauseToggle() {
@@ -416,7 +407,7 @@ export default function Arena({ arenaState, onUpdate, onEndCompetition, onReplay
         </div>
       </div>
       <div className="stu-arena-layout-v2 stu-arena-layout-two">
-        {/* 教師暫停競賽（2026-12-09）：原本的太空人計時長條和「競賽已暫停」橫條拿掉，改成作答區整塊調暗、中間跳出小視窗。
+        {/* 教師暫停競賽（2026-12-09）：原本的太空人計時長條和「競賽已暫停」橫條拿掉，改成作答區整塊調暗、中間跳出小視窗（只放暫停圖示和「競賽已暫停」）。
             遮罩只蓋作答區（候選清單＋AI 對話），上方「全班的答案／題目敘述／教師提示」三顆按鈕在遮罩外面，暫停時還是可以點；
             點開的視窗（z-index 比暫停遮罩高）會蓋在暫停視窗上面，關掉後暫停視窗又露出來。老師按恢復，遮罩就自動消失 */}
         {state.isArenaPaused && (
@@ -425,7 +416,6 @@ export default function Arena({ arenaState, onUpdate, onEndCompetition, onReplay
             <div className="stu-pause-dialog" role="status" aria-live="polite">
               <span className="stu-pause-dialog-icon"><PauseIcon /></span>
               <b>競賽已暫停</b>
-              <p>老師暫停了競賽，恢復後就可以繼續作答。<br />暫停中還是可以看上方的「全班的答案」「題目敘述」「教師提示」。</p>
             </div>
           </>
         )}
@@ -604,38 +594,6 @@ export default function Arena({ arenaState, onUpdate, onEndCompetition, onReplay
         </div>
       </div>
 
-      {/* Demo 教師按鈕：接後端時先藏起來（狀態由後端決定，按了會跟真實狀態打架），等教師端 API 寫好由老師端控制 */}
-      {/* Demo 教師按鈕（教師端 API 寫好之前的測試用）：按了會真的改後端的競賽狀態（backend/Routes/dev.js），
-          畫面下一次同步（2 秒內）就會跟著變。教師提示還沒有後端，只加在自己的畫面上 */}
-      <div className="stu-arena-demo-row">
-        <button type="button" className="stu-btn stu-btn-ghost stu-btn-sm" onClick={() => onUpdate((s) => pushHint(s, DEMO_HINT_TEXT))}>（Demo）教師推播提示</button>
-        <button type="button" className="stu-btn stu-btn-ghost stu-btn-sm" onClick={() => demoTeacher(state.isArenaPaused ? 'resume' : 'pause', state.isArenaPaused ? '競賽已恢復' : '競賽已暫停')}>{state.isArenaPaused ? '（Demo）教師恢復競賽' : '（Demo）教師暫停競賽'}</button>
-        <button type="button" className="stu-btn stu-btn-ghost stu-btn-sm" onClick={() => demoTeacher('extend', '教師已為全班加時')}>（Demo）教師加時 +2 分鐘</button>
-        {state.unlockedSubQ < 2 && (
-          <button type="button" className="stu-btn stu-btn-ghost stu-btn-sm" onClick={() => demoTeacher('next-stage', '教師已開放階段二（解方）')}>（Demo）教師開放解方階段</button>
-        )}
-        <button type="button" className="stu-btn stu-btn-ghost stu-btn-sm" onClick={() => demoTeacher('end', '競賽結束')}>（Demo）結束本場競賽 → 查看結果</button>
-      </div>
-
-      {/* ⬇ Demo 教師按鈕：狀態改由後端決定（老師端操作），先註解保留；確定不用再刪掉
-      <div className="stu-arena-demo-row">
-        <button
-          type="button"
-          className="stu-btn stu-btn-ghost stu-btn-sm"
-          disabled={!interactive || nextBasicIndex === -1}
-          onClick={handleDemoFillBasicAnswer}
-        >
-          （Demo）示範答對一格基本答案
-        </button>
-        <button type="button" className="stu-btn stu-btn-ghost stu-btn-sm" onClick={handlePushHint}>（Demo）教師推播提示</button>
-        <button type="button" className="stu-btn stu-btn-ghost stu-btn-sm" onClick={handlePauseToggle}>{state.isArenaPaused ? '（Demo）教師恢復競賽' : '（Demo）教師暫停競賽'}</button>
-        <button type="button" className="stu-btn stu-btn-ghost stu-btn-sm" onClick={handleExtend}>（Demo）教師加時 +2 分鐘</button>
-        {state.unlockedSubQ < STAGE_COUNT && (
-          <button type="button" className="stu-btn stu-btn-ghost stu-btn-sm" onClick={handleUnlockNextStage}>（Demo）教師開放解方階段</button>
-        )}
-        <button type="button" className="stu-btn stu-btn-ghost stu-btn-sm" onClick={onEndCompetition}>（Demo）結束本場競賽 → 查看結果</button>
-      </div>
-      */}
     </div>
   );
 }
