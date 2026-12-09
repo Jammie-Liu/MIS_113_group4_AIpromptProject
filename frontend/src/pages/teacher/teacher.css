@@ -2172,8 +2172,6 @@ div.hist-link:hover .hist-arrow{color:var(--accent);transform:translateX(3px);}
 .mon-chip{padding:3px 10px;border-radius:999px;border:1px solid var(--line);font-size:11.5px;color:var(--ink-soft);}
 .mon-chip b{color:var(--ink);font-family:'JetBrains Mono',monospace;}
 .mon-chip.warn{border-color:rgba(255,201,60,.45);color:#FFD77F;}
-.mon-legend{margin-left:auto;display:flex;align-items:center;gap:6px;font-size:11px;color:var(--ink-faint);}
-.mon-legend i{width:12px;height:12px;border-radius:50%;border:1.5px dashed var(--ink-faint);}
 .mon-groups-body{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:var(--mon-gap);}
 /* 各組卡片只是幾條長條，不用撐滿：每列最高 190px，空間不夠時一起縮；多出來的空間留在下面 */
 .mon-grid{min-height:0;display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));grid-template-rows:repeat(var(--rows),minmax(0,190px));align-content:start;gap:10px;}
@@ -2286,3 +2284,48 @@ div.hist-link:hover .hist-arrow{color:var(--accent);transform:translateX(3px);}
 /* 2026-12-09：代碼按鈕點一下就複製、推播提示只送全班的說明 */
 .mon-code-btn.copied{border-color:#5CFFB1;color:#5CFFB1;}
 .live-hints-note{margin:0;font-size:12px;color:var(--ink-faint);}
+
+/* 教師端的全班答案地圖（components/LiveClassMap.jsx，2026-12-09）：外層撐滿，地圖本身用學生端的 .stu-kmap-* 樣式 */
+.lcm{flex:1;min-height:0;display:flex;flex-direction:column;}
+.lcm .stu-kmap-view{margin-top:6px;}
+.lcm .stu-kmap-canvas{min-height:160px;border-radius:14px;background:radial-gradient(circle at 50% 50%,rgba(0,240,255,.05),transparent 70%);}
+.lcm-tabs{display:flex;gap:4px;padding:3px;border-radius:999px;background:rgba(255,255,255,.04);border:1px solid var(--line);align-self:flex-start;}
+.lcm-tabs button{border:0;background:transparent;color:var(--ink-soft);border-radius:999px;padding:3px 12px;font:inherit;font-size:12px;cursor:pointer;}
+.lcm-tabs button small{margin-left:5px;opacity:.7;font-family:'JetBrains Mono',monospace;}
+.lcm-tabs button.on{background:var(--accent);color:#04161B;font-weight:700;}
+/* 公開搶答區：標題列＋「地圖／列表」切換，地圖撐滿剩下的高度 */
+.mon-buzz{padding-bottom:12px;}
+.mon-buzz-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;}
+.mon-buzz-head h4{margin:0;}
+.mon-buzz-views{display:flex;gap:2px;padding:2px;border-radius:999px;border:1px solid var(--line);}
+.mon-buzz-views button{border:0;background:transparent;color:var(--ink-faint);border-radius:999px;padding:2px 10px;font:inherit;font-size:11.5px;cursor:pointer;}
+.mon-buzz-views button.on{background:rgba(0,240,255,.15);color:var(--accent);font-weight:700;}
+.mon-buzz>.lcm .stu-kmap-footer{font-size:11px;}
+/* 公開搶答區的「整理過的地圖」（LiveClassMap 的 CompactMap）＋放大地圖的視窗 */
+.lcm-bar{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:8px;}
+.lcm-stage{font-size:12px;color:var(--ink-faint);}
+.lcm-expand{border:1px solid var(--line);background:transparent;color:var(--ink-soft);border-radius:999px;padding:3px 10px;font:inherit;font-size:11.5px;cursor:pointer;white-space:nowrap;}
+.lcm-expand:hover{border-color:var(--accent);color:var(--accent);}
+.lcm-compact{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:10px;scrollbar-width:thin;padding-right:2px;}
+.lcm-basic{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:12px;border:1px dashed rgba(255,201,60,.35);background:rgba(255,201,60,.04);}
+.lcm-basic-label{font-size:11px;color:var(--ink-faint);white-space:nowrap;}
+.lcm-basic small{margin-left:auto;font:11px 'JetBrains Mono',monospace;color:var(--ink-faint);}
+.lcm-stars{display:flex;flex-wrap:wrap;gap:3px;}
+.lcm-star{position:relative;width:22px;height:22px;display:grid;place-items:center;}
+.lcm-star svg{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:var(--ink-faint);stroke-width:1.5;}
+.lcm-star span{position:relative;font:700 8.5px 'JetBrains Mono',monospace;color:var(--ink-faint);top:1px;}
+.lcm-star.on svg{fill:#FFC93C;stroke:#FFC93C;filter:drop-shadow(0 0 4px rgba(255,201,60,.6));}
+.lcm-star.on span{color:#3A2A00;}
+.lcm-clusters{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;}
+.lcm-cluster{padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.035);border:1px solid var(--line);}
+.lcm-cluster.multi{border-color:rgba(0,240,255,.35);background:rgba(0,240,255,.05);}
+.lcm-cluster.multi p{font-size:13.5px;font-weight:700;}
+.lcm-cluster-teams{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:4px;}
+.lcm-cluster-teams span{padding:0 7px;border-radius:99px;color:#fff;font-size:10.5px;font-weight:700;line-height:1.6;}
+.lcm-cluster p{margin:0;font-size:12.5px;line-height:1.5;color:var(--ink);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
+.lcm-modal{max-width:min(1180px,94vw);width:94vw;}
+.lcm-modal .modal-scroll{display:flex;flex-direction:column;}
+.lcm-modal-head{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding-right:44px;margin-bottom:8px;}
+.lcm-modal-head h3{margin:0;font-size:18px;}
+.lcm.lcm-modal-body{flex:none;height:min(calc(100vh / var(--ui-zoom, 1) - 250px),640px);min-height:280px;}
+.lcm-modal-body .stu-kmap-canvas{border:1px solid var(--line);}
