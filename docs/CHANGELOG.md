@@ -37,6 +37,18 @@
 
 ## 修改紀錄
 
+### 2026-12-09｜苡瑄（Claude Code 協助）｜把最新的 main 合併進 stuFE_1
+
+- 合併 main 新的 13 個 commit（監控台重新排版與組別視窗、教師端介面改中文、附件區塊、回答 AI 改自然語言＋候選答案、學生端不再自動跳轉等）。
+- 衝突只有 `docs/CHANGELOG.md`（兩邊都在最上面加紀錄），兩邊都保留。`LibraryModals.jsx`、`docs/system-flow.md` 自動合併，「標籤改成選填」的改動都還在。
+- 驗證：`npx vite build` 通過；preview 新增題庫不選標籤可以送出、監控台畫面正常。
+
+### 2026-12-09｜苡瑄（Claude Code 協助）｜新增題庫的標籤改成選填
+
+- `components/LibraryModals.jsx`：拿掉「標籤」旁的紅色 ＊ 和「請至少選一個標籤」的檢查，不選標籤也能建立題庫；最多 10 個、每個最多 20 字的限制保留。後端本來就允許不給標籤（`docs/api-teacher-competition.md` 2.3），所以後端不用改。
+- `docs/system-flow.md`：新增題庫的標籤從「必填」改成「選填」（共用檔案，PR 時請相關組員 review）。
+- 驗證：preview 用假的後端回應新增題庫，不選任何標籤按「建立題庫」，有送出（`labels: []`），沒有錯誤提示；`npx vite build` 通過。
+
 ### 2026-12-09｜Celine-MuMu（Claude Code 協助）｜學生端不再自動跳轉；可以換新學生；已結束的競賽不能再加入
 **做了什麼：**
 - 後端 `POST /student/join`：競賽已經結束就回 `409 COMPETITION_ENDED`「這場競賽已經結束」，不建立學生（`api-student.md` 第 1 節、錯誤碼表已補）
