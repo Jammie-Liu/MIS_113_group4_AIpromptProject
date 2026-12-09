@@ -25,7 +25,7 @@ import {
   // freshArenaState：已改接後端（useArenaSync.js），先註解保留
 } from './data.js';
 import { applyUiScale, getUiScaleId, resetUiScale } from './uiScale.js';
-import { ApiError, clearToken, getMe, hasToken, joinCompetition } from '../../api/student.js';
+import { ApiError, clearToken, getCompetition, getMe, hasToken, joinCompetition } from '../../api/student.js';
 import { useArenaSync } from './useArenaSync.js';
 import { useResults } from './useResults.js';
 
@@ -107,6 +107,8 @@ const FIVE_MIN_WARNING_TEXT = '時間剩五分鐘，請盡快請 AI 彙整小組
 const COMPETITION_ONLY = true;
 // 測試用：預填假資料（backend 的 npm run seed）裡那場競賽的代碼
 const TEST_ARENA_CODE = '000000';
+// 「回到競賽」確認畫面上顯示的競賽狀態
+const STATUS_LABELS = { waiting: '等待開始', running: '進行中', paused: '暫停中', ended: '已結束' };
 
 export default function StudentApp({ onBack }) {
   const [screen, setScreen] = useState(COMPETITION_ONLY ? 'join' : 'home');
@@ -131,7 +133,10 @@ export default function StudentApp({ onBack }) {
   const [codeInput, setCodeInput] = useState(COMPETITION_ONLY ? TEST_ARENA_CODE : '');
   // 加入賽場分兩步：先輸入賽場代碼（'code'），再輸入名字（'name'）才進賽場。
   // 競賽模式沒有登入，系統不知道是誰，所以要學生自己填；名字存進 myName，之後組員名單、互評都用這個
-  const [joinStep, setJoinStep] = useState('code');
+  // 這個分頁已經加入過（存著通行碼）：先 'checking' 找回自己，再到 'resume' 問要回到競賽還是用新學生加入
+  const [joinStep, setJoinStep] = useState(() => (COMPETITION_ONLY && hasToken() ? 'checking' : 'code'));
+  // 「回到競賽」確認畫面要顯示的：{ name, groupId, code, status }
+  const [resumeInfo, setResumeInfo] = useState(null);
   const [nameInput, setNameInput] = useState('');
   // 接後端：加入後拿到的學生 ID（認自己用，同名也分得出來）、送出中、錯誤訊息
   const [myStudentId, setMyStudentId] = useState(null);
@@ -162,18 +167,42 @@ export default function StudentApp({ onBack }) {
     return () => window.removeEventListener('keydown', onKey);
   }, [hintPopup]);
 
-  // 重新整理頁面時：瀏覽器還存著通行碼，就直接找回自己，回到選組畫面（已經開始的話選組畫面會自動進賽場）
+  // 打開頁面時：瀏覽器還存著通行碼，就先找回自己，但**不自動跳轉**，停在確認畫面讓學生選
+  // 「回到競賽」或「用新學生加入」（以前會直接跳到選組→賽場→結果，想換學生也換不了）
   useEffect(() => {
     if (!COMPETITION_ONLY || !hasToken()) return;
     getMe()
-      .then((me) => {
+      .then(async (me) => {
         setMyName(me.name);
         setMyStudentId(me.studentId);
-        setCodeModalOpen(false);
-        goto('team');
+        let competition = null;
+        try { competition = await getCompetition(); } catch (e) { /* 拿不到狀態就不顯示 */ }
+        setResumeInfo({ name: me.name, groupId: me.groupId, code: competition?.code, status: competition?.status });
+        setJoinStep('resume');
       })
-      .catch(() => { /* 通行碼失效（已自動清掉），停在輸入代碼 */ });
+      .catch(() => setJoinStep('code')); // 通行碼失效（已自動清掉）：改成輸入代碼
   }, []);
+
+  // 回到競賽：結束了就直接看結果（不先進賽場再被丟出來）；還沒結束就回選組（已開始的話選組畫面會自動進賽場）
+  function handleResume() {
+    setCodeModalOpen(false);
+    setJoinStep('code');
+    if (resumeInfo?.status === 'ended') {
+      setHasActiveMatch(false);
+      goto('ranking-student');
+    } else {
+      goto('team');
+    }
+  }
+
+  // 用新學生加入：這時才清掉舊的通行碼（舊學生就回不來了，所以只在學生自己按的時候清）
+  function handleNewStudent() {
+    clearToken();
+    setMyStudentId(null);
+    setResumeInfo(null);
+    setJoinError('');
+    setJoinStep('code');
+  }
 
   // 通行碼失效（例如資料被重置）：回到輸入賽場代碼
   function handleLostSession() {
@@ -355,8 +384,8 @@ export default function StudentApp({ onBack }) {
       goto('team');
     } catch (err) {
       setJoinError(err.message || '加入失敗，請稍後再試');
-      // 代碼不對：回到輸入代碼那一步
-      if (err instanceof ApiError && err.code === 'COMPETITION_NOT_FOUND') setJoinStep('code');
+      // 代碼不對、或那場已經結束：回到輸入代碼那一步
+      if (err instanceof ApiError && (err.code === 'COMPETITION_NOT_FOUND' || err.code === 'COMPETITION_ENDED')) setJoinStep('code');
     } finally {
       setJoining(false);
     }
@@ -559,7 +588,27 @@ export default function StudentApp({ onBack }) {
 
       {codeModalOpen && (
         <div className={`stu-modal-veil stu-modal-veil-show${COMPETITION_ONLY ? ' stu-modal-veil-plain' : ''}`}>
-          {joinStep === 'code' ? (
+          {joinStep === 'checking' ? (
+            <div className="stu-modal-box">
+              <h3>確認身分中…</h3>
+            </div>
+          ) : joinStep === 'resume' ? (
+            <div className="stu-modal-box">
+              <h3>這個分頁已經加入過競賽</h3>
+              <p>
+                你目前是 <b>{resumeInfo?.name}</b>
+                {resumeInfo?.groupId ? `（第 ${resumeInfo.groupId} 組）` : '（還沒選組）'}
+                {resumeInfo?.code && <>・賽場 {resumeInfo.code}</>}
+                {resumeInfo?.status && <>・{STATUS_LABELS[resumeInfo.status] ?? resumeInfo.status}</>}
+              </p>
+              <div className="stu-modal-actions">
+                <button type="button" className="stu-btn stu-btn-ghost stu-btn-sm" onClick={handleNewStudent}>用新學生加入</button>
+                <button type="button" className="stu-btn stu-btn-sm" autoFocus onClick={handleResume}>
+                  {resumeInfo?.status === 'ended' ? '查看這場的結果' : '回到競賽'}
+                </button>
+              </div>
+            </div>
+          ) : joinStep === 'code' ? (
             <div className="stu-modal-box">
               <h3>輸入賽場代碼</h3>
               <input
