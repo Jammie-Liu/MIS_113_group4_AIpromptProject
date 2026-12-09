@@ -81,7 +81,7 @@
 | POST | `/bank/cases` | 新增題庫（老師自建） | 送完整欄位；回傳新題庫 |
 | PATCH | `/bank/cases/:caseId` | 修改題庫 | **只有自己建立的**可以改；系統內建回 403 |
 | DELETE | `/bank/cases/:caseId` | 刪除題庫 | 同上，只有自己建立的 |
-| POST | `/bank/cases/:caseId/baseline` | 「重新產生基準答案」 | 後端重新跑基準答案（回答 AI 3 次＋評分 AI 評等級）；先回 `status: generating`，完成後 `GET` 題庫詳情可取得 |
+| POST | `/bank/cases/:caseId/baseline` | 「重新產生基準答案」 | 後端重新跑基準答案（回答 AI 問 1 次＋整理成面向）；先回 `status: generating`，完成後 `GET` 題庫詳情可取得 |
 
 題庫欄位：
 
@@ -118,7 +118,7 @@
     { "facet": "禁止後動物如何安置", "level": 0, "summary": "" }
   ],
   "extraFacets": ["觀眾教育"],
-  "answers": ["第 1 次基準回答全文", "第 2 次…", "第 3 次…"],
+  "answers": ["基準回答全文"],
   "publishable": true
 }
 ```
