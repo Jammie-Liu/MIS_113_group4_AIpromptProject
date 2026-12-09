@@ -35,3 +35,11 @@ test("pickCandidates：AI 回傳的列點整理好；回傳空的就沒有候選
   assert.deepEqual(await pickCandidates({ reply: "…", stage: "原因", mock: "1. 原因甲\n2. 原因乙" }), ["原因甲", "原因乙"]);
   assert.deepEqual(await pickCandidates({ reply: "…", stage: "原因", mock: "" }), []);
 });
+
+test("pickCandidates：沒給題目時，指示裡不會要求「跟題目有關」", async () => {
+  let seen = "";
+  await pickCandidates({ reply: "1. 甲\n2. 乙", stage: "原因", topic: "", mock: ({ system, messages }) => { seen = system + messages[0].content; return "- 甲\n- 乙"; } });
+  assert.ok(!seen.includes("<題目>") && !seen.includes("跟題目有關"));
+  await pickCandidates({ reply: "1. 甲", stage: "原因", topic: "舊金山自駕車", mock: ({ system, messages }) => { seen = system + messages[0].content; return "- 甲"; } });
+  assert.ok(seen.includes("<題目>") && seen.includes("不確定就列"));
+});

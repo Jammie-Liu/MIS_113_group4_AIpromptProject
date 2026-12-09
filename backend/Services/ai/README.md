@@ -61,8 +61,6 @@
 5. **讀分數**：這位學生這個階段 `score_4d` 最新一筆＝即時分數；回合結束後的最後一筆＝回合分數，**不用再平均**。小組用 `teamScore4D`。
 6. 不用懂 `state` 的內容，原封不動存、原封不動交回來；老師要看「為什麼這個分數」時，裡面有每則每個指標的判斷與理由。
 
-示範：`node try4D.js`（mock，不花錢）。
-
 ## 待跟後端確認（芷琳）
 
 - `result` 多了 `none`（離題、客套話）：0 分、不進公開搶答區。`docs/api-student.md` 的 `summary` 可能要加 `noneCount`。
@@ -81,13 +79,11 @@
 cd backend
 npm install
 cd Services/ai
-node --test            # 自動測試（計分規則）
-node tryGrade.js       # mock：示範評分規則（stu_ans 格式）
-node try4D.js          # mock：示範逐則評分，每則之後的即時分數與回合分數（score_4d 格式）；AI_MODE=nova/bedrock 時會請真的模型評
-node makeBaseline.js   # 用 issue.json（模擬資料庫）產生基礎答案 → basic_ans-issue1.json
-node realGrade.js      # 讀 basic_ans-issue1.json，請真的模型評分（要 AI_MODE=nova 或 bedrock）
-node chat.js 原因      # 在終端機跟回答 AI 對話（會用 issue.json 的題目挑候選答案），輸入 Q 結束
+node --test            # 自動測試（計分規則、格式整理；不呼叫真的 AI、不花錢）
 ```
+
+實際試 AI 的回答、評分：啟動前後端（`backend/README.md`），`.env` 設 `AI_MODE=nova`，從網頁操作。
+`DEBUG=1` 會在後端終端機印出 4D 評分、挑候選答案的 AI 原始回覆。
 
 PowerShell 切換模式：`$env:AI_MODE="nova"`、`$env:NOVA_MODEL="us.amazon.nova-2-lite-v1:0"`。
 
