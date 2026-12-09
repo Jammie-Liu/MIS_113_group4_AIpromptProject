@@ -35,7 +35,21 @@
 .stu-root[data-theme="arena"] .stu-main { padding: 28px; }
 /* 比原本多扣 62px：上方選單列 56px 加下方留白（2026-12-09 拿掉太空人計時長條，少扣它的 54px，作答區變高） */
 .stu-root[data-theme="arena"] .stu-arena-layout-v2 { height: calc(100vh / var(--ui-zoom, 1) - 282px); }
-@media (max-width: 1180px) { .stu-root[data-theme="arena"] .stu-arena-layout-v2 { height: auto; } }
+/* 賽場畫面固定不捲動（2026-12-09）：原本 ≤1180px 寬就改成高度跟著內容長、兩欄變一欄，對話一多整頁就往下長、
+   要捲動。現在只要不是手機寬度（>780px）都維持固定高度＋兩欄，對話和候選清單在各自的框裡捲動 */
+@media (max-width: 1180px) {
+  .stu-root[data-theme="arena"] .stu-arena-layout-v2.stu-arena-layout-two { grid-template-columns: 1fr 1.5fr; }
+  .stu-root[data-theme="arena"] .stu-knowledge-drawer { bottom: 0; height: auto; }
+}
+/* 保險：賽場作答畫面（非手機寬度）整頁本身不捲動、也不會被擠出去的東西撐出左右捲動；要捲動的內容都在各自的框裡捲 */
+@media (min-width: 781px) {
+  html:has(.stu-root[data-theme="arena"] .stu-arena-main), html:has(.stu-root[data-theme="arena"] .stu-arena-main) body { overflow: hidden; }
+}
+@media (max-width: 780px) {
+  .stu-root[data-theme="arena"] .stu-arena-layout-v2 { height: auto; }
+  .stu-root[data-theme="arena"] .stu-arena-layout-v2.stu-arena-layout-two { grid-template-columns: 1fr; }
+  .stu-root[data-theme="arena"] .stu-knowledge-drawer { bottom: auto; height: min(560px, 100%); }
+}
 
 /* 方框底色填滿（不透明），後面的動態背景（方塊、泡泡）不會透出來干擾閱讀 */
 .stu-root[data-theme="arena"] .panel {
