@@ -86,7 +86,7 @@ node tryGrade.js       # mock：示範評分規則（stu_ans 格式）
 node try4D.js          # mock：示範逐則評分，每則之後的即時分數與回合分數（score_4d 格式）；AI_MODE=nova/bedrock 時會請真的模型評
 node makeBaseline.js   # 用 issue.json（模擬資料庫）產生基礎答案 → basic_ans-issue1.json
 node realGrade.js      # 讀 basic_ans-issue1.json，請真的模型評分（要 AI_MODE=nova 或 bedrock）
-node chat.js 原因      # 在終端機跟回答 AI 對話（會用 issue.json 的題目挑候選答案），輸入 Q 結束
+node chat.js 原因      # 在終端機跟回答 AI 對話，開始前可貼上題目（挑候選答案用），輸入 Q 結束；DEBUG=1 會印出挑候選答案的原始回覆
 ```
 
 PowerShell 切換模式：`$env:AI_MODE="nova"`、`$env:NOVA_MODEL="us.amazon.nova-2-lite-v1:0"`。
