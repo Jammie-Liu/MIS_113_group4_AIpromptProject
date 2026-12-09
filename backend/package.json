@@ -10,7 +10,8 @@
     "dev": "node --watch --env-file=.env index.js",
     "start": "node --env-file=.env index.js",
     "migrate": "node --env-file=.env db/migrate.js",
-    "seed": "node --env-file=.env db/seed.js"
+    "seed": "node --env-file=.env db/seed.js",
+    "reset": "node --env-file=.env db/reset.js"
   },
   "dependencies": {
     "@anthropic-ai/bedrock-sdk": "^1.1.3",

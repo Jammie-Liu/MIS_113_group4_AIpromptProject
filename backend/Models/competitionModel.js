@@ -43,3 +43,10 @@ export async function findQuestionId(comId, stage) {
   )
   return rows[0]?.q_id ?? null
 }
+
+// 結果頁要用的競賽欄位（學生端 8.6）
+export async function getCompetitionForResults(comId) {
+  const { rows } = await query(
+    'SELECT com_id, grp_num, issue_id, status, graded_at FROM competition WHERE com_id = $1', [comId])
+  return rows[0] ?? null
+}

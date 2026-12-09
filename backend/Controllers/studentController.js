@@ -1,19 +1,21 @@
 import { HttpError } from '../Middleware/httpError.js'
 import {
-  findCompetitionByCode, findQuestionId, getCompetitionInfo, STAGE_TYPES,
+  findCompetitionByCode, findQuestionId, getCompetitionForResults, getCompetitionInfo, STAGE_TYPES,
 } from '../Models/competitionModel.js'
 import {
   createStudent, listStudentsInCompetition, updateGroup,
 } from '../Models/studentModel.js'
 import { insertExchange, listMessages, toPoints } from '../Models/messageModel.js'
 import {
-  listBasicAnswers, listPublicAnswers, listRevealed, submitAnswers,
+  getScores, listBasicAnswers, listPublicAnswers, listRevealed, submitAnswers,
 } from '../Models/answerModel.js'
 import { askAnswerAI } from '../Services/ai/answerAI.js'
 import { listHintsForStudent } from '../Models/hintModel.js'
 import { isDuplicate } from '../Services/answerMatch.js'
 import { judgeStudentAnswers } from '../Services/answerJudge.js'
 import { scoreAnswers } from '../Services/ai/scoring.js'
+import { gradeAnswer, gradeMessage } from '../Services/fourDService.js'
+import { computeResults } from '../Services/resultsService.js'
 
 /* 學生端 API，規格見 docs/api-student.md（節號標在每支前面） */
 
@@ -105,7 +107,8 @@ function toMessage(m) {
 
 // 4. GET /student/competition：賽場資訊（含倒數用的時間）
 export async function getCompetition(req, res) {
-  const c = await getCompetitionInfo(req.student.com_id)
+  const { com_id, group_id, stu_id } = req.student
+  const [c, scores] = await Promise.all([getCompetitionInfo(com_id), getScores(com_id, group_id, stu_id)])
   const sizeOf = (type) => c.stages.find((s) => s.type === type)?.board_size ?? 0
   res.json({
     competitionId: c.com_id,
@@ -120,6 +123,7 @@ export async function getCompetition(req, res) {
     remainingSec: c.remaining_sec,
     serverTime: c.server_time,
     stages: [1, 2].map((stage) => ({ stage, type: STAGE_TYPES[stage], boardSize: sizeOf(STAGE_TYPES[stage]) })),
+    scores, // 本場分數：{ group: 這組總分, mine: 我自己的總分 }，兩個階段加起來
   })
 }
 
@@ -153,6 +157,8 @@ export async function postMessage(req, res) {
   }
   const saved = await insertExchange(req.student.stu_id, qId, content, aiContent)
   res.status(201).json({ studentMessage: toMessage(saved.studentMessage), aiMessage: toMessage(saved.aiMessage) })
+  // 4D：評這一則學生訊息（背景做，學生不用等；Services/fourDService.js）
+  gradeMessage({ stuId: req.student.stu_id, qId, stageType: STAGE_TYPES[stage], messId: saved.studentMessage.mess_id })
 }
 
 // 6. POST /student/answers：送出勾選的答案
@@ -188,6 +194,9 @@ export async function postAnswers(req, res) {
     return scoreAnswers(adjusted, [...revealedIds]).rows
       .map((r) => ({ content: r.content, basicAnsId: r.basic_ans_id, score: r.score, result: r.result, reason: r.reason }))
   })
+
+  // 4D：送出答案也評一次（盡-4，背景做）
+  if (decisions.length > 0) gradeAnswer({ stuId: stu_id, qId, stageType: STAGE_TYPES[stage], stuAnsId: decisions.at(-1).stuAnsId })
 
   const results = decisions.map((d) => (d.result === 'basic'
     ? { content: d.content, result: 'basic', boardIndex: indexOf.get(d.basicAnsId), score: d.score }
@@ -243,5 +252,41 @@ export async function getHints(req, res) {
   const hints = await listHintsForStudent(req.student.com_id, req.student.group_id)
   res.json({
     hints: hints.map((h) => ({ hintId: h.hint_id, content: h.content, toGroup: h.group_id !== null, time: h.time })),
+  })
+}
+
+/* ---------- 8.6 結果 ---------- */
+
+/*
+  ⚠️⚠️ 暫時的做法（2026-12-09，Celine 決定，為了測試方便）：比賽一結束就公布結果給學生。
+  規格（docs/scoring-design.md 八）是「老師按確認評分之後才公布」；之後要改回規格時，把這個改成 false 就好。
+  另外老師調整、評語要等 migration 007（目前結果就是 AI 分數，見 Services/resultsService.js）。
+*/
+const PUBLISH_BEFORE_GRADING = true
+
+// GET /student/results
+export async function getResults(req, res) {
+  const c = await getCompetitionForResults(req.student.com_id)
+  const published = c.status === 'ended' && (PUBLISH_BEFORE_GRADING || c.graded_at !== null)
+  if (!published) {
+    res.json({ published: false, status: c.status })
+    return
+  }
+
+  const { groups, fourd, suggestions } = await computeResults(c)
+  const myGroupId = req.student.group_id
+  const ranking = (key) => {
+    const ranked = groups.filter((g) => g[key]?.rank).map((g) => ({ groupId: g.groupId, score: g[key].final, rank: g[key].rank }))
+    const mine = ranked.find((g) => g.groupId === myGroupId) ?? null
+    return { top3: ranked.filter((g) => g.rank <= 3).sort((a, b) => a.rank - b.rank), mine }
+  }
+  const me = fourd.students.find((s) => s.studentId === req.student.stu_id)
+  res.json({
+    published: true,
+    confirmed: c.graded_at !== null,
+    myGroupId,
+    rankings: { solution: ranking('solution'), fourd: ranking('fourd') },
+    teacherComment: groups.find((g) => g.groupId === myGroupId)?.comment ?? null,
+    my4D: me?.overall ? { ...me.overall, suggestions: suggestions.get(req.student.stu_id) ?? null } : null,
   })
 }
