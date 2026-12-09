@@ -33,6 +33,8 @@ export async function join(req, res) {
 
   const competition = await findCompetitionByCode(code)
   if (!competition) throw new HttpError(404, 'COMPETITION_NOT_FOUND', '找不到這個賽場代碼')
+  // 已經結束的競賽不能再加入新學生；原本就在裡面的人用通行碼（GET /student/me）回來看結果，不走這裡
+  if (competition.status === 'ended') throw new HttpError(409, 'COMPETITION_ENDED', '這場競賽已經結束')
 
   const student = await createStudent({ name, comId: competition.com_id })
   res.status(201).json({ ...toMe(student), token: student.token })
