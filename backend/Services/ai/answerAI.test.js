@@ -53,3 +53,10 @@ test("candidatesOf：讀 JSON；空陣列＝沒有候選答案；「沒有可列
   // 一般答案裡的「沒有」「不清楚」不能被擋掉
   assert.deepEqual(candidatesOf('{"items":["平台沒有提供員工勞健保", "限高標示不清楚，司機看不到"]}'), ["平台沒有提供員工勞健保", "限高標示不清楚，司機看不到"]);
 });
+
+test("pickCandidates：把學生這次的問題一起給挑候選答案的 AI（追問來源時才能判斷不是原因）", async () => {
+  let seen = "";
+  await pickCandidates({ reply: "可以查新聞報導", stage: "原因", topic: "題目", question: "資料來源是哪裡？",
+    mock: ({ system, messages }) => { seen = system + messages[0].content; return '{"items":[]}'; } });
+  assert.ok(seen.includes("<學生的問題>\n資料來源是哪裡？") && seen.includes("資料來源、出處"));
+});
