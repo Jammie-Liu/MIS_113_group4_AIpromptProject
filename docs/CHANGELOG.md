@@ -37,6 +37,20 @@
 
 ## 修改紀錄
 
+### 2026-12-09 · Claude Code（協助 AI 邏輯負責人亭慧，基本答案改成問 1 次）
+**做了什麼：**
+- `backend/Services/ai/baseline.js`：產生基本答案時，回答 AI 從問 3 次改成問 **1 次**（`RUNS = 1`），整理成面向、合併相近項目的步驟不變。
+- `docs/scoring-design.md` 第二節、`system-flow.md`、`ai-roles.md`、`ai-api-setup.md`、`api-teacher.md` 同步。
+
+**為什麼：**
+- 亭慧決定基本答案跑一次就好（比較快、比較省）。
+
+**怎麼跑起來 / 怎麼驗證：**
+- `cd backend/Services/ai && node --test`；老師新增題目後看產生的基本答案。
+
+**還沒做完 / 下一步：**
+- 無
+
 ### 2026-12-09 · Claude Code（協助 AI 邏輯負責人亭慧，候選答案不再出現說明句、追問的內容）
 **做了什麼：**
 - `backend/Services/ai/answerAI.js`：挑候選答案改成回傳 JSON `{"items":[…]}`，回答只是在反問或沒有原因／解方時回空陣列，
