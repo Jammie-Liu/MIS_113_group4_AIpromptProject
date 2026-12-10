@@ -54,6 +54,63 @@
 - migration 007（老師加減分、評語）仍延後
 
 
+### 2026-12-10｜苡瑄（Claude Code 協助）｜合併 main 後修好打包失敗（教師端還在用星星形狀）
+
+- 合併最新的 main 進 stuFE_1：只有 `docs/CHANGELOG.md` 衝突，兩邊的紀錄都保留。
+- 合併後 `npx vite build` 失敗：main 新增的教師端 `teacher/components/LiveClassMap.jsx` 從學生端 `ClassAnswersMap.jsx` 匯入 `STAR_PATH`，但 12-09 把學生端的星星改成圓圈時刪掉了這個匯出。
+- `pages/student/components/ClassAnswersMap.jsx`：把 `STAR_PATH` 匯出加回來（教師端不用改、維持原樣）；學生端照樣用圓圈。
+- 驗證：`npx vite build` 通過。
+
+### 2026-12-09｜苡瑄（Claude Code 協助）｜學生賽場畫面固定不捲動
+
+- 原因：賽場作答區原本在視窗寬度 ≤1180px 時改成「高度跟著內容長」，跟 AI 對話一多，整頁就往下長、要捲動；學生回報畫面右邊也多出空間可以左右捲。
+- `pages/student/arena-theme.css`：
+  - 只要不是手機寬度（>780px）都維持固定高度和兩欄（≤1180px 時兩欄比例改成 1:1.5），對話和候選清單在各自的框裡捲動；手機寬度才改成一欄、整頁往下排。
+  - 保險：賽場作答畫面（>780px）整頁本身設 `overflow: hidden`，就算有東西超出視窗也不會出現左右或上下捲動。
+- 驗證：preview 用假的學生端後端回應進賽場、放 6 則對話：寬 900／1050／1180／1300／1500px、畫面大小 1.15 和 1.3 倍都沒有整頁捲動，對話在自己的框裡可以捲；打開「全班的答案」視窗也在畫面內；`npx vite build` 通過。左右多出空間的情況在 preview 重現不出來，靠上面的保險擋掉。
+
+### 2026-12-09｜苡瑄（Claude Code 協助）｜學生賽場：基本答案的星星改成圓圈
+
+- `pages/student/components/ClassAnswersMap.jsx`：原本共用的星星形狀 `STAR_PATH` 換成 `AnswerDot` 小元件（一個圓圈），狀態列和「全班的答案」中間的基本答案板一起用；結果頁的全班答案用同一個元件，也跟著變圓圈。
+- `pages/student/screens/Arena.jsx`：狀態列改用 `AnswerDot`。還沒答出是空心圓圈、答出一格就填色發光，動畫和顏色都沒變（CSS class 名稱沿用 `stu-status-star`、`stu-basic-chip-star`，只改註解）。
+- `docs/system-flow.md`：結果頁的說明「基本答案星星」改成圓圈（共用檔案，PR 時請相關組員 review）。教師端各組狀況卡片裡的星星沒有動。
+- 驗證：preview 用假的學生端後端回應進賽場（答出第 1 格）：狀態列 3 個圓圈亮 1 個、全班的答案的基本答案板 3 個圓圈第 1 個亮；`npx vite build` 通過。
+
+### 2026-12-09｜苡瑄（Claude Code 協助）｜修好中文輸入法按 Enter 選字就直接送出、送出後字還留在框裡
+
+- 原因：注音／倉頡／拼音輸入法選字時按的 Enter，瀏覽器也會當成 Enter 傳給網頁。原本的程式一看到 Enter 就送出，所以字還沒選好就送出去；送出時清空輸入框後，輸入法又把剛選好的字填回去，看起來像「送出了字卻還在」。
+- 新增 `pages/student/keys.js`：`isSubmitEnter(e)`，選字中（`isComposing`）和 Safari 選字結束後補的 Enter（`keyCode 229`）都不算送出。
+- 套用到學生端所有「按 Enter 送出」的地方：賽場的 AI 對話框和「自己打字提出想法」（`screens/Arena.jsx`）、練習模式對話框（`screens/Dojo.jsx`）、結果頁留言（`screens/Results.jsx`）、設定改名字（`screens/Settings.jsx`）、加入賽場輸入名字（`StudentApp.jsx`，原本只有檢查 `isComposing`）。
+- 驗證：preview 用假的學生端後端回應進賽場，在 AI 對話框打「你好」：模擬選字中的 Enter、Safari 的 229 Enter 都不會送出、字還在；再按一次一般的 Enter 才送出，送出後輸入框是空的；`npx vite build` 通過。
+
+### 2026-12-09｜苡瑄（Claude Code 協助）｜學生賽場：題目敘述／教師提示／全班的答案移到上方選單列
+
+- `pages/student/StudentApp.jsx`：上方選單列（logo 那排）右邊加一個空位 `#stu-nav-actions`。
+- `pages/student/screens/Arena.jsx`：三顆按鈕從狀態列中間移到選單列右邊（用 `createPortal` 畫進那個空位，按鈕開關的狀態還是留在 Arena 裡，不用搬到 StudentApp）。
+  - 順序改成「題目敘述、教師提示、全班的答案」，各加一個小圖示（文件、燈泡、兩個人）；「全班的答案」旁邊多一個深色小膠囊，顯示這個階段全班已送出的答案數。
+  - 狀態列只剩左邊組別／星星／分數、右邊倒數。
+- `student.css`：新增 `stu-nav-tab*` 樣式（白底深色字、打開中的那顆外框變青色）；刪掉舊的 `stu-arena-extras` 樣式。窄螢幕（≤780px）按鈕只留圖示；手機寬度（≤480px）賽場的選單列只留 logo 圖示，狀態列放不下時倒數換到下一行。
+- `docs/system-flow.md`：補上方選單列的按鈕說明（共用檔案，PR 時請相關組員 review）。
+- 驗證：preview 用假的學生端後端回應進賽場：三顆按鈕在選單列右邊、全班的答案旁顯示 5；點「全班的答案」打開視窗、再點一次關掉；手機寬度（375px）沒有擠在一起、沒有橫向捲動；`npx vite build` 通過。
+
+### 2026-12-09｜苡瑄（Claude Code 協助）｜學生賽場：拿掉下方 Demo 教師按鈕，暫停視窗只留圖示和「競賽已暫停」
+
+- `pages/student/screens/Arena.jsx`：
+  - 刪掉賽場下方那排「（Demo）教師推播提示／恢復（暫停）競賽／加時 +2 分鐘／開放解方階段／結束本場競賽」按鈕，連同只給它們用的 `demoTeacher` 和註解保留的舊版按鈕；用不到的 `devCompetition`、`pushHint`、`DEMO_HINT_TEXT` import 一起拿掉。暫停、加時、開放階段、結束、推播提示現在都由教師端監控台操作。
+  - 暫停視窗拿掉兩行說明文字，只留暫停圖示和「競賽已暫停」。
+- `student.css`：暫停圖示和字放大（圖示 72px、字 26px）、視窗改窄一點；刪掉用不到的 `stu-arena-demo-row` 樣式。
+- `docs/system-flow.md`：補一句暫停視窗只有圖示和字（共用檔案，PR 時請相關組員 review）。
+- 驗證：preview 用假的學生端後端回應進賽場（暫停中）：中間只有暫停圖示和「競賽已暫停」，下方沒有任何 Demo 按鈕；`npx vite build` 通過。
+
+### 2026-12-09｜苡瑄（Claude Code 協助）｜學生賽場：拿掉太空人計時長條和暫停橫條，暫停改成中間跳出小視窗
+
+- `pages/student/screens/Arena.jsx`：
+  - 刪掉太空人計時長條（太空人、月球圖示和算進度的程式）和「競賽已暫停」橫條。剩餘時間還是看右上角的數字，暫停時數字旁的紅色暫停圖示也保留。
+  - 老師暫停時，作答區（候選清單＋AI 對話）整塊調暗、中間跳出「競賽已暫停」小視窗。遮罩只蓋作答區，所以上方「全班的答案／題目敘述／教師提示」三顆按鈕還是可以點，點開的視窗會蓋在暫停視窗上面，關掉後暫停視窗又出現；老師恢復後自動消失。
+- `student.css`：刪掉計時長條和暫停橫條的樣式，新增 `stu-pause-backdrop`、`stu-pause-dialog`（z-index 4，比上方按鈕打開的視窗低）。`arena-theme.css`：刪掉相關的兩行；計時長條拿掉後作答區高度多 54px。
+- `docs/system-flow.md`：補學生端暫停畫面（共用檔案，PR 時請相關組員 review）。
+- 驗證：preview 用假的學生端後端回應進賽場：沒有計時長條和暫停橫條；改成暫停後中間出現小視窗、作答區點不到；暫停中點「題目敘述」可以打開而且蓋在最上面，關掉後暫停視窗還在；恢復後視窗消失；`npx vite build` 通過。
+
 ### 2026-12-09 · Claude Code（協助 AI 邏輯負責人亭慧，基本答案改成問 1 次）
 **做了什麼：**
 - `backend/Services/ai/baseline.js`：產生基本答案時，回答 AI 從問 3 次改成問 **1 次**（`RUNS = 1`），整理成面向、合併相近項目的步驟不變。

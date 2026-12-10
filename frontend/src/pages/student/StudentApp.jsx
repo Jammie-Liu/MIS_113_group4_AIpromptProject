@@ -28,6 +28,7 @@ import { applyUiScale, getUiScaleId, resetUiScale } from './uiScale.js';
 import { ApiError, clearToken, devResetDemo, getCompetition, getMe, hasToken, joinCompetition } from '../../api/student.js';
 import { useArenaSync } from './useArenaSync.js';
 import { useResults } from './useResults.js';
+import { isSubmitEnter } from './keys.js';
 
 /*
   背景小裝飾：做法跟教師端 TeacherApp.jsx 的 BgDecor 一樣（固定鋪在畫面後面的一層小圖示，
@@ -459,6 +460,8 @@ export default function StudentApp({ onBack }) {
               <LogoMark />
               <span>Prompt Master</span>
             </a>
+            {/* 賽場的「題目敘述／教師提示／全班的答案」按鈕畫在這裡（screens/Arena.jsx 用 createPortal），其他畫面是空的 */}
+            <div className="stu-nav-actions" id="stu-nav-actions" />
           </header>
         )}
         {showAppChrome && (
@@ -663,7 +666,7 @@ export default function StudentApp({ onBack }) {
                 autoFocus
                 aria-label="你的名字"
                 onChange={(e) => setNameInput(e.target.value)}
-                onKeyDown={(e) => { if (e.key === 'Enter' && !e.nativeEvent.isComposing) handleNameJoin(); }}
+                onKeyDown={(e) => { if (isSubmitEnter(e)) handleNameJoin(); }}
               />
               {joinError && <p className="stu-form-error" role="alert">{joinError}</p>}
               <div className="stu-modal-actions">
