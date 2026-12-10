@@ -121,8 +121,6 @@ async function refresh(setArenaState) {
         stage: 1,
         mine: c.scores?.mine ?? 0,
         group: c.scores?.group ?? 0,
-        basicHit: next.stages[1].revealed.length,
-        boardSize: next.basicLists[1]?.length ?? 0,
         publicCount: (next.publicBuzz[1] ?? []).filter((a) => a.team === prev.myTeam && a.score > 0).length,
       };
     }

@@ -8,7 +8,7 @@ import {
 // 已改接後端、先註解保留的示範版（見 data.js 對應的註解）：
 // ARENA_CASE, STAGE_COUNT, resolveArenaAIReply, submitArenaAnswers, unlockNextStage
 import { IconSend } from '../icons.jsx';
-import ClassAnswersMap, { AnswerDot } from '../components/ClassAnswersMap.jsx';
+import ClassAnswersMap from '../components/ClassAnswersMap.jsx';
 import { sendArenaMessage, submitArenaAnswersLive } from '../useArenaSync.js';
 import { isSubmitEnter } from '../keys.js';
 import My4DCard from '../components/My4DCard.jsx';
@@ -212,7 +212,6 @@ export default function Arena({ arenaState, onUpdate, onEndCompetition, onReplay
   // 左欄（2026-12-10 改）：原本是 AI 列點＋勾選框，改成直接顯示這組的基本答案板；送答案只剩自己打字這條路。
   const pendingManualText = manualInput.trim();
   const submitCount = pendingManualText ? 1 : 0;
-  const boardHit = stage.revealed.length;
 
   // 「送出答案」按鈕跟手動輸入框按 Enter 共用同一套送出邏輯：把目前勾選的 AI 列點候選項目，
   // 加上手動輸入框裡還沒送出的文字（如果有打字的話）一次送出，不是兩條分開、互不相干的路徑
@@ -365,11 +364,7 @@ export default function Arena({ arenaState, onUpdate, onEndCompetition, onReplay
         <div className="stu-status-left">
           <span className="stu-status-dot" />
           <span className="stu-status-team">{state.myTeam}</span>
-          <div className="stu-status-dots" title={`已答出 ${stage.revealed.length} / ${basicList.length} 格基本答案`}>
-            {basicList.map((_, i) => (
-              <AnswerDot className={`stu-status-star${stage.revealed.includes(i) ? ' stu-status-star-lit' : ''}`} key={i} />
-            ))}
-          </div>
+          {/* 2026-12-10 拿掉基本答案的圓圈（答中亮燈）：基本答案直接顯示給學生參考、不計分，狀態列只顯示分數 */}
           <span className="stu-status-score">{state.myScore} 分</span>
         </div>
         <div className="stu-timer-wrap">
@@ -395,7 +390,6 @@ export default function Arena({ arenaState, onUpdate, onEndCompetition, onReplay
                 <div className="stu-stage-report-card"><span>{state.myTeam}得分</span><strong>{state.stageReport.group}</strong></div>
               </div>
               <ul className="stu-stage-report-lines">
-                <li>基本答案答中<b>{state.stageReport.basicHit} / {state.stageReport.boardSize}</b></li>
                 <li>搶答成功<b>{state.stageReport.publicCount} 則</b></li>
               </ul>
               <button type="button" className="stu-btn" onClick={() => onUpdate((s) => ({ ...s, stageReport: null }))}>繼續第二階段</button>
@@ -477,21 +471,16 @@ export default function Arena({ arenaState, onUpdate, onEndCompetition, onReplay
         )}
 
         <div className="panel stu-candidates-panel">
-          <div className="eyebrow">基本答案<span className="stu-live-badge">答中 {boardHit} / {basicList.length}</span></div>
-          {/* 這組的基本答案板（2026-12-10 取代原本的 AI 列點勾選區）：基本答案的內容全部直接列出來（答中沒答中都看得到），
-              讓學生自己避開這些答案、去想新的；這組答中的那幾格亮起來 */}
+          <div className="eyebrow">基本答案</div>
+          {/* 基本答案（2026-12-10 取代原本的 AI 列點勾選區）：內容全部直接列出來給學生參考，學生從這些答案去延伸、想新的答案。
+              基本答案不計分，所以沒有「答中亮燈」，每一格都長一樣 */}
           <ol className="stu-lpanel-scroll stu-candidates-scroll stu-board-list">
-            {basicList.map((revealedText, i) => {
-              const hit = stage.revealed.includes(i);
-              const text = state.boardTexts?.[subqId]?.[i] ?? revealedText;
-              return (
-                <li className={`stu-board-item${hit ? ' stu-board-item-hit' : ''}`} key={i}>
-                  <AnswerDot className={`stu-status-star${hit ? ' stu-status-star-lit' : ''}`} />
-                  <span className="stu-board-num">{i + 1}</span>
-                  <span className="stu-board-text">{text ?? '載入中…'}</span>
-                </li>
-              );
-            })}
+            {basicList.map((revealedText, i) => (
+              <li className="stu-board-item" key={i}>
+                <span className="stu-board-num">{i + 1}</span>
+                <span className="stu-board-text">{state.boardTexts?.[subqId]?.[i] ?? revealedText ?? '載入中…'}</span>
+              </li>
+            ))}
           </ol>
           <div className="stu-candidate-manual-row">
             <input

@@ -1050,14 +1050,12 @@ button.stu-team-box:focus-visible { outline: 2px solid var(--stu-accent); outlin
 }
 
 /* ===== 2026-12-10 學生端新增 ===== */
-/* 左欄基本答案板（取代原本的 AI 列點勾選區）：一格一列，內容全部顯示；答中的亮圓圈＋黃框，還沒答中的虛線框 */
+/* 左欄基本答案（取代原本的 AI 列點勾選區）：一格一列，編號＋內容，給學生參考延伸；不計分所以沒有答中亮燈 */
 .stu-board-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
 .stu-board-item {
-  display: grid; grid-template-columns: 20px 18px 1fr; align-items: center; gap: 8px;
-  padding: 10px 12px; border-radius: 10px; border: 1px dashed var(--line); color: var(--ink-soft); font-size: 14px; line-height: 1.5;
+  display: grid; grid-template-columns: 22px 1fr; align-items: baseline; gap: 8px;
+  padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--stu-muted-bg); color: var(--ink); font-size: 14px; line-height: 1.5;
 }
-.stu-board-item-hit { border-style: solid; border-color: var(--d2); background: var(--d2-bg); color: var(--ink); }
-.stu-board-item .stu-status-star { width: 18px; height: 18px; }
 .stu-board-num { font-family: 'Tektur', sans-serif; font-size: 12px; font-weight: 700; color: var(--ink-faint); text-align: center; }
 .stu-board-text { min-width: 0; overflow-wrap: anywhere; }
 
