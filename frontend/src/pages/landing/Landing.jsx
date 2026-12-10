@@ -48,9 +48,6 @@ export default function Landing({ onStudent, onTeacher }) {
           <LogoMark />
           <span>Prompt Master</span>
         </a>
-        <nav className="landing-links">
-          <button type="button" className="landing-link">學習指南</button>
-        </nav>
       </header>
 
       <main className="landing-hero">
