@@ -1,16 +1,16 @@
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   stageName, formatMatchTime, containsBannedWord, avatarColorFor,
   pushArenaUserMessage, removeCandidateText,
   setCurrentSubQ,
-  DEMO_HINT_TEXT, pushHint,
 } from '../data.js';
-import { devCompetition } from '../../../api/student.js';
 // 已改接後端、先註解保留的示範版（見 data.js 對應的註解）：
 // ARENA_CASE, STAGE_COUNT, resolveArenaAIReply, submitArenaAnswers, unlockNextStage
 import { IconSend } from '../icons.jsx';
-import ClassAnswersMap, { STAR_PATH } from '../components/ClassAnswersMap.jsx';
+import ClassAnswersMap, { AnswerDot } from '../components/ClassAnswersMap.jsx';
 import { sendArenaMessage, submitArenaAnswersLive } from '../useArenaSync.js';
+import { isSubmitEnter } from '../keys.js';
 
 function MessageText({ text }) {
   const lines = text.split('\n');
@@ -23,25 +23,7 @@ function MessageText({ text }) {
   );
 }
 
-// 計時長條上的太空人：面向右邊、手上拿旗子；旗子顏色跟著長條狀態（currentColor）
-function AstronautIcon() {
-  return (
-    <svg className="stu-timebar-astro-svg" viewBox="0 0 28 32" aria-hidden="true">
-      <line x1="21" y1="3" x2="21" y2="23" stroke="#C9CEDD" strokeWidth="1.4" strokeLinecap="round" />
-      <path d="M21 3 L28 6 L21 9 Z" fill="currentColor" />
-      <rect x="4" y="12" width="5" height="9" rx="1.5" fill="#B9BFD3" />
-      <rect x="8" y="21" width="4" height="8" rx="2" fill="#E2E5F0" />
-      <rect x="13" y="21" width="4" height="8" rx="2" fill="#E2E5F0" />
-      <rect x="7" y="12" width="11" height="11" rx="4" fill="#F0F0FF" />
-      <path d="M15 16 L21 15" stroke="#F0F0FF" strokeWidth="3" strokeLinecap="round" />
-      <circle cx="12.5" cy="8" r="6.5" fill="#F0F0FF" />
-      <ellipse cx="14" cy="8" rx="4" ry="3.2" fill="#0D0D15" />
-      <ellipse cx="15.3" cy="7" rx="1.3" ry="0.9" fill="currentColor" />
-    </svg>
-  );
-}
-
-// 暫停圖示（兩條直槓）：教師暫停競賽時放在計時器旁、暫停提示前面
+// 暫停圖示（兩條直槓）：教師暫停競賽時放在計時器旁、暫停視窗上
 function PauseIcon({ className }) {
   return (
     <svg className={className} viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true">
@@ -61,25 +43,30 @@ function LockIcon({ className }) {
   );
 }
 
-// 計時長條的終點
-function MoonIcon() {
-  return (
-    <svg className="stu-timebar-moon" viewBox="0 0 32 32" aria-hidden="true">
-      <circle cx="16" cy="16" r="14" fill="#E6E8F2" />
-      <circle cx="11" cy="12" r="3" fill="#C3C7D6" />
-      <circle cx="20" cy="20" r="4" fill="#C3C7D6" />
-      <circle cx="20" cy="9" r="2" fill="#C3C7D6" />
-      <circle cx="9" cy="21" r="1.6" fill="#C3C7D6" />
-    </svg>
-  );
-}
-
-// 狀態列和基本答案格共用的星星形狀
-
+// 順序就是上方選單列的按鈕順序（2026-12-09 從狀態列中間移到選單列右邊）
 const LEFT_PANEL_TABS = {
-  buzz: '全班的答案',
   info: '題目敘述',
   hints: '教師提示',
+  buzz: '全班的答案',
+};
+
+// 選單列按鈕的小圖示：文件、燈泡、兩個人
+const TAB_ICONS = {
+  info: (
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" /><path d="M14 3v5h5" /><path d="M9 13h6M9 17h6" />
+    </svg>
+  ),
+  hints: (
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M9 18h6M10 21h4" /><path d="M12 3a6 6 0 0 0-3.6 10.8c.7.5 1.1 1.3 1.1 2.2h5c0-.9.4-1.7 1.1-2.2A6 6 0 0 0 12 3z" />
+    </svg>
+  ),
+  buzz: (
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <circle cx="9" cy="8" r="3.5" /><path d="M2.5 20a6.5 6.5 0 0 1 13 0" /><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.3a6.5 6.5 0 0 1 3.5 5.7" />
+    </svg>
+  ),
 };
 
 const LEFT_VIEWS = {
@@ -94,6 +81,9 @@ export default function Arena({ arenaState, onUpdate, onEndCompetition, onReplay
   // 全班答案／題目／教師提示不是主畫面：平常只在上方中間放三顆小按鈕，點了才打開一個
   // 蓋在作答區上面的視窗，後面調暗、不能操作；點暗的地方、按 Esc 或再按一次同一顆就收回
   const [leftCollapsed, setLeftCollapsed] = useState(true);
+  // 上方選單列右邊的空位（StudentApp 的 #stu-nav-actions）：賽場畫面打開後才找得到，所以放在 effect 裡拿
+  const [navSlot, setNavSlot] = useState(null);
+  useEffect(() => { setNavSlot(document.getElementById('stu-nav-actions')); }, []);
   useEffect(() => {
     if (leftCollapsed) return undefined;
     const onKey = (e) => { if (e.key === 'Escape') setLeftCollapsed(true); };
@@ -359,13 +349,6 @@ export default function Arena({ arenaState, onUpdate, onEndCompetition, onReplay
     }
   }
 
-  // Demo 教師按鈕：呼叫開發測試用的 API 改競賽狀態，畫面等下一次同步更新
-  function demoTeacher(action, message) {
-    devCompetition(action)
-      .then(() => showToast(message))
-      .catch((err) => showToast(err.message || '操作失敗'));
-  }
-
 
   // ⬇ Demo 教師按鈕的動作：暫停／加時／開放階段／結束改由後端狀態決定（老師端操作），教師提示、示範命中也一起先註解保留
   // function handlePauseToggle() {
@@ -403,35 +386,18 @@ export default function Arena({ arenaState, onUpdate, onEndCompetition, onReplay
     // showToast(`（Demo）示範命中基本答案：${text}（+${summary.basicScore} 分）`);
   // }
 
-  // 計時長條：太空人從左邊出發，時間過了幾成就走到幾成的位置，時間到剛好抵達右邊的月球；
-  // 剩 5 分鐘變黃、剩 1 分鐘變紅
-  const timeLeftPct = Math.max(0, Math.min(100, (state.matchSecondsLeft / state.matchTotalSeconds) * 100));
-  const elapsedPct = 100 - timeLeftPct;
-  const timeLeftClass = state.matchSecondsLeft <= 60 ? ' stu-timebar-danger' : state.matchSecondsLeft <= 300 ? ' stu-timebar-warn' : '';
-
   return (
     <div className="stu-arena-main" onClick={handleArenaBackgroundClick}>
-      <div className="stu-arena-status-row">
-        <div className="stu-status-left">
-          <span className="stu-status-dot" />
-          <span className="stu-status-team">{state.myTeam}</span>
-          <div className="stu-status-dots" title={`已答出 ${stage.revealed.length} / ${basicList.length} 格基本答案`}>
-            {basicList.map((_, i) => (
-              <svg className={`stu-status-star${stage.revealed.includes(i) ? ' stu-status-star-lit' : ''}`} viewBox="0 0 24 24" aria-hidden="true" key={i}>
-                <path d={STAR_PATH} />
-              </svg>
-            ))}
-          </div>
-          <span className="stu-status-score">{state.myScore} 分</span>
-        </div>
-        <nav className="stu-arena-extras" aria-label="輔助資訊">
+      {/* 題目敘述／教師提示／全班的答案：畫在上方選單列右邊（白底按鈕）；全班的答案旁的數字＝這個階段全班已經送出的答案數 */}
+      {navSlot && createPortal(
+        <nav className="stu-nav-tabs" aria-label="輔助資訊">
           {Object.entries(LEFT_PANEL_TABS).map(([id, label]) => {
             const on = !leftCollapsed && leftView === id;
             return (
               <button
                 type="button"
                 key={id}
-                className={`stu-arena-extra-btn${on ? ' stu-arena-extra-btn-on' : ''}`}
+                className={`stu-nav-tab${on ? ' stu-nav-tab-on' : ''}`}
                 aria-expanded={on}
                 onClick={() => {
                   if (on) { setLeftCollapsed(true); return; }
@@ -439,11 +405,26 @@ export default function Arena({ arenaState, onUpdate, onEndCompetition, onReplay
                   setLeftCollapsed(false);
                 }}
               >
-                {label}
+                {TAB_ICONS[id]}
+                <span className="stu-nav-tab-label">{label}</span>
+                {id === 'buzz' && <span className="stu-nav-tab-count" aria-label={`${buzzList?.length ?? 0} 則`}><i />{buzzList?.length ?? 0}</span>}
               </button>
             );
           })}
-        </nav>
+        </nav>,
+        navSlot,
+      )}
+      <div className="stu-arena-status-row">
+        <div className="stu-status-left">
+          <span className="stu-status-dot" />
+          <span className="stu-status-team">{state.myTeam}</span>
+          <div className="stu-status-dots" title={`已答出 ${stage.revealed.length} / ${basicList.length} 格基本答案`}>
+            {basicList.map((_, i) => (
+              <AnswerDot className={`stu-status-star${stage.revealed.includes(i) ? ' stu-status-star-lit' : ''}`} key={i} />
+            ))}
+          </div>
+          <span className="stu-status-score">{state.myScore} 分</span>
+        </div>
         <div className="stu-timer-wrap">
           {/* 只顯示數字（拿掉「全場剩餘時間」字樣），螢幕閱讀器仍會念出這是剩餘時間 */}
           <div className="stu-timer" role="timer" aria-label="全場剩餘時間">
@@ -452,19 +433,19 @@ export default function Arena({ arenaState, onUpdate, onEndCompetition, onReplay
           </div>
         </div>
       </div>
-      <div className={`stu-timebar${timeLeftClass}`} role="progressbar" aria-label="全場剩餘時間" aria-valuemin={0} aria-valuemax={state.matchTotalSeconds} aria-valuenow={state.matchSecondsLeft}>
-        <div className="stu-timebar-lane">
-          <div className="stu-timebar-fill" style={{ width: `${elapsedPct}%` }} />
-          <div className="stu-timebar-astro" style={{ left: `${elapsedPct}%` }}><AstronautIcon /></div>
-        </div>
-        <MoonIcon />
-      </div>
-
-      {state.isArenaPaused && (
-        <div className="stu-pause-banner"><PauseIcon className="stu-inline-icon" />競賽已暫停</div>
-      )}
-
       <div className="stu-arena-layout-v2 stu-arena-layout-two">
+        {/* 教師暫停競賽（2026-12-09）：原本的太空人計時長條和「競賽已暫停」橫條拿掉，改成作答區整塊調暗、中間跳出小視窗（只放暫停圖示和「競賽已暫停」）。
+            遮罩只蓋作答區（候選清單＋AI 對話），上方「全班的答案／題目敘述／教師提示」三顆按鈕在遮罩外面，暫停時還是可以點；
+            點開的視窗（z-index 比暫停遮罩高）會蓋在暫停視窗上面，關掉後暫停視窗又露出來。老師按恢復，遮罩就自動消失 */}
+        {state.isArenaPaused && (
+          <>
+            <div className="stu-pause-backdrop" />
+            <div className="stu-pause-dialog" role="status" aria-live="polite">
+              <span className="stu-pause-dialog-icon"><PauseIcon /></span>
+              <b>競賽已暫停</b>
+            </div>
+          </>
+        )}
         {!leftCollapsed && <div className="stu-knowledge-backdrop" onClick={() => setLeftCollapsed(true)} />}
         {!leftCollapsed && (
         <div className="panel stu-knowledge-panel stu-knowledge-drawer" role="dialog" aria-label={LEFT_PANEL_TABS[leftView]}>
@@ -578,7 +559,7 @@ export default function Arena({ arenaState, onUpdate, onEndCompetition, onReplay
               disabled={!interactive}
               onFocus={() => { lastActiveInputRef.current = 'manual'; }}
               onChange={(e) => setManualInput(e.target.value)}
-              onKeyDown={(e) => { if (e.key === 'Enter') handleSubmitAll(); }}
+              onKeyDown={(e) => { if (isSubmitEnter(e)) handleSubmitAll(); }}
             />
           </div>
           <button type="button" className="stu-candidate-submit-btn" disabled={!interactive || submitCount === 0 || submitting} onClick={handleSubmitAll}>
@@ -626,7 +607,7 @@ export default function Arena({ arenaState, onUpdate, onEndCompetition, onReplay
                     el.style.height = Math.min(el.scrollHeight, 160) + 'px';
                   }}
                   onKeyDown={(e) => {
-                    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendPrompt(); }
+                    if (isSubmitEnter(e) && !e.shiftKey) { e.preventDefault(); sendPrompt(); }
                   }}
                 />
                 <button type="button" className="stu-send-btn" aria-label="送出" title="送出" disabled={aiPending || !input.trim()} onClick={sendPrompt}>
@@ -640,38 +621,6 @@ export default function Arena({ arenaState, onUpdate, onEndCompetition, onReplay
         </div>
       </div>
 
-      {/* Demo 教師按鈕：接後端時先藏起來（狀態由後端決定，按了會跟真實狀態打架），等教師端 API 寫好由老師端控制 */}
-      {/* Demo 教師按鈕（教師端 API 寫好之前的測試用）：按了會真的改後端的競賽狀態（backend/Routes/dev.js），
-          畫面下一次同步（2 秒內）就會跟著變。教師提示還沒有後端，只加在自己的畫面上 */}
-      <div className="stu-arena-demo-row">
-        <button type="button" className="stu-btn stu-btn-ghost stu-btn-sm" onClick={() => onUpdate((s) => pushHint(s, DEMO_HINT_TEXT))}>（Demo）教師推播提示</button>
-        <button type="button" className="stu-btn stu-btn-ghost stu-btn-sm" onClick={() => demoTeacher(state.isArenaPaused ? 'resume' : 'pause', state.isArenaPaused ? '競賽已恢復' : '競賽已暫停')}>{state.isArenaPaused ? '（Demo）教師恢復競賽' : '（Demo）教師暫停競賽'}</button>
-        <button type="button" className="stu-btn stu-btn-ghost stu-btn-sm" onClick={() => demoTeacher('extend', '教師已為全班加時')}>（Demo）教師加時 +2 分鐘</button>
-        {state.unlockedSubQ < 2 && (
-          <button type="button" className="stu-btn stu-btn-ghost stu-btn-sm" onClick={() => demoTeacher('next-stage', '教師已開放階段二（解方）')}>（Demo）教師開放解方階段</button>
-        )}
-        <button type="button" className="stu-btn stu-btn-ghost stu-btn-sm" onClick={() => demoTeacher('end', '競賽結束')}>（Demo）結束本場競賽 → 查看結果</button>
-      </div>
-
-      {/* ⬇ Demo 教師按鈕：狀態改由後端決定（老師端操作），先註解保留；確定不用再刪掉
-      <div className="stu-arena-demo-row">
-        <button
-          type="button"
-          className="stu-btn stu-btn-ghost stu-btn-sm"
-          disabled={!interactive || nextBasicIndex === -1}
-          onClick={handleDemoFillBasicAnswer}
-        >
-          （Demo）示範答對一格基本答案
-        </button>
-        <button type="button" className="stu-btn stu-btn-ghost stu-btn-sm" onClick={handlePushHint}>（Demo）教師推播提示</button>
-        <button type="button" className="stu-btn stu-btn-ghost stu-btn-sm" onClick={handlePauseToggle}>{state.isArenaPaused ? '（Demo）教師恢復競賽' : '（Demo）教師暫停競賽'}</button>
-        <button type="button" className="stu-btn stu-btn-ghost stu-btn-sm" onClick={handleExtend}>（Demo）教師加時 +2 分鐘</button>
-        {state.unlockedSubQ < STAGE_COUNT && (
-          <button type="button" className="stu-btn stu-btn-ghost stu-btn-sm" onClick={handleUnlockNextStage}>（Demo）教師開放解方階段</button>
-        )}
-        <button type="button" className="stu-btn stu-btn-ghost stu-btn-sm" onClick={onEndCompetition}>（Demo）結束本場競賽 → 查看結果</button>
-      </div>
-      */}
     </div>
   );
 }
