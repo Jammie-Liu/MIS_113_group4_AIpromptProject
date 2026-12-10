@@ -1,7 +1,12 @@
 import { callAI } from "./aiClient.js";
-import { askAnswerAI, splitReply } from "./answerAI.js";
-
 const RUNS = 1; // 同一題問幾次（2026-12-09 改成 1 次；要改回多次合併，把數字改大就好）
+const TRIES = 2; // 整理不出任何面向時，重新問一次（最多問幾輪）
+
+// 產生基本答案用的回答指示（2026-12-10）：
+// 原本直接用學生聊天的回答 AI，但它加了「問題不清楚就先反問」的規則，有時會反問而不回答，基本答案就整理不出東西。
+// 這裡用同樣中立、不加任何技巧的指示，但一定要直接回答，代表「不用 4D 技巧、直接問 AI 會得到的內容」。
+const BASELINE_ANSWER_SYSTEM = `你是一個中立的 AI 助手，回答使用者提出的問題。
+請用繁體中文、用一般的方式直接回答，不要反問使用者，也不要只說需要更多資訊。`;
 
 // 每個階段的任務文字：question 表已經沒有 description（002 刪掉），題目文字固定，依 type 對應
 // 跟學生端畫面（frontend/src/pages/student/data.js）的標題一致
@@ -86,11 +91,24 @@ export async function mergeSimilar(type, items, mock) {
 // mock：測試用，可以是字串或函式（函式會收到 { system, messages }，整理和合併兩次呼叫都會用到）
 export async function generateBaseline({ issue, questions, mock }) {
   const prompt = buildPrompt(issue, questions);
+  let last;
+  for (let t = 0; t < TRIES; t++) {
+    last = await generateOnce({ prompt, questions, mock });
+    if (last.rows.length > 0) return last;
+    console.error(`基本答案第 ${t + 1} 次整理不出任何面向，${t + 1 < TRIES ? "重新問一次" : "放棄"}：${last.text}`);
+  }
+  throw new Error("AI 沒有整理出任何面向：" + last.text);
+}
 
+async function generateOnce({ prompt, questions, mock }) {
   const answers = [];
   for (let i = 0; i < RUNS; i++) {
-    const history = await askAnswerAI([], prompt);
-    answers.push(splitReply(history.at(-1).content).reply); // 只要回答那段
+    const reply = await callAI({
+      system: BASELINE_ANSWER_SYSTEM,
+      messages: [{ role: "user", content: prompt }],
+      mock: typeof mock === "function" ? mock : "（假回覆）可以從成本壓力、監督不足兩個方向來看。",
+    });
+    answers.push(String(reply).trim());
   }
 
   const text = await callAI({
@@ -109,7 +127,5 @@ export async function generateBaseline({ issue, questions, mock }) {
     const merged = await mergeSimilar(q.type, items, typeof mock === "function" ? mock : undefined);
     rows.push(...merged.map((content) => ({ q_id: q.q_id, content })));
   }
-  if (rows.length === 0) throw new Error("AI 沒有整理出任何面向：" + text);
-
-  return { prompt, answers, rows };
+  return { prompt, answers, rows, text };
 }
