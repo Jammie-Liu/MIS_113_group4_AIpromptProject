@@ -37,6 +37,26 @@
 
 ## 修改紀錄
 
+### 2026-12-10｜Celine-MuMu（Claude Code 協助）｜新增題庫版本紀錄表 issue_version（migration 007）
+**做了什麼：**
+- `backend/migrations/007_issue_version.sql`：新表 `issue_version`，題庫每存檔一次記一筆（標題、內容、標籤名稱、公開與否的快照）
+  - `kind`：`create` 新增、`edit` 編輯（只改公開／私人也算）、`fork` 改編建立、`contrib` 別人改編後公開（記在原本那份，`from_issue_id` 指向改編的那份）
+  - 基本答案不放進版本
+  - 現有題庫各補一筆 `create`／`fork`；改編且公開的，在原本那份補一筆 `contrib`
+- `api-teacher-competition.md`、`db-todo.md` 更新狀態
+
+**為什麼：**
+- `system-flow.md` 八的版本紀錄，教師端畫面目前用 `library.js` 的假資料
+
+**怎麼跑起來 / 怎麼驗證：**
+- 合併後由一個人對 AWS 跑 `cd backend && npm run migrate`（大家共用同一個資料庫，只要跑一次）
+- SQL 還沒實際執行過（沒有本機 PostgreSQL），跑之前請先看一下
+
+**還沒做完 / 下一步：**
+- 新增／編輯／改編題庫時寫入 `issue_version`（`issueModel.js`）
+- 讀版本紀錄的 API，教師端 `library.js` 換掉假資料
+- 之前延後的「老師加減分、評語」migration 改用 008
+
 ### 2026-12-09 · Claude Code（協助 AI 邏輯負責人亭慧，基本答案改成問 1 次）
 **做了什麼：**
 - `backend/Services/ai/baseline.js`：產生基本答案時，回答 AI 從問 3 次改成問 **1 次**（`RUNS = 1`），整理成面向、合併相近項目的步驟不變。
