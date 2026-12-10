@@ -193,7 +193,7 @@ export default function Results({ showToast, arenaState, results }) {
               <div className="eyebrow" style={{ marginTop: 16 }}>老師給你們這組的評語</div>
               <p className="stu-res-teacher-comment">{teacherComment || '老師還沒有寫評語。'}</p>
             </div>
-            <My4DCard my4D={MY_4D} showComments title="你的 4D 能力指標與評語" emptyText="這場沒有你的 4D 評分（沒有跟 AI 對話過）。" />
+            <My4DCard my4D={MY_4D} title="你的 4D 能力與評語" emptyText="這場沒有你的 4D 評分（沒有跟 AI 對話過）。" />
           </div>
         </>
       )}

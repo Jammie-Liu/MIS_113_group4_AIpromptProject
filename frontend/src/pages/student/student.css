@@ -1076,15 +1076,30 @@ button.stu-team-box:focus-visible { outline: 2px solid var(--stu-accent); outlin
 .stu-stage-report-lines li { display: flex; justify-content: space-between; padding: 6px 2px; border-bottom: 1px solid var(--line); }
 .stu-stage-report-lines b { color: var(--ink); }
 
-/* 個人 4D 卡：還沒評分、和結果頁的逐項評語 */
-.stu-my4d-empty .stu-my4d-summary { margin-top: 0 !important; }
-.stu-my4d-comments { list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; font-size: 14px; line-height: 1.6; color: var(--ink-soft); }
-.stu-my4d-comments b { display: inline-block; min-width: 3em; margin-right: 8px; color: var(--ink); }
-.stu-lpanel-scroll > .stu-my4d { max-width: none; }
+/* 個人 4D 卡（components/My4DCard.jsx）：照教師端監控台的 4D 卡片——右上總分、四條長條、最低分那條黃色＋待加強標籤，
+   每條長條下面接那個維度的評語 */
+.stu-4dc { display: flex; flex-direction: column; gap: 12px; padding: 16px 18px; border-radius: 14px; border: 1px solid var(--line); background: var(--card); text-align: left; }
+.stu-4dc-top { display: flex; align-items: baseline; gap: 10px; }
+.stu-4dc-title { font-size: 15px; font-weight: 700; color: var(--ink); }
+.stu-4dc-total { margin-left: auto; font-size: 24px; font-weight: 800; color: var(--stu-accent); font-variant-numeric: tabular-nums; }
+.stu-4dc-total small { font-size: 12px; font-weight: 600; color: var(--ink-faint); }
+.stu-4dc-empty { margin: 0; font-size: 14px; line-height: 1.6; color: var(--ink-soft); }
+.stu-4dc-dims { display: flex; flex-direction: column; gap: 12px; }
+.stu-4dc-row { display: grid; grid-template-columns: 40px 1fr 40px; align-items: center; gap: 10px; font-size: 14px; color: var(--ink-soft); }
+.stu-4dc-label { font-weight: 600; color: var(--ink); }
+.stu-4dc-track { height: 8px; border-radius: 999px; background: var(--stu-track-bg); overflow: hidden; }
+.stu-4dc-track span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--stu-accent-dark), var(--stu-accent)); transition: width .6s ease; }
+.stu-4dc-value { text-align: right; font-variant-numeric: tabular-nums; color: var(--ink); }
+.stu-4dc-comment { margin: 6px 0 0 50px; font-size: 13.5px; line-height: 1.6; color: var(--ink-soft); }
+.stu-4dc-dim.weak .stu-4dc-label, .stu-4dc-dim.weak .stu-4dc-value { color: var(--d2); font-weight: 700; }
+.stu-4dc-dim.weak .stu-4dc-track span { background: linear-gradient(90deg, #C98A1E, var(--d2)); }
+.stu-4dc-weak-tag {
+  align-self: flex-start; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700;
+  color: var(--d2); background: var(--d2-bg); border: 1px solid var(--d2);
+}
 
 /* 結果頁：4D 排名＋老師評語、個人 4D 評語兩欄並排 */
 .stu-res-4d { display: grid; grid-template-columns: 1fr 1.3fr; gap: 16px; margin-top: 16px; align-items: start; }
-.stu-res-4d .stu-my4d { max-width: none; }
 .stu-res-4d-rank { font-size: 15px; line-height: 1.6; color: var(--ink); }
 .stu-res-4d-rank b { color: var(--stu-accent); font-size: 18px; }
 .stu-res-teacher-comment { margin: 0; font-size: 14px; line-height: 1.7; color: var(--ink-soft); white-space: pre-wrap; }

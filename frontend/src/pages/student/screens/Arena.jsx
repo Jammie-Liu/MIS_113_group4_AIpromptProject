@@ -80,7 +80,6 @@ const LEFT_VIEWS = {
   buzz: '參賽者已送出的答案',
   info: '題目敘述與階段',
   hints: '教師提示',
-  fourd: '競賽中的即時評分，跟 AI 對話越多越準',
 };
 
 
@@ -418,7 +417,7 @@ export default function Arena({ arenaState, onUpdate, onEndCompetition, onReplay
           <div className="stu-drawer-head">
             <div>
               <div className="stu-drawer-title">{LEFT_PANEL_TABS[leftView]}</div>
-              <div className="eyebrow">{LEFT_VIEWS[leftView]}</div>
+              {LEFT_VIEWS[leftView] && <div className="eyebrow">{LEFT_VIEWS[leftView]}</div>}
             </div>
             <button type="button" className="stu-lpanel-collapse-btn" aria-label="關閉" title="關閉" onClick={() => setLeftCollapsed(true)}>✕</button>
           </div>
@@ -457,7 +456,7 @@ export default function Arena({ arenaState, onUpdate, onEndCompetition, onReplay
 
           {leftView === 'fourd' && (
             <div className="stu-lpanel-scroll">
-              <My4DCard my4D={state.my4D} emptyText="還沒有 4D 評分。多跟 AI 對話、送出答案之後，這裡會顯示你目前的 4D 能力。" />
+              <My4DCard my4D={state.my4D} title="你的 4D 能力（即時）" emptyText="多跟 AI 對話之後，這裡會顯示你目前的 4D 能力。" />
             </div>
           )}
 
