@@ -37,6 +37,23 @@
 
 ## 修改紀錄
 
+### 2026-12-10 · Claude Code（協助 AI 邏輯負責人亭慧，拿掉勾選區：回答 AI 只給一般回答）
+**做了什麼：**
+- `backend/Services/ai/answerAI.js`：拿掉「挑候選答案」那一步（`pickCandidates`、`candidatesOf` 等），回答 AI 只給一般的回答，直接存進 `message.content`；
+  每則訊息少呼叫一次 AI。回答的排版、「問題不清楚先反問」的規則保留。`splitReply` 留著，用來拿掉 12-09～12-10 舊訊息後面的「【候選答案】」。
+- 後端：`studentController` 不再傳階段和題目給回答 AI，刪掉只給挑候選答案用的 `competitionModel.getIssueText`；
+  API 的 `points` 一律回空陣列（欄位暫時保留，前端拿掉勾選區後可以一起刪）。
+- `answerAI.test.js` 改寫；AI 層 README、`docs/ai-roles.md`、`docs/api-student.md` 同步；學生端兩處註解更新。
+
+**為什麼：**
+- 團隊決定把勾選區刪掉，回答 AI 不用再給列點式的答案。
+
+**怎麼跑起來 / 怎麼驗證：**
+- `cd backend/Services/ai && node --test` 全過。
+
+**還沒做完 / 下一步：**
+- 學生端（芊穎）：拿掉賽場的勾選區畫面與 `points` 相關程式；之後後端可以把 API 的 `points` 欄位一起刪掉。
+
 ### 2026-12-10｜苡瑄（Claude Code 協助）｜合併 main 後修好打包失敗（教師端還在用星星形狀）
 
 - 合併最新的 main 進 stuFE_1：只有 `docs/CHANGELOG.md` 衝突，兩邊的紀錄都保留。

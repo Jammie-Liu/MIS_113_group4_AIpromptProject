@@ -25,9 +25,7 @@
 
 | 函式 | 什麼時候呼叫 | 傳入 | 回傳 |
 |---|---|---|---|
-| `askAnswerAI(history, content, { stage, topic })`（`answerAI.js`） | 學生每送出一則訊息 | 這位學生這個階段之前的 `message`：`[{ role: "student" \| "ai", content }]`、這則訊息；`stage`＝`question.type`、`topic`＝題目文字（issue 的 topic＋content），用來挑候選答案 | 更新後的完整對話（一樣用 `student`／`ai`），最後一則是 AI 回覆：**回答＋「【候選答案】」列點**。回答由回答 AI 產生（不知道題目和階段，排版分段）；候選答案由另一次呼叫從回答裡挑出
-**這個階段**（原因階段只挑原因）、**跟題目有關**的內容，不新增回答裡沒有的。每則訊息呼叫 AI 兩次，可以直接存進 `message.content`；
-讀的時候用 `splitReply(內容)` 拆成 `{ reply, points }`：`reply` 給聊天區、`points` 給勾選區 |
+| `askAnswerAI(history, content)`（`answerAI.js`） | 學生每送出一則訊息 | 這位學生這個階段之前的 `message`：`[{ role: "student" \| "ai", content }]`、這則訊息 | 更新後的完整對話（一樣用 `student`／`ai`），最後一則是 AI 的回答（自然語言、分段排版；問題不清楚時會先反問），直接存進 `message.content`。2026-12-10 拿掉勾選區，不再附候選答案列點；舊訊息用 `splitReply` 拿掉後面的「【候選答案】」 |
 | `generateBaseline({ issue, questions })`（`baseline.js`） | 老師新增題目後，一次 | `issue`（`topic`、`content`）、這個 issue 的 `question`（`q_id`、`type`），原因和解方一起問 | `{ prompt, answers, rows }`；`rows` 是要存進 `basic_ans` 的 `[{ q_id, content }]`，一個面向一列（**意思相近的已經合併成一列**） |
 | `judgeAnswers({ stage, contents, basicAnswers, publicAnswers })`（`grader.js`） | 學生送出答案 | `stage`＝`question.type`；`contents`＝這次勾選的幾項；`basicAnswers`＝這個階段的 `basic_ans`（`basic_ans_id`、`content`）；`publicAnswers`＝全班搶答成功的 `stu_ans`（`stu_ans_id`、`content`） | 每一項的判斷 `{ content, match: basic／public／duplicate／none, basic_ans_id, stu_ans_id, reason }` |
 | `scoreAnswers(judgements, revealedIds)`（`scoring.js`） | 接在 `judgeAnswers` 後 | 判斷結果、這一組（`group_id`）在這個階段已經亮過的 `basic_ans_id` | `{ rows, total }`；`rows` 每一項就是一列 `stu_ans`：`{ content, basic_ans_id, score }`，加上 `result`、`reason`（不呼叫 AI） |
@@ -83,7 +81,7 @@ node --test            # 自動測試（計分規則、格式整理；不呼叫�
 ```
 
 實際試 AI 的回答、評分：啟動前後端（`backend/README.md`），`.env` 設 `AI_MODE=nova`，從網頁操作。
-`DEBUG=1` 會在後端終端機印出 4D 評分、挑候選答案的 AI 原始回覆。
+`DEBUG=1` 會在後端終端機印出 4D 評分的 AI 原始回覆。
 
 PowerShell 切換模式：`$env:AI_MODE="nova"`、`$env:NOVA_MODEL="us.amazon.nova-2-lite-v1:0"`。
 

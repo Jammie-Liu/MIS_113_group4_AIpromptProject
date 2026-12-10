@@ -77,7 +77,7 @@ export async function generateBaseline({ issue, questions, mock }) {
   const answers = [];
   for (let i = 0; i < RUNS; i++) {
     const history = await askAnswerAI([], prompt);
-    answers.push(splitReply(history.at(-1).content).reply); // 只要回答，不要候選答案標記
+    answers.push(splitReply(history.at(-1).content).reply); // 只要回答那段
   }
 
   const text = await callAI({
