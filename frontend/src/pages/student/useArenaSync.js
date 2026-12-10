@@ -174,7 +174,7 @@ export function useArenaSync({ active, setArenaState, onEnded, onLost }) {
 /* ---------- Arena.jsx 送出用 ---------- */
 
 // 送訊息拿 AI 回覆；回傳 Arena 格式的 AI 訊息 { role: 'ai', text, points, pending: false }
-// text：聊天區顯示的自然語言回答；points：勾選區的列點
+// text：聊天區顯示的回答；points：後端已不再給列點（勾選區拿掉），一律是空陣列
 export async function sendArenaMessage(stage, text) {
   const { aiMessage } = await sendMessage(stage, text);
   return { role: 'ai', text: aiMessage.content ?? '', points: aiMessage.points ?? [], pending: false };

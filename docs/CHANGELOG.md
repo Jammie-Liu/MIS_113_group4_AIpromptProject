@@ -60,6 +60,53 @@
 
 - `pages/student/arena-theme.css`：作答區高度從「視窗高度 − 282px」改成「視窗高度 − 162px」。162px＝上方選單列 56＋上邊距 28＋狀態列約 50＋下邊距 28；原本扣太多，「AI 列點答案統整」和「與 AI 對話」兩個框下面空一大塊，現在下面只留跟左右一樣的 28px 邊距。
 - 驗證：preview 用假的學生端後端回應進賽場，框的底部離視窗底 28px（畫面大小 1.15、1.3 倍都一樣），整頁沒有捲動；`npx vite build` 通過。
+### 2026-12-10 · Claude Code（協助 AI 邏輯負責人亭慧，基本答案改成 0 分）
+**做了什麼：**
+- `backend/Services/ai/scoring.js`：基本答案（`basic`）從 0.5 分改成 **0 分**（`BASIC_SCORE = 0`）；仍然記錄 `result: basic` 和對到哪一格（`basic_ans_id`）。
+  搶答成功 1 分、重複／答非所問 0 分不變。`scoring.test.js` 同步。
+- `docs/scoring-design.md` 第二、三、七節（分數表、例子、小組解方分數＝搶答成功則數）、`docs/api-student.md` 第 6 節同步。
+
+**為什麼：**
+- 團隊決定把基本答案顯示給學生看，答到基本答案就不該再給分。
+
+**怎麼跑起來 / 怎麼驗證：**
+- `cd backend/Services/ai && node --test` 全過。
+
+**還沒做完 / 下一步：**
+- 學生端、後端：把基本答案顯示給學生看（目前 API 只給格子數、答到才給內容）；「亮格」「小圓點」這類畫面要不要保留一起討論。
+- 已經存在資料庫的舊答案（`stu_ans.score` 0.5）不會自動改；要重算請用 `npm run reset` 重置測試場。
+
+### 2026-12-10 · Claude Code（協助 AI 邏輯負責人亭慧，基本答案的面向不要分太細）
+**做了什麼：**
+- `backend/Services/ai/baseline.js`：整理基本答案、合併相近項目的兩段指示，改用同一套「面向用大方向來分」的規則：
+  同一個主體或同一個環節的問題，就算細節、舉例不同也算同一個面向；主體不同或完全不同的環節才分開；每個階段通常 3～7 個面向，
+  代表說法要能涵蓋底下的細節。附兩個例子。
+- `docs/scoring-design.md` 第二節同步。
+
+**為什麼：**
+- 測試時發現基本答案裡有些看起來是同一個面向的項目沒有被合併，分得太細。
+
+**怎麼跑起來 / 怎麼驗證：**
+- `cd backend/Services/ai && node --test` 全過；老師新增題目（或按重新產生基本答案）後看面向數量與內容。
+
+**還沒做完 / 下一步：**
+- 用真的模型產生幾題確認粗細剛好，太粗（不同環節被併在一起）再調整。
+### 2026-12-10 · Claude Code（協助 AI 邏輯負責人亭慧，拿掉勾選區：回答 AI 只給一般回答）
+**做了什麼：**
+- `backend/Services/ai/answerAI.js`：拿掉「挑候選答案」那一步（`pickCandidates`、`candidatesOf` 等），回答 AI 只給一般的回答，直接存進 `message.content`；
+  每則訊息少呼叫一次 AI。回答的排版、「問題不清楚先反問」的規則保留。`splitReply` 留著，用來拿掉 12-09～12-10 舊訊息後面的「【候選答案】」。
+- 後端：`studentController` 不再傳階段和題目給回答 AI，刪掉只給挑候選答案用的 `competitionModel.getIssueText`；
+  API 的 `points` 一律回空陣列（欄位暫時保留，前端拿掉勾選區後可以一起刪）。
+- `answerAI.test.js` 改寫；AI 層 README、`docs/ai-roles.md`、`docs/api-student.md` 同步；學生端兩處註解更新。
+
+**為什麼：**
+- 團隊決定把勾選區刪掉，回答 AI 不用再給列點式的答案。
+
+**怎麼跑起來 / 怎麼驗證：**
+- `cd backend/Services/ai && node --test` 全過。
+
+**還沒做完 / 下一步：**
+- 學生端（芊穎）：拿掉賽場的勾選區畫面與 `points` 相關程式；之後後端可以把 API 的 `points` 欄位一起刪掉。
 
 ### 2026-12-10｜苡瑄（Claude Code 協助）｜合併 main 後修好打包失敗（教師端還在用星星形狀）
 

@@ -1,6 +1,6 @@
 import { HttpError } from '../Middleware/httpError.js'
 import {
-  findCompetitionByCode, findQuestionId, getCompetitionForResults, getCompetitionInfo, getIssueText, STAGE_TYPES,
+  findCompetitionByCode, findQuestionId, getCompetitionForResults, getCompetitionInfo, STAGE_TYPES,
 } from '../Models/competitionModel.js'
 import {
   createStudent, listStudentsInCompetition, updateGroup,
@@ -104,8 +104,8 @@ function requireGroup(student) {
 function toMessage(m) {
   const out = { messageId: m.mess_id, role: m.role, content: m.content, time: m.time }
   if (m.role === 'ai') {
-    out.content = toReply(m.content) // 聊天區顯示的回答（不含「【候選答案】」列點）
-    out.points = toPoints(m.content) // 勾選區的列點
+    out.content = toReply(m.content) // 聊天區顯示的回答（舊訊息後面的「【候選答案】」會拿掉）
+    out.points = toPoints(m.content) // 勾選區已拿掉，一律是空陣列（保留欄位，前端拿掉勾選區後可以一起刪）
   }
   return out
 }
@@ -143,8 +143,7 @@ export async function getMessages(req, res) {
 
 // 5.2 POST /student/messages：送訊息、拿 AI 回覆
 //   回答 AI 是 AI 層的 askAnswerAI（Services/ai/answerAI.js）：帶著這個階段之前的對話一起問，
-//   回覆是「自然語言回答＋【候選答案】列點」，直接存進 message.content，讀的時候拆成 content（聊天區）和 points（勾選區）。
-//   候選答案由 AI 層另外從回答挑出來：只挑這個階段（原因／解方）、跟題目有關的，所以要傳階段和題目；回答 AI 本身不知道題目。
+//   回覆是一般的回答（2026-12-10 拿掉勾選區，不再附候選答案列點），直接存進 message.content。
 //   AI_MODE 沒設（mock）時是 AI 層的假回覆；AI 失敗時兩則都不存，回 502 讓學生再送一次。
 export async function postMessage(req, res) {
   const stage = parseStage(req.body?.stage)
@@ -156,8 +155,7 @@ export async function postMessage(req, res) {
   const history = (await listMessages(req.student.stu_id, qId)).map((m) => ({ role: m.role, content: m.content }))
   let aiContent
   try {
-    const topic = await getIssueText(req.student.com_id)
-    aiContent = (await askAnswerAI(history, content, { stage: STAGE_TYPES[stage], topic })).at(-1).content
+    aiContent = (await askAnswerAI(history, content)).at(-1).content
   } catch (err) {
     console.error('回答 AI 失敗：', err.message)
     throw new HttpError(502, 'AI_UNAVAILABLE', 'AI 暫時沒有回應，請再送一次')
