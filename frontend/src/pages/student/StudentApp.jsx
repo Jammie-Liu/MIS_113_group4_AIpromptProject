@@ -25,7 +25,7 @@ import {
   // freshArenaState：已改接後端（useArenaSync.js），先註解保留
 } from './data.js';
 import { applyUiScale, getUiScaleId, resetUiScale } from './uiScale.js';
-import { ApiError, clearToken, getCompetition, getMe, hasToken, joinCompetition } from '../../api/student.js';
+import { ApiError, clearToken, devResetDemo, getCompetition, getMe, hasToken, joinCompetition } from '../../api/student.js';
 import { useArenaSync } from './useArenaSync.js';
 import { useResults } from './useResults.js';
 import { isSubmitEnter } from './keys.js';
@@ -138,6 +138,7 @@ export default function StudentApp({ onBack }) {
   const [joinStep, setJoinStep] = useState(() => (COMPETITION_ONLY && hasToken() ? 'checking' : 'code'));
   // 「回到競賽」確認畫面要顯示的：{ name, groupId, code, status }
   const [resumeInfo, setResumeInfo] = useState(null);
+  const [resettingDemo, setResettingDemo] = useState(false);
   const [nameInput, setNameInput] = useState('');
   // 接後端：加入後拿到的學生 ID（認自己用，同名也分得出來）、送出中、錯誤訊息
   const [myStudentId, setMyStudentId] = useState(null);
@@ -193,6 +194,23 @@ export default function StudentApp({ onBack }) {
       goto('ranking-student');
     } else {
       goto('team');
+    }
+  }
+
+  // （Demo）重置測試場 000000：回到「等待開始」，清掉這場的學生、對話、答案（backend/Routes/dev.js，正式上線沒有）
+  // 正在用這場的人通行碼會失效，要重新加入
+  async function handleResetDemo() {
+    if (resettingDemo) return;
+    setResettingDemo(true);
+    setJoinError('');
+    try {
+      await devResetDemo();
+      setCodeInput(TEST_ARENA_CODE);
+      showToast(`測試場 ${TEST_ARENA_CODE} 已重新開啟（等待開始），可以加入了`);
+    } catch (err) {
+      setJoinError(err.message || '重置失敗，請稍後再試');
+    } finally {
+      setResettingDemo(false);
     }
   }
 
@@ -628,6 +646,14 @@ export default function StudentApp({ onBack }) {
                 <button type="button" className="stu-btn stu-btn-ghost stu-btn-sm" onClick={COMPETITION_ONLY ? onBack : () => setCodeModalOpen(false)}>{COMPETITION_ONLY ? '返回' : '取消'}</button>
                 <button type="button" className="stu-btn stu-btn-sm" onClick={handleCodeJoin}>加入賽場</button>
               </div>
+              {/* 開發測試用（npm run dev 才有，build 出來的正式版不會出現）：把測試場 000000 重開 */}
+              {import.meta.env.DEV && (
+                <div className="stu-demo-reset">
+                  <button type="button" className="stu-btn stu-btn-ghost stu-btn-sm" onClick={handleResetDemo} disabled={resettingDemo}>
+                    {resettingDemo ? '重置中…' : `（Demo）重置測試場 ${TEST_ARENA_CODE}`}
+                  </button>
+                </div>
+              )}
             </div>
           ) : (
             <div className="stu-modal-box">

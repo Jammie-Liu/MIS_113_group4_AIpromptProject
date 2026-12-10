@@ -47,6 +47,8 @@ const SCORING_SECONDS = 4
 // 改善建議：全班評分完成後，評分 AI 另外呼叫一次產生（docs/scoring-design.md 十二）；產生中不擋住老師開始下一回合。示意 5 秒。
 const SUGGEST_MS = 5000
 const ARENA_CACHE = new Map()
+// 投影視窗的標題（題目／全班答案／加入代碼共用同一個視窗，按哪顆就切成哪個內容）
+const PROJECT_TITLES = { question: '題目', answers: '全班答案', code: '加入代碼' }
 // 監控台倒數的方形外框：圓角方形，從上邊正中間開始順時針畫一圈
 const SQUARE_PATH = 'M40 6 H62 A12 12 0 0 1 74 18 V62 A12 12 0 0 1 62 74 H18 A12 12 0 0 1 6 62 V18 A12 12 0 0 1 18 6 Z'
 
@@ -474,8 +476,8 @@ export default function Arena({ config, onBack, backLabel, onOpenTeam, onEnd, on
   }
 
   const projectorEl = projectorWin && (
-    <ProjectorWindow win={projectorWin} title={`${projectMode === 'question' ? '題目' : '全班答案'}｜${config.caseName}`} onClose={() => setProjectorWin(null)}>
-      <ProjectorView mode={projectMode} title={config.caseName} caseData={config.caseData} note={config.note} kmap={kmap} win={projectorWin} />
+    <ProjectorWindow win={projectorWin} title={`${PROJECT_TITLES[projectMode] ?? '投影'}｜${config.caseName}`} onClose={() => setProjectorWin(null)}>
+      <ProjectorView mode={projectMode} title={config.caseName} caseData={config.caseData} note={config.note} kmap={kmap} win={projectorWin} code={config.code} monitor={live ? monitor.data : null} />
     </ProjectorWindow>
   )
 
@@ -573,8 +575,8 @@ export default function Arena({ config, onBack, backLabel, onOpenTeam, onEnd, on
               <span>{phase === 'playing' ? (isPaused ? '已暫停' : '本階段剩餘') : CLOCK_LABEL[phase]}</span>
             </div>
             <div className="mon-add">
-              <button type="button" title="全班加時 1 分鐘" disabled={!playing || controlling} onClick={() => addTime(1)}>+1</button>
-              <button type="button" title="全班加時 5 分鐘" disabled={!playing || controlling} onClick={() => addTime(5)}>+5</button>
+              <button type="button" title="全班加時 1 分鐘" disabled={!playing || controlling} onClick={() => addTime(1)}>+1 分</button>
+              <button type="button" title="全班加時 5 分鐘" disabled={!playing || controlling} onClick={() => addTime(5)}>+5 分</button>
             </div>
           </div>
 
@@ -595,7 +597,7 @@ export default function Arena({ config, onBack, backLabel, onOpenTeam, onEnd, on
               <button className="hint-btn sm end-comp-btn" disabled={controlling} onClick={endCompetition} title="提前結束整場競賽，直接前往評分">結束並評分 →</button>
             </div>
             <div className="mon-actions-sub">
-              {[['question', '投影題目'], ['answers', '投影答案']].map(([mode, label]) => {
+              {[['question', '投影題目'], ['answers', '投影答案'], ['code', '投影代碼']].map(([mode, label]) => {
                 const on = projectorWin && projectMode === mode
                 return (
                   <button key={mode} type="button" className={`mon-sub-btn${on ? ' on' : ''}`} onClick={() => toggleProjector(mode)} aria-pressed={Boolean(on)}
@@ -604,16 +606,10 @@ export default function Arena({ config, onBack, backLabel, onOpenTeam, onEnd, on
                   </button>
                 )
               })}
-              <div className="arena-popover-wrap">
-                <button type="button" className="mon-sub-btn" onClick={() => togglePopover('code')} aria-expanded={popover === 'code'}>代碼 <b className="mono">{config.code}</b></button>
-                {popover === 'code' && (
-                  <div className="arena-popover code-popover" role="dialog" aria-label="學生加入代碼">
-                    <span>學生加入代碼</span>
-                    <strong className="mono">{config.code}</strong>
-                    <button type="button" className="arena-popover-copy" onClick={copyCode}>{codeCopied ? '✓ 已複製' : '複製代碼'}</button>
-                  </div>
-                )}
-              </div>
+              {/* 代碼：點一下就複製（2026-12-09，不再跳出小框框） */}
+              <button type="button" className={`mon-sub-btn mon-code-btn${codeCopied ? ' copied' : ''}`} onClick={copyCode} title="點一下複製學生加入代碼">
+                {codeCopied ? '✓ 已複製' : <>代碼 <b className="mono">{config.code}</b></>}
+              </button>
             </div>
           </div>
         </header>

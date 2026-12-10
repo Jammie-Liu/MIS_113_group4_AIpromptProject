@@ -1040,3 +1040,11 @@ button.stu-team-box:focus-visible { outline: 2px solid var(--stu-accent); outlin
   .stu-my4d { padding: 10px 16px; }
   .stu-my4d-summary { margin-top: 8px !important; }
 }
+
+/* 輸入代碼畫面的「（Demo）重置測試場 000000」（只在開發時出現） */
+.stu-demo-reset {
+  margin-top: 14px;
+  display: flex;
+  justify-content: center;
+  opacity: .75;
+}
