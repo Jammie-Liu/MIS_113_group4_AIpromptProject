@@ -274,18 +274,18 @@
 ```json
 {
   "results": [
-    { "content": "供應商為了壓成本讓員工超時", "result": "basic", "boardIndex": 0, "score": 0.5 },
-    { "content": "平台沒有稽核供應商", "result": "basic", "boardIndex": 2, "score": 0.5 },
+    { "content": "供應商為了壓成本讓員工超時", "result": "basic", "boardIndex": 0, "score": 0 },
+    { "content": "平台沒有稽核供應商", "result": "basic", "boardIndex": 2, "score": 0 },
     { "content": "消費者不在意", "result": "public", "score": 1 }
   ],
-  "summary": { "basicCount": 2, "publicCount": 1, "duplicateCount": 0, "noneCount": 0, "totalScore": 2 }
+  "summary": { "basicCount": 2, "publicCount": 1, "duplicateCount": 0, "noneCount": 0, "totalScore": 1 }
 }
 ```
 
 - `result`：`basic`（基本答案）、`public`（搶答成功）、`duplicate`（重複）、`none`（答非所問：離題、客套話，0 分、不進公開搶答區；**串 AI 之後才會出現**）。存在 `stu_ans.result`（migration 005）
 - `boardIndex`：亮的是第幾格（從 0 開始，跟第 7 節的 `index` 對應）
 - 分數（評分規格，2026-11-26 確認）：
-  - 對到基本答案、這組第一次答到：**0.5 分**；這組已經答過：0 分
+  - 對到基本答案：**0 分**（2026-12-10 從 0.5 改成 0：基本答案會顯示給學生看）
   - 全新的答案、第一個提出：**1 分**；別人已經提過：0 分
 
 > 「像不像」由 AI 判斷（`backend/Services/ai/grader.js`，看意思不看字面，會判斷答非所問），分數由 `scoring.js` 算，

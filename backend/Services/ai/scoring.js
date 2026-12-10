@@ -1,5 +1,5 @@
 // 算分規則（依亭慧訂的規則，見 docs/scoring-design.md）：
-// - 跟基本答案一樣（basic）：這一組第一次答到 0.5 分；這一組已經亮過的格子 → duplicate，0 分
+// - 跟基本答案一樣（basic）：0 分（2026-12-10 從 0.5 改成 0：基本答案會顯示給學生看）；這一組已經亮過的格子 → duplicate，0 分
 // - 全班沒有人提過的新內容（public）：搶答成功 1 分
 // - 已經有人搶答過、或同一次送出裡重複（duplicate）：0 分
 // - 離題、客套話（none）：0 分，也不進公開搶答區
@@ -7,7 +7,7 @@
 // 回傳的每一項就是要寫進 stu_ans 的一列：{ content, basic_ans_id, score }，再加上 result 和 reason
 // 欄位名稱照資料庫；result 照 docs/api-student.md 的 basic／public／duplicate，多一個 none
 
-export const BASIC_SCORE = 0.5;
+export const BASIC_SCORE = 0;
 export const PUBLIC_SCORE = 1;
 
 // judgements：grader.js judgeAnswers 的結果
