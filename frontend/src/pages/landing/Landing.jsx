@@ -55,11 +55,11 @@ export default function Landing({ onStudent, onTeacher }) {
 
       <main className="landing-hero">
         <HeroBackground />
-        <h1>MASTER THE PROMPT</h1>
-        <p>Unlock the secrets of AI mastery through precision-based technical challenges. A high-tech game designed to transform your prompt engineering skills into clinical expertise.</p>
+        <h1>精通提示工程</h1>
+        <p>透過精準的技術挑戰，解鎖 AI 駕馭的秘訣。這是一場高科技競賽，讓你的提示工程能力蛻變為專業級的實戰技巧。</p>
         <div className="landing-actions">
-          <PressButton onDone={onTeacher}>Teacher</PressButton>
-          <PressButton onDone={onStudent}>Student</PressButton>
+          <PressButton onDone={onTeacher}>教師</PressButton>
+          <PressButton onDone={onStudent}>學生</PressButton>
         </div>
       </main>
     </div>

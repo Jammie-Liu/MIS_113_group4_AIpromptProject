@@ -7,6 +7,9 @@
 :root{
   --sidebar-w:230px;
   --accent:#3F97E0; --accent-dark:#2A6FAE; --accent-bg:#E8F3FD;
+  /* 卡片上的文字只分三級，不要再每個地方各自微調一兩個 px：
+     標題 16px／內容本文 13px／次要資訊（日期、計數、標籤）11px。 */
+  --fs-body:13px; --fs-meta:11px;
 }
 /* 教師端專用底色：全站 style.css 的 --paper/--line 是偏黃的米色，跟教師端的藍色系不搭，
    所以只在教師端畫面（body 底下有 .app > .sidebar 時）改成冷調淺灰藍，並疊兩團很淡的光暈。
@@ -568,11 +571,9 @@ main{padding:28px;}
 .arena-tool-btn:hover:not(:disabled),.arena-tool-btn[aria-expanded="true"]{background:rgba(0,240,255,.12);border-color:rgba(0,240,255,.4);color:#A8FAFF;}
 .arena-tool-btn:disabled{opacity:.4;cursor:not-allowed;}
 .arena-popover{position:absolute;top:calc(100% + 8px);right:0;z-index:30;width:290px;padding:14px;border:1px solid rgba(177,193,235,.2);border-radius:14px;background:#1D2238;box-shadow:0 18px 40px rgba(5,8,18,.45);animation:feedIn .18s ease both;}
-.code-popover{display:flex;flex-direction:column;align-items:center;gap:8px;width:220px;text-align:center;}
-.code-popover>span{font-size:10px;color:#AEB9D5;}
-.code-popover strong{font-size:28px;letter-spacing:.18em;color:#00F0FF;}
-.arena-popover-copy{appearance:none;width:100%;padding:8px;border:0;border-radius:9px;background:#00F0FF;color:#04161B;font:800 11px 'Noto Sans TC',sans-serif;cursor:pointer;}
 .hints-popover{display:flex;flex-direction:column;gap:8px;}
+.arena-code-chip{appearance:none;position:absolute;top:-10px;right:22px;z-index:6;padding:4px 12px;border:1px solid rgba(0,240,255,.4);border-radius:999px;background:#0C1020;color:#00F0FF;font:800 12px/1.4 'Noto Sans TC',sans-serif;letter-spacing:.1em;cursor:pointer;box-shadow:0 6px 16px rgba(5,8,18,.4);}
+.arena-code-chip:hover{background:rgba(0,240,255,.14);}
 .hints-popover>p{margin:0 0 2px;font-size:9.5px;line-height:1.6;color:#AEB9D5;}
 .arena-bar .arena-pause,.arena-bar .end-comp-btn{padding:9px 14px;font-size:11.5px;}
 
@@ -1804,13 +1805,10 @@ input[type=datetime-local]::-webkit-calendar-picker-indicator:hover{opacity:1;}
 .nh-comp-card,.nh-bank-card{--course-accent:var(--accent);display:flex;flex-direction:column;gap:8px;text-align:left;font-family:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:17px;padding:18px 19px 14px;cursor:pointer;transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease;}
 .nh-comp-card:hover,.nh-bank-card:hover{transform:translateY(-3px);border-color:var(--accent);box-shadow:0 12px 26px rgba(63,151,224,.14);}
 .nh-comp-card h3,.nh-bank-card h3{margin:0;font-size:16px;line-height:1.4;}
-.nh-comp-card ul{list-style:none;margin:0;padding:0;display:grid;gap:4px;font-size:12.5px;color:var(--ink-soft);}
-.nh-comp-top{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--ink-soft);}
-.nh-comp-top b{color:var(--ink);letter-spacing:.08em;}
-.nh-live-dot{width:9px;height:9px;border-radius:50%;background:#2FBF8F;box-shadow:0 0 0 4px rgba(47,191,143,.18);animation:nhPulse 1.8s ease-in-out infinite;}
-@keyframes nhPulse{50%{box-shadow:0 0 0 7px rgba(47,191,143,.05);}}
-@media (prefers-reduced-motion:reduce){.nh-live-dot{animation:none}}
-.nh-comp-card .course-card-footer{margin-top:auto;}
+.nh-comp-top{display:flex;align-items:center;gap:8px;font-size:var(--fs-meta);}
+.nh-comp-code{font-family:'JetBrains Mono',monospace;letter-spacing:.08em;color:var(--ink-faint);}
+.nh-comp-joined{align-self:flex-start;display:flex;align-items:baseline;gap:2px;margin-top:2px;padding:4px 12px;border:1px solid var(--accent-dark);border-radius:10px;background:var(--accent-bg);color:var(--accent);font:700 18px 'JetBrains Mono',monospace;}
+.nh-comp-joined span{font-size:var(--fs-meta);font-weight:400;color:var(--ink-soft);}
 
 /* 首頁：我的題庫／共享題庫切換、標籤分類 */
 .nh-tabs{display:flex;gap:4px;padding:4px;background:var(--card);border:1px solid var(--line);border-radius:12px;flex:none;}
@@ -1821,15 +1819,15 @@ input[type=datetime-local]::-webkit-calendar-picker-indicator:hover{opacity:1;}
 .nh-tag-bar button{border:1.5px solid var(--line);background:var(--card);color:var(--ink);padding:6px 12px;border-radius:99px;font:600 12.5px 'Noto Sans TC',sans-serif;cursor:pointer;}
 .nh-tag-bar button small{color:var(--ink-soft);font-weight:400;margin-left:2px;}
 .nh-tag-bar button.on{border-color:var(--accent);background:var(--accent-bg);color:var(--accent);}
-.nh-bank-card p{margin:0;font-size:12.5px;line-height:1.6;color:var(--ink-soft);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
-.nh-bank-top{display:flex;align-items:center;gap:8px;font-size:12px;}
-.nh-rank{font:700 12px 'JetBrains Mono',monospace;color:var(--ink-faint);}
+.nh-bank-card p{margin:0;font-size:var(--fs-body);line-height:1.6;color:var(--ink);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
+.nh-bank-top{display:flex;align-items:center;gap:8px;font-size:var(--fs-meta);}
+.nh-rank{font-weight:400;font-family:'JetBrains Mono',monospace;color:var(--ink-faint);}
 .nh-owner{color:var(--ink-soft);}
 .nh-score{margin-left:auto;padding:3px 9px;border-radius:99px;background:var(--d2-bg);color:var(--d2);white-space:nowrap;}
-.nh-score b{font-size:14px;}
+.nh-score b{font-size:var(--fs-body);}
 .nh-score.none{background:var(--t-muted-bg);color:var(--ink-faint);}
-.nh-fork{font-size:11.5px;color:#C9B8FF;}
-.nh-bank-foot{margin-top:auto;padding-top:9px;border-top:1px solid var(--line);font-size:11.5px;color:var(--ink-faint);}
+.nh-fork{font-size:var(--fs-meta);color:#C9B8FF;}
+.nh-bank-foot{margin-top:auto;padding-top:9px;border-top:1px solid var(--line);font-size:var(--fs-meta);color:var(--ink-faint);}
 
 /* 右下角「＋」 */
 /* 「＋」固定在視窗最下面正中間（2026-11-25）。用 createPortal 掛在 body 底下，不在 .teacher-app 裡，字型要自己指定 */
@@ -1849,7 +1847,7 @@ input[type=datetime-local]::-webkit-calendar-picker-indicator:hover{opacity:1;}
 .nh-toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px;}
 .nh-filter{position:relative;}
 .nh-filter-btn{display:flex;align-items:center;gap:8px;max-width:420px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);padding:9px 14px;border-radius:12px;font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;}
-.nh-filter-btn span:nth-child(2){overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.nh-filter-btn.icon-only{gap:3px;padding:9px 11px;}
 .nh-filter-btn:hover:not(:disabled),.nh-filter-btn.active{border-color:var(--accent);color:var(--accent);}
 .nh-filter-btn:disabled{opacity:.5;cursor:default;}
 .nh-filter-caret{font-size:11px;opacity:.7;}
@@ -1874,9 +1872,9 @@ input[type=datetime-local]::-webkit-calendar-picker-indicator:hover{opacity:1;}
 
 /* 題庫共用：標籤、公開／私人、表單 */
 .lib-tags{display:flex;flex-wrap:wrap;gap:6px;}
-.lib-tag{font-size:11.5px;padding:2px 8px;border-radius:99px;background:var(--t-muted-bg);color:var(--ink-soft);}
+.lib-tag{font-size:var(--fs-meta);padding:2px 8px;border-radius:99px;background:var(--t-muted-bg);color:var(--ink-soft);}
 .lib-tag.on{background:var(--accent-bg);color:var(--accent);}
-.lib-vis{font-size:11px;font-weight:700;padding:2px 8px;border-radius:6px;}
+.lib-vis{font-size:var(--fs-meta);font-weight:700;padding:2px 8px;border-radius:6px;}
 .lib-vis.public{background:var(--d3-bg);color:var(--d3);}
 .lib-vis.private{background:rgba(167,139,255,.16);color:#C9B8FF;}
 .lib-link{border:0;background:none;padding:0;color:var(--accent);font:600 12.5px 'Noto Sans TC',sans-serif;cursor:pointer;text-decoration:underline;text-underline-offset:3px;}

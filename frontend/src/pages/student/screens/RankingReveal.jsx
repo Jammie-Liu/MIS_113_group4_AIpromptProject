@@ -70,7 +70,7 @@ export default function RankingReveal({ onDone, results }) {
     return (
       <div className="stu-rank-reveal">
         <div className="stu-rank-head">
-          <p className="stu-rank-kicker">GAME OVER</p>
+          <p className="stu-rank-kicker">遊戲結束</p>
           <h2>競賽結束！</h2>
           <p className="stu-rank-sub">{results.loading ? '讀取結果中…' : '等待老師公布結果…'}</p>
         </div>
@@ -83,7 +83,7 @@ export default function RankingReveal({ onDone, results }) {
       {step < 4 && <button type="button" className="stu-rank-skip" onClick={() => setSteps((s) => ({ ...s, [kind]: 4 }))}>跳過 ›</button>}
 
       <div className="stu-rank-head">
-        <p className="stu-rank-kicker">GAME OVER</p>
+        <p className="stu-rank-kicker">遊戲結束</p>
         <h2>競賽結束！</h2>
         <div className="stu-res-tabs stu-rank-tabs" role="tablist" aria-label="切換排名">
           {KINDS.map((k) => (

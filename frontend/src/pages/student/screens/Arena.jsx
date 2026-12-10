@@ -644,13 +644,13 @@ export default function Arena({ arenaState, onUpdate, onEndCompetition, onReplay
       {/* Demo 教師按鈕（教師端 API 寫好之前的測試用）：按了會真的改後端的競賽狀態（backend/Routes/dev.js），
           畫面下一次同步（2 秒內）就會跟著變。教師提示還沒有後端，只加在自己的畫面上 */}
       <div className="stu-arena-demo-row">
-        <button type="button" className="stu-btn stu-btn-ghost stu-btn-sm" onClick={() => onUpdate((s) => pushHint(s, DEMO_HINT_TEXT))}>（Demo）教師推播提示</button>
-        <button type="button" className="stu-btn stu-btn-ghost stu-btn-sm" onClick={() => demoTeacher(state.isArenaPaused ? 'resume' : 'pause', state.isArenaPaused ? '競賽已恢復' : '競賽已暫停')}>{state.isArenaPaused ? '（Demo）教師恢復競賽' : '（Demo）教師暫停競賽'}</button>
-        <button type="button" className="stu-btn stu-btn-ghost stu-btn-sm" onClick={() => demoTeacher('extend', '教師已為全班加時')}>（Demo）教師加時 +2 分鐘</button>
+        <button type="button" className="stu-btn stu-btn-ghost stu-btn-sm" onClick={() => onUpdate((s) => pushHint(s, DEMO_HINT_TEXT))}>（示範）教師推播提示</button>
+        <button type="button" className="stu-btn stu-btn-ghost stu-btn-sm" onClick={() => demoTeacher(state.isArenaPaused ? 'resume' : 'pause', state.isArenaPaused ? '競賽已恢復' : '競賽已暫停')}>{state.isArenaPaused ? '（示範）教師恢復競賽' : '（示範）教師暫停競賽'}</button>
+        <button type="button" className="stu-btn stu-btn-ghost stu-btn-sm" onClick={() => demoTeacher('extend', '教師已為全班加時')}>（示範）教師加時 +2 分鐘</button>
         {state.unlockedSubQ < 2 && (
-          <button type="button" className="stu-btn stu-btn-ghost stu-btn-sm" onClick={() => demoTeacher('next-stage', '教師已開放階段二（解方）')}>（Demo）教師開放解方階段</button>
+          <button type="button" className="stu-btn stu-btn-ghost stu-btn-sm" onClick={() => demoTeacher('next-stage', '教師已開放找解方')}>（示範）教師開放解方階段</button>
         )}
-        <button type="button" className="stu-btn stu-btn-ghost stu-btn-sm" onClick={() => demoTeacher('end', '競賽結束')}>（Demo）結束本場競賽 → 查看結果</button>
+        <button type="button" className="stu-btn stu-btn-ghost stu-btn-sm" onClick={() => demoTeacher('end', '競賽結束')}>（示範）結束本場競賽 → 查看結果</button>
       </div>
 
       {/* ⬇ Demo 教師按鈕：狀態改由後端決定（老師端操作），先註解保留；確定不用再刪掉

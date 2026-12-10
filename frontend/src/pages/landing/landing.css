@@ -20,8 +20,7 @@
   grid-template-columns: 1fr auto 1fr;
   column-gap: 16px;
   align-items: center;
-  height: 56px;
-  padding: 0 32px;
+  padding: 16px 32px;
   background: #000;
 }
 
@@ -151,7 +150,7 @@
 }
 
 @media (max-width: 640px) {
-  .landing-nav { padding: 0 16px; }
+  .landing-nav { padding: 16px; }
   .landing-links { gap: 20px; }
   .landing-btn { width: 150px; height: 48px; font-size: 16px; }
 }

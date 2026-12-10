@@ -37,10 +37,10 @@ const FLOOR_LINES = [
   { from: [900, 600], ctrl: [1060, 556], to: [1214, 548], rgb: '62, 123, 255', speed: 90 },
 ];
 
-const HUD_INFO = ['MODEL: PROMPT-X', 'PARAMS: 1.6T', 'CONTEXT: 128K', 'STATUS: ONLINE'];
-const HUD_OUTPUTS = [['TEXT', 46], ['IMAGE', 30], ['CODE', 40], ['AUDIO', 56], ['VIDEO', 34]];
-const HUD_LAYERS = [['LAYER 1', 1024], ['LAYER 2', 2048], ['LAYER 3', 4096], ['LAYER 4', 2048], ['LAYER 5', 1024]];
-const HUD_MOTTO = [['HUMAN', 386], ['AI', 426], ['TOGETHER', 466], ['FURTHER', 492]];
+const HUD_INFO = ['模型：PROMPT-X', '參數量：1.6T', '情境長度：128K', '狀態：線上'];
+const HUD_OUTPUTS = [['文字', 46], ['圖像', 30], ['程式碼', 40], ['音訊', 56], ['影片', 34]];
+const HUD_LAYERS = [['第 1 層', 1024], ['第 2 層', 2048], ['第 3 層', 4096], ['第 4 層', 2048], ['第 5 層', 1024]];
+const HUD_MOTTO = [['人類', 386], ['AI', 426], ['攜手', 466], ['向前', 492]];
 
 // 固定種子的亂數：每次打開頁面，星點和網路的位置都一樣
 function seededRandom(seed) {
@@ -366,7 +366,7 @@ function HudLeft() {
       <circle className="landing-hud-blink" cx="128" cy="184" r="2.5" />
 
       <path d="M38 306 H218 M38 476 H218 M38 306 V316 M218 466 V476" />
-      <text x="62" y="328">GENERATIVE OUTPUT</text>
+      <text x="62" y="328">生成式輸出</text>
       <polyline className="landing-hud-wave" points={WAVE} transform="translate(62 362)" />
       {HUD_OUTPUTS.map(([label, width], index) => (
         <g key={label}>
@@ -382,7 +382,7 @@ function HudRight() {
   return (
     <svg className="landing-hud landing-hud-right" viewBox="1050 100 150 410" aria-hidden="true">
       <path d="M1062 110 V290 H1192 M1192 280 V290" />
-      <text x="1086" y="162">NEURAL NETWORK</text>
+      <text x="1086" y="162">神經網路</text>
       <text x="1086" y="178">v7.3.1</text>
       {HUD_LAYERS.map(([label, value], index) => (
         <g key={label} className="landing-hud-pulse" style={{ animationDelay: `${index * 0.4}s` }}>

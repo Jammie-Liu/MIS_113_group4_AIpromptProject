@@ -44,11 +44,11 @@ export default function Settings({ myName, myEmail, onSaveName, onSaveEmail, dar
 
   function handleSaveEmail() {
     const val = emailDraft.trim();
-    if (!val) { showToast('Email 不能是空的。'); return; }
+    if (!val) { showToast('電子郵件不能是空的。'); return; }
     onSaveEmail(val);
     setEmailDraft(val);
     setEditingEmail(false);
-    showToast('已儲存 Email');
+    showToast('已儲存電子郵件');
   }
 
   return (
@@ -78,11 +78,11 @@ export default function Settings({ myName, myEmail, onSaveName, onSaveEmail, dar
           )}
         </div>
         <div className="stu-set-row">
-          <div><div className="stu-t">Email</div></div>
+          <div><div className="stu-t">電子郵件</div></div>
           {!editingEmail ? (
             <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
               <span>{myEmail}</span>
-              <button type="button" className="stu-bio-edit-btn" aria-label="編輯 Email" title="編輯 Email" onClick={enterEditEmail}>
+              <button type="button" className="stu-bio-edit-btn" aria-label="編輯電子郵件" title="編輯電子郵件" onClick={enterEditEmail}>
                 <IconPencil />
               </button>
             </div>

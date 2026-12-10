@@ -293,10 +293,10 @@ export default function Arena({ config, onBack, backLabel, onOpenTeam, onEnd, on
     }
   }
 
-  // 即時模式：開放階段二（解方），重新計時
+  // 即時模式：開放找解方，重新計時
   function openStageTwo() {
-    if (!window.confirm('開放階段二（解方）？階段一就不能再作答了，倒數會重新開始。')) return
-    liveControl('next-stage', { message: '已開放階段二（解方）', status: 'running' })
+    if (!window.confirm('開放找解方？找原因就不能再作答了，倒數會重新開始。')) return
+    liveControl('next-stage', { message: '已開放找解方', status: 'running' })
   }
 
   // 老師按「開始第 N 回合」：學生開始作答、同時開始倒數；每回合開始時學生的對話記憶清空，所以知識地圖、提醒也一起重來
@@ -554,7 +554,7 @@ export default function Arena({ config, onBack, backLabel, onOpenTeam, onEnd, on
                 const current = n === round && phase !== 'finished' && !done
                 return (
                   <li key={n} className={done ? 'done' : current ? 'current' : ''}>
-                    <b>{n === 1 ? '階段一・原因' : '階段二・解方'}</b>
+                    <b>{n === 1 ? '找原因' : '找解方'}</b>
                     <span>{done ? '✓ 已完成' : current ? (isPaused ? '暫停中' : PHASE_LABEL[phase]) : '尚未開始'}</span>
                   </li>
                 )
@@ -590,7 +590,7 @@ export default function Arena({ config, onBack, backLabel, onOpenTeam, onEnd, on
                 </button>
               )}
               {round === 1 && playing && (
-                <button type="button" className="arena-tool-btn" disabled={controlling} onClick={openStageTwo} title="結束階段一，開放階段二（解方），倒數重新開始">開放階段二</button>
+                <button type="button" className="arena-tool-btn" disabled={controlling} onClick={openStageTwo} title="結束找原因，開放找解方，倒數重新開始">開放找解方</button>
               )}
               <button className="hint-btn sm end-comp-btn" disabled={controlling} onClick={endCompetition} title="提前結束整場競賽，直接前往評分">結束並評分 →</button>
             </div>
@@ -604,23 +604,17 @@ export default function Arena({ config, onBack, backLabel, onOpenTeam, onEnd, on
                   </button>
                 )
               })}
-              <div className="arena-popover-wrap">
-                <button type="button" className="mon-sub-btn" onClick={() => togglePopover('code')} aria-expanded={popover === 'code'}>代碼 <b className="mono">{config.code}</b></button>
-                {popover === 'code' && (
-                  <div className="arena-popover code-popover" role="dialog" aria-label="學生加入代碼">
-                    <span>學生加入代碼</span>
-                    <strong className="mono">{config.code}</strong>
-                    <button type="button" className="arena-popover-copy" onClick={copyCode}>{codeCopied ? '✓ 已複製' : '複製代碼'}</button>
-                  </div>
-                )}
-              </div>
             </div>
           </div>
+
+          <button type="button" className="arena-code-chip" onClick={copyCode} title="點擊複製賽場代碼">
+            {codeCopied ? '✓ 已複製' : config.code}
+          </button>
         </header>
 
         {isPaused && <div className="mon-alert" role="status"><IconPause size={13} /> 競賽已暫停，學生目前不能作答。</div>}
         {playing && !isPaused && totalSeconds === 0 && (
-          <div className="mon-alert next" role="status">本階段時間到了。{round === 1 ? '按「開放階段二」進入下一階段，或' : '可以'}按「結束並評分」。（時間到學生還是可以作答，要停下來請按暫停）</div>
+          <div className="mon-alert next" role="status">本階段時間到了。{round === 1 ? '按「開放找解方」進入下一階段，或' : '可以'}按「結束並評分」。（時間到學生還是可以作答，要停下來請按暫停）</div>
         )}
 
         <div className="mon-body">
@@ -651,7 +645,7 @@ export default function Arena({ config, onBack, backLabel, onOpenTeam, onEnd, on
                 const current = n === round && phase !== 'finished' && !done
                 return (
                   <li key={n} className={done ? 'done' : current ? 'current' : ''}>
-                    <b>{live ? `階段${n === 1 ? '一（原因）' : '二（解方）'}` : `回合 ${n}`}</b>
+                    <b>{live ? (n === 1 ? '找原因' : '找解方') : `回合 ${n}`}</b>
                     <span>{done ? '✓ 已完成' : current ? PHASE_LABEL[phase] : '尚未開始'}</span>
                   </li>
                 )
@@ -689,16 +683,6 @@ export default function Arena({ config, onBack, backLabel, onOpenTeam, onEnd, on
                 </button>
               )
             })}
-            <div className="arena-popover-wrap">
-              <button type="button" className="arena-tool-btn" onClick={() => togglePopover('code')} aria-expanded={popover === 'code'}>分享代碼 ▾</button>
-              {popover === 'code' && (
-                <div className="arena-popover code-popover" role="dialog" aria-label="學生加入代碼">
-                  <span>學生加入代碼</span>
-                  <strong className="mono">{config.code}</strong>
-                  <button type="button" className="arena-popover-copy" onClick={copyCode}>{codeCopied ? '✓ 已複製' : '複製代碼'}</button>
-                </div>
-              )}
-            </div>
             {/* 真的競賽（接後端）才有：推播提示給全班或某一組，學生端會跳提醒視窗 */}
             {config.competitionId && <LiveHints competitionId={config.competitionId} groupCount={config.groupCount} onToast={onToast} />}
             <div className="arena-popover-wrap">
@@ -730,13 +714,17 @@ export default function Arena({ config, onBack, backLabel, onOpenTeam, onEnd, on
             )}
             {live ? (
               round === 1 && playing && (
-                <button type="button" className="arena-tool-btn" disabled={controlling} onClick={openStageTwo} title="結束階段一，開放階段二（解方），倒數重新開始">開放階段二（解方）</button>
+                <button type="button" className="arena-tool-btn" disabled={controlling} onClick={openStageTwo} title="結束找原因，開放找解方，倒數重新開始">開放找解方</button>
               )
             ) : (
               <button type="button" className="arena-tool-btn" disabled={!playing} onClick={endRoundEarly} title="只結束這一回合，直接進入評分">結束第 {round} 回合</button>
             )}
             <button className="hint-btn end-comp-btn" disabled={controlling} onClick={endCompetition} title="提前結束整場競賽，直接前往評分">結束整場並評分 <span aria-hidden="true">→</span></button>
           </div>
+
+          <button type="button" className="arena-code-chip" onClick={copyCode} title="點擊複製賽場代碼">
+            {codeCopied ? '✓ 已複製' : config.code}
+          </button>
         </div>
 
         {isPaused && (
@@ -744,7 +732,7 @@ export default function Arena({ config, onBack, backLabel, onOpenTeam, onEnd, on
         )}
         {live && playing && !isPaused && totalSeconds === 0 && (
           <div className="arena-alert phase-alert next" role="status">
-            <span className="alert-text">本階段時間到了。{round === 1 ? '按上方的「開放階段二（解方）」進入下一階段，或' : '可以'}按「結束整場並評分」結束競賽。（時間到學生還是可以作答，要停下來請按暫停）</span>
+            <span className="alert-text">本階段時間到了。{round === 1 ? '按上方的「開放找解方」進入下一階段，或' : '可以'}按「結束整場並評分」結束競賽。（時間到學生還是可以作答，要停下來請按暫停）</span>
           </div>
         )}
         {phase === 'scoring' && (
