@@ -1048,3 +1048,44 @@ button.stu-team-box:focus-visible { outline: 2px solid var(--stu-accent); outlin
   justify-content: center;
   opacity: .75;
 }
+
+/* ===== 2026-12-10 學生端新增 ===== */
+/* 左欄基本答案板（取代原本的 AI 列點勾選區）：一格一列，答中的亮圓圈＋答案內容，還沒答中的淡色 */
+.stu-board-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.stu-board-item {
+  display: grid; grid-template-columns: 20px 18px 1fr; align-items: center; gap: 8px;
+  padding: 10px 12px; border-radius: 10px; border: 1px dashed var(--line); color: var(--ink-faint); font-size: 14px; line-height: 1.5;
+}
+.stu-board-item-hit { border-style: solid; border-color: var(--d2); background: var(--d2-bg); color: var(--ink); }
+.stu-board-item .stu-status-star { width: 18px; height: 18px; }
+.stu-board-num { font-family: 'Tektur', sans-serif; font-size: 12px; font-weight: 700; color: var(--ink-faint); text-align: center; }
+.stu-board-text { min-width: 0; overflow-wrap: anywhere; }
+
+/* 第一階段小成績單：沿用暫停視窗的樣子，裡面放兩張分數卡和兩行統計 */
+.stu-stage-report {
+  width: min(400px, calc(100% - 32px)); z-index: 7; border-color: var(--stu-accent);
+  display: flex; flex-direction: column; align-items: center; gap: 14px;
+}
+.stu-stage-report > b { color: var(--stu-accent); }
+.stu-stage-report-lines b { display: inline; font-size: 14px; letter-spacing: 0; }
+.stu-stage-report-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; margin-top: 4px; }
+.stu-stage-report-card { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 14px 8px; border-radius: 12px; background: var(--stu-muted-bg); border: 1px solid var(--line); }
+.stu-stage-report-card span { font-size: 13px; color: var(--ink-soft); }
+.stu-stage-report-card strong { font-family: 'Tektur', sans-serif; font-size: 34px; line-height: 1.1; color: var(--stu-accent); }
+.stu-stage-report-lines { list-style: none; margin: 0; padding: 0; width: 100%; font-size: 14px; color: var(--ink-soft); }
+.stu-stage-report-lines li { display: flex; justify-content: space-between; padding: 6px 2px; border-bottom: 1px solid var(--line); }
+.stu-stage-report-lines b { color: var(--ink); }
+
+/* 個人 4D 卡：還沒評分、和結果頁的逐項評語 */
+.stu-my4d-empty .stu-my4d-summary { margin-top: 0 !important; }
+.stu-my4d-comments { list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; font-size: 14px; line-height: 1.6; color: var(--ink-soft); }
+.stu-my4d-comments b { display: inline-block; min-width: 3em; margin-right: 8px; color: var(--ink); }
+.stu-lpanel-scroll > .stu-my4d { max-width: none; }
+
+/* 結果頁：4D 排名＋老師評語、個人 4D 評語兩欄並排 */
+.stu-res-4d { display: grid; grid-template-columns: 1fr 1.3fr; gap: 16px; margin-top: 16px; align-items: start; }
+.stu-res-4d .stu-my4d { max-width: none; }
+.stu-res-4d-rank { font-size: 15px; line-height: 1.6; color: var(--ink); }
+.stu-res-4d-rank b { color: var(--stu-accent); font-size: 18px; }
+.stu-res-teacher-comment { margin: 0; font-size: 14px; line-height: 1.7; color: var(--ink-soft); white-space: pre-wrap; }
+@media (max-width: 780px) { .stu-res-4d { grid-template-columns: 1fr; } }
