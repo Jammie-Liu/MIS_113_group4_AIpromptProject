@@ -40,3 +40,23 @@ test("generateBaseline：整理後每個階段再合併一次，14 項變 11 項
   assert.equal(rows.filter((r) => r.q_id === 1).length, 11);
   assert.equal(rows.filter((r) => r.q_id === 2).length, 1);
 });
+
+test("generateBaseline：第一次整理不出面向就重問一次；兩次都沒有才失敗", async () => {
+  let extractCalls = 0;
+  const mock = ({ system }) => {
+    if (system.includes("一定要直接回答") || system.includes("直接回答")) return "回答內容";
+    if (system.includes("面向清單，每項有編號")) return JSON.stringify({ groups: [{ content: "原因甲", members: [1] }] });
+    extractCalls++;
+    return extractCalls === 1 ? JSON.stringify({ 原因: [], 解方: [] }) : JSON.stringify({ 原因: ["原因甲"], 解方: [] });
+  };
+  const issue = { topic: "題目", content: "內容" };
+  const questions = [{ q_id: 1, type: "原因" }, { q_id: 2, type: "解方" }];
+  const { rows } = await generateBaseline({ issue, questions, mock });
+  assert.equal(extractCalls, 2);
+  assert.deepEqual(rows, [{ q_id: 1, content: "原因甲" }]);
+
+  await assert.rejects(
+    generateBaseline({ issue, questions, mock: ({ system }) => (system.includes("面向清單") && !system.includes("每項有編號") ? '{"原因":[],"解方":[]}' : "回答") }),
+    /沒有整理出任何面向/,
+  );
+});
