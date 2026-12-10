@@ -3,9 +3,9 @@ import assert from "node:assert/strict";
 import { scoreAnswers } from "./scoring.js";
 import { normalize } from "./grader.js";
 
-test("基本答案：這組第一次 0.5 分，回傳 basic_ans_id", () => {
+test("基本答案：0 分（會顯示給學生看），仍回傳 basic_ans_id", () => {
   const { rows } = scoreAnswers([{ content: "橋太低", match: "basic", basic_ans_id: 12 }]);
-  assert.deepEqual([rows[0].result, rows[0].score, rows[0].basic_ans_id], ["basic", 0.5, 12]);
+  assert.deepEqual([rows[0].result, rows[0].score, rows[0].basic_ans_id], ["basic", 0, 12]);
 });
 
 test("這組已經亮過的格子：duplicate、0 分、basic_ans_id 空的", () => {
@@ -19,7 +19,7 @@ test("同一次送出兩項對到同一格：第二項 duplicate", () => {
     { content: "橋的高度不夠", match: "basic", basic_ans_id: 12 },
   ]);
   assert.deepEqual(rows.map((r) => r.result), ["basic", "duplicate"]);
-  assert.equal(total, 0.5);
+  assert.equal(total, 0);
 });
 
 test("新內容 public 1 分；重複、離題 0 分", () => {

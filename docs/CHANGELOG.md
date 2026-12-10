@@ -37,6 +37,22 @@
 
 ## 修改紀錄
 
+### 2026-12-10 · Claude Code（協助 AI 邏輯負責人亭慧，基本答案改成 0 分）
+**做了什麼：**
+- `backend/Services/ai/scoring.js`：基本答案（`basic`）從 0.5 分改成 **0 分**（`BASIC_SCORE = 0`）；仍然記錄 `result: basic` 和對到哪一格（`basic_ans_id`）。
+  搶答成功 1 分、重複／答非所問 0 分不變。`scoring.test.js` 同步。
+- `docs/scoring-design.md` 第二、三、七節（分數表、例子、小組解方分數＝搶答成功則數）、`docs/api-student.md` 第 6 節同步。
+
+**為什麼：**
+- 團隊決定把基本答案顯示給學生看，答到基本答案就不該再給分。
+
+**怎麼跑起來 / 怎麼驗證：**
+- `cd backend/Services/ai && node --test` 全過。
+
+**還沒做完 / 下一步：**
+- 學生端、後端：把基本答案顯示給學生看（目前 API 只給格子數、答到才給內容）；「亮格」「小圓點」這類畫面要不要保留一起討論。
+- 已經存在資料庫的舊答案（`stu_ans.score` 0.5）不會自動改；要重算請用 `npm run reset` 重置測試場。
+
 ### 2026-12-10 · Claude Code（協助 AI 邏輯負責人亭慧，基本答案的面向不要分太細）
 **做了什麼：**
 - `backend/Services/ai/baseline.js`：整理基本答案、合併相近項目的兩段指示，改用同一套「面向用大方向來分」的規則：
