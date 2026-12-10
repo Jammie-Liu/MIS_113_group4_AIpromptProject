@@ -1,0 +1,90 @@
+/*
+  學生端競賽畫面的淺色版（2026-12-10，layoutFE_1 分支試做）
+  做法：StudentApp.jsx 的 ARENA_LIGHT = true 時，.stu-root 多一個 data-tone="light"，
+  這裡在 arena-theme.css（深色）之後再蓋一次色票和幾個寫死顏色的地方；改回 false 就回到深色，不用刪這個檔。
+  色調：淺灰底、白色方框（淡灰框＋很淡的陰影）、白色上方選單列，主色是深青綠，倒數計時是深藍黑字。
+*/
+.stu-root[data-theme="arena"][data-tone="light"] {
+  --ink: #1A1F33; --ink-soft: #4A5168; --ink-faint: #8A91A6;
+  --paper: #FFFFFF; --card: #FFFFFF; --line: #E3E7EE;
+  --d1: #D9485F; --d1-bg: #FDECEF;
+  --d2: #E0A21B; --d2-bg: #FDF5E1;
+  --d3: #149B6B; --d3-bg: #E2F6EE;
+  --d4: #1D8FB0; --d4-bg: #E3F3F8;
+  --stu-accent: #14958C; --stu-accent-dark: #0E7068; --stu-accent-bg: #E2F5F2;
+  --stu-brand: #FFFFFF; --stu-muted-bg: #F1F4F8; --stu-track-bg: #E9EDF3;
+  --stu-ring: #8FD8CF;
+  color-scheme: light;
+}
+
+/* 底層：淺灰底，不要格線、光暈和動態背景（方塊、泡泡） */
+.stu-root[data-theme="arena"][data-tone="light"] .stu-arena-bg { background: #F6F8FB; }
+.stu-root[data-theme="arena"][data-tone="light"] .stu-arena-bg .landing-hero-art { display: none; }
+
+/* 上方選單列：白底、深色字、下面一條淡灰線 */
+.stu-root[data-theme="arena"][data-tone="light"] .landing-nav { background: #FFFFFF; border-bottom: 1px solid var(--line); }
+.stu-root[data-theme="arena"][data-tone="light"] .landing-logo { color: var(--ink); }
+.stu-root[data-theme="arena"][data-tone="light"] .stu-nav-tab { border-color: #D5DAE3; }
+.stu-root[data-theme="arena"][data-tone="light"] .stu-nav-tab:hover,
+.stu-root[data-theme="arena"][data-tone="light"] .stu-nav-tab-on { background: var(--stu-accent-bg); }
+.stu-root[data-theme="arena"][data-tone="light"] .stu-nav-tab-on { border-color: var(--stu-accent); }
+
+/* 方框：白底、淡灰框、很淡的陰影；標題列下面一條分隔線 */
+.stu-root[data-theme="arena"][data-tone="light"] .panel,
+.stu-root[data-theme="arena"][data-tone="light"] .stu-knowledge-drawer {
+  background: var(--card); border-color: var(--line);
+  box-shadow: 0 2px 10px rgba(26, 31, 51, .05);
+}
+.stu-root[data-theme="arena"][data-tone="light"] .stu-candidates-panel > .eyebrow,
+.stu-root[data-theme="arena"][data-tone="light"] .stu-arena-chat-panel > .eyebrow {
+  margin: -20px -22px 16px; padding: 18px 22px 16px; border-bottom: 1px solid var(--line);
+}
+.stu-root[data-theme="arena"][data-tone="light"] .stu-live-badge { color: var(--stu-accent); background: var(--stu-accent-bg); }
+
+/* 狀態列：組別圓點綠色、分數淺綠底；倒數計時深色字、不發光 */
+.stu-root[data-theme="arena"][data-tone="light"] .stu-status-dot { background: var(--d3); }
+.stu-root[data-theme="arena"][data-tone="light"] .stu-timer { color: var(--ink); text-shadow: none; }
+
+/* 按鈕和自己的對話泡泡：青綠底白字 */
+.stu-root[data-theme="arena"][data-tone="light"] .stu-bubble-user,
+.stu-root[data-theme="arena"][data-tone="light"] .stu-send-btn,
+.stu-root[data-theme="arena"][data-tone="light"] .stu-lpanel-toggle-btn-on,
+.stu-root[data-theme="arena"][data-tone="light"] .stu-res-tab-active,
+.stu-root[data-theme="arena"][data-tone="light"] .stu-candidate-submit-btn,
+.stu-root[data-theme="arena"][data-tone="light"] .stu-toast-badge,
+.stu-root[data-theme="arena"][data-tone="light"] .stu-btn,
+.stu-root[data-theme="arena"][data-tone="light"] .stu-podium-block { color: #FFFFFF; }
+.stu-root[data-theme="arena"][data-tone="light"] .stu-btn-ghost { color: var(--ink); }
+.stu-root[data-theme="arena"][data-tone="light"] .stu-bubble-ai { background: var(--stu-muted-bg); color: var(--ink); }
+
+/* 輸入框：白底、淡灰框 */
+.stu-root[data-theme="arena"][data-tone="light"] .stu-code-input,
+.stu-root[data-theme="arena"][data-tone="light"] .stu-candidate-manual-row input,
+.stu-root[data-theme="arena"][data-tone="light"] .stu-peer-input input,
+.stu-root[data-theme="arena"][data-tone="light"] .stu-composer { background: #FFFFFF; border-color: #D5DAE3; }
+
+/* 彈出視窗、提示：淺色遮罩、淡陰影，不要青色光暈 */
+.stu-root[data-theme="arena"][data-tone="light"] .stu-modal-veil { background: rgba(26, 31, 51, .25); }
+/* 賽場代碼頁的視窗後面不用遮罩（跟深色版一樣透明） */
+.stu-root[data-theme="arena"][data-tone="light"] .stu-modal-veil-plain { background: transparent; }
+.stu-root[data-theme="arena"][data-tone="light"] .stu-modal-box,
+.stu-root[data-theme="arena"][data-tone="light"] .stu-modal-veil-plain .stu-modal-box {
+  border-color: var(--line); box-shadow: 0 18px 50px rgba(26, 31, 51, .12);
+}
+.stu-root[data-theme="arena"][data-tone="light"] .stu-toast { border-color: var(--line); }
+.stu-root[data-theme="arena"][data-tone="light"] .stu-knowledge-backdrop,
+.stu-root[data-theme="arena"][data-tone="light"] .stu-pause-backdrop { background: rgba(246, 248, 251, .75); }
+.stu-root[data-theme="arena"][data-tone="light"] .stu-pause-dialog { background: #FFFFFF; box-shadow: 0 18px 50px rgba(26, 31, 51, .14); }
+
+/* 成績單總分：白底淡框，分數青綠色、不發光 */
+.stu-root[data-theme="arena"][data-tone="light"] .stu-total-card { border-color: var(--line); box-shadow: 0 2px 10px rgba(26, 31, 51, .05); }
+.stu-root[data-theme="arena"][data-tone="light"] .stu-total-card .stu-num { text-shadow: none; }
+
+/* 送出答案按鈕原本用綠色（--d3），淺色版改成跟送出鍵一樣的青綠主色 */
+.stu-root[data-theme="arena"][data-tone="light"] .stu-candidate-submit-btn { background: var(--stu-accent); }
+.stu-root[data-theme="arena"][data-tone="light"] .stu-candidate-submit-btn:hover:not(:disabled) { background: var(--stu-accent-dark); }
+
+/* 全班的答案：各隊答案方框原本寫死深藍底，淺色版改白底淡框 */
+.stu-root[data-theme="arena"][data-tone="light"] .stu-kmap-node {
+  background: #FFFFFF; border-color: #D5DAE3; box-shadow: 0 4px 14px rgba(26, 31, 51, .08);
+}
