@@ -114,7 +114,7 @@ export default function FinalKnowledgeMap({ teams, caseName, showPresent = true 
     <div className={`fk${presenting ? ' presenting' : ''}`} ref={rootRef}>
       <div className="fk-head">
         <div>
-          <p className="arena-section-kicker">FINAL KNOWLEDGE MAP</p>
+          <p className="arena-section-kicker">完整知識地圖</p>
           <h3>整場競賽的解方面向地圖</h3>
           <p className="fk-sub">議題：{caseName}・看各隊對每個面向做得多深，找出全班漏洞與獨家貢獻</p>
         </div>

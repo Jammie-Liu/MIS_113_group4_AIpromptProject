@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import Modal from './Modal.jsx'
 import { Spinner } from './CuteLoader.jsx'
+import AttachmentPicker from './AttachmentPicker.jsx'
 import { GROUP_COUNT, PRESET_TAG_GROUPS, PRESET_TAGS, STU_NUM, STAGE_MINUTES, VERSION_LABELS, averageScore, formatTime, parseTags } from '../library.js'
 import { getIssue, getLabels, regenerateBasicAnswers } from '../../../api/teacher.js'
 
@@ -17,7 +18,7 @@ function VisibilityChips({ value, onChange }) {
   建立／編輯題庫：標題（topic）、內容描述（content）、標籤、是否公開。
   editing 是別人的題庫時，存檔會另存成「我的改編版本」，不會改到原本那份（規則見 library.js saveBank）。
 
-  標籤（2026-12-02）：**必填**，至少一個、最多 10 個，每個最多 20 字（後端 docs/api-teacher-competition.md 2.3 的限制）。
+  標籤（2026-12-02；2026-12-09 改成選填）：可以不選，最多 10 個，每個最多 20 字（後端 docs/api-teacher-competition.md 2.3 的限制，後端本來就允許不給標籤）。
   不讓老師直接打字，先從標籤庫點選，可以選好幾個：
   - 主題：預設標籤（library.js PRESET_TAG_GROUPS）
   - 自訂：老師們之前用「其他」新增過的標籤（後端 GET /teacher/labels：自己的題庫＋公開題庫上用過的標籤，扣掉預設的）
@@ -72,7 +73,6 @@ function collectTags(form) {
 }
 
 function tagError(tags) {
-  if (tags.length === 0) return '請至少選一個標籤'
   if (tags.length > TAG_LIMITS.max) return `標籤最多 ${TAG_LIMITS.max} 個（目前 ${tags.length} 個）`
   const long = tags.find((t) => t.length > TAG_LIMITS.maxLength)
   if (long) return `「${long}」太長了，每個標籤最多 ${TAG_LIMITS.maxLength} 個字`
@@ -140,7 +140,7 @@ export function BankFormModal({ show, editing, user, onClose, onSave }) {
           <textarea id="bfContent" maxLength={5000} rows={6} placeholder="議題背景、利害關係人、要學生處理的兩難" value={form.content} onChange={set('content')} />
           {showErr('content')}
         </div>
-        <label>標籤<span className="required-mark">＊</span></label>
+        <label>標籤</label>
         <div className="cf-field">
           <TagPicker form={form} setForm={setForm} library={library} error={showErr('tags')} />
         </div>
@@ -325,11 +325,14 @@ function NumberField({ id, label, value, onChange, limits, unit, hint }) {
 */
 export function LaunchModal({ show, initialBankId, mine, shared, onClose, onLaunch, onForkFirst }) {
   const [form, setForm] = useState({ bankId: '', groupCount: '4', stuNum: '20', stageMinutes: '10' })
+  // 附件（2026-12-09 從新增題庫移過來）：這場競賽要給學生看的圖片、影片、簡報；每次打開視窗清空
+  const [attachments, setAttachments] = useState([])
   const [tried, setTried] = useState(false)
 
   useEffect(() => {
     if (!show) return
     setTried(false)
+    setAttachments([])
     setForm((f) => ({ ...f, bankId: initialBankId == null ? '' : String(initialBankId) }))
   }, [show, initialBankId])
 
@@ -352,7 +355,7 @@ export function LaunchModal({ show, initialBankId, mine, shared, onClose, onLaun
     e.preventDefault()
     setTried(true)
     if (Object.values(errors).some(Boolean)) return
-    onLaunch({ bank, groupCount: n('groupCount'), stuNum: n('stuNum'), stageMinutes: n('stageMinutes') })
+    onLaunch({ bank, groupCount: n('groupCount'), stuNum: n('stuNum'), stageMinutes: n('stageMinutes'), attachments: attachments.map((a) => a.file) })
   }
 
   return (
@@ -385,6 +388,10 @@ export function LaunchModal({ show, initialBankId, mine, shared, onClose, onLaun
           hint={showErr('stuNum') ?? <small className="lib-hint">跟實際加入的人數比對，看誰缺席；每組不設人數上限</small>} />
         <NumberField id="lmStage" label="每階段時間" value={form.stageMinutes} onChange={set('stageMinutes')} limits={STAGE_MINUTES} unit="分鐘"
           hint={showErr('stageMinutes') ?? <small className="lib-hint">固定兩個階段：原因、解方，各 {n('stageMinutes') || '?'} 分鐘</small>} />
+        <label>附件</label>
+        <div className="cf-field">
+          <AttachmentPicker files={attachments} onChange={setAttachments} />
+        </div>
         <div className="lib-form-actions">
           <button type="button" className="hint-btn ghost sm" onClick={onClose}>取消</button>
           <button type="submit" className="hint-btn sm">建立競賽</button>

@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { containsBannedWord, stageName, DEMO_RANKING, DEMO_CLASS_ANSWERS } from '../data.js';
-// 全班答案跟賽場裡「全班的答案」長得一樣（同一個元件）：中間基本答案星星、四周各隊搶答的答案，
+// 全班答案跟賽場裡「全班的答案」長得一樣（同一個元件）：中間基本答案圓圈、四周各隊搶答的答案，
 // 上面切換原因／解方兩個階段。資料用賽場最後一次同步到的內容（arenaState），沒有的話用示範資料
 import ClassAnswersMap from '../components/ClassAnswersMap.jsx';
+import { isSubmitEnter } from '../keys.js';
 
 const RES_TABS = [
   { id: 'kmap-s', label: '全班答案' },
@@ -120,7 +121,7 @@ export default function Results({ showToast, arenaState, results }) {
                         placeholder={`留言給 ${c.team} 隊……`}
                         value={peerInputs[c.team] || ''}
                         onChange={(e) => setPeerInputs((prev) => ({ ...prev, [c.team]: e.target.value }))}
-                        onKeyDown={(e) => { if (e.key === 'Enter') handleAddComment(c.team); }}
+                        onKeyDown={(e) => { if (isSubmitEnter(e)) handleAddComment(c.team); }}
                       />
                       <button type="button" className="stu-btn stu-btn-sm" onClick={() => handleAddComment(c.team)}>送出</button>
                     </div>

@@ -28,7 +28,7 @@ export default function NewHome({ loading, user, competitions, mine, shared, onO
       <section className="home-section" aria-labelledby="nhCompTitle">
         <div className="home-section-heading">
           <div>
-            <p className="home-section-kicker">LIVE</p>
+            <p className="home-section-kicker">即時進行</p>
             <h2 id="nhCompTitle">已建立的競賽</h2>
           </div>
         </div>
@@ -38,7 +38,7 @@ export default function NewHome({ loading, user, competitions, mine, shared, onO
       <section className="home-section" aria-labelledby="nhBankTitle">
         <div className="home-section-heading">
           <div>
-            <p className="home-section-kicker">QUESTION BANKS</p>
+            <p className="home-section-kicker">出題素材</p>
             <h2 id="nhBankTitle">題庫</h2>
           </div>
         </div>

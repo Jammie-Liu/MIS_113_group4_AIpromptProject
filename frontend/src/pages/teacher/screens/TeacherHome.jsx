@@ -169,7 +169,7 @@ export default function TeacherHome({ userName = '張欣綠', courses, onSelectC
     <>
       <div className="home-hero">
         <div className="home-hero-copy">
-          <div className="home-greet-kicker"><span className="home-live-dot" /> TEACHER SPACE</div>
+          <div className="home-greet-kicker"><span className="home-live-dot" /> 教師空間</div>
           <div className="home-greet-title">歡迎回來，{userName}老師</div>
           <div className="home-greet-sub">每一堂課，都是新的探索。來看看今天的教學進度吧。</div>
           <div className="home-hero-note"><span aria-hidden="true">✦</span> 你的課程都整理好了，準備開始今天的教學旅程嗎？</div>
@@ -193,7 +193,7 @@ export default function TeacherHome({ userName = '張欣綠', courses, onSelectC
       <section className="home-section" aria-labelledby="course-section-title">
         <div className="home-section-heading">
           <div>
-            <p className="home-section-kicker">YOUR CLASSROOMS</p>
+            <p className="home-section-kicker">你的課堂</p>
             <h2 id="course-section-title">課程管理 <span>✳</span></h2>
             <p>選一門課，繼續打造精彩的學習體驗。</p>
           </div>

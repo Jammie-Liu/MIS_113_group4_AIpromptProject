@@ -70,7 +70,7 @@
 }
 ```
 
-錯誤：`400 VALIDATION_ERROR`、`404 COMPETITION_NOT_FOUND`（代碼不存在）
+錯誤：`400 VALIDATION_ERROR`、`404 COMPETITION_NOT_FOUND`（代碼不存在）、`409 COMPETITION_ENDED`（競賽已經結束，不能再加入；原本就加入的人用通行碼回來看結果，見第 2 節）
 
 資料表：讀 `competition`；新增一筆 `student`（`group_id` 空的、產生 `token`）
 
@@ -206,7 +206,9 @@
 ```
 
 - `role`：`student` 或 `ai`
-- `points`：只有 AI 的訊息有，是 AI 回覆拆成的列點，前端每個列點旁邊放勾選框
+- AI 的訊息（2026-12-09 起）：`content` 是**聊天區**顯示的自然語言回答；`points` 是**勾選區**的列點（從 AI 的回答裡挑出**這個階段**（原因階段只有原因）、**跟題目有關**的原因或解方，其他說明、提醒不列），
+  前端每個列點旁邊放勾選框。兩者在資料庫存在同一則 `message.content`（回答＋「【候選答案】」列點），後端讀出來時拆開。
+  沒有原因或解方的回覆（例如回應道謝、解釋名詞）`points` 是空陣列
 
 資料表：`message`
 
@@ -424,6 +426,7 @@
 | 400 | `GROUP_OUT_OF_RANGE` | 組別號碼小於 1 或超過組別數 |
 | 401 | `INVALID_TOKEN` | 沒帶通行碼或通行碼不對 |
 | 404 | `COMPETITION_NOT_FOUND` | 賽場代碼不存在 |
+| 409 | `COMPETITION_ENDED` | 競賽已經結束，不能再用代碼加入 |
 | 409 | `COMPETITION_STARTED` | 競賽已經開始，已經有組的人不能換組 |
 | 409 | `COMPETITION_NOT_RUNNING` | 競賽還沒開始、暫停或已結束，不能對話、送答案 |
 | 409 | `NO_GROUP` | 還沒選組就想對話、送答案、看答案板 |

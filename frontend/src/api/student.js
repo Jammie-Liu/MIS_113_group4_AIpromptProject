@@ -199,6 +199,11 @@ export function devCompetition(action) {
   return request('POST', `/dev/competition/${action}`, undefined, '/api/v1');
 }
 
+// 把測試場 000000 重置回「等待開始」（學生、對話、答案全部清掉）；不用通行碼，只能重置 000000
+export function devResetDemo() {
+  return request('POST', '/dev/reset-demo', undefined, '/api/v1');
+}
+
 /* ---------- 8.5 教師提示 ---------- */
 
 // 推給全班的＋推給自己這組的提示：{ hints: [{ hintId, content, toGroup, time }] }

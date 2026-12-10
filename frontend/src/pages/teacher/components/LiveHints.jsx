@@ -7,7 +7,10 @@ import { getHints, sendHint } from '../../../api/teacher.js'
   監控台（screens/Arena.jsx）其他部分還是示範資料，所以這裡獨立一塊，不跟原本的「提示條待送清單」混在一起；
   之後串監控台時再決定要不要合併。
 */
-export default function LiveHints({ competitionId, groupCount, onToast }) {
+/*
+  allOnly（2026-12-09）：只能送全班（監控台新版面的各組狀況標題列用這個）；要送給某一組，點進那組的視窗送。
+*/
+export default function LiveHints({ competitionId, groupCount, onToast, allOnly = false }) {
   const [open, setOpen] = useState(false)
   const [text, setText] = useState('')
   const [target, setTarget] = useState('all') // 'all' 或組號字串
@@ -38,17 +41,21 @@ export default function LiveHints({ competitionId, groupCount, onToast }) {
 
   return (
     <div className="live-hints">
-      <button type="button" className="arena-tool-btn" aria-expanded={open} onClick={() => setOpen((v) => !v)}>推播提示 ▾</button>
+      <button type="button" className="arena-tool-btn" aria-expanded={open} onClick={() => setOpen((v) => !v)}>{allOnly ? '推播提示給全班 ▾' : '推播提示 ▾'}</button>
       {open && (
         <div className="arena-popover live-hints-pop" role="dialog" aria-label="推播提示給學生">
           <form onSubmit={submit}>
-            <label className="live-hints-row">
-              <span>送給</span>
-              <select value={target} onChange={(e) => setTarget(e.target.value)}>
-                <option value="all">全班</option>
-                {Array.from({ length: groupCount ?? 0 }, (_, i) => <option key={i + 1} value={String(i + 1)}>第 {i + 1} 組</option>)}
-              </select>
-            </label>
+            {allOnly ? (
+              <p className="live-hints-note">送給全班；要送給某一組，請點那組的卡片</p>
+            ) : (
+              <label className="live-hints-row">
+                <span>送給</span>
+                <select value={target} onChange={(e) => setTarget(e.target.value)}>
+                  <option value="all">全班</option>
+                  {Array.from({ length: groupCount ?? 0 }, (_, i) => <option key={i + 1} value={String(i + 1)}>第 {i + 1} 組</option>)}
+                </select>
+              </label>
+            )}
             <textarea value={text} maxLength={500} rows={3} placeholder="例：試試看從供應商窗口的角度問 AI" onChange={(e) => setText(e.target.value)} />
             <button type="submit" className="hint-btn sm" disabled={!text.trim() || busy}>{busy ? '送出中…' : '送出提示'}</button>
           </form>
