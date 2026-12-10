@@ -1,7 +1,7 @@
 import { callAI } from "./aiClient.js";
-import { askAnswerAI } from "./answerAI.js";
+import { askAnswerAI, splitReply } from "./answerAI.js";
 
-const RUNS = 3; // 同一題問幾次，合併起來比較完整
+const RUNS = 1; // 同一題問幾次（2026-12-09 改成 1 次；要改回多次合併，把數字改大就好）
 
 // 每個階段的任務文字：question 表已經沒有 description（002 刪掉），題目文字固定，依 type 對應
 // 跟學生端畫面（frontend/src/pages/student/data.js）的標題一致
@@ -77,7 +77,7 @@ export async function generateBaseline({ issue, questions, mock }) {
   const answers = [];
   for (let i = 0; i < RUNS; i++) {
     const history = await askAnswerAI([], prompt);
-    answers.push(history.at(-1).content);
+    answers.push(splitReply(history.at(-1).content).reply); // 只要回答，不要候選答案標記
   }
 
   const text = await callAI({

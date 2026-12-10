@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import Modal from './Modal.jsx'
 import { getHints, sendHint } from '../../../api/teacher.js'
 import LiveHints from './LiveHints.jsx'
+import LiveClassMap from './LiveClassMap.jsx'
 import { DIMS, DimBars, groupName, weakestDim } from './LiveFourD.jsx'
 
 /*
@@ -49,6 +50,7 @@ function Donut({ value, color }) {
 
 export default function LiveGroupsBoard({ monitor, fourd, error, onToast, competitionId, groupCount }) {
   const [openGroup, setOpenGroup] = useState(null)
+  const [buzzView, setBuzzView] = useState('map') // 公開搶答區：'map' 地圖／'list' 列表
 
   if (!monitor) {
     return (
@@ -73,11 +75,10 @@ export default function LiveGroupsBoard({ monitor, fourd, error, onToast, compet
       <header className="mon-groups-head">
         <h3 id="mon-groups-title">各組狀況</h3>
         <span className="mon-chip">已加入 <b>{joined}</b> / {competition.stuNum} 人</span>
-        {/* 推播提示（全班或任一組）：2026-12-09 從上方控制列移到這裡 */}
-        {competitionId && <LiveHints competitionId={competitionId} groupCount={groupCount} onToast={onToast} />}
+        {/* 推播提示：2026-12-09 從上方控制列移到這裡，只能送全班；送給某一組要點進那組的卡片 */}
+        {competitionId && <LiveHints competitionId={competitionId} groupCount={groupCount} onToast={onToast} allOnly />}
         {classAvg != null && <span className="mon-chip">全班 4D 平均 <b>{classAvg.toFixed(1)}</b></span>}
         {ungrouped.length > 0 && <span className="mon-chip warn" title={ungrouped.map((s) => s.name).join('、')}>{ungrouped.length} 人還沒選組</span>}
-        <span className="mon-legend"><i className="dim" />還沒問過 AI</span>
       </header>
 
       <div className="mon-groups-body">
@@ -135,8 +136,17 @@ export default function LiveGroupsBoard({ monitor, fourd, error, onToast, compet
         </div>
 
         <aside className="mon-buzz" aria-label="公開搶答區">
-          <h4>公開搶答區 <small>{buzz.length}</small></h4>
-          {buzz.length === 0 ? <p className="mon-note">還沒有人搶答</p> : (
+          <div className="mon-buzz-head">
+            <h4>公開搶答區 <small>{buzz.length}</small></h4>
+            {/* 2026-12-09：預設顯示跟學生端一樣的全班答案地圖（可以縮放、拖曳），也可以切回條列 */}
+            <div className="mon-buzz-views" role="tablist" aria-label="顯示方式">
+              <button type="button" role="tab" aria-selected={buzzView === 'map'} className={buzzView === 'map' ? 'on' : ''} onClick={() => setBuzzView('map')}>地圖</button>
+              <button type="button" role="tab" aria-selected={buzzView === 'list'} className={buzzView === 'list' ? 'on' : ''} onClick={() => setBuzzView('list')}>列表</button>
+            </div>
+          </div>
+          {buzzView === 'map' ? (
+            <LiveClassMap monitor={monitor} size="panel" />
+          ) : buzz.length === 0 ? <p className="mon-note">還沒有人搶答</p> : (
             <ol>
               {buzz.map((a) => (
                 <li key={a.answerId} style={{ '--g': groupColor(a.groupId) }}>
