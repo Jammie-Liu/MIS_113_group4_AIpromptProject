@@ -88,3 +88,8 @@
 .stu-root[data-theme="arena"][data-tone="light"] .stu-kmap-node {
   background: #FFFFFF; border-color: #D5DAE3; box-shadow: 0 4px 14px rgba(26, 31, 51, .08);
 }
+
+/* 個人 4D 卡（賽場「我的 4D」、排名揭曉、結果頁）：淡灰框、長條底色改淺灰，不然白底上看不到 */
+.stu-root[data-theme="arena"][data-tone="light"] .stu-my4d { border-color: var(--line); box-shadow: 0 2px 10px rgba(26, 31, 51, .05); }
+.stu-root[data-theme="arena"][data-tone="light"] .stu-my4d-bar { background: var(--stu-track-bg); }
+.stu-root[data-theme="arena"][data-tone="light"] .stu-my4d-bar span { background: linear-gradient(90deg, #6FC8BE, var(--stu-accent)); }
