@@ -37,6 +37,23 @@
 
 ## 修改紀錄
 
+### 2026-12-09｜Celine-MuMu（Claude Code 協助）｜結果公布改回規格：老師確認評分後才公布
+**做了什麼：**
+- `backend/Controllers/studentController.js`：`PUBLISH_BEFORE_GRADING` 改成 `false`，學生要等老師按「確認評分」才看得到結果（之前暫時是比賽一結束就公布）
+- 學生端不用改：還沒公布時排名揭曉顯示「等待老師公布結果」，每 5 秒再問一次（`useResults.js` 只更新註解）
+- `api-student.md` 8.6、`api-teacher-competition.md`、`student-integration-status.md` 拿掉「暫時的做法」說明
+
+**為什麼：**
+- 規格（`scoring-design.md` 八）本來就是確認評分後才公布；暫時的做法是為了測試方便
+
+**怎麼跑起來 / 怎麼驗證：**
+- 老師結束比賽 → 學生停在「等待老師公布結果」→ 老師在結果頁按「確認評分」→ 5 秒內學生看到排名
+- 測試時想一結束就看到結果：暫時把 `PUBLISH_BEFORE_GRADING` 改成 `true`，不要 commit
+
+**還沒做完 / 下一步：**
+- 老師加減分、評語的 migration 仍延後（007 給題庫版本紀錄用了，這個改成 008）
+
+
 ### 2026-12-10｜苡瑄（Claude Code 協助）｜合併 main 後修好打包失敗（教師端還在用星星形狀）
 
 - 合併最新的 main 進 stuFE_1：只有 `docs/CHANGELOG.md` 衝突，兩邊的紀錄都保留。

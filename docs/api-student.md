@@ -373,9 +373,8 @@
 
 `GET /student/results`
 
-> ⚠️ **暫時的做法（2026-12-09，為了測試方便）：比賽一結束（`status = ended`）就公布**，用 AI 分數加上老師當下的調整，
-> `confirmed` 表示老師按過確認評分了沒。**之後要改回規格**（`docs/scoring-design.md` 八）：老師確認評分之前不公布。
-> 程式在 `backend/Controllers/studentController.js` 的 `PUBLISH_BEFORE_GRADING`，改成 `false` 就是規格的做法。
+> 照規格（`docs/scoring-design.md` 八）：**老師按「確認評分」之後才公布**（比賽結束但老師還沒確認，一樣回「還沒公布」）。
+> 測試時想一結束就看到結果：`backend/Controllers/studentController.js` 的 `PUBLISH_BEFORE_GRADING` 暫時改成 `true`（不要 commit）。
 
 還沒公布時：回 `200` `{ "published": false, "status": "running" }`（`status` 是競賽目前的狀態），前端顯示「等待結果」，每 5 秒問一次。
 

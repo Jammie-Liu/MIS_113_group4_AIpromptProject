@@ -5,7 +5,7 @@ import { getResults } from '../../api/student.js';
   結果頁接後端（docs/api-student.md 8.6）：排名揭曉（RankingReveal）和結果頁（Results）共用。
   後端的資料轉成畫面原本用的格式（data.js 的 DEMO_RANKING、DEMO_MY_4D），畫面幾乎不用改。
   - 還沒公布（published: false）每 5 秒再問一次
-  - ⚠️ 目前後端是「比賽一結束就公布」（暫時的做法，見 backend 的 PUBLISH_BEFORE_GRADING）；confirmed＝老師確認評分了沒
+  - 照規格，老師按「確認評分」之後後端才公布（backend 的 PUBLISH_BEFORE_GRADING = false）；在那之前排名揭曉顯示「等待老師公布結果」
   - ⚠️ 老師調整、評語要等 migration 007，目前成績單上的老師調整都是 0
 */
 
