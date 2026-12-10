@@ -107,7 +107,8 @@ const FIVE_MIN_WARNING_TEXT = '時間剩五分鐘，請盡快請 AI 彙整小組
 // 目前主線只做競賽（找原因 module）：true 時學生端只有「輸入賽場代碼 → 賽場 → 結果」，
 // 側邊欄、上方列、賽場入口都不顯示。練習題、課程等畫面的程式都還在，改成 false 就恢復
 const COMPETITION_ONLY = true;
-// 競賽畫面的淺色版（2026-12-10 layoutFE_1 試做，樣式在 arena-light.css）：改成 false 就回到深色
+// 競賽畫面的淺色版（2026-12-10 layoutFE_1 試做，樣式在 arena-light.css）：改成 false 就回到深色。
+// 只套在賽場作答畫面（arena-student），賽場代碼、選組、排名揭曉、結果頁維持深色
 const ARENA_LIGHT = true;
 // 測試用：預填假資料（backend 的 npm run seed）裡那場競賽的代碼
 const TEST_ARENA_CODE = '000000';
@@ -449,7 +450,7 @@ export default function StudentApp({ onBack }) {
   const showAppChrome = !COMPETITION_ONLY && !inArena;
 
   return (
-    <div className="stu-root" data-theme={COMPETITION_ONLY ? 'arena' : (darkMode ? 'dark' : 'light')} data-tone={COMPETITION_ONLY && ARENA_LIGHT ? 'light' : undefined}>
+    <div className="stu-root" data-theme={COMPETITION_ONLY ? 'arena' : (darkMode ? 'dark' : 'light')} data-tone={COMPETITION_ONLY && ARENA_LIGHT && screen === 'arena-student' ? 'light' : undefined}>
       {COMPETITION_ONLY ? (
         <div className={`stu-arena-bg${screen === 'arena-student' || screen === 'ranking-student' || screen === 'results-student' ? ' stu-arena-bg-play' : ''}`} aria-hidden="true">
           {/* 賽場代碼頁、選擇組別、賽場和結果頁都用首頁的星點、方塊、泡泡（HeroBackground lite）當動態背景 */}

@@ -93,3 +93,12 @@
 .stu-root[data-theme="arena"][data-tone="light"] .stu-my4d { border-color: var(--line); box-shadow: 0 2px 10px rgba(26, 31, 51, .05); }
 .stu-root[data-theme="arena"][data-tone="light"] .stu-my4d-bar { background: var(--stu-track-bg); }
 .stu-root[data-theme="arena"][data-tone="light"] .stu-my4d-bar span { background: linear-gradient(90deg, #6FC8BE, var(--stu-accent)); }
+
+/* 按鈕：深色版有往下的厚度（下緣陰影），淺色白底上看起來像歪掉，淺色版改成平的；按下去只輕輕往下一點 */
+.stu-root[data-theme="arena"][data-tone="light"] .stu-btn,
+.stu-root[data-theme="arena"][data-tone="light"] .stu-btn:disabled,
+.stu-root[data-theme="arena"][data-tone="light"] .stu-btn-ghost,
+.stu-root[data-theme="arena"][data-tone="light"] .stu-btn-ghost:disabled { box-shadow: none; }
+.stu-root[data-theme="arena"][data-tone="light"] .stu-btn:active,
+.stu-root[data-theme="arena"][data-tone="light"] .stu-btn-ghost:active { transform: translateY(1px); box-shadow: 0 0 0 3px var(--stu-ring); }
+.stu-root[data-theme="arena"][data-tone="light"] .stu-btn-ghost { border: 1px solid #D5DAE3; background: #FFFFFF; }

@@ -37,6 +37,13 @@
 
 ## 修改紀錄
 
+### 2026-12-10｜苡瑄（Claude Code 協助）｜淺色版面只套在賽場作答畫面；淺色版按鈕改平的
+
+- `pages/student/StudentApp.jsx`：`data-tone="light"` 只在 `screen === 'arena-student'`（賽場作答畫面）時加；賽場代碼、選組、排名揭曉、結果頁回到原本的深色。
+- `pages/student/arena-light.css`：按鈕在深色版有往下的厚度（下緣陰影），在白底上看起來像歪掉，淺色版改成平的（沒有下緣陰影，按下去只往下 1px）；淡色按鈕改白底淡灰框。
+- `docs/system-flow.md`：淺色版面的範圍改成只有賽場作答畫面（共用檔案，PR 時請相關組員 review）。
+- 驗證：preview 用假的學生端後端回應：賽場代碼頁是深色、按鈕正常；進賽場後是淺色，「繼續第二階段」按鈕是平的；`npx vite build` 通過。
+
 ### 2026-12-10｜苡瑄（Claude Code 協助）｜學生端 4D 卡改成監控台的樣子
 
 - `pages/student/components/My4DCard.jsx` 重寫：照教師端監控台的 4D 卡片（`teacher/components/LiveFourD.jsx`）——右上角總分（滿分 100）、委託／描述／辨識／盡責四條長條（各滿分 25），分數最低的那條黃色＋「待加強：○○」標籤；每條長條下面直接接那個維度的評語。賽場「我的 4D」和結果頁成績單共用。
