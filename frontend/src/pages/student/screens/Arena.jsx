@@ -479,16 +479,17 @@ export default function Arena({ arenaState, onUpdate, onEndCompetition, onReplay
 
         <div className="panel stu-candidates-panel">
           <div className="eyebrow">基本答案<span className="stu-live-badge">答中 {boardHit} / {basicList.length}</span></div>
-          {/* 這組的基本答案板（2026-12-10 取代原本的 AI 列點勾選區）：答中的格子顯示答案內容，還沒答中的是空格；
-              送出後格子馬上亮，文字下一次同步（2 秒內）出現 */}
+          {/* 這組的基本答案板（2026-12-10 取代原本的 AI 列點勾選區）：基本答案的內容全部直接列出來（答中沒答中都看得到），
+              讓學生自己避開這些答案、去想新的；這組答中的那幾格亮起來 */}
           <ol className="stu-lpanel-scroll stu-candidates-scroll stu-board-list">
-            {basicList.map((text, i) => {
+            {basicList.map((revealedText, i) => {
               const hit = stage.revealed.includes(i);
+              const text = state.boardTexts?.[subqId]?.[i] ?? revealedText;
               return (
                 <li className={`stu-board-item${hit ? ' stu-board-item-hit' : ''}`} key={i}>
                   <AnswerDot className={`stu-status-star${hit ? ' stu-status-star-lit' : ''}`} />
                   <span className="stu-board-num">{i + 1}</span>
-                  <span className="stu-board-text">{hit ? (text ?? '答中了！內容同步中…') : '還沒答中'}</span>
+                  <span className="stu-board-text">{text ?? '載入中…'}</span>
                 </li>
               );
             })}

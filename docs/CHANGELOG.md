@@ -37,6 +37,14 @@
 
 ## 修改紀錄
 
+### 2026-12-10｜苡瑄（Claude Code 協助）｜學生賽場：基本答案內容全部直接顯示，讓學生自己避開
+
+- 配合 main 的決定（`docs/scoring-design.md`：基本答案顯示給學生看、答到 0 分），左欄基本答案板改成**每一格的內容都直接顯示**，不用答中才看得到；這組答中的格子亮起來（黃框＋亮圓圈）。
+- `backend/Controllers/studentController.js` 的 `getBoard`：還沒亮的格子也回傳 `content`（原本不回，避免偷看答案）。`docs/api-student.md` 第 7 節同步更新。**這是競賽後端和介面約定，PR 時請芷琳 review**。
+- `pages/student/useArenaSync.js`：多存 `boardTexts`（每個階段所有基本答案的內容）；原本的 `basicLists`（只有答中的才有內容）不變，「全班的答案」地圖照舊只顯示答中的。
+- `screens/Arena.jsx`：左欄用 `boardTexts` 顯示內容。
+- 驗證：`npx vite build` 通過、`node --check` 後端檔案通過；畫面在下一筆（合併 main 和淺色版面之後）一起驗證。
+
 ### 2026-12-10｜苡瑄（Claude Code 協助）｜學生端：代碼轉大寫、第一階段小成績單、我的 4D、成績單加 4D 評語、左欄改成基本答案板
 
 1. **賽場代碼**（`StudentApp.jsx`）：拿掉預設的 000000，輸入框一開始是空的；打小寫自動轉成大寫（送出去的也是大寫）；按 Enter 改用 `isSubmitEnter`（輸入法選字不會誤送）。

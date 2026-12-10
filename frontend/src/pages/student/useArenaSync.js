@@ -66,7 +66,9 @@ async function loadInitialState() {
     currentSubQ: Math.max(1, c.currentStage),
     stages,
     publicBuzz,
-    basicLists, // 每個階段的答案板：亮了的格子是答案文字，還沒亮的是 null
+    basicLists, // 每個階段的答案板：亮了的格子是答案文字，還沒亮的是 null（全班的答案地圖用）
+    // 每個階段所有基本答案的內容（2026-12-10）：不管答中沒，左欄直接列出來讓學生避開
+    boardTexts: {},
     caseInfo: {
       tag: c.topic,
       brief: [c.content],
@@ -96,7 +98,7 @@ async function refresh(setArenaState) {
 
   setArenaState((prev) => {
     if (!prev) return prev;
-    const next = { ...prev, ...timingFields(c, receivedAt), myScore: c.scores?.group ?? prev.myScore, myPersonalScore: c.scores?.mine ?? prev.myPersonalScore, stages: { ...prev.stages }, publicBuzz: { ...prev.publicBuzz }, basicLists: { ...prev.basicLists } };
+    const next = { ...prev, ...timingFields(c, receivedAt), myScore: c.scores?.group ?? prev.myScore, myPersonalScore: c.scores?.mine ?? prev.myPersonalScore, stages: { ...prev.stages }, publicBuzz: { ...prev.publicBuzz }, basicLists: { ...prev.basicLists }, boardTexts: { ...prev.boardTexts } };
     // 教師提示：只有數量變了才換掉（不然每 2 秒都是新陣列，會一直觸發畫面更新）
     if (hints.length !== (prev.hints?.length ?? 0)) {
       next.hints = hints.map((h) => ({ text: h.content, at: new Date(h.time).getTime() }));
@@ -106,6 +108,7 @@ async function refresh(setArenaState) {
     opened.forEach((n, i) => {
       const board = boards[i];
       next.basicLists[n] = board.cells.map((cell) => (cell.revealed ? cell.content : null));
+      next.boardTexts[n] = board.cells.map((cell) => cell.content ?? null);
       next.stages[n] = { ...prev.stages[n], revealed: board.cells.filter((cell) => cell.revealed).map((cell) => cell.index) };
       next.publicBuzz[n] = buzzes[i].answers.map((a) => ({
         team: teamLabel(a.groupId), text: a.content, score: a.score, at: new Date(a.time).getTime(),
