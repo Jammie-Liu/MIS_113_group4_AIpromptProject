@@ -37,6 +37,22 @@
 
 ## 修改紀錄
 
+### 2026-12-09｜Celine-MuMu（Claude Code 協助）｜結果公布改回規格：老師確認評分後才公布
+**做了什麼：**
+- `backend/Controllers/studentController.js`：`PUBLISH_BEFORE_GRADING` 改成 `false`，學生要等老師按「確認評分」才看得到結果（之前暫時是比賽一結束就公布）
+- 學生端不用改：還沒公布時排名揭曉顯示「等待老師公布結果」，每 5 秒再問一次（`useResults.js` 只更新註解）
+- `api-student.md` 8.6、`api-teacher-competition.md`、`student-integration-status.md` 拿掉「暫時的做法」說明
+
+**為什麼：**
+- 規格（`scoring-design.md` 八）本來就是確認評分後才公布；暫時的做法是為了測試方便
+
+**怎麼跑起來 / 怎麼驗證：**
+- 老師結束比賽 → 學生停在「等待老師公布結果」→ 老師在結果頁按「確認評分」→ 5 秒內學生看到排名
+- 測試時想一結束就看到結果：暫時把 `PUBLISH_BEFORE_GRADING` 改成 `true`，不要 commit
+
+**還沒做完 / 下一步：**
+- migration 007（老師加減分、評語）仍延後
+
 ### 2026-12-09｜芊穎（Claude Code 協助）｜監控台拿掉「還沒問過 AI」圖例
 
 - `components/LiveGroupsBoard.jsx`、`teacher.css`：拿掉各組狀況標題列最右邊的「◌ 還沒問過 AI」圖例。它離組員頭像太遠、看不出在說明什麼；卡片空間不夠、頭像收起來時更是對不到東西。

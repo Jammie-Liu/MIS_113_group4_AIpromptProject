@@ -265,11 +265,11 @@ export async function getHints(req, res) {
 /* ---------- 8.6 結果 ---------- */
 
 /*
-  ⚠️⚠️ 暫時的做法（2026-12-09，Celine 決定，為了測試方便）：比賽一結束就公布結果給學生。
-  規格（docs/scoring-design.md 八）是「老師按確認評分之後才公布」；之後要改回規格時，把這個改成 false 就好。
+  結果什麼時候公布給學生：照規格（docs/scoring-design.md 八），老師按「確認評分」之後才公布。
+  （2026-12-09 曾暫時改成比賽一結束就公布，同一天改回規格。）測試時想一結束就看到結果，暫時改成 true 就好，不要 commit。
   另外老師調整、評語要等 migration 007（目前結果就是 AI 分數，見 Services/resultsService.js）。
 */
-const PUBLISH_BEFORE_GRADING = true
+const PUBLISH_BEFORE_GRADING = false
 
 // GET /student/results
 export async function getResults(req, res) {
