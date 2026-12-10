@@ -62,7 +62,7 @@ ${cardText(ANSWER_INDICATORS)}
 }
 
 // 把對話加上編號（role 照 message 表：student／ai）
-// AI 的回覆只放聊天區那段（學生看到的就是這段），勾選區的「【候選答案】」列點不放
+// AI 的回覆只放聊天區那段（學生看到的就是這段），舊訊息後面的「【候選答案】」列點不放
 function numberMessages(messages) {
   return messages
     .map((m, i) => `#${i + 1} ${m.role === "student" ? "學生" : "AI"}：${m.role === "student" ? m.content : splitReply(m.content).reply}`)
