@@ -13,6 +13,9 @@ import { avatarColorFor, clusterPublicBuzz } from '../data.js';
   換階段時由外層用 key 重新掛載，縮放／拖曳的視角就會重置。
 */
 
+// 星星形狀：學生端已經改用下面的圓圈，但教師端 teacher/components/LiveClassMap.jsx 還在用，先留著
+export const STAR_PATH = 'M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z';
+
 // 基本答案格的形狀（2026-12-09 從星星改成圓圈）：狀態列和基本答案板共用，還沒答出是空心、答出填色發光
 export function AnswerDot({ className }) {
   return <svg className={className} viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /></svg>;

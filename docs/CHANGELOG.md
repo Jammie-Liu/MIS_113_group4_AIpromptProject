@@ -37,6 +37,13 @@
 
 ## 修改紀錄
 
+### 2026-12-10｜苡瑄（Claude Code 協助）｜合併 main 後修好打包失敗（教師端還在用星星形狀）
+
+- 合併最新的 main 進 stuFE_1：只有 `docs/CHANGELOG.md` 衝突，兩邊的紀錄都保留。
+- 合併後 `npx vite build` 失敗：main 新增的教師端 `teacher/components/LiveClassMap.jsx` 從學生端 `ClassAnswersMap.jsx` 匯入 `STAR_PATH`，但 12-09 把學生端的星星改成圓圈時刪掉了這個匯出。
+- `pages/student/components/ClassAnswersMap.jsx`：把 `STAR_PATH` 匯出加回來（教師端不用改、維持原樣）；學生端照樣用圓圈。
+- 驗證：`npx vite build` 通過。
+
 ### 2026-12-09｜苡瑄（Claude Code 協助）｜學生賽場畫面固定不捲動
 
 - 原因：賽場作答區原本在視窗寬度 ≤1180px 時改成「高度跟著內容長」，跟 AI 對話一多，整頁就往下長、要捲動；學生回報畫面右邊也多出空間可以左右捲。
