@@ -231,9 +231,11 @@ export async function getBoard(req, res) {
   res.json({
     stage,
     boardSize: basicAnswers.length,
+    // 2026-12-10 改：還沒亮的格子也回傳內容——基本答案直接給學生看，讓學生自己避開、去想新的答案
+    // （原本還沒亮的不回內容，避免從網路請求偷看答案）
     cells: basicAnswers.map((b, index) => (revealed.has(b.basic_ans_id)
       ? { index, revealed: true, content: b.content, byName: revealed.get(b.basic_ans_id) }
-      : { index, revealed: false })),
+      : { index, revealed: false, content: b.content })),
   })
 }
 

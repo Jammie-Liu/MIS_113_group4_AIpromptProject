@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { containsBannedWord, stageName, DEMO_RANKING, DEMO_CLASS_ANSWERS } from '../data.js';
+import { containsBannedWord, stageName, DEMO_RANKING, DEMO_CLASS_ANSWERS, DEMO_MY_4D } from '../data.js';
+import My4DCard from '../components/My4DCard.jsx';
 // 全班答案跟賽場裡「全班的答案」長得一樣（同一個元件）：中間基本答案圓圈、四周各隊搶答的答案，
 // 上面切換原因／解方兩個階段。資料用賽場最後一次同步到的內容（arenaState），沒有的話用示範資料
 import ClassAnswersMap from '../components/ClassAnswersMap.jsx';
@@ -28,6 +29,10 @@ const PEER_CARDS_INIT = [
 // 「各組互評」的規格還沒定（留言對象待定），目前還是示範資料
 export default function Results({ showToast, arenaState, results }) {
   const RANKING = results?.published ? results.ranking : DEMO_RANKING;
+  // 成績單下方的個人 4D 和評語（2026-12-10）：有後端結果用後端的，沒有（示範）用 DEMO_MY_4D
+  const MY_4D = results?.published ? results.my4D : DEMO_MY_4D;
+  const teacherComment = results?.published ? results.teacherComment : null;
+  const fourDMine = RANKING.fourD.mine;
   const classAnswers = arenaState
     ? [1, 2].map((n) => ({ basicList: arenaState.basicLists[n] ?? [], revealed: arenaState.stages[n]?.revealed ?? [], buzzList: arenaState.publicBuzz[n] ?? [] }))
     : DEMO_CLASS_ANSWERS;
@@ -175,6 +180,20 @@ export default function Results({ showToast, arenaState, results }) {
               <div className="stu-num">{ranking.mine.score == null ? '—' : ranking.mine.score.toFixed(1)}</div>
               <div className="stu-rank">{ranking.mine.score == null ? '你這場沒有分組' : `${ranking.label}全班第 ${ranking.mine.place} 名 / 共 ${ranking.mine.teamCount} 隊`}</div>
             </div>
+          </div>
+          {/* 4D 排名＋個人 4D 評語＋老師評語（2026-12-10）：不管上面切到哪個排名都顯示 */}
+          <div className="stu-res-4d">
+            <div className="panel">
+              <div className="eyebrow">4D 排名</div>
+              <div className="stu-res-4d-rank">
+                {fourDMine.score == null
+                  ? '你這場沒有分組'
+                  : <>{fourDMine.team}（你的隊伍）全班第 <b>{fourDMine.place}</b> 名 / 共 {fourDMine.teamCount} 隊・{fourDMine.score.toFixed(1)} 分</>}
+              </div>
+              <div className="eyebrow" style={{ marginTop: 16 }}>老師給你們這組的評語</div>
+              <p className="stu-res-teacher-comment">{teacherComment || '老師還沒有寫評語。'}</p>
+            </div>
+            <My4DCard my4D={MY_4D} title="你的 4D 能力與評語" emptyText="這場沒有你的 4D 評分（沒有跟 AI 對話過）。" />
           </div>
         </>
       )}

@@ -307,16 +307,16 @@
   "boardSize": 6,
   "cells": [
     { "index": 0, "revealed": true, "content": "供應商為壓低成本而讓員工超時工作", "byName": "王小明" },
-    { "index": 1, "revealed": false },
+    { "index": 1, "revealed": false, "content": "消費者只在意價格" },
     { "index": 2, "revealed": true, "content": "平台對供應商缺乏勞動條件稽核", "byName": "林小美" },
-    { "index": 3, "revealed": false },
-    { "index": 4, "revealed": false },
-    { "index": 5, "revealed": false }
+    { "index": 3, "revealed": false, "content": "…" },
+    { "index": 4, "revealed": false, "content": "…" },
+    { "index": 5, "revealed": false, "content": "…" }
   ]
 }
 ```
 
-- 還沒亮的格子**不回傳內容**，避免從網路請求偷看答案
+- 2026-12-10 改：**還沒亮的格子也回傳內容**。基本答案直接顯示給學生看，讓學生自己避開這些答案、去想新的（原本還沒亮的格子不回內容）
 - `byName`：這組裡第一個答到的人
 
 錯誤：還沒選組 → `409 NO_GROUP`；`stage` 還沒開放 → `409 STAGE_NOT_OPEN`

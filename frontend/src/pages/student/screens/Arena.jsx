@@ -2,15 +2,16 @@ import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
   stageName, formatMatchTime, containsBannedWord, avatarColorFor,
-  pushArenaUserMessage, removeCandidateText,
+  pushArenaUserMessage,
   setCurrentSubQ,
 } from '../data.js';
 // 已改接後端、先註解保留的示範版（見 data.js 對應的註解）：
 // ARENA_CASE, STAGE_COUNT, resolveArenaAIReply, submitArenaAnswers, unlockNextStage
 import { IconSend } from '../icons.jsx';
-import ClassAnswersMap, { AnswerDot } from '../components/ClassAnswersMap.jsx';
+import ClassAnswersMap from '../components/ClassAnswersMap.jsx';
 import { sendArenaMessage, submitArenaAnswersLive } from '../useArenaSync.js';
 import { isSubmitEnter } from '../keys.js';
+import My4DCard from '../components/My4DCard.jsx';
 
 function MessageText({ text }) {
   const lines = text.split('\n');
@@ -48,6 +49,7 @@ const LEFT_PANEL_TABS = {
   info: '題目敘述',
   hints: '教師提示',
   buzz: '全班的答案',
+  fourd: '我的 4D',
 };
 
 // 選單列按鈕的小圖示：文件、燈泡、兩個人
@@ -60,6 +62,11 @@ const TAB_ICONS = {
   hints: (
     <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <path d="M9 18h6M10 21h4" /><path d="M12 3a6 6 0 0 0-3.6 10.8c.7.5 1.1 1.3 1.1 2.2h5c0-.9.4-1.7 1.1-2.2A6 6 0 0 0 12 3z" />
+    </svg>
+  ),
+  fourd: (
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M4 20h16" /><path d="M7 16v-5M12 16V6M17 16v-8" />
     </svg>
   ),
   buzz: (
@@ -92,7 +99,6 @@ export default function Arena({ arenaState, onUpdate, onEndCompetition, onReplay
   }, [leftCollapsed]);
   const [input, setInput] = useState('');
   const [aiPending, setAiPending] = useState(false);
-  const [checked, setChecked] = useState({});
   const [manualInput, setManualInput] = useState('');
   const textareaRef = useRef(null);
   const manualInputRef = useRef(null);
@@ -202,65 +208,10 @@ export default function Arena({ arenaState, onUpdate, onEndCompetition, onReplay
     textareaRef.current?.focus();
   }
 
-  // 候選清單：AI 在這個階段所有回覆的列點，加上使用者自己打字加進來的想法，去掉重複（同一句
-  // 文字只留一筆）；已經送出過的（不管結果是命中基本答案、搶答成功還是重複不計分）標成
-  // submitted，畫面上用灰階＋停用勾選框呈現，但不會整筆從清單上消失。
-  function candKey(text) {
-    return `${subqId}|${text}`;
-  }
-  const candidateList = (() => {
-    const seen = new Set();
-    const list = [];
-    const pushCandidate = (text) => {
-      if (seen.has(text)) return;
-      seen.add(text);
-      list.push({ text, submitted: stage.submittedTexts.includes(text) });
-    };
-    stage.messages.forEach((m) => { if (m.role === 'ai' && !m.pending) m.points.forEach(pushCandidate); });
-    stage.manualCandidates.forEach(pushCandidate);
-    return list;
-  })();
 
-  function toggleCandidate(text) {
-    const key = candKey(text);
-    setChecked((prev) => ({ ...prev, [key]: !prev[key] }));
-  }
-
-  // 全選：已經送出過的項目本來就不能再勾，不算在「可選」範圍內，勾選框打勾／打叉、點下去要
-  // 全部選或全部取消，都只看這些還沒送出的項目，不會動到已經停用的那些。someSelected 用來
-  // 讓全選框顯示「部分選取」的三態樣式（勾一半的樣子），不是只有全勾／全不勾兩態。
-  const selectableCandidates = candidateList.filter((c) => !c.submitted);
-  const allSelected = selectableCandidates.length > 0 && selectableCandidates.every((c) => checked[candKey(c.text)]);
-  const someSelected = selectableCandidates.some((c) => checked[candKey(c.text)]);
-  function handleToggleSelectAll() {
-    if (!interactive || selectableCandidates.length === 0) return;
-    const next = !allSelected;
-    setChecked((prev) => {
-      const updated = { ...prev };
-      selectableCandidates.forEach((c) => { updated[candKey(c.text)] = next; });
-      return updated;
-    });
-  }
-
-  // 刪掉候選清單裡一項還沒送出的內容：候選清單是從 AI 回覆訊息的 points 陣列即時彙整出來的，
-  // 不是獨立的一份清單，所以刪除要透過 removeCandidateText 回頭去源頭拿掉，光改本地畫面狀態
-  // 的話下次重新渲染又會從訊息裡重新長出來。已經送出過的項目不給刪（刪了也不會真的影響已經
-  // 算完的分數，留著只會讓使用者誤以為刪除等於取消送出，乾脆直接不給刪，跟勾選框停用邏輯一致）。
-  function handleDeleteCandidate(text) {
-    if (!interactive) return;
-    onUpdate((s) => removeCandidateText(s, subqId, text));
-    setChecked((prev) => {
-      const next = { ...prev };
-      delete next[candKey(text)];
-      return next;
-    });
-  }
-
-  const selectedTexts = candidateList.filter((c) => !c.submitted && checked[candKey(c.text)]).map((c) => c.text);
-
-  // 中欄手動輸入框目前打的字（還沒送出的），trim 過；拿去跟已勾選的 AI 列點候選項目合併送出。
+  // 左欄（2026-12-10 改）：原本是 AI 列點＋勾選框，改成直接顯示這組的基本答案板；送答案只剩自己打字這條路。
   const pendingManualText = manualInput.trim();
-  const submitCount = selectedTexts.length + (pendingManualText ? 1 : 0);
+  const submitCount = pendingManualText ? 1 : 0;
 
   // 「送出答案」按鈕跟手動輸入框按 Enter 共用同一套送出邏輯：把目前勾選的 AI 列點候選項目，
   // 加上手動輸入框裡還沒送出的文字（如果有打字的話）一次送出，不是兩條分開、互不相干的路徑
@@ -274,7 +225,7 @@ export default function Arena({ arenaState, onUpdate, onEndCompetition, onReplay
       showToast('內容包含不適當字詞，請修改後再送出。');
       return;
     }
-    const texts = pendingManualText ? [...selectedTexts, pendingManualText] : selectedTexts;
+    const texts = pendingManualText ? [pendingManualText] : [];
     if (texts.length === 0) return;
     if (state.live) {
       submitLive(texts);
@@ -328,11 +279,6 @@ export default function Arena({ arenaState, onUpdate, onEndCompetition, onReplay
             },
           },
         };
-      });
-      setChecked((prev) => {
-        const next = { ...prev };
-        texts.forEach((text) => { delete next[candKey(text)]; });
-        return next;
       });
       if (texts.includes(pendingManualText)) setManualInput('');
       const parts = [];
@@ -418,11 +364,7 @@ export default function Arena({ arenaState, onUpdate, onEndCompetition, onReplay
         <div className="stu-status-left">
           <span className="stu-status-dot" />
           <span className="stu-status-team">{state.myTeam}</span>
-          <div className="stu-status-dots" title={`已答出 ${stage.revealed.length} / ${basicList.length} 格基本答案`}>
-            {basicList.map((_, i) => (
-              <AnswerDot className={`stu-status-star${stage.revealed.includes(i) ? ' stu-status-star-lit' : ''}`} key={i} />
-            ))}
-          </div>
+          {/* 2026-12-10 拿掉基本答案的圓圈（答中亮燈）：基本答案直接顯示給學生參考、不計分，狀態列只顯示分數 */}
           <span className="stu-status-score">{state.myScore} 分</span>
         </div>
         <div className="stu-timer-wrap">
@@ -437,6 +379,23 @@ export default function Arena({ arenaState, onUpdate, onEndCompetition, onReplay
         {/* 教師暫停競賽（2026-12-09）：原本的太空人計時長條和「競賽已暫停」橫條拿掉，改成作答區整塊調暗、中間跳出小視窗（只放暫停圖示和「競賽已暫停」）。
             遮罩只蓋作答區（候選清單＋AI 對話），上方「全班的答案／題目敘述／教師提示」三顆按鈕在遮罩外面，暫停時還是可以點；
             點開的視窗（z-index 比暫停遮罩高）會蓋在暫停視窗上面，關掉後暫停視窗又露出來。老師按恢復，遮罩就自動消失 */}
+        {/* 第一階段的小成績單（2026-12-10）：老師開放第二階段時跳出來，個人和小組在第一階段的成績；按「繼續第二階段」關掉 */}
+        {state.stageReport && (
+          <>
+            <div className="stu-pause-backdrop" />
+            <div className="stu-pause-dialog stu-stage-report" role="dialog" aria-label="第一階段成績單">
+              <b>{stageName(state.stageReport.stage)}結束</b>
+              <div className="stu-stage-report-grid">
+                <div className="stu-stage-report-card"><span>個人得分</span><strong>{state.stageReport.mine}</strong></div>
+                <div className="stu-stage-report-card"><span>{state.myTeam}得分</span><strong>{state.stageReport.group}</strong></div>
+              </div>
+              <ul className="stu-stage-report-lines">
+                <li>搶答成功<b>{state.stageReport.publicCount} 則</b></li>
+              </ul>
+              <button type="button" className="stu-btn" onClick={() => onUpdate((s) => ({ ...s, stageReport: null }))}>繼續第二階段</button>
+            </div>
+          </>
+        )}
         {state.isArenaPaused && (
           <>
             <div className="stu-pause-backdrop" />
@@ -452,7 +411,7 @@ export default function Arena({ arenaState, onUpdate, onEndCompetition, onReplay
           <div className="stu-drawer-head">
             <div>
               <div className="stu-drawer-title">{LEFT_PANEL_TABS[leftView]}</div>
-              <div className="eyebrow">{LEFT_VIEWS[leftView]}</div>
+              {LEFT_VIEWS[leftView] && <div className="eyebrow">{LEFT_VIEWS[leftView]}</div>}
             </div>
             <button type="button" className="stu-lpanel-collapse-btn" aria-label="關閉" title="關閉" onClick={() => setLeftCollapsed(true)}>✕</button>
           </div>
@@ -489,6 +448,12 @@ export default function Arena({ arenaState, onUpdate, onEndCompetition, onReplay
             </div>
           )}
 
+          {leftView === 'fourd' && (
+            <div className="stu-lpanel-scroll">
+              <My4DCard my4D={state.my4D} title="你的 4D 能力（即時）" emptyText="多跟 AI 對話之後，這裡會顯示你目前的 4D 能力。" />
+            </div>
+          )}
+
           {leftView === 'hints' && (
             <div className="stu-lpanel-scroll">
               {state.hints.length === 0 ? (
@@ -506,50 +471,17 @@ export default function Arena({ arenaState, onUpdate, onEndCompetition, onReplay
         )}
 
         <div className="panel stu-candidates-panel">
-          <div className="eyebrow">AI 列點答案統整<span className="stu-live-badge">勾選想送出的答案</span></div>
-          <div className="stu-lpanel-scroll stu-candidates-scroll">
-            {/* 還沒有 AI 列點時留白，不放說明文字 */}
-            {candidateList.length === 0 ? null : (
-              candidateList.map((c, i) => (
-                <div className={`stu-candidate-row${c.submitted ? ' stu-candidate-row-disabled' : ''}`} key={i}>
-                  <label className="stu-candidate-row-main">
-                    <input
-                      type="checkbox"
-                      checked={!!checked[candKey(c.text)]}
-                      disabled={c.submitted || !interactive}
-                      onChange={() => toggleCandidate(c.text)}
-                    />
-                    <span className="stu-candidate-text">
-                      <MessageText text={c.text} />
-                      {c.submitted && <span className="stu-candidate-note">地圖上已存在</span>}
-                    </span>
-                  </label>
-                  <button
-                    type="button"
-                    className="stu-candidate-delete-btn"
-                    aria-label="刪除這個答案"
-                    title="刪除這個答案"
-                    disabled={c.submitted || !interactive}
-                    onClick={() => handleDeleteCandidate(c.text)}
-                  >
-                    ✕
-                  </button>
-                </div>
-              ))
-            )}
-          </div>
-          {candidateList.length > 0 && (
-            <label className="stu-candidate-select-all">
-              <input
-                type="checkbox"
-                ref={(el) => { if (el) el.indeterminate = someSelected && !allSelected; }}
-                checked={allSelected}
-                disabled={!interactive || selectableCandidates.length === 0}
-                onChange={handleToggleSelectAll}
-              />
-              全選
-            </label>
-          )}
+          <div className="eyebrow">基本答案</div>
+          {/* 基本答案（2026-12-10 取代原本的 AI 列點勾選區）：內容全部直接列出來給學生參考，學生從這些答案去延伸、想新的答案。
+              基本答案不計分，所以沒有「答中亮燈」，每一格都長一樣 */}
+          <ol className="stu-lpanel-scroll stu-candidates-scroll stu-board-list">
+            {basicList.map((revealedText, i) => (
+              <li className="stu-board-item" key={i}>
+                <span className="stu-board-num">{i + 1}</span>
+                <span className="stu-board-text">{state.boardTexts?.[subqId]?.[i] ?? revealedText ?? '載入中…'}</span>
+              </li>
+            ))}
+          </ol>
           <div className="stu-candidate-manual-row">
             <input
               ref={manualInputRef}

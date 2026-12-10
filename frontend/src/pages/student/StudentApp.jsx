@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import './student.css';
 import './arena-theme.css';
+import './arena-light.css';
 import Sidebar from './components/Sidebar.jsx';
 import Topbar from './components/Topbar.jsx';
 import ConfirmModal from './components/ConfirmModal.jsx';
@@ -106,6 +107,9 @@ const FIVE_MIN_WARNING_TEXT = '時間剩五分鐘，請盡快請 AI 彙整小組
 // 目前主線只做競賽（找原因 module）：true 時學生端只有「輸入賽場代碼 → 賽場 → 結果」，
 // 側邊欄、上方列、賽場入口都不顯示。練習題、課程等畫面的程式都還在，改成 false 就恢復
 const COMPETITION_ONLY = true;
+// 競賽畫面的淺色版（2026-12-10 layoutFE_1 試做，樣式在 arena-light.css）：改成 false 就回到深色。
+// 只套在賽場作答畫面（arena-student），賽場代碼、選組、排名揭曉、結果頁維持深色
+const ARENA_LIGHT = true;
 // 測試用：預填假資料（backend 的 npm run seed）裡那場競賽的代碼
 const TEST_ARENA_CODE = '000000';
 // 「回到競賽」確認畫面上顯示的競賽狀態
@@ -131,7 +135,8 @@ export default function StudentApp({ onBack }) {
   const [hasActiveMatch, setHasActiveMatch] = useState(false);
   const [arenaState, setArenaState] = useState(null);
   const [codeModalOpen, setCodeModalOpen] = useState(COMPETITION_ONLY);
-  const [codeInput, setCodeInput] = useState(COMPETITION_ONLY ? TEST_ARENA_CODE : '');
+  // 一開始是空的（2026-12-10 拿掉預設的測試場代碼 000000，學生自己輸入）
+  const [codeInput, setCodeInput] = useState('');
   // 加入賽場分兩步：先輸入賽場代碼（'code'），再輸入名字（'name'）才進賽場。
   // 競賽模式沒有登入，系統不知道是誰，所以要學生自己填；名字存進 myName，之後組員名單、互評都用這個
   // 這個分頁已經加入過（存著通行碼）：先 'checking' 找回自己，再到 'resume' 問要回到競賽還是用新學生加入
@@ -445,7 +450,7 @@ export default function StudentApp({ onBack }) {
   const showAppChrome = !COMPETITION_ONLY && !inArena;
 
   return (
-    <div className="stu-root" data-theme={COMPETITION_ONLY ? 'arena' : (darkMode ? 'dark' : 'light')}>
+    <div className="stu-root" data-theme={COMPETITION_ONLY ? 'arena' : (darkMode ? 'dark' : 'light')} data-tone={COMPETITION_ONLY && ARENA_LIGHT && screen === 'arena-student' ? 'light' : undefined}>
       {COMPETITION_ONLY ? (
         <div className={`stu-arena-bg${screen === 'arena-student' || screen === 'ranking-student' || screen === 'results-student' ? ' stu-arena-bg-play' : ''}`} aria-hidden="true">
           {/* 賽場代碼頁、選擇組別、賽場和結果頁都用首頁的星點、方塊、泡泡（HeroBackground lite）當動態背景 */}
@@ -638,8 +643,9 @@ export default function StudentApp({ onBack }) {
                 placeholder="XXXXXX"
                 value={codeInput}
                 autoFocus
-                onChange={(e) => setCodeInput(e.target.value)}
-                onKeyDown={(e) => { if (e.key === 'Enter') handleCodeJoin(); }}
+                // 代碼一律顯示成大寫：打小寫也會自動轉大寫，送出去的也是大寫
+                onChange={(e) => setCodeInput(e.target.value.toUpperCase())}
+                onKeyDown={(e) => { if (isSubmitEnter(e)) handleCodeJoin(); }}
               />
               {joinError && <p className="stu-form-error" role="alert">{joinError}</p>}
               <div className="stu-modal-actions">

@@ -37,6 +37,86 @@
 
 ## 修改紀錄
 
+### 2026-12-10｜苡瑄（Claude Code 協助）｜學生賽場：基本答案不再亮燈，直接顯示給學生延伸
+
+- 基本答案直接給學生看、讓學生從這些答案去延伸，而且不計分，所以拿掉所有「答中亮燈」：
+  - `screens/Arena.jsx`：狀態列拿掉基本答案的圓圈，只剩組別和分數；左欄「基本答案」每一格都長一樣（編號＋內容），拿掉亮燈、圓圈和「答中 x / 總格數」；第一階段小成績單拿掉「基本答案答中」那一行。
+  - `useArenaSync.js`：小成績單不再存答中格數。
+  - `student.css`：基本答案格改成實線淺底，刪掉答中的樣式。
+- 「全班的答案」地圖中間的基本答案板沒有動（教師端監控台也共用那個元件）。
+- `docs/system-flow.md`：更新狀態列、左欄、小成績單的說明（共用檔案，PR 時請相關組員 review）。
+- 驗證：preview 進賽場：狀態列只有「第 2 組 1 分」，左欄 4 格基本答案都顯示內容、樣子一樣、沒有亮燈；`npx vite build` 通過。
+
+### 2026-12-10｜苡瑄（Claude Code 協助）｜淺色版面只套在賽場作答畫面；淺色版按鈕改平的
+
+- `pages/student/StudentApp.jsx`：`data-tone="light"` 只在 `screen === 'arena-student'`（賽場作答畫面）時加；賽場代碼、選組、排名揭曉、結果頁回到原本的深色。
+- `pages/student/arena-light.css`：按鈕在深色版有往下的厚度（下緣陰影），在白底上看起來像歪掉，淺色版改成平的（沒有下緣陰影，按下去只往下 1px）；淡色按鈕改白底淡灰框。
+- `docs/system-flow.md`：淺色版面的範圍改成只有賽場作答畫面（共用檔案，PR 時請相關組員 review）。
+- 驗證：preview 用假的學生端後端回應：賽場代碼頁是深色、按鈕正常；進賽場後是淺色，「繼續第二階段」按鈕是平的；`npx vite build` 通過。
+
+### 2026-12-10｜苡瑄（Claude Code 協助）｜學生端 4D 卡改成監控台的樣子
+
+- `pages/student/components/My4DCard.jsx` 重寫：照教師端監控台的 4D 卡片（`teacher/components/LiveFourD.jsx`）——右上角總分（滿分 100）、委託／描述／辨識／盡責四條長條（各滿分 25），分數最低的那條黃色＋「待加強：○○」標籤；每條長條下面直接接那個維度的評語。賽場「我的 4D」和結果頁成績單共用。
+- `screens/Arena.jsx`：「我的 4D」視窗拿掉副標「競賽中的即時評分，跟 AI 對話越多越準」（沒有副標的視窗就不顯示那一行）。
+- `student.css`：新的 `stu-4dc-*` 樣式（用色票變數，深色、淺色版都適用），刪掉舊的 4D 評語樣式；排名揭曉畫面的 4D 小卡（`stu-my4d`）沒動。
+- `docs/system-flow.md`：更新 4D 卡的說明（共用檔案，PR 時請相關組員 review）。
+- 驗證：preview 用假的學生端後端回應：「我的 4D」沒有副標、沒評分時顯示「還沒有評分」；結果頁 4D 卡總分 65.8 / 100、辨識 12.3 最低標黃色＋待加強、每條下面有評語；`npx vite build` 通過。
+
+### 2026-12-10｜苡瑄（Claude Code 協助）｜合併 main 和淺色版面進 stuFE_1
+
+- 合併最新的 main（基本答案改 0 分、拿掉 AI 候選答案列點、基本答案面向分大方向）：只有 `docs/CHANGELOG.md` 衝突，兩邊都保留。main 的決定跟上一筆「基本答案直接顯示」一致。
+- 合併 `layoutFE_1` 的淺色版面（`arena-light.css`、`ARENA_LIGHT = true`）：只有 `docs/CHANGELOG.md` 衝突，兩邊都保留；首頁的白底試做在那條分支上已經撤回，不會帶進來。
+- `arena-light.css`：補個人 4D 卡在淺色版的樣式（淡灰框、長條底色改淺灰，不然白底上看不到）。
+- `docs/system-flow.md`：補淺色版面、基本答案全部顯示的說明（共用檔案，PR 時請相關組員 review）。
+- 驗證：preview 用假的學生端後端回應，淺色版下：左欄 4 格基本答案內容全部顯示、答中的那格亮起來；切到第二階段跳出小成績單、第二階段的答案板換成解方；結果頁 4D 排名、老師評語、4D 評語都正常；`npx vite build` 通過。
+
+### 2026-12-10｜苡瑄（Claude Code 協助）｜學生賽場：基本答案內容全部直接顯示，讓學生自己避開
+
+- 配合 main 的決定（`docs/scoring-design.md`：基本答案顯示給學生看、答到 0 分），左欄基本答案板改成**每一格的內容都直接顯示**，不用答中才看得到；這組答中的格子亮起來（黃框＋亮圓圈）。
+- `backend/Controllers/studentController.js` 的 `getBoard`：還沒亮的格子也回傳 `content`（原本不回，避免偷看答案）。`docs/api-student.md` 第 7 節同步更新。**這是競賽後端和介面約定，PR 時請芷琳 review**。
+- `pages/student/useArenaSync.js`：多存 `boardTexts`（每個階段所有基本答案的內容）；原本的 `basicLists`（只有答中的才有內容）不變，「全班的答案」地圖照舊只顯示答中的。
+- `screens/Arena.jsx`：左欄用 `boardTexts` 顯示內容。
+- 驗證：`npx vite build` 通過、`node --check` 後端檔案通過；畫面在下一筆（合併 main 和淺色版面之後）一起驗證。
+
+### 2026-12-10｜苡瑄（Claude Code 協助）｜學生端：代碼轉大寫、第一階段小成績單、我的 4D、成績單加 4D 評語、左欄改成基本答案板
+
+1. **賽場代碼**（`StudentApp.jsx`）：拿掉預設的 000000，輸入框一開始是空的；打小寫自動轉成大寫（送出去的也是大寫）；按 Enter 改用 `isSubmitEnter`（輸入法選字不會誤送）。
+2. **第一階段小成績單**（`useArenaSync.js`、`screens/Arena.jsx`）：同步時偵測到老師從第一階段開放到第二階段，就存一份 `stageReport`（個人得分、這組得分、基本答案答中幾格、搶答成功幾則），作答區中間跳出視窗，按「繼續第二階段」關掉。另外 state 多存 `myPersonalScore`（後端 `scores.mine`）。
+3. **競賽中的個人 4D**：上方選單列加第四顆「我的 4D」，打開顯示個人 4D 卡（新元件 `components/My4DCard.jsx`）。⚠️ **只做了前端**：後端還沒有給學生讀即時 4D 的 API，`arenaState.my4D` 目前一律是 `null`，畫面顯示「還沒有 4D 評分」；等競賽後端（芷琳）加好 API（例如 `GET /student/fourd`，格式跟 `/student/results` 的 `my4D` 一樣）再接。
+4. **結果頁成績單**（`screens/Results.jsx`）：排名下面加「4D 排名＋老師評語」和「你的 4D 能力指標與評語」（每個維度一句評語），用 `/student/results` 原本就有的 `rankings.fourd`、`teacherComment`、`my4D`；沒有後端資料時用示範資料。
+5. **左欄改成基本答案板**（`screens/Arena.jsx`）：拿掉 AI 列點、勾選框、全選和刪除，改成一格一列顯示這組的基本答案（答中的亮起來＋內容，沒答中的寫「還沒答中」），標題旁顯示「答中 x / 總格數」；送答案只剩自己打字。相關的候選清單程式（`checked`、`candidateList`、`removeCandidateText` 的使用）一起刪掉。
+- `student.css`：新增基本答案板、小成績單、4D 評語、結果頁 4D 區塊的樣式。
+- `docs/system-flow.md`：更新賽場代碼、選單列、中欄、第一階段小成績單、結果頁成績單的說明（共用檔案，PR 時請相關組員 review）。
+- 驗證：preview 用假的學生端後端回應：打 `abc123` 送出去是 `ABC123`、輸入框一開始是空的；左欄顯示 4 格中答中 2 格的內容；「我的 4D」顯示還沒有評分；把階段改成 2 跳出小成績單（個人 2、組 3、答中 2/4、搶答 1 則），按繼續關掉；比賽結束後成績單顯示 4D 排名第 2 名、老師評語和四個維度的評語；`npx vite build` 通過。
+
+### 2026-12-10｜苡瑄（Claude Code 協助）｜（layoutFE_1 試做）學生端競賽畫面改成淺色調
+
+- 先把 stuFE_1 最新的改動合併進 layoutFE_1（只有 `docs/CHANGELOG.md` 衝突，兩邊都保留）。
+- 新增 `pages/student/arena-light.css`：淺灰底、白色方框（淡灰框＋很淡的陰影，標題列下面一條分隔線）、白色上方選單列，主色改深青綠（送出答案、送出鍵、自己的對話泡泡），倒數計時改深色字不發光，拿掉深色版的格線和動態背景（方塊、泡泡）；全班的答案的方框、賽場代碼頁、暫停視窗、彈出視窗也一起改淺色。
+- `pages/student/StudentApp.jsx`：加 `ARENA_LIGHT = true`，`.stu-root` 多一個 `data-tone="light"` 套上淺色版；改成 `false` 就回到原本的深色，不用刪檔案。
+- 驗證：preview 用假的學生端後端回應看賽場代碼頁、賽場（AI 列點、對話、全班的答案視窗）都是淺色、字看得清楚；`npx vite build` 通過。
+
+### 2026-12-09｜苡瑄（Claude Code 協助）｜撤回首頁白色背景和淺藍按鈕（layoutFE_1 分支）
+
+- 用 `git revert` 撤回這條分支上的兩個首頁試做（白色背景 `c973f4b`、淺藍按鈕 `31ded81`）：`pages/landing/HeroBackground.jsx`、`landing.css` 回到試做前的深色版本，跟 `stuFE_1` 一樣。
+- 那兩則試做的紀錄保留在下面，沒有刪。
+- 驗證：首頁兩個檔案跟試做前完全相同（`git diff` 沒有差異）。
+
+### 2026-12-09｜苡瑄（Claude Code 協助）｜首頁按鈕改淺藍（試做，layoutFE_1 分支）
+
+- `pages/landing/landing.css`：Teacher／Student 按鈕從亮青色改成淺藍（`#9DD3FF`），按鈕下緣的厚度改深一階的藍（`#5A9FDB`）保留立體感；按下時的紫色光暈和回彈動畫不變。這兩個變數只有首頁按鈕用，其他頁面不受影響。
+- 驗證：preview 看首頁按鈕是淺藍、字清楚。
+
+### 2026-12-09｜苡瑄（Claude Code 協助）｜首頁背景改白色（試做，layoutFE_1 分支）
+
+- 新開 `layoutFE_1` 分支，專門用來試版面配置，試好再決定要不要併回去。
+- `pages/landing/HeroBackground.jsx`：首頁的天空底色從深藍黑改成白色漸層到淡藍灰，星點改淡灰藍，底部地板光改淡色，文字後面墊的那層改白色；大球、光環、泡泡、方塊沒動。賽場代碼頁用的 `lite` 版維持深色。
+- `pages/landing/landing.css`：首頁文字改深色、選單列改白底加細線（只限首頁 `.landing > .landing-nav`，學生端賽場代碼頁的選單列還是黑色）；兩側儀表面板的字和線改深一點的青色，白底上才看得清楚；按鈕顏色不變。
+- 驗證：preview 看首頁是白底、字清楚；點 Student 進賽場代碼頁還是原本的深色；沒有 console 錯誤。
+### 2026-12-10｜苡瑄（Claude Code 協助）｜學生賽場：兩個作答框拉高到畫面底部
+
+- `pages/student/arena-theme.css`：作答區高度從「視窗高度 − 282px」改成「視窗高度 − 162px」。162px＝上方選單列 56＋上邊距 28＋狀態列約 50＋下邊距 28；原本扣太多，「AI 列點答案統整」和「與 AI 對話」兩個框下面空一大塊，現在下面只留跟左右一樣的 28px 邊距。
+- 驗證：preview 用假的學生端後端回應進賽場，框的底部離視窗底 28px（畫面大小 1.15、1.3 倍都一樣），整頁沒有捲動；`npx vite build` 通過。
 ### 2026-12-10 · Claude Code（協助 AI 邏輯負責人亭慧，修正基本答案整理不出面向）
 **做了什麼：**
 - `backend/Services/ai/baseline.js`：產生基本答案時不再用學生聊天的回答 AI，改用自己的指示「中立、用一般方式直接回答，不要反問」；

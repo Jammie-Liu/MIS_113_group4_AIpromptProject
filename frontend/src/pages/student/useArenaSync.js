@@ -66,7 +66,9 @@ async function loadInitialState() {
     currentSubQ: Math.max(1, c.currentStage),
     stages,
     publicBuzz,
-    basicLists, // 每個階段的答案板：亮了的格子是答案文字，還沒亮的是 null
+    basicLists, // 每個階段的答案板：亮了的格子是答案文字，還沒亮的是 null（全班的答案地圖用）
+    // 每個階段所有基本答案的內容（2026-12-10）：不管答中沒，左欄直接列出來讓學生避開
+    boardTexts: {},
     caseInfo: {
       tag: c.topic,
       brief: [c.content],
@@ -75,6 +77,12 @@ async function loadInitialState() {
     hints: [],
     myTeam: teamLabel(me.groupId),
     myScore: c.scores?.group ?? 0, // 這組的總分（後端算）
+    myPersonalScore: c.scores?.mine ?? 0, // 我自己送的答案拿到的總分（後端算）
+    // 第一階段的小成績單（2026-12-10）：老師開放第二階段的那一刻存一份，Arena 跳視窗給學生看；看完按繼續就清掉
+    stageReport: null,
+    // 個人即時 4D（2026-12-10）：格式跟結果頁一樣 { max, dims }。⚠️ 後端還沒有給學生讀即時 4D 的 API，
+    // 目前一律是 null（賽場「我的 4D」視窗顯示還沒有評分）；之後後端加好（例如 GET /student/fourd），在 refresh 裡拿來填這裡
+    my4D: null,
     live: true, // 有接後端：Arena.jsx 用這個決定要不要藏起 Demo 教師按鈕
   };
 }
@@ -90,7 +98,7 @@ async function refresh(setArenaState) {
 
   setArenaState((prev) => {
     if (!prev) return prev;
-    const next = { ...prev, ...timingFields(c, receivedAt), myScore: c.scores?.group ?? prev.myScore, stages: { ...prev.stages }, publicBuzz: { ...prev.publicBuzz }, basicLists: { ...prev.basicLists } };
+    const next = { ...prev, ...timingFields(c, receivedAt), myScore: c.scores?.group ?? prev.myScore, myPersonalScore: c.scores?.mine ?? prev.myPersonalScore, stages: { ...prev.stages }, publicBuzz: { ...prev.publicBuzz }, basicLists: { ...prev.basicLists }, boardTexts: { ...prev.boardTexts } };
     // 教師提示：只有數量變了才換掉（不然每 2 秒都是新陣列，會一直觸發畫面更新）
     if (hints.length !== (prev.hints?.length ?? 0)) {
       next.hints = hints.map((h) => ({ text: h.content, at: new Date(h.time).getTime() }));
@@ -100,11 +108,22 @@ async function refresh(setArenaState) {
     opened.forEach((n, i) => {
       const board = boards[i];
       next.basicLists[n] = board.cells.map((cell) => (cell.revealed ? cell.content : null));
+      next.boardTexts[n] = board.cells.map((cell) => cell.content ?? null);
       next.stages[n] = { ...prev.stages[n], revealed: board.cells.filter((cell) => cell.revealed).map((cell) => cell.index) };
       next.publicBuzz[n] = buzzes[i].answers.map((a) => ({
         team: teamLabel(a.groupId), text: a.content, score: a.score, at: new Date(a.time).getTime(),
       }));
     });
+    // 第一階段結束（老師剛開放第二階段）：存一份第一階段的小成績單。
+    // 這時候第二階段才剛開始、還沒有人送答案，所以後端給的總分就等於第一階段的分數
+    if (prev.unlockedSubQ === 1 && c.currentStage >= 2 && next.stages[1]) {
+      next.stageReport = {
+        stage: 1,
+        mine: c.scores?.mine ?? 0,
+        group: c.scores?.group ?? 0,
+        publicCount: (next.publicBuzz[1] ?? []).filter((a) => a.team === prev.myTeam && a.score > 0).length,
+      };
+    }
     return next;
   });
   return c;
