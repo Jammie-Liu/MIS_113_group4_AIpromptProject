@@ -37,6 +37,13 @@
 
 ## 修改紀錄
 
+### 2026-12-10｜苡瑄（Claude Code 協助）｜（layoutFE_1 試做）學生端競賽畫面改成淺色調
+
+- 先把 stuFE_1 最新的改動合併進 layoutFE_1（只有 `docs/CHANGELOG.md` 衝突，兩邊都保留）。
+- 新增 `pages/student/arena-light.css`：淺灰底、白色方框（淡灰框＋很淡的陰影，標題列下面一條分隔線）、白色上方選單列，主色改深青綠（送出答案、送出鍵、自己的對話泡泡），倒數計時改深色字不發光，拿掉深色版的格線和動態背景（方塊、泡泡）；全班的答案的方框、賽場代碼頁、暫停視窗、彈出視窗也一起改淺色。
+- `pages/student/StudentApp.jsx`：加 `ARENA_LIGHT = true`，`.stu-root` 多一個 `data-tone="light"` 套上淺色版；改成 `false` 就回到原本的深色，不用刪檔案。
+- 驗證：preview 用假的學生端後端回應看賽場代碼頁、賽場（AI 列點、對話、全班的答案視窗）都是淺色、字看得清楚；`npx vite build` 通過。
+
 ### 2026-12-09｜苡瑄（Claude Code 協助）｜撤回首頁白色背景和淺藍按鈕（layoutFE_1 分支）
 
 - 用 `git revert` 撤回這條分支上的兩個首頁試做（白色背景 `c973f4b`、淺藍按鈕 `31ded81`）：`pages/landing/HeroBackground.jsx`、`landing.css` 回到試做前的深色版本，跟 `stuFE_1` 一樣。
