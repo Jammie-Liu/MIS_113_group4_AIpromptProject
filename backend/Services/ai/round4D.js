@@ -1,5 +1,6 @@
 import { judge4DMessage, judge4DAnswer } from "./fourD.js";
 import { scoreRound } from "./score4D.js";
+import { debug } from "./debug.js";
 
 // 給後端用的入口：AI 層算好「到目前為止的回合分數」，資料庫只負責存（見 docs/scoring-design.md 第四節）
 //
@@ -25,6 +26,9 @@ function addItem(state, item) {
 
 function result(state, judgement, only) {
   const s = scoreRound(state.items, { only });
+  const name = { D1: "委託", D2: "描述", D3: "辨識", D4: "盡責" };
+  debug("4D", `⑤ 到目前為止的分數（共評了 ${state.items.length} 次）`,
+    `${s.rows.map((r) => `${name[r.type]} ${r.score ?? "—"}`).join("　")}　／總分 ${s.total}`);
   return { state, rows: s.rows, total: s.total, indicators: s.indicators, uncertain: s.uncertain, judgement };
 }
 

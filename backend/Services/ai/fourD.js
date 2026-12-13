@@ -1,6 +1,7 @@
 import { callAI } from "./aiClient.js";
 import { INDICATORS, MESSAGE_INDICATORS, ANSWER_INDICATORS, DIMENSIONS, PRIVACY_RULE } from "./indicators4D.js";
 import { splitReply } from "./answerAI.js";
+import { debug, isDebug } from "./debug.js";
 
 // 4D 評分 AI：逐則評分（2026-12 決定，見 docs/scoring-design.md 第四節）
 // - 學生每送出一則訊息，評「這一則」；前面的對話只當背景，讓 AI 看懂這則在回應什麼
@@ -71,7 +72,7 @@ function numberMessages(messages) {
 
 async function ask(system, content, mock) {
   const text = await callAI({ system, messages: [{ role: "user", content }], maxTokens: 3000, mock });
-  if (process.env.DEBUG) console.log("AI 原始回覆：\n" + text);
+  debug("4D", "③ AI 的原始回覆", text);
   const json = text.match(/\{[\s\S]*\}/);
   if (!json) throw new Error("4D 評分 AI 沒有回傳 JSON：" + text);
   return JSON.parse(json[0]);
@@ -86,7 +87,11 @@ export async function judge4DMessage({ stage, messages, only, mock }) {
   if (messages.at(-1)?.role !== "student") throw new Error("judge4DMessage：最後一則必須是學生訊息");
   const list = pick(MESSAGE_INDICATORS, only);
   const content = `階段：${stage}\n<對話>\n${numberMessages(messages)}\n</對話>\n\n請評第 #${messages.length} 則學生訊息。`;
-  return normalizeMessage(await ask(messageSystem(list), content, mock), list);
+  debug("4D", `① 評第 #${messages.length} 則（${stage}）`, `學生：${messages.at(-1).content}`);
+  debug("4D", "② 交給 AI 的內容", content);
+  const r = normalizeMessage(await ask(messageSystem(list), content, mock), list);
+  debugJudgement(r);
+  return r;
 }
 
 // 送出答案時評一次盡-4
@@ -94,7 +99,25 @@ export async function judge4DMessage({ stage, messages, only, mock }) {
 export async function judge4DAnswer({ stage, messages, answers, mock }) {
   const list = answers.map((a) => `- ${a}`).join("\n");
   const content = `階段：${stage}\n<對話>\n${numberMessages(messages)}\n</對話>\n\n<個人結果>\n${list}\n</個人結果>`;
-  return normalizeAnswer(await ask(answerSystem(), content, mock), messages);
+  debug("4D", `① 送出答案，評盡-4（${stage}）`, list);
+  debug("4D", "② 交給 AI 的內容", content);
+  const r = normalizeAnswer(await ask(answerSystem(), content, mock), messages);
+  debugJudgement(r);
+  return r;
+}
+
+// 程式檢查後的結果：每個指標的分數或不適用＋理由；被程式改過的標 ⚠️
+function debugJudgement(r) {
+  if (!isDebug()) return;
+  // 有機會的指標一行一個（分數＋理由）；不適用的併成一行，比較好找
+  const lines = r.indicators.filter((x) => !x.na).map((x) => {
+    const fixed = /改成 0/.test(x.reason ?? "") ? "⚠️ " : "";
+    return `${fixed}${x.id}　${x.score} 分${x.uncertain ? "（不確定）" : ""}　${x.reason ?? ""}`;
+  });
+  const na = r.indicators.filter((x) => x.na).map((x) => x.id);
+  if (na.length) lines.push(`不適用（這則沒機會）：${na.join("、")}`);
+  if (r.privacy?.triggered) lines.push(`⚠️ 盡-1 觸發（盡責 −5）：${r.privacy.reason}`);
+  debug("4D", "④ 程式檢查後（⚠️＝程式改過）", lines.join("\n"));
 }
 
 // AI 有時會把「描-1＋3」寫成「描-1」「描-3」或「描-1+3」，統一對回正式編號
