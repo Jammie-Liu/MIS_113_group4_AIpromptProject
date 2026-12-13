@@ -81,7 +81,7 @@ node --test            # 自動測試（計分規則、格式整理；不呼叫�
 ```
 
 實際試 AI 的回答、評分：啟動前後端（`backend/README.md`），`.env` 設 `AI_MODE=nova`，從網頁操作。
-`DEBUG=1` 會在後端終端機印出 4D 評分的 AI 原始回覆。
+`DEBUG=1` 會在後端終端機印出 4D 評分的 AI 原始回覆，以及產生基本答案的每一步（丟給 AI 的問題、AI 的原版回答、整理成面向、合併後）。
 
 PowerShell 切換模式：`$env:AI_MODE="nova"`、`$env:NOVA_MODEL="us.amazon.nova-2-lite-v1:0"`。
 
