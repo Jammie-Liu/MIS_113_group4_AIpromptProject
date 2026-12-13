@@ -26,7 +26,7 @@
 | 函式 | 什麼時候呼叫 | 傳入 | 回傳 |
 |---|---|---|---|
 | `askAnswerAI(history, content)`（`answerAI.js`） | 學生每送出一則訊息 | 這位學生這個階段之前的 `message`：`[{ role: "student" \| "ai", content }]`、這則訊息 | 更新後的完整對話（一樣用 `student`／`ai`），最後一則是 AI 的回答（自然語言、分段排版；問題不清楚時會先反問），直接存進 `message.content`。2026-12-10 拿掉勾選區，不再附候選答案列點；舊訊息用 `splitReply` 拿掉後面的「【候選答案】」 |
-| `generateBaseline({ issue, questions })`（`baseline.js`） | 老師新增題目後，一次 | `issue`（`topic`、`content`）、這個 issue 的 `question`（`q_id`、`type`），原因和解方一起問 | `{ prompt, answers, rows }`；`rows` 是要存進 `basic_ans` 的 `[{ q_id, content }]`，一個面向一列，格式「面向名稱：細項、細項」 |
+| `generateBaseline({ issue, questions })`（`baseline.js`） | 老師新增題目後，一次 | `issue`（`topic`、`content`）、這個 issue 的 `question`（`q_id`、`type`），原因和解方一起問 | `{ prompt, answers, rows }`；`rows` 是要存進 `basic_ans` 的 `[{ q_id, content }]`，一個面向一列，格式「面向名稱：」＋換行後每個細項一行「● 細項」（畫面要保留換行） |
 | `judgeAnswers({ stage, contents, basicAnswers, publicAnswers })`（`grader.js`） | 學生送出答案 | `stage`＝`question.type`；`contents`＝這次勾選的幾項；`basicAnswers`＝這個階段的 `basic_ans`（`basic_ans_id`、`content`）；`publicAnswers`＝全班搶答成功的 `stu_ans`（`stu_ans_id`、`content`） | 每一項的判斷 `{ content, match: basic／public／duplicate／none, basic_ans_id, stu_ans_id, reason }` |
 | `scoreAnswers(judgements, revealedIds)`（`scoring.js`） | 接在 `judgeAnswers` 後 | 判斷結果、這一組（`group_id`）在這個階段已經亮過的 `basic_ans_id` | `{ rows, total }`；`rows` 每一項就是一列 `stu_ans`：`{ content, basic_ans_id, score }`，加上 `result`、`reason`（不呼叫 AI） |
 | **`update4DMessage({ state, stage, messages, only })`**（`round4D.js`，後端用這個） | 學生**每送出一則訊息** | 資料庫存的 `state`（第一則之前用 `emptyState()`）、到這一則為止的 `message`；練習題用 `only` | `{ state, rows, total, indicators, uncertain }`：把 `state`（JSON）和 `rows`（`score_4d` 的 D1～D4）**原封不動存起來**；`rows` 就是到目前為止的回合分數 |

@@ -30,6 +30,7 @@ export function buildPrompt(issue, questions) {
 //   ③ 列出細項：把回答裡每個具體的原因／解方各列一項（不分組、不改寫得更籠統）
 //   ④ 分成面向：請 AI 只把細項的「編號」分到幾個面向（依主體或環節），程式再組成「面向名稱：細項、細項」
 //      只分編號、不重寫內容，細項的具體程度就不會跑掉，也不會漏掉
+//      存進 basic_ans 的格式（2026-12-13）：「面向名稱：」換行後每個細項一行、用「● 」開頭（畫面要保留換行才看得到列點）
 
 const DETAILS_SYSTEM = `你會收到一個問題的回答，問題分成「原因」和「解方」兩個階段。
 請把回答裡提到的每一個具體的原因、解方各列成一項：
@@ -53,7 +54,7 @@ function debug(title, body) {
   if (process.env.DEBUG) console.log(`\n===== 基本答案 ${title} =====\n${body}`);
 }
 
-// 把 AI 的分組組成「面向名稱：細項、細項」：編號不存在或重複的忽略；沒被分到的細項各自成一個面向（寧可多一格，也不要漏掉）
+// 把 AI 的分組組成「面向名稱：\n● 細項\n● 細項」：編號不存在或重複的忽略；沒被分到的細項各自成一個面向（寧可多一格，也不要漏掉）
 export function applyFacets(details, raw) {
   const used = new Set();
   const out = [];
@@ -64,10 +65,10 @@ export function applyFacets(details, raw) {
     if (items.length === 0) continue;
     items.forEach((n) => used.add(n));
     const name = String(f.name ?? "").trim();
-    const body = items.map((n) => details[n - 1].replace(/[。．]$/, "")).join("、");
-    out.push(name ? `${name}：${body}` : body);
+    const lines = items.map((n) => `● ${details[n - 1].replace(/[。．]$/, "")}`).join("\n");
+    out.push(name ? `${name}：\n${lines}` : lines);
   }
-  details.forEach((d, i) => { if (!used.has(i + 1)) out.push(d); });
+  details.forEach((d, i) => { if (!used.has(i + 1)) out.push(`● ${d.replace(/[。．]$/, "")}`); });
   return out;
 }
 
@@ -83,11 +84,11 @@ export async function groupIntoFacets(type, details, mock) {
   try {
     if (!json) throw new Error("沒有 JSON");
     const facets = applyFacets(details, JSON.parse(json[0]));
-    debug(`④ ${type}：分成面向（最後存進資料庫的樣子）`, facets.map((x) => `- ${x}`).join("\n"));
+    debug(`④ ${type}：分成面向（最後存進資料庫的樣子）`, facets.join("\n"));
     return facets;
   } catch {
     debug(`④ ${type}：分成面向失敗，每個細項各自一格`, String(text));
-    return details;
+    return details.map((d) => `● ${d.replace(/[。．]$/, "")}`);
   }
 }
 

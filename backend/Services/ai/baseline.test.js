@@ -9,30 +9,30 @@ const details = [
   "駕駛專心看導航而忽略警告標誌",
 ];
 
-test("applyFacets：照 AI 的分組組成「面向名稱：細項、細項」", () => {
+test("applyFacets：照 AI 的分組組成「面向名稱：」＋每個細項一行「● 」", () => {
   const out = applyFacets(details, { facets: [
     { name: "道路結構", items: [3, 1] },
     { name: "導航", items: [2] },
     { name: "駕駛人", items: [4] },
   ] });
   assert.deepEqual(out, [
-    "道路結構：Storrow Drive 原本設計成只給小客車走的景觀大道、大部分路段限高只有約 10 英尺",
-    "導航：一般手機導航不會考慮車輛高度",
-    "駕駛人：駕駛專心看導航而忽略警告標誌",
+    "道路結構：\n● Storrow Drive 原本設計成只給小客車走的景觀大道\n● 大部分路段限高只有約 10 英尺",
+    "導航：\n● 一般手機導航不會考慮車輛高度",
+    "駕駛人：\n● 駕駛專心看導航而忽略警告標誌",
   ]);
 });
 
 test("applyFacets：編號不存在或重複的忽略，沒分到的細項各自一格（不會漏掉）", () => {
   const out = applyFacets(details, { facets: [{ name: "道路結構", items: [1, 3, 9] }, { name: "重複", items: [3] }] });
   assert.deepEqual(out, [
-    "道路結構：大部分路段限高只有約 10 英尺、Storrow Drive 原本設計成只給小客車走的景觀大道",
-    "一般手機導航不會考慮車輛高度",
-    "駕駛專心看導航而忽略警告標誌",
+    "道路結構：\n● 大部分路段限高只有約 10 英尺\n● Storrow Drive 原本設計成只給小客車走的景觀大道",
+    "● 一般手機導航不會考慮車輛高度",
+    "● 駕駛專心看導航而忽略警告標誌",
   ]);
 });
 
 test("groupIntoFacets：AI 回傳看不懂就每個細項各自一格", async () => {
-  assert.deepEqual(await groupIntoFacets("原因", details, () => "不是 JSON"), details);
+  assert.deepEqual(await groupIntoFacets("原因", details, () => "不是 JSON"), details.map((d) => `● ${d}`));
 });
 
 test("generateBaseline：② 回答 → ③ 列出細項 → ④ 分成面向", async () => {
@@ -46,7 +46,7 @@ test("generateBaseline：② 回答 → ③ 列出細項 → ④ 分成面向", 
     questions: [{ q_id: 1, type: "原因" }, { q_id: 2, type: "解方" }],
     mock,
   });
-  assert.deepEqual(rows, [{ q_id: 1, content: "道路結構：橋很低、道路是景觀大道" }]);
+  assert.deepEqual(rows, [{ q_id: 1, content: "道路結構：\n● 橋很低\n● 道路是景觀大道" }]);
 });
 
 test("generateBaseline：第一次整理不出細項就重問一次；兩次都沒有才失敗", async () => {
@@ -60,7 +60,7 @@ test("generateBaseline：第一次整理不出細項就重問一次；兩次都�
   const questions = [{ q_id: 1, type: "原因" }, { q_id: 2, type: "解方" }];
   const { rows } = await generateBaseline({ issue, questions, mock });
   assert.equal(calls, 2);
-  assert.deepEqual(rows, [{ q_id: 1, content: "原因：原因甲" }]);
+  assert.deepEqual(rows, [{ q_id: 1, content: "原因：\n● 原因甲" }]);
 
   await assert.rejects(
     generateBaseline({ issue, questions, mock: ({ system }) => (system.includes("各列成一項") ? '{"原因":[],"解方":[]}' : "回答") }),
