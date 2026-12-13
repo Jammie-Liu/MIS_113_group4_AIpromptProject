@@ -740,6 +740,7 @@
   background: var(--ink); color: #fff; font-size: 12.5px; font-weight: 500; line-height: 1.5; text-align: left;
   padding: 7px 10px; border-radius: 8px; width: max-content; max-width: 220px;
   opacity: 0; pointer-events: none; transition: opacity .15s ease; z-index: 20;
+  white-space: pre-line;
 }
 .stu-basic-chip-revealed:hover .stu-basic-chip-tip { opacity: 1; }
 
@@ -1057,7 +1058,8 @@ button.stu-team-box:focus-visible { outline: 2px solid var(--stu-accent); outlin
   padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--stu-muted-bg); color: var(--ink); font-size: 14px; line-height: 1.5;
 }
 .stu-board-num { font-family: 'Tektur', sans-serif; font-size: 12px; font-weight: 700; color: var(--ink-faint); text-align: center; }
-.stu-board-text { min-width: 0; overflow-wrap: anywhere; }
+/* 基本答案是「面向名稱：」＋換行後每個細項一行「● 」（AI 層 baseline.js），要保留換行才看得到列點 */
+.stu-board-text { min-width: 0; overflow-wrap: anywhere; white-space: pre-line; }
 
 /* 第一階段小成績單：沿用暫停視窗的樣子，裡面放兩張分數卡和兩行統計 */
 .stu-stage-report {
