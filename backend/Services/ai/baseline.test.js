@@ -1,62 +1,69 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { applyMerge, mergeSimilar, generateBaseline } from "./baseline.js";
+import { applyFacets, groupIntoFacets, generateBaseline } from "./baseline.js";
 
-const items = ["員工超時工作", "供應商壓成本", "員工被迫長時間加班", "平台沒有稽核"];
+const details = [
+  "大部分路段限高只有約 10 英尺",
+  "一般手機導航不會考慮車輛高度",
+  "Storrow Drive 原本設計成只給小客車走的景觀大道",
+  "駕駛專心看導航而忽略警告標誌",
+];
 
-test("applyMerge：意思相近的合成一項，用代表說法", () => {
-  const out = applyMerge(items, { groups: [
-    { content: "員工被迫長時間超時工作", members: [1, 3] },
-    { content: "供應商壓成本", members: [2] },
-    { content: "平台沒有稽核", members: [4] },
+test("applyFacets：照 AI 的分組組成「面向名稱：細項、細項」", () => {
+  const out = applyFacets(details, { facets: [
+    { name: "道路結構", items: [3, 1] },
+    { name: "導航", items: [2] },
+    { name: "駕駛人", items: [4] },
   ] });
-  assert.deepEqual(out, ["員工被迫長時間超時工作", "供應商壓成本", "平台沒有稽核"]);
+  assert.deepEqual(out, [
+    "道路結構：Storrow Drive 原本設計成只給小客車走的景觀大道、大部分路段限高只有約 10 英尺",
+    "導航：一般手機導航不會考慮車輛高度",
+    "駕駛人：駕駛專心看導航而忽略警告標誌",
+  ]);
 });
 
-test("applyMerge：編號不存在或重複的忽略，漏掉的項目保留原樣", () => {
-  const out = applyMerge(items, { groups: [{ content: "員工超時", members: [1, 3, 9] }, { content: "重複", members: [3] }] });
-  assert.deepEqual(out, ["員工超時", "供應商壓成本", "平台沒有稽核"]);
+test("applyFacets：編號不存在或重複的忽略，沒分到的細項各自一格（不會漏掉）", () => {
+  const out = applyFacets(details, { facets: [{ name: "道路結構", items: [1, 3, 9] }, { name: "重複", items: [3] }] });
+  assert.deepEqual(out, [
+    "道路結構：大部分路段限高只有約 10 英尺、Storrow Drive 原本設計成只給小客車走的景觀大道",
+    "一般手機導航不會考慮車輛高度",
+    "駕駛專心看導航而忽略警告標誌",
+  ]);
 });
 
-test("mergeSimilar：AI 回傳看不懂就維持原清單", async () => {
-  assert.deepEqual(await mergeSimilar("原因", items, "不是 JSON"), items);
+test("groupIntoFacets：AI 回傳看不懂就每個細項各自一格", async () => {
+  assert.deepEqual(await groupIntoFacets("原因", details, () => "不是 JSON"), details);
 });
 
-test("generateBaseline：整理後每個階段再合併一次，14 項變 11 項", async () => {
-  const reasons = Array.from({ length: 14 }, (_, i) => `原因 ${i + 1}`);
-  const mock = ({ system }) => system.includes("面向清單，每項有編號")
-    ? JSON.stringify({ groups: [
-        { content: "原因 1（合併）", members: [1, 2] },
-        { content: "原因 3（合併）", members: [3, 4] },
-        { content: "原因 5（合併）", members: [5, 6] },
-        ...Array.from({ length: 8 }, (_, i) => ({ content: `原因 ${i + 7}`, members: [i + 7] })),
-      ] })
-    : JSON.stringify({ 原因: reasons, 解方: ["解方一"] });
+test("generateBaseline：② 回答 → ③ 列出細項 → ④ 分成面向", async () => {
+  const mock = ({ system }) => {
+    if (system.includes("細項清單，每項有編號")) return JSON.stringify({ facets: [{ name: "道路結構", items: [1, 2] }] });
+    if (system.includes("各列成一項")) return JSON.stringify({ 原因: ["橋很低", "道路是景觀大道"], 解方: [] });
+    return "回答內容";
+  };
   const { rows } = await generateBaseline({
     issue: { topic: "題目", content: "內容" },
     questions: [{ q_id: 1, type: "原因" }, { q_id: 2, type: "解方" }],
     mock,
   });
-  assert.equal(rows.filter((r) => r.q_id === 1).length, 11);
-  assert.equal(rows.filter((r) => r.q_id === 2).length, 1);
+  assert.deepEqual(rows, [{ q_id: 1, content: "道路結構：橋很低、道路是景觀大道" }]);
 });
 
-test("generateBaseline：第一次整理不出面向就重問一次；兩次都沒有才失敗", async () => {
-  let extractCalls = 0;
+test("generateBaseline：第一次整理不出細項就重問一次；兩次都沒有才失敗", async () => {
+  let calls = 0;
   const mock = ({ system }) => {
-    if (system.includes("一定要直接回答") || system.includes("直接回答")) return "回答內容";
-    if (system.includes("面向清單，每項有編號")) return JSON.stringify({ groups: [{ content: "原因甲", members: [1] }] });
-    extractCalls++;
-    return extractCalls === 1 ? JSON.stringify({ 原因: [], 解方: [] }) : JSON.stringify({ 原因: ["原因甲"], 解方: [] });
+    if (system.includes("細項清單，每項有編號")) return JSON.stringify({ facets: [{ name: "原因", items: [1] }] });
+    if (system.includes("各列成一項")) return ++calls === 1 ? '{"原因":[],"解方":[]}' : '{"原因":["原因甲"],"解方":[]}';
+    return "回答";
   };
   const issue = { topic: "題目", content: "內容" };
   const questions = [{ q_id: 1, type: "原因" }, { q_id: 2, type: "解方" }];
   const { rows } = await generateBaseline({ issue, questions, mock });
-  assert.equal(extractCalls, 2);
-  assert.deepEqual(rows, [{ q_id: 1, content: "原因甲" }]);
+  assert.equal(calls, 2);
+  assert.deepEqual(rows, [{ q_id: 1, content: "原因：原因甲" }]);
 
   await assert.rejects(
-    generateBaseline({ issue, questions, mock: ({ system }) => (system.includes("面向清單") && !system.includes("每項有編號") ? '{"原因":[],"解方":[]}' : "回答") }),
+    generateBaseline({ issue, questions, mock: ({ system }) => (system.includes("各列成一項") ? '{"原因":[],"解方":[]}' : "回答") }),
     /沒有整理出任何面向/,
   );
 });
