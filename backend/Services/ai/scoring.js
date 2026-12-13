@@ -7,6 +7,8 @@
 // 回傳的每一項就是要寫進 stu_ans 的一列：{ content, basic_ans_id, score }，再加上 result 和 reason
 // 欄位名稱照資料庫；result 照 docs/api-student.md 的 basic／public／duplicate，多一個 none
 
+import { debug } from "./debug.js";
+
 export const BASIC_SCORE = 0;
 export const PUBLIC_SCORE = 1;
 
@@ -30,5 +32,6 @@ export function scoreAnswers(judgements, revealedIds = []) {
   });
 
   const total = rows.reduce((sum, r) => sum + r.score, 0);
+  debug("答案評分", "⑤ 最後的分數", `${rows.map((r, i) => `${i + 1}. ${r.result}　${r.score} 分　${r.content}`).join("\n")}\n這次共 ${total} 分`);
   return { rows, total };
 }

@@ -1,4 +1,5 @@
 import { callAI } from "./aiClient.js";
+import { debug as log } from "./debug.js";
 const RUNS = 1; // 同一題問幾次（2026-12-09 改成 1 次；要改回多次合併，把數字改大就好）
 const TRIES = 2; // 整理不出任何面向時，重新問一次（最多問幾輪）
 
@@ -50,9 +51,7 @@ const FACETS_SYSTEM = `你會收到一個階段（原因或解方）的細項清
 只輸出 JSON，不要其他文字，格式：{"facets":[{"name":"面向名稱","items":[1,3]},{"name":"…","items":[2]}]}`;
 
 // DEBUG=1 時在後端終端機印出每一步（看 AI 的原版回答、整理前後的差別，方便調整指示）
-function debug(title, body) {
-  if (process.env.DEBUG) console.log(`\n===== 基本答案 ${title} =====\n${body}`);
-}
+const debug = (title, body) => log("基本答案", title, body);
 
 // 把 AI 的分組組成「面向名稱：\n● 細項\n● 細項」：編號不存在或重複的忽略；沒被分到的細項各自成一個面向（寧可多一格，也不要漏掉）
 export function applyFacets(details, raw) {
