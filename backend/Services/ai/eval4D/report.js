@@ -41,13 +41,13 @@ export function renderReport(cases, results) {
     const mine = rows.filter((x) => x.c === c);
     const bad = mine.some((x) => x.pass === false || x.error);
     const lines = mine.map((x) => `<tr class="${x.pass === null ? "" : x.pass ? "good" : "bad"}">
-      <td>${esc(label(x.id))}</td><td>${esc(show(x.expect))}</td>
+      <td>${esc(label(x.id))}</td><td>${esc(show(x.expect))}</td><td class="why">${esc(c.why?.[x.id])}</td>
       ${ran ? `<td>${x.error ? "（出錯）" : esc(show(x.g?.got))}${x.g?.uncertain ? "（不確定）" : ""}</td><td>${x.pass === null ? "" : x.pass ? "✓" : "✗"}</td><td class="why">${esc(x.error ?? x.g?.reason)}</td>` : ""}
     </tr>`).join("");
     return `<details ${bad || !ran ? "open" : ""} class="${ran ? (bad ? "bad" : "good") : ""}">
       <summary><span class="cid">${esc(c.id)}</span>${esc(c.title)}<span class="stage">${esc(c.stage)}</span></summary>
       <div class="convo">${convo(c)}</div>
-      <table><thead><tr><th>指標</th><th>標準答案</th>${ran ? "<th>AI 給的</th><th></th><th>AI 的理由</th>" : ""}</tr></thead><tbody>${lines}</tbody></table>
+      <table><thead><tr><th>指標</th><th>標準答案</th><th>為什麼</th>${ran ? "<th>AI 給的</th><th></th><th>AI 的理由</th>" : ""}</tr></thead><tbody>${lines}</tbody></table>
     </details>`;
   }).join("");
 
