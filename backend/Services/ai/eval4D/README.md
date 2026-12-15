@@ -1,0 +1,28 @@
+# 4D 評分 AI 的考卷
+
+用寫好的假對話（考卷）測 4D 評分 AI 判得準不準，不用自己在網頁上一則一則演。
+
+| 檔案 | 內容 |
+|---|---|
+| `cases.js` | 考卷：每一題是一段對話＋標準答案（應該拿幾分）。要加題目、改標準答案就改這裡 |
+| `run.js` | 讓評分 AI 寫考卷，跟標準答案對照 |
+| `report.js` | 把結果畫成 `report.html`（成績表，不進 git） |
+
+## 怎麼跑
+
+在 `backend` 資料夾，`.env` 要設 `AI_MODE=nova`，先 `aws login`：
+
+```bash
+node --env-file=.env Services/ai/eval4D/run.js             # 全部（47 題，約幾分鐘）
+node --env-file=.env Services/ai/eval4D/run.js 辨-1 盡-4    # 只跑有考這幾個指標的題目
+node Services/ai/eval4D/run.js --review                     # 不呼叫 AI，只產生考卷給人檢查標準答案
+```
+
+跑完用瀏覽器打開 `Services/ai/eval4D/report.html`：上面是每個指標的答對率，下面是每一題；有錯的題目會自動展開，
+可以看到標準答案、AI 給的分數和 AI 的理由。
+
+## 流程
+
+1. 改評分 AI 的指示（`fourD.js`、`indicators4D.js` 的判斷卡）。
+2. 重跑考卷，看紅色（答錯）有沒有變少、原本對的有沒有變錯。
+3. AI 錯得有道理（標準答案本身有爭議）→ 改 `cases.js` 的標準答案，或刪掉那一項。

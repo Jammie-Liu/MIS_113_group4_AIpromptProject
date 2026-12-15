@@ -1,0 +1,57 @@
+// 讓 4D 評分 AI 寫考卷（cases.js），跟標準答案對照，產生成績表 report.html
+//
+// 跑法（在 backend 資料夾，.env 要設 AI_MODE=nova，先 aws login）：
+//   node --env-file=.env Services/ai/eval4D/run.js            全部跑
+//   node --env-file=.env Services/ai/eval4D/run.js 辨-1 盡-4   只跑有考這幾個指標的題目
+//   node Services/ai/eval4D/run.js --review                    不呼叫 AI，只產生考卷（給人檢查標準答案）
+// 跑完打開 Services/ai/eval4D/report.html（瀏覽器）看結果
+import { writeFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { CASES } from "./cases.js";
+import { judge4DMessage, judge4DAnswer } from "../fourD.js";
+import { renderReport } from "./report.js";
+
+const args = process.argv.slice(2);
+const review = args.includes("--review");
+const only = args.filter((a) => !a.startsWith("--"));
+const cases = only.length ? CASES.filter((c) => only.some((id) => id in c.expect)) : CASES;
+const out = fileURLToPath(new URL("./report.html", import.meta.url));
+
+if (!review && (process.env.AI_MODE ?? "mock") === "mock") {
+  console.error("✗ AI_MODE 是 mock（假 AI），考試沒有意義。請在 backend/.env 設 AI_MODE=nova，並用 --env-file=.env 執行。");
+  process.exit(1);
+}
+
+// 一題跑一次 AI，回傳 { 指標編號: { got, reason } }
+async function runCase(c) {
+  const r = c.answers
+    ? await judge4DAnswer({ stage: c.stage, messages: c.messages, answers: c.answers })
+    : await judge4DMessage({ stage: c.stage, messages: c.messages });
+  const got = {};
+  for (const x of r.indicators) got[x.id] = { got: x.na ? "na" : x.score, reason: x.reason, uncertain: x.uncertain };
+  got["盡-1"] = { got: r.privacy?.triggered === true, reason: r.privacy?.reason ?? "" };
+  return got;
+}
+
+const results = new Map();
+if (!review) {
+  let done = 0;
+  const queue = [...cases];
+  // 一次跑 3 題，比一題一題快，又不會一次打太多
+  await Promise.all(Array.from({ length: 3 }, async () => {
+    while (queue.length) {
+      const c = queue.shift();
+      try {
+        results.set(c.id, await runCase(c));
+      } catch (e) {
+        results.set(c.id, { error: String(e.message ?? e) });
+      }
+      console.log(`(${++done}/${cases.length}) ${c.id} ${c.title}`);
+    }
+  }));
+}
+
+const { html, summary } = renderReport(cases, review ? null : results);
+writeFileSync(out, html);
+if (summary) console.log(`\n答對 ${summary.pass}／${summary.total} 項（${summary.rate}%）`);
+console.log(`\n成績表：${out}`);

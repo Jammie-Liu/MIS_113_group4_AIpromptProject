@@ -37,6 +37,23 @@
 
 ## 修改紀錄
 
+### 2026-12-15 · Claude Code（協助亭慧，4D 評分 AI 的考卷）
+**做了什麼：**
+- 新增 `backend/Services/ai/eval4D/`：
+  - `cases.js`：47 題假對話＋標準答案，涵蓋全部 20 個指標（含盡-1、盡-4），每個指標都有不適用／0／1／2 的題目。
+  - `run.js`：讓評分 AI 寫考卷、跟標準答案對照；`report.js` 畫成 `report.html` 成績表（不進 git）。
+  - `README.md`：跑法和流程。
+
+**為什麼：**
+- 在網頁上手動測 4D 指標很累，也一定會漏測；改成固定考卷，每次改評分 AI 的指示後重跑，就知道哪些指標判錯、有沒有改壞。
+
+**怎麼跑起來 / 怎麼驗證：**
+- `backend` 裡 `node --env-file=.env Services/ai/eval4D/run.js`（要 `AI_MODE=nova`），打開 `Services/ai/eval4D/report.html`。
+- `--review` 不呼叫 AI，只產生考卷給人檢查標準答案。
+
+**還沒做完 / 下一步：**
+- 標準答案等亭慧檢查確認；還沒用真的模型跑過。
+
 ### 2026-12-15 · Claude Code（協助亭慧，盡-4 判斷卡改寫、取最後一次、程式比對照抄）
 **做了什麼：**
 - `backend/Services/ai/indicators4D.js`：盡-4 判斷卡寫清楚「具體指示」「檢查修改」「照抄」：
