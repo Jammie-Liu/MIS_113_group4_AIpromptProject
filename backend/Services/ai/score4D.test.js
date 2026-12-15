@@ -130,7 +130,9 @@ test("FOURD_SPLIT=1：依維度分開問 4 次，合起來跟一次評全部一�
   const mock = ({ system }) => {
     systems.push(system);
     const ids = MESSAGE_INDICATORS.filter((i) => system.includes(`【${i.id} `)).map((i) => i.id);
-    return JSON.stringify({ indicators: ids.map((id) => ({ id, quote: "第一則", score: 1, reason: "測試" })),
+    // AI 多寫了別的維度的指標（描-5 不適用）：不能蓋掉描述那一次的判斷
+    const extra = ids.includes("描-5") ? [] : [{ id: "描-5", score: "na", reason: "亂寫的" }];
+    return JSON.stringify({ indicators: [...ids.map((id) => ({ id, quote: "第一則", score: 1, reason: "測試" })), ...extra],
       privacy: { triggered: false, reason: "" }, comments: { 描述: "描述評語", 盡責: "盡責評語" } });
   };
   process.env.FOURD_SPLIT = "1";
