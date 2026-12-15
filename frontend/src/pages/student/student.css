@@ -580,6 +580,19 @@
 .stu-arena-status-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; margin-bottom: 14px; gap: 10px; }
 /* 窄螢幕放不下就換行，倒數一樣靠右 */
 .stu-arena-status-row .stu-timer-wrap { margin-left: auto; }
+/* 計時器左邊的即時 4D：四條平均分配寬度（2026-12-15） */
+.stu-live4d { flex: 1; min-width: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; margin-right: 32px; }
+.stu-live4d-dim { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 10px; font-size: 14px; }
+.stu-live4d-label { font-weight: 700; color: var(--ink); white-space: nowrap; }
+.stu-live4d-track { height: 8px; border-radius: 999px; background: var(--stu-track-bg); overflow: hidden; }
+.stu-live4d-track span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--stu-accent-dark), var(--stu-accent)); transition: width .6s ease; }
+.stu-live4d-value { min-width: 2.6em; text-align: right; font-variant-numeric: tabular-nums; color: var(--ink-soft); font-weight: 600; }
+.stu-live4d-dim.weak .stu-live4d-label, .stu-live4d-dim.weak .stu-live4d-value { color: var(--d2); }
+.stu-live4d-dim.weak .stu-live4d-track span { background: linear-gradient(90deg, #C98A1E, var(--d2)); }
+/* 窄螢幕：四條排成兩排兩條 */
+@media (max-width: 720px) {
+  .stu-live4d { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 16px; margin-right: 16px; }
+}
 .stu-status-left { display: flex; align-items: center; gap: 10px; }
 .stu-status-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--d2); flex: none; }
 .stu-status-team { font-weight: 700; font-size: 15px; }

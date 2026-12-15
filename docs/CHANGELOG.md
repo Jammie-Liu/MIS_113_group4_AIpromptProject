@@ -37,6 +37,22 @@
 
 ## 修改紀錄
 
+### 2026-12-15 · Claude Code（協助苡瑄，即時 4D 改成計時器那列的四條長條）
+**做了什麼：**
+- `frontend/src/pages/student/screens/Arena.jsx`：計時器左邊新增 `Live4DBars`，委託／描述／辨識／盡責四條長條平均分配寬度，右邊顯示分數（滿分 25），最低的那條用黃色標出；還沒評分時四條都是空的、分數顯示「—」。
+- 拿掉上方選單列的「我的 4D」按鈕和它的視窗（`My4DCard` 元件還在，結果頁繼續用）。
+- `frontend/src/pages/student/student.css`：新增 `.stu-live4d*` 樣式；720px 以下改成兩排兩條。
+
+**為什麼：**
+- 4D 會即時更新，直接放在畫面上就好，不用另外點按鈕才看得到。
+
+**怎麼跑起來 / 怎麼驗證：**
+- 前端 `npm run dev`，學生端用 Demo 測試場 000000 進賽場，看計時器那一列。
+
+**還沒做完 / 下一步：**
+- ⚠️ 後端還沒有給學生讀即時 4D 的 API，`useArenaSync.js` 的 `my4D` 目前一律是 `null`，所以四條都是空的。後端加好（例如 `GET /student/fourd`）後在 `refresh` 裡填 `my4D`（格式 `{ max, dims: [{ key, label, score }] }`），長條就會自己動。
+- 原本視窗裡每個維度的評語，這一列放不下所以沒顯示；要的話再討論放哪裡。
+
 ### 2026-12-15 · Claude Code（協助苡瑄，組別／分數／階段搬到 logo 右邊）
 **做了什麼：**
 - `frontend/src/pages/student/StudentApp.jsx`：上方選單列的 logo 包進 `.stu-nav-left`，旁邊多一個空位 `#stu-nav-status`；學生賽場作答畫面（`arena-student`）只留 logo 圖案，不顯示「Prompt Master」字樣（其他畫面照舊）。
