@@ -130,3 +130,8 @@
 .stu-root[data-theme="arena"][data-tone="light"] .rs-comments p { color: var(--ink); }
 .stu-root[data-theme="arena"][data-tone="light"] .rs-peer-from { color: #FFFFFF; background: var(--d4); }
 .stu-root[data-theme="arena"][data-tone="light"] .stu-peer-input input { background: #FFFFFF; color: var(--ink); }
+
+/* 捲軸：教師端 teacher.css 把整個網站的捲軸設成深藍色（#2A3350），淺色版白底上太顯眼，學生端改成淺灰（2026-12-15） */
+.stu-root[data-theme="arena"][data-tone="light"] ::-webkit-scrollbar-thumb { background: #CBD1DC; border-radius: 99px; }
+.stu-root[data-theme="arena"][data-tone="light"] ::-webkit-scrollbar-thumb:hover { background: #AEB6C4; }
+.stu-root[data-theme="arena"][data-tone="light"] ::-webkit-scrollbar-track { background: transparent; }

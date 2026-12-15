@@ -189,7 +189,7 @@ export default function Arena({ arenaState, onUpdate, onEndCompetition, onReplay
     const pendingIndex = stage.messages.length + 1;
     const isFirst = stage.messages.length === 0;
     setInput('');
-    if (textareaRef.current) textareaRef.current.style.height = '';
+    if (textareaRef.current) { textareaRef.current.style.height = ''; textareaRef.current.style.overflowY = ''; }
     setAiPending(true);
     onUpdate((s) => pushArenaUserMessage(s, subqId, val));
     if (state.live) {
@@ -530,7 +530,10 @@ export default function Arena({ arenaState, onUpdate, onEndCompetition, onReplay
                     setInput(e.target.value);
                     const el = e.target;
                     el.style.height = 'auto';
+                    // 高度會被四捨五入成整數 px（例如 34.4 → 34），差的那一點點會讓瀏覽器以為內容超出、跑出捲軸；
+                    // 所以只有真的超過最高 160px 時才開捲軸（2026-12-15）
                     el.style.height = Math.min(el.scrollHeight, 160) + 'px';
+                    el.style.overflowY = el.scrollHeight > 160 ? 'auto' : 'hidden';
                   }}
                   onKeyDown={(e) => {
                     if (isSubmitEnter(e) && !e.shiftKey) { e.preventDefault(); sendPrompt(); }

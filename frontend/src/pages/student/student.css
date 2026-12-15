@@ -288,7 +288,7 @@
 }
 .stu-composer:focus-within { border-color: var(--ink); }
 .stu-composer textarea {
-  flex: 1; border: none; outline: none; resize: none; background: transparent; font-family: 'Noto Sans TC', sans-serif;
+  flex: 1; border: none; outline: none; resize: none; background: transparent; overflow-y: hidden; font-family: 'Noto Sans TC', sans-serif;
   font-size: 15.5px; line-height: 1.6; color: var(--ink); padding: 8px 0; max-height: 160px;
 }
 .stu-composer textarea::placeholder { color: var(--ink-faint); }

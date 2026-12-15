@@ -37,6 +37,20 @@
 
 ## 修改紀錄
 
+### 2026-12-15 · Claude Code（協助苡瑄，修掉對話輸入框右邊的深色捲軸）
+**做了什麼：**
+- `frontend/src/pages/student/screens/Arena.jsx`、`student.css`：對話輸入框平常不開捲軸，只有內容超過最高 160px 才開。原本高度被四捨五入成整數（例如 34.4 → 34），差的一點點讓瀏覽器以為內容超出，打一個字就跑出捲軸。
+- `frontend/src/pages/student/arena-light.css`：學生端捲軸改成淺灰。教師端 `teacher.css` 的 `::-webkit-scrollbar-thumb` 沒有限定範圍，整個網站（含學生端）的捲軸都是深藍色。
+
+**為什麼：**
+- 輸入框右邊出現一條莫名的深色長條，基本答案列表的捲軸也太顯眼。
+
+**怎麼跑起來 / 怎麼驗證：**
+- 前端 `npm run dev`，學生端進賽場，在對話框打字不會出現捲軸；按 Shift+Enter 打很多行超過最高高度時才出現淺灰捲軸。
+
+**還沒做完 / 下一步：**
+- 教師端的捲軸樣式影響到整個網站，要不要限定在教師端，由苡瑄決定（教師端範圍）。
+
 ### 2026-12-15 · Claude Code（協助苡瑄，送出答案按鈕變小）
 **做了什麼：**
 - `frontend/src/pages/student/arena-light.css`：作答畫面的「送出答案」按鈕上下留白 11px 改 8px、字 15px 改 14px、圓角 10px 改 8px。
