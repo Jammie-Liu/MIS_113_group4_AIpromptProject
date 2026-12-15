@@ -102,18 +102,20 @@
 .stu-root[data-theme="arena"][data-tone="light"] .stu-btn-ghost:active { transform: translateY(1px); box-shadow: 0 0 0 3px var(--stu-ring); }
 .stu-root[data-theme="arena"][data-tone="light"] .stu-btn-ghost { border: 1px solid #D5DAE3; background: #FFFFFF; }
 
-/* 作答畫面字小一點、對話輸入框矮一點（2026-12-15）：只改字和輸入框，方框大小不變 */
-.stu-root[data-theme="arena"][data-tone="light"] .stu-status-team { font-size: 14px; }
+/* 作答畫面字小一點、對話輸入框矮一點（2026-12-15，同日再小一號）：只改字和輸入框，方框大小不變 */
+.stu-root[data-theme="arena"][data-tone="light"] .stu-status-team { font-size: 13px; }
 .stu-root[data-theme="arena"][data-tone="light"] .stu-status-score,
-.stu-root[data-theme="arena"][data-tone="light"] .stu-status-stage { font-size: 13px; }
-.stu-root[data-theme="arena"][data-tone="light"] .stu-live4d-dim { font-size: 13px; }
-.stu-root[data-theme="arena"][data-tone="light"] .stu-candidate-text { font-size: 13px; }
-.stu-root[data-theme="arena"][data-tone="light"] .stu-bubble { font-size: 14px; line-height: 1.65; padding: 9px 13px; }
+.stu-root[data-theme="arena"][data-tone="light"] .stu-status-stage { font-size: 12px; }
+.stu-root[data-theme="arena"][data-tone="light"] .stu-live4d-dim { font-size: 12px; }
+.stu-root[data-theme="arena"][data-tone="light"] .stu-candidate-text { font-size: 12.5px; }
+.stu-root[data-theme="arena"][data-tone="light"] .stu-bubble { font-size: 13px; line-height: 1.65; padding: 8px 12px; }
 .stu-root[data-theme="arena"][data-tone="light"] .stu-composer { padding: 4px 5px 4px 16px; border-radius: 18px; }
-.stu-root[data-theme="arena"][data-tone="light"] .stu-composer textarea { font-size: 14px; padding: 6px 0; }
+.stu-root[data-theme="arena"][data-tone="light"] .stu-composer textarea { font-size: 13px; padding: 6px 0; }
 .stu-root[data-theme="arena"][data-tone="light"] .stu-send-btn { width: 32px; height: 32px; }
 .stu-root[data-theme="arena"][data-tone="light"] .stu-send-btn svg { width: 16px; height: 16px; }
-.stu-root[data-theme="arena"][data-tone="light"] .stu-candidate-manual-row input { font-size: 13px; }
+.stu-root[data-theme="arena"][data-tone="light"] .stu-candidate-manual-row input { font-size: 12.5px; }
+/* 送出答案按鈕矮一點、字小一點（2026-12-15） */
+.stu-root[data-theme="arena"][data-tone="light"] .stu-candidate-submit-btn { padding: 8px; font-size: 13px; border-radius: 8px; }
 
 /* 結果頁「各組互評」（沿用教師端深色的 .rs-acc／.rs-comments，2026-12-15 學生端全面改淺色時補上）：
    標題原本白字、覆蓋率青色、留言深藍半透明底，白底上看不清楚，改成深色字＋淺灰底 */
@@ -128,3 +130,23 @@
 .stu-root[data-theme="arena"][data-tone="light"] .rs-comments p { color: var(--ink); }
 .stu-root[data-theme="arena"][data-tone="light"] .rs-peer-from { color: #FFFFFF; background: var(--d4); }
 .stu-root[data-theme="arena"][data-tone="light"] .stu-peer-input input { background: #FFFFFF; color: var(--ink); }
+
+/* 捲軸：教師端 teacher.css 把整個網站的捲軸設成深藍色（#2A3350），淺色版白底上太顯眼，學生端改成淺灰（2026-12-15） */
+.stu-root[data-theme="arena"][data-tone="light"] ::-webkit-scrollbar-thumb { background: #CBD1DC; border-radius: 99px; }
+.stu-root[data-theme="arena"][data-tone="light"] ::-webkit-scrollbar-thumb:hover { background: #AEB6C4; }
+.stu-root[data-theme="arena"][data-tone="light"] ::-webkit-scrollbar-track { background: transparent; }
+
+/* 2026-12-15：學生端整頁捲軸（html／body 本身的捲軸）也改淺灰。
+   教師端 teacher.css 對全站設了深藍捲軸，上面那組只管得到 .stu-root 裡面的捲軸，管不到整頁的，
+   所以用 :has() 判斷「頁面上有淺色學生端」時才改，教師端頁面不受影響 */
+html:has(.stu-root[data-theme="arena"][data-tone="light"])::-webkit-scrollbar-thumb,
+html:has(.stu-root[data-theme="arena"][data-tone="light"]) body::-webkit-scrollbar-thumb { background: #CBD1DC; border-radius: 99px; }
+html:has(.stu-root[data-theme="arena"][data-tone="light"])::-webkit-scrollbar-track,
+html:has(.stu-root[data-theme="arena"][data-tone="light"]) body::-webkit-scrollbar-track { background: transparent; }
+
+/* 2026-12-15：學生端內文統一用 Noto Sans TC。
+   原本沿用首頁的 'IBM Plex Mono', 'Noto Sans TC'，中文是黑體、英文和數字卻是打字機等寬字，
+   像「第 3 名・77.1 分」「4D」「AI」夾在中文裡很突兀。計時器、分數大字這些有自己指定字型的不受影響 */
+.stu-root[data-theme="arena"][data-tone="light"] { font-family: 'Noto Sans TC', sans-serif; }
+/* 各組互評折疊標題右邊的「覆蓋率 83%・1 則留言」沿用教師端樣式是等寬字，中英混排一樣改回內文字型 */
+.stu-root[data-theme="arena"][data-tone="light"] .rs-acc-summary { font-family: inherit; }
