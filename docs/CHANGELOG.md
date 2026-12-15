@@ -37,6 +37,21 @@
 
 ## 修改紀錄
 
+### 2026-12-15 · Claude Code（協助苡瑄，組別／分數／階段搬到 logo 右邊）
+**做了什麼：**
+- `frontend/src/pages/student/StudentApp.jsx`：上方選單列的 logo 包進 `.stu-nav-left`，旁邊多一個空位 `#stu-nav-status`；學生賽場作答畫面（`arena-student`）只留 logo 圖案，不顯示「Prompt Master」字樣（其他畫面照舊）。
+- `frontend/src/pages/student/screens/Arena.jsx`：「第 N 組、分數、階段一（原因）」用 `createPortal` 畫到 `#stu-nav-status`（跟右邊三顆按鈕同一招）；原本的狀態列只剩計時器。
+- `frontend/src/pages/student/student.css`：有狀態文字時選單列改成「左欄照內容寬度、右邊按鈕用剩下空間」；按鈕只留圖示的切換點從 780px 放寬到 1024px，避免按鈕蓋到階段文字。
+
+**為什麼：**
+- 組別、分數、階段跟 logo 放同一列，作答區可以往上多一點空間。
+
+**怎麼跑起來 / 怎麼驗證：**
+- 前端 `npm run dev`，學生端用 Demo 測試場 000000 進賽場，看最上面那列；把視窗拉窄到 1024 以下，按鈕會變成只有圖示。
+
+**還沒做完 / 下一步：**
+- 600px 左右（手機寬度）最右邊「我的 4D」按鈕會被切到一點，要支援手機再調。
+
 ### 2026-12-15 · Claude Code（協助苡瑄，階段標籤搬到狀態列）
 **做了什麼：**
 - `frontend/src/pages/student/screens/Arena.jsx`：「階段一（原因）」從對話框上方搬到狀態列，放在組名、分數旁邊；對話框上方那一列刪掉。

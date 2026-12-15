@@ -461,10 +461,15 @@ export default function StudentApp({ onBack }) {
       <div className={`stu-main-col${(!showAppChrome || !sidebarOpen) ? ' stu-main-col-full' : ''}`}>
         {COMPETITION_ONLY && (
           <header className="landing-nav">
-            <a className="landing-logo" href="/" onClick={handleLogoClick}>
-              <LogoMark />
-              <span>Prompt Master</span>
-            </a>
+            <div className="stu-nav-left">
+              <a className="landing-logo" href="/" onClick={handleLogoClick} aria-label="Prompt Master">
+                <LogoMark />
+                {/* 賽場作答畫面只留 logo 圖案，右邊放組別、分數、階段（2026-12-15） */}
+                {screen !== 'arena-student' && <span>Prompt Master</span>}
+              </a>
+              {/* 賽場的組別／分數／階段畫在這裡（screens/Arena.jsx 用 createPortal），其他畫面是空的 */}
+              <div className="stu-nav-status" id="stu-nav-status" />
+            </div>
             {/* 賽場的「題目敘述／教師提示／全班的答案」按鈕畫在這裡（screens/Arena.jsx 用 createPortal），其他畫面是空的 */}
             <div className="stu-nav-actions" id="stu-nav-actions" />
           </header>

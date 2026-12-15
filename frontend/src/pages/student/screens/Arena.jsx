@@ -91,6 +91,9 @@ export default function Arena({ arenaState, onUpdate, onEndCompetition, onReplay
   // 上方選單列右邊的空位（StudentApp 的 #stu-nav-actions）：賽場畫面打開後才找得到，所以放在 effect 裡拿
   const [navSlot, setNavSlot] = useState(null);
   useEffect(() => { setNavSlot(document.getElementById('stu-nav-actions')); }, []);
+  // 上方選單列 logo 右邊的空位（StudentApp 的 #stu-nav-status）：組別、分數、階段放這裡
+  const [statusSlot, setStatusSlot] = useState(null);
+  useEffect(() => { setStatusSlot(document.getElementById('stu-nav-status')); }, []);
   useEffect(() => {
     if (leftCollapsed) return undefined;
     const onKey = (e) => { if (e.key === 'Escape') setLeftCollapsed(true); };
@@ -360,7 +363,8 @@ export default function Arena({ arenaState, onUpdate, onEndCompetition, onReplay
         </nav>,
         navSlot,
       )}
-      <div className="stu-arena-status-row">
+      {/* 組別、分數、階段：2026-12-15 搬到上方選單列 logo 右邊 */}
+      {statusSlot && createPortal(
         <div className="stu-status-left">
           <span className="stu-status-dot" />
           <span className="stu-status-team">{state.myTeam}</span>
@@ -368,7 +372,10 @@ export default function Arena({ arenaState, onUpdate, onEndCompetition, onReplay
           <span className="stu-status-score">{state.myScore} 分</span>
           {/* 2026-12-15 目前階段從對話框上方搬到這裡 */}
           <span className="stu-status-stage">{stageName(subqId)}</span>
-        </div>
+        </div>,
+        statusSlot,
+      )}
+      <div className="stu-arena-status-row">
         <div className="stu-timer-wrap">
           {/* 只顯示數字（拿掉「全場剩餘時間」字樣），螢幕閱讀器仍會念出這是剩餘時間 */}
           <div className="stu-timer" role="timer" aria-label="全場剩餘時間">

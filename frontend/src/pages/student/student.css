@@ -665,6 +665,12 @@
 /* 上方選單列右邊的三顆按鈕（2026-12-09 從狀態列中間移上來）：白底深色字＋小圖示，全班的答案旁邊加深色小膠囊顯示則數 */
 /* 選單列是三欄（logo／中間／右邊），按鈕從中間那欄開始就可以放，靠右對齊，按鈕文字才不會被擠到換行 */
 .landing-nav .stu-nav-actions { grid-column: 2 / 4; justify-self: end; }
+/* logo（賽場只留圖案）＋組別、分數、階段，放在選單列最左欄 */
+.stu-nav-left { display: flex; align-items: center; gap: 18px; justify-self: start; white-space: nowrap; }
+.stu-nav-status:empty { display: none; }
+/* 有組別／分數／階段時，左欄照內容寬度，右邊按鈕用剩下的空間，兩邊才不會黏在一起 */
+.landing-nav:has(.stu-nav-status:not(:empty)) { grid-template-columns: auto 1fr; }
+.landing-nav:has(.stu-nav-status:not(:empty)) .stu-nav-actions { grid-column: 2 / 3; }
 .stu-nav-tabs { display: flex; gap: 12px; }
 .stu-nav-tab {
   display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 14px;
@@ -682,8 +688,8 @@
   background: #1A1F33; color: #FFFFFF; font-size: 12.5px; font-weight: 700; line-height: 1.4;
 }
 .stu-nav-tab-count i { width: 6px; height: 6px; border-radius: 50%; background: var(--stu-accent); }
-/* 窄螢幕：只留圖示（和數字），文字藏起來，不然會擠到 logo */
-@media (max-width: 780px) {
+/* 窄螢幕：只留圖示（和數字），文字藏起來，不然會擠到 logo 右邊的組別、分數、階段（2026-12-15 從 780px 放寬到 1024px） */
+@media (max-width: 1024px) {
   .stu-nav-tabs { gap: 8px; }
   .stu-nav-tab { padding: 0 10px; }
   .stu-nav-tab-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
