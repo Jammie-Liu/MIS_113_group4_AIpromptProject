@@ -19,10 +19,11 @@ const RULES = `通用規則：
 const cardText = (list) =>
   list.map((i) => `【${i.id} ${i.name}（${i.dim}／${i.type}）】觸發條件：${i.trigger}。${i.card}`).join("\n");
 
-const commentsFormat = DIMENSIONS.map((d) => `"${d.label}":"…"`).join(",");
 
 // 逐則評分的 system prompt：判斷卡固定不變，階段放在對話內容裡，方便之後做提示快取
-function messageSystem(list) {
+function messageSystem(list, { privacy = true } = {}) {
+  const dims = DIMENSIONS.filter((d) => list.some((i) => i.dim === d.label));
+  const comments = dims.map((d) => `"${d.label}":"…"`).join(",");
   return `你是 AI 素養（4D）評分助手。學生正在一個回合裡跟 AI 助手對話，你要評的是對話中「最後一則學生訊息」，
 前面的對話只是背景，用來看懂這則在回應什麼；前面訊息的表現不要算進來。
 
@@ -40,7 +41,7 @@ function messageSystem(list) {
 - 給 2 分時，quote 必須符合判斷卡 2 分的條件；只符合 1 分的條件就給 1。不能推測學生「暗示」了什麼，只看寫出來的字。
 - reason 說明 quote 符合判斷卡的哪一個條件。
 
-回覆要短（18 個指標都要寫，太長會被截斷）：
+回覆要短（${list.length} 個指標都要寫，太長會被截斷）：
 - quote 30 字以內；reason 40 字以內；"na" 的 reason 20 字以內。
 - 直接寫中文字，不要用 \\u 跳脫；不要用 \`\`\` 包起來。
 
@@ -49,12 +50,12 @@ ${RULES}
 判斷卡：
 ${cardText(list)}
 
-${PRIVACY_RULE}
+${privacy ? PRIVACY_RULE : ""}
 
 只輸出 JSON，不要其他文字，格式：
-{"indicators":[{"id":"描-5","quote":"學生的原話","score":2,"reason":"為什麼","uncertain":false},{"id":"辨-1","quote":"","score":"na","reason":"前面 AI 沒有給具體事實","uncertain":false}],
- "privacy":{"triggered":false,"reason":""},
- "comments":{${commentsFormat}}}
+{"indicators":[{"id":"描-5","quote":"學生的原話","score":2,"reason":"為什麼","uncertain":false},{"id":"辨-1","quote":"","score":"na","reason":"前面 AI 沒有給具體事實","uncertain":false}],${privacy ? `
+ "privacy":{"triggered":false,"reason":""},` : ""}
+ "comments":{${comments}}}
 - indicators 要包含上面每一個指標，各一筆。
 - comments 每個維度一句，針對這一則具體說做得好或可以改進的地方；這則跟某個維度無關就留空字串。`;
 }
@@ -93,11 +94,11 @@ const fixEscapes = (s) => s.replace(/\\(?!["\\/bfnrt]|u[0-9a-fA-F]{4})/g, "\\\\"
 
 // 回覆太長會被截斷、JSON 就壞掉（18 個指標都要寫理由和引用）；壞掉就再問一次
 const TRIES = 2;
-async function ask(system, content, mock) {
+async function ask(system, content, mock, label = "") {
   let lastError;
   for (let i = 1; i <= TRIES; i++) {
     const text = await callAI({ system, messages: [{ role: "user", content }], maxTokens: 5000, mock });
-    debug("4D", `③ AI 的原始回覆${i > 1 ? `（第 ${i} 次）` : ""}`, text);
+    debug("4D", `③ AI 的原始回覆${label}${i > 1 ? `（第 ${i} 次）` : ""}`, text);
     try {
       const json = text.match(/\{[\s\S]*\}/);
       if (!json) throw new Error("4D 評分 AI 沒有回傳 JSON：" + text.slice(0, 200));
@@ -109,6 +110,22 @@ async function ask(system, content, mock) {
   throw lastError;
 }
 
+// FOURD_SPLIT=1（backend/.env）：每則訊息依維度分開問 4 次，每次只評一個維度的指標
+// 沒設或 0：一次評全部指標（原本的做法）
+// Nova Lite 一次評 18 個指標容易搞混；換 Claude 後可以用考卷（eval4D）比較兩種做法再決定
+export const isSplit = () => process.env.FOURD_SPLIT === "1";
+
+// 把各維度的回覆合成一份（跟一次評全部的格式一樣），後面的檢查照舊
+function mergeGroups(groups, answers, privacyDim) {
+  const toList = (ind) => (Array.isArray(ind) ? ind
+    : Object.entries(ind ?? {}).map(([id, x]) => (typeof x === "object" && x !== null ? { id, ...x } : { id, score: x })));
+  return {
+    indicators: answers.flatMap((a) => toList(a.indicators)),
+    privacy: answers[groups.findIndex((g) => g.dim === privacyDim)]?.privacy ?? {},
+    comments: Object.fromEntries(groups.map((g, i) => [g.dim, answers[i].comments?.[g.dim] ?? ""])),
+  };
+}
+
 // 練習題只評該題的適用指標：only 傳指標編號陣列；競賽不傳＝全部
 const pick = (list, only) => (only ? list.filter((i) => only.includes(i.id)) : list);
 
@@ -117,10 +134,23 @@ const pick = (list, only) => (only ? list.filter((i) => only.includes(i.id)) : l
 export async function judge4DMessage({ stage, messages, only, mock }) {
   if (messages.at(-1)?.role !== "student") throw new Error("judge4DMessage：最後一則必須是學生訊息");
   const list = pick(MESSAGE_INDICATORS, only);
-  const content = `階段：${stage}\n<對話>\n${numberMessages(messages)}\n</對話>\n\n<情境>\n${contextLine(messages, list)}\n</情境>\n\n請評第 #${messages.length} 則學生訊息。`;
-  debug("4D", `① 評第 #${messages.length} 則（${stage}）`, `學生：${messages.at(-1).content}`);
-  debug("4D", "② 交給 AI 的內容", content);
-  const r = normalizeMessage(await ask(messageSystem(list), content, mock), list, messages);
+  const contentFor = (group) => `階段：${stage}\n<對話>\n${numberMessages(messages)}\n</對話>\n\n<情境>\n${contextLine(messages, group)}\n</情境>\n\n請評第 #${messages.length} 則學生訊息。`;
+  debug("4D", `① 評第 #${messages.length} 則（${stage}）${isSplit() ? "，依維度分開評" : ""}`, `學生：${messages.at(-1).content}`);
+  let raw;
+  if (!isSplit()) {
+    const content = contentFor(list);
+    debug("4D", "② 交給 AI 的內容", content);
+    raw = await ask(messageSystem(list), content, mock);
+  } else {
+    // 依維度分開評：每個維度問一次（同時送出），每次只看 3～7 個指標；盡-1 跟盡責一起問
+    const groups = DIMENSIONS.map((d) => ({ dim: d.label, list: list.filter((i) => i.dim === d.label) })).filter((g) => g.list.length);
+    const privacyDim = groups.some((g) => g.dim === "盡責") ? "盡責" : groups[0]?.dim;
+    debug("4D", "② 交給 AI 的內容（每個維度一樣，只有 <情境> 不同）", contentFor(list));
+    const answers = await Promise.all(groups.map((g) =>
+      ask(messageSystem(g.list, { privacy: g.dim === privacyDim }), contentFor(g.list), mock, `（${g.dim}）`)));
+    raw = mergeGroups(groups, answers, privacyDim);
+  }
+  const r = normalizeMessage(raw, list, messages);
   debugJudgement(r);
   return r;
 }

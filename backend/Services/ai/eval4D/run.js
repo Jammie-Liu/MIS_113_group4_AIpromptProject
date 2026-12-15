@@ -8,7 +8,7 @@
 import { writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { CASES } from "./cases.js";
-import { judge4DMessage, judge4DAnswer } from "../fourD.js";
+import { judge4DMessage, judge4DAnswer, isSplit } from "../fourD.js";
 import { renderReport } from "./report.js";
 
 const args = process.argv.slice(2);
@@ -51,8 +51,9 @@ const results = new Map();
 if (!review) {
   let done = 0;
   const queue = [...cases];
-  // 一次跑 3 題，比一題一題快，又不會一次打太多
-  await Promise.all(Array.from({ length: 3 }, async () => {
+  // 一次跑 3 題，比一題一題快，又不會一次打太多；依維度分開評時每題本身就問 4 次，一次跑 1 題
+  if (isSplit()) console.log("依維度分開評（FOURD_SPLIT=1）");
+  await Promise.all(Array.from({ length: isSplit() ? 1 : 3 }, async () => {
     while (queue.length) {
       const c = queue.shift();
       try {

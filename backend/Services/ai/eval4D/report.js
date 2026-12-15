@@ -82,7 +82,7 @@ summary{cursor:pointer;padding:10px 0;font-weight:600}
 .msg:last-of-type{outline:2px solid var(--line)}
 </style></head><body><main>
 <h1>${ran ? "4D 評分 AI 成績表" : "4D 評分 AI 考卷（請檢查標準答案）"}</h1>
-<p class="sub">${ran ? `${new Date().toLocaleString("zh-TW")}・模型 ${esc(process.env.NOVA_MODEL ?? process.env.AI_MODE)}` : "每一題：最後一則學生訊息（或送出的答案）是被評的；表格是這一題「應該」拿的分數。"}</p>
+<p class="sub">${ran ? `${new Date().toLocaleString("zh-TW")}・模型 ${esc(process.env.NOVA_MODEL ?? process.env.AI_MODE)}・${process.env.FOURD_SPLIT === "1" ? "依維度分開評（FOURD_SPLIT=1）" : "一次評全部指標"}` : "每一題：最後一則學生訊息（或送出的答案）是被評的；表格是這一題「應該」拿的分數。"}</p>
 ${ran ? `<p><span class="big">${summary.judgedRate}%</span>　有評出來的 ${summary.judged} 項裡答對 ${summary.pass} 項</p>
 ${summary.errored ? `<p class="warn">⚠️ ${summary.errored} 題 AI 回覆格式壞掉（共 ${summary.erroredRows} 項沒評出來），沒算進上面的答對率；含這些的答對率是 ${summary.rate}%</p>` : ""}` : `<p>共 ${cases.length} 題、${rows.length} 項檢查</p>`}
 <h2>各指標</h2>

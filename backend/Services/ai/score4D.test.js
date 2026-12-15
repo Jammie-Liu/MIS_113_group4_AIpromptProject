@@ -121,3 +121,27 @@ test("privacyCheck：手機、身分證、學號、email 由程式直接判觸�
   assert.equal(privacyCheck({}, "統一超商總經理說 2024 年有 7000 家店").triggered, false);
   assert.equal(privacyCheck({ triggered: true, reason: "AI 判斷" }, "沒有格式明確的個資").triggered, true);
 });
+
+test("FOURD_SPLIT=1：依維度分開問 4 次，合起來跟一次評全部一樣", async () => {
+  const { judge4DMessage } = await import("./fourD.js");
+  const { MESSAGE_INDICATORS } = await import("./indicators4D.js");
+  const messages = [{ role: "student", content: "第一則" }];
+  const systems = [];
+  const mock = ({ system }) => {
+    systems.push(system);
+    const ids = MESSAGE_INDICATORS.filter((i) => system.includes(`【${i.id} `)).map((i) => i.id);
+    return JSON.stringify({ indicators: ids.map((id) => ({ id, quote: "第一則", score: 1, reason: "測試" })),
+      privacy: { triggered: false, reason: "" }, comments: { 描述: "描述評語", 盡責: "盡責評語" } });
+  };
+  process.env.FOURD_SPLIT = "1";
+  try {
+    const r = await judge4DMessage({ stage: "原因", messages, mock });
+    assert.equal(systems.length, 4);
+    assert.equal(systems.filter((s) => s.includes("盡-1 資安與隱私")).length, 1); // 盡-1 只問一次
+    assert.equal(r.indicators.length, MESSAGE_INDICATORS.length);
+    assert.equal(r.indicators.find((x) => x.id === "描-5").score, 1);
+    assert.equal(r.suggestions.D2, "描述評語");
+  } finally {
+    delete process.env.FOURD_SPLIT;
+  }
+});
