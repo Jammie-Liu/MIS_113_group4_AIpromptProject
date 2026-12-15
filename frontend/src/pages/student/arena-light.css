@@ -135,3 +135,18 @@
 .stu-root[data-theme="arena"][data-tone="light"] ::-webkit-scrollbar-thumb { background: #CBD1DC; border-radius: 99px; }
 .stu-root[data-theme="arena"][data-tone="light"] ::-webkit-scrollbar-thumb:hover { background: #AEB6C4; }
 .stu-root[data-theme="arena"][data-tone="light"] ::-webkit-scrollbar-track { background: transparent; }
+
+/* 2026-12-15：學生端整頁捲軸（html／body 本身的捲軸）也改淺灰。
+   教師端 teacher.css 對全站設了深藍捲軸，上面那組只管得到 .stu-root 裡面的捲軸，管不到整頁的，
+   所以用 :has() 判斷「頁面上有淺色學生端」時才改，教師端頁面不受影響 */
+html:has(.stu-root[data-theme="arena"][data-tone="light"])::-webkit-scrollbar-thumb,
+html:has(.stu-root[data-theme="arena"][data-tone="light"]) body::-webkit-scrollbar-thumb { background: #CBD1DC; border-radius: 99px; }
+html:has(.stu-root[data-theme="arena"][data-tone="light"])::-webkit-scrollbar-track,
+html:has(.stu-root[data-theme="arena"][data-tone="light"]) body::-webkit-scrollbar-track { background: transparent; }
+
+/* 2026-12-15：學生端內文統一用 Noto Sans TC。
+   原本沿用首頁的 'IBM Plex Mono', 'Noto Sans TC'，中文是黑體、英文和數字卻是打字機等寬字，
+   像「第 3 名・77.1 分」「4D」「AI」夾在中文裡很突兀。計時器、分數大字這些有自己指定字型的不受影響 */
+.stu-root[data-theme="arena"][data-tone="light"] { font-family: 'Noto Sans TC', sans-serif; }
+/* 各組互評折疊標題右邊的「覆蓋率 83%・1 則留言」沿用教師端樣式是等寬字，中英混排一樣改回內文字型 */
+.stu-root[data-theme="arena"][data-tone="light"] .rs-acc-summary { font-family: inherit; }

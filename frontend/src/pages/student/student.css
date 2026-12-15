@@ -790,6 +790,13 @@
 .stu-kmap-canvas:active { cursor: grabbing; }
 .stu-kmap-zoom-layer { position: absolute; inset: 0; transform-origin: 50% 50%; }
 /* 放大、縮小、重置視角：2026-12-15 從右上角移到右下角 */
+/* 沒按 Ctrl／⌘ 就在答案圖上滾輪時浮出的提示（答案圖改成按住按鍵才縮放） */
+.stu-kmap-wheel-hint {
+  position: absolute; inset: 0; z-index: 9; display: flex; align-items: center; justify-content: center;
+  background: rgba(255, 255, 255, .55); pointer-events: none; opacity: 0; transition: opacity .2s;
+}
+.stu-kmap-wheel-hint span { padding: 8px 16px; border-radius: 99px; background: rgba(26, 31, 51, .85); color: #fff; font-size: 13px; font-weight: 600; }
+.stu-kmap-wheel-hint.is-shown { opacity: 1; }
 .stu-kmap-zoom-controls {
   position: absolute; bottom: 8px; right: 8px; z-index: 10; display: flex; flex-direction: column; gap: 4px;
 }
@@ -1062,6 +1069,45 @@ button.stu-team-box:focus-visible { outline: 2px solid var(--stu-accent); outlin
   .stu-my4d { padding: 10px 16px; }
   .stu-my4d-summary { margin-top: 8px !important; }
 }
+/* 筆電常見的 720～768 高：再壓一級，頒獎台、自己的名次、4D 卡和「查看完整結果」整個放得進一個畫面，不用往下捲 */
+@media (max-height: 780px) {
+  .stu-rank-reveal { padding: 4px 20px 6px; }
+  .stu-rank-kicker { font-size: 11px; }
+  .stu-rank-head h2 { margin-top: 2px; font-size: 26px; }
+  .stu-rank-tabs { margin-top: 10px; }
+  /* 「揭曉前三名…」浮在切換鈕下面（頒獎台還沒升起的空白處），不另外佔一行高度 */
+  .stu-rank-head { position: relative; }
+  .stu-rank-sub { position: absolute; left: 0; right: 0; top: 100%; margin-top: 10px; font-size: 14px; }
+  .stu-rank-podium { padding-top: 0; }
+  .stu-rank-info { margin-bottom: 6px; }
+  .stu-rank-medal { font-size: 28px; }
+  .stu-rank-team { margin-top: 2px; font-size: 17px; }
+  .stu-rank-score { font-size: 15px; }
+  .stu-rank-block { padding-top: 6px; font-size: 24px; }
+  .stu-rank-slot.place-1 .stu-rank-block { height: 74px; }
+  .stu-rank-slot.place-2 .stu-rank-block { height: 54px; }
+  .stu-rank-slot.place-3 .stu-rank-block { height: 38px; }
+  .stu-rank-mine { min-height: 0; margin-top: 10px; gap: 8px; }
+  .stu-rank-mine p { font-size: 15px; }
+  .stu-my4d { padding: 8px 14px; }
+  .stu-my4d-title { margin-bottom: 6px; }
+  .stu-my4d-grid { gap: 5px 20px; }
+  .stu-my4d-summary { margin-top: 6px !important; font-size: 13px !important; line-height: 1.5; }
+}
+
+/* 等待老師公布結果：三個依序跳動的點＋說明，畫面才不會只有一行字、像當掉 */
+/* 整組垂直置中（稍微偏上），不要全部擠在頂端、下面一大片空白 */
+.stu-rank-reveal.is-waiting { justify-content: center; padding-bottom: 10vh; }
+.stu-rank-reveal.is-waiting .stu-rank-head h2 { font-size: 36px; }
+.stu-rank-reveal.is-waiting .stu-rank-sub { position: static; }
+.stu-rank-wait { margin: 32px auto 0; display: flex; flex-direction: column; align-items: center; gap: 18px; max-width: 420px; }
+.stu-rank-wait p { margin: 0; font-size: 14px; line-height: 1.7; color: var(--ink-soft); }
+.stu-rank-wait-dots { display: flex; gap: 10px; }
+.stu-rank-wait-dots span { width: 12px; height: 12px; border-radius: 50%; background: var(--stu-accent); animation: stuRankWaitDot 1.2s ease-in-out infinite; }
+.stu-rank-wait-dots span:nth-child(2) { animation-delay: .15s; }
+.stu-rank-wait-dots span:nth-child(3) { animation-delay: .3s; }
+@keyframes stuRankWaitDot { 0%, 60%, 100% { transform: translateY(0); opacity: .35; } 30% { transform: translateY(-10px); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .stu-rank-wait-dots span { animation: none; opacity: .7; } }
 
 /* 輸入代碼畫面的「（Demo）重置測試場 000000」（只在開發時出現） */
 .stu-demo-reset {
