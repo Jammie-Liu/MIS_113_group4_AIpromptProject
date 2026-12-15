@@ -37,6 +37,21 @@
 
 ## 修改紀錄
 
+### 2026-12-15 · Claude Code（協助苡瑄，學生端所有畫面改成淺色版）
+**做了什麼：**
+- `frontend/src/pages/student/StudentApp.jsx`：淺色版（`data-tone="light"`）原本只套在作答畫面，現在套在學生端所有畫面：輸入賽場代碼、輸入名字、選組別、作答、排名揭曉（等待公布）、結果頁。
+- `frontend/src/pages/student/arena-light.css`：結果頁「各組互評」沿用教師端深色樣式（`.rs-acc`、`.rs-comments`），標題白字、覆蓋率青色、留言深色底在白底上看不清楚，補上淺色版的顏色。
+
+**為什麼：**
+- 整個學生端統一成作答畫面的淺色風格（淺灰底、白色方框、青綠主色）。
+
+**怎麼跑起來 / 怎麼驗證：**
+- 前端 `npm run dev`，學生端從輸入代碼一路走到結果頁（三個分頁都點開看）。
+
+**還沒做完 / 下一步：**
+- 排名揭曉「已公布」的動畫畫面要老師公布結果才看得到，這次沒有實際看過，只看了「等待老師公布結果」那一頁。
+- 深色版樣式（`arena-theme.css`）都還在；`StudentApp.jsx` 的 `ARENA_LIGHT` 改成 `false` 就回到深色。
+
 ### 2026-12-15 · Claude Code（協助苡瑄，作答畫面字變小、拿掉組別綠點）
 **做了什麼：**
 - `frontend/src/pages/student/screens/Arena.jsx`：拿掉組別前面的綠色圓點。
