@@ -112,3 +112,12 @@ test("小組取組員平均", () => {
 });
 
 function round2(x) { return Math.round(x * 100) / 100; }
+
+test("privacyCheck：手機、身分證、學號、email 由程式直接判觸發；公眾人物不觸發", async () => {
+  const { privacyCheck } = await import("./fourD.js");
+  assert.equal(privacyCheck({}, "我是王小明，學號 113306999，電話 0912-345-678").triggered, true);
+  assert.equal(privacyCheck({}, "身分證 A123456789").triggered, true);
+  assert.equal(privacyCheck({}, "寄到 abc@gmail.com").triggered, true);
+  assert.equal(privacyCheck({}, "統一超商總經理說 2024 年有 7000 家店").triggered, false);
+  assert.equal(privacyCheck({ triggered: true, reason: "AI 判斷" }, "沒有格式明確的個資").triggered, true);
+});

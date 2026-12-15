@@ -22,6 +22,20 @@ if (!review && (process.env.AI_MODE ?? "mock") === "mock") {
   process.exit(1);
 }
 
+// AWS 回「請求太頻繁」時等一下再試（不是 AI 判錯，不要算進成績）
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+async function withRetry(fn) {
+  for (let i = 1; ; i++) {
+    try {
+      return await fn();
+    } catch (e) {
+      if (i >= 4 || !/too many requests|throttl|rate/i.test(String(e.message ?? e))) throw e;
+      console.log(`  AWS 說請求太頻繁，等 ${10 * i} 秒再試…`);
+      await sleep(10000 * i);
+    }
+  }
+}
+
 // 一題跑一次 AI，回傳 { 指標編號: { got, reason } }
 async function runCase(c) {
   const r = c.answers
@@ -42,7 +56,7 @@ if (!review) {
     while (queue.length) {
       const c = queue.shift();
       try {
-        results.set(c.id, await runCase(c));
+        results.set(c.id, await withRetry(() => runCase(c)));
       } catch (e) {
         results.set(c.id, { error: String(e.message ?? e) });
       }

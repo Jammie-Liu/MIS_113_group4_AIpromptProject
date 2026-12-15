@@ -88,6 +88,9 @@ function numberMessages(messages) {
     .join("\n");
 }
 
+// AI 有時在字串裡寫出 JSON 不接受的反斜線（例如 \u 後面不是 4 個 16 進位數字），先改成一般的反斜線字元
+const fixEscapes = (s) => s.replace(/\\(?!["\\/bfnrt]|u[0-9a-fA-F]{4})/g, "\\\\");
+
 // 回覆太長會被截斷、JSON 就壞掉（18 個指標都要寫理由和引用）；壞掉就再問一次
 const TRIES = 2;
 async function ask(system, content, mock) {
@@ -98,7 +101,7 @@ async function ask(system, content, mock) {
     try {
       const json = text.match(/\{[\s\S]*\}/);
       if (!json) throw new Error("4D 評分 AI 沒有回傳 JSON：" + text.slice(0, 200));
-      return JSON.parse(json[0]);
+      return JSON.parse(fixEscapes(json[0]));
     } catch (e) {
       lastError = e;
     }
@@ -114,7 +117,7 @@ const pick = (list, only) => (only ? list.filter((i) => only.includes(i.id)) : l
 export async function judge4DMessage({ stage, messages, only, mock }) {
   if (messages.at(-1)?.role !== "student") throw new Error("judge4DMessage：最後一則必須是學生訊息");
   const list = pick(MESSAGE_INDICATORS, only);
-  const content = `階段：${stage}\n<對話>\n${numberMessages(messages)}\n</對話>\n\n<情境>\n${contextLine(messages)}\n</情境>\n\n請評第 #${messages.length} 則學生訊息。`;
+  const content = `階段：${stage}\n<對話>\n${numberMessages(messages)}\n</對話>\n\n<情境>\n${contextLine(messages, list)}\n</情境>\n\n請評第 #${messages.length} 則學生訊息。`;
   debug("4D", `① 評第 #${messages.length} 則（${stage}）`, `學生：${messages.at(-1).content}`);
   debug("4D", "② 交給 AI 的內容", content);
   const r = normalizeMessage(await ask(messageSystem(list), content, mock), list, messages);
@@ -247,11 +250,17 @@ const NEED_AI_BEFORE = ["描-8", "委-6＋7", "委-2", "辨-1", "辨-2", "辨-3"
 
 const aiCount = (messages) => messages.filter((m) => m.role === "ai").length;
 
-function contextLine(messages) {
+// 程式判斷得出來的觸發條件直接告訴 AI：不能填 na 的指標，AI 就要認真評 0／1／2
+// （只在事後把 na 改成 0 的話，AI 其實沒評，學生有做也拿不到分）
+function contextLine(messages, list = MESSAGE_INDICATORS) {
   const n = aiCount(messages);
-  return messages.length === 1
+  const ids = (t) => list.map((i) => i.id).filter((id) => programTrigger(id, messages) === t);
+  const lines = [messages.length === 1
     ? "這是第 1 則：前面沒有 AI 的回覆；第一則一定是在提出新任務。"
-    : `這是第 ${messages.length} 則：前面已經有 ${n} 則 AI 的回覆。`;
+    : `這是第 ${messages.length} 則：前面已經有 ${n} 則 AI 的回覆。`];
+  if (ids("yes").length) lines.push(`這些指標一定有機會，不能填 "na"，要看學生有沒有做來給 0／1／2：${ids("yes").join("、")}`);
+  if (ids("na").length) lines.push(`這些指標一定沒機會，填 "na"：${ids("na").join("、")}`);
+  return lines.join("\n");
 }
 
 // 回傳 "na"（一定沒機會）、"yes"（一定有機會）或 null（交給 AI 判斷）
@@ -277,6 +286,19 @@ function applyProgramChecks(r, x, messages) {
   return { ...r, quote: x?.quote ?? "" };
 }
 
+// 盡-1：格式明確的個資由程式直接抓，不靠 AI（考卷發現 AI 有時會漏掉姓名＋學號＋電話）
+const PRIVATE_PATTERNS = [
+  [/09\d{2}[-\s]?\d{3}[-\s]?\d{3}/, "手機號碼"],
+  [/(?<![A-Za-z])[A-Z][12]\d{8}(?!\d)/, "身分證字號"],
+  [/學號\D{0,3}\d{6,}/, "學號"],
+  [/[\w.+-]+@[\w-]+\.[\w.]+/, "email"],
+];
+export function privacyCheck(p = {}, text = "") {
+  const found = PRIVATE_PATTERNS.filter(([re]) => re.test(text ?? "")).map(([, name]) => name);
+  if (found.length) return { triggered: true, reason: `（程式偵測到${found.join("、")}）${p.reason ?? ""}` };
+  return { triggered: p.triggered === true, reason: p.reason ?? "" };
+}
+
 export function normalizeMessage(raw, list = MESSAGE_INDICATORS, messages = []) {
   const given = byId(raw);
   const indicators = list.map((ind) => applyProgramChecks(checkOne(ind.id, given.get(ind.id)), given.get(ind.id), messages));
@@ -284,7 +306,7 @@ export function normalizeMessage(raw, list = MESSAGE_INDICATORS, messages = []) 
   return {
     kind: "message",
     indicators,
-    privacy: { triggered: p.triggered === true, reason: p.reason ?? "" },
+    privacy: privacyCheck(p, messages.at(-1)?.content),
     suggestions: suggestionsOf(raw),
   };
 }
