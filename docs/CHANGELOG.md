@@ -37,6 +37,28 @@
 
 ## 修改紀錄
 
+### 2026-12-15 · Claude Code（協助亭慧，盡-4 判斷卡改寫、取最後一次、程式比對照抄）
+**做了什麼：**
+- `backend/Services/ai/indicators4D.js`：盡-4 判斷卡寫清楚「具體指示」「檢查修改」「照抄」：
+  - 具體指示＝告訴 AI 最後答案要留什麼、刪什麼、怎麼呈現；只請 AI 多給內容不算。
+  - 檢查修改＝答案跟 AI 原文不同、看得出學生自己的判斷；從 AI 列的多項裡只挑一部分送出也算。
+  - 照抄 AI（而且幾乎全部都送）不算檢查修改；照抄又沒有具體指示 → 0。
+- `backend/Services/ai/fourD.js`：新增 `compareWithAI`，評盡-4 前程式先比對每一條答案是不是照抄 AI 的回覆，結果放在 `<程式比對>` 交給評分 AI；AI 的理由要寫出依據。
+- `backend/Services/ai/score4D.js`：盡-4 的回合分數從「每次送出答案的平均」改成「最後一次」。
+- `score4D.test.js`：新增取最後一次、照抄比對的測試。
+- `docs/scoring-design.md`（第四節、盡-4 判斷卡）、`backend/Services/ai/README.md` 同步更新。
+
+**為什麼：**
+- 測試時學生要求 AI 多找原因，沒看就把 AI 的回答整段貼上送出，盡-4 卻拿 2 分，理由說學生「納入 AI 的解釋、檢查修改過」。
+- 學生一次送一條答案，前面幾次看不出是「挑選」還是「還沒送完」，平均會把這些不完整的判斷算進去；最後一次看得到全部答案。
+
+**怎麼跑起來 / 怎麼驗證：**
+- `node --test Services/ai/*.test.js`（在 `backend`）：28 pass。
+- `backend/.env` 設 `DEBUG=4d`，學生端照抄 AI 的回答送出，看 ② 的 `<程式比對>` 和 ③ 的理由。
+
+**還沒做完 / 下一步：**
+- 後端、資料庫不用改（AI 層算好分數，後端照樣存 `rows`）。已經存的 `state` 下次評分時會用新算法重算。
+
 ### 2026-12-15 · Claude Code（協助亭慧，DEBUG 可以只看某一個 AI）
 **做了什麼：**
 - `backend/Services/ai/debug.js`：`DEBUG` 除了 `1`（全部印）之外，可以只印某一個 AI：`DEBUG=4d`（4D 評分）、`DEBUG=grade`（答案評分）、`DEBUG=baseline`（基本答案），逗號分隔可以看好幾個（例如 `DEBUG=4d,grade`）。
