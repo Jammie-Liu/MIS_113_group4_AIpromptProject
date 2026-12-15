@@ -593,6 +593,7 @@
 @keyframes stuStarPop { 0% { transform: scale(.4); } 60% { transform: scale(1.35); } 100% { transform: scale(1); } }
 @media (prefers-reduced-motion: reduce) { .stu-status-star-lit { animation: none; } }
 .stu-status-score { font-weight: 700; font-size: 14px; color: var(--d3); background: var(--d3-bg); padding: 3px 10px; border-radius: 99px; }
+.stu-status-stage { font-weight: 700; font-size: 14px; color: var(--ink-soft); }
 .stu-timer-wrap { text-align: right; }
 .stu-timer { font-family: 'JetBrains Mono', monospace; font-size: 36px; font-weight: 700; line-height: 1; }
 /* 教師暫停競賽時，計時器數字左邊出現紅色暫停圖示，慢慢閃爍提醒 */
@@ -692,7 +693,7 @@
   .landing-nav:has(.stu-nav-tab) .landing-logo span { display: none; }
 }
 /* 狀態列的組別、分數不要被擠到一個字一行 */
-.stu-status-team, .stu-status-score { white-space: nowrap; }
+.stu-status-team, .stu-status-score, .stu-status-stage { white-space: nowrap; }
 @media (max-width: 1180px) {
   .stu-arena-layout-v2.stu-arena-layout-two { grid-template-columns: 1fr; }
   .stu-knowledge-drawer { bottom: auto; height: min(560px, 100%); }

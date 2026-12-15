@@ -366,6 +366,8 @@ export default function Arena({ arenaState, onUpdate, onEndCompetition, onReplay
           <span className="stu-status-team">{state.myTeam}</span>
           {/* 2026-12-10 拿掉基本答案的圓圈（答中亮燈）：基本答案直接顯示給學生參考、不計分，狀態列只顯示分數 */}
           <span className="stu-status-score">{state.myScore} 分</span>
+          {/* 2026-12-15 目前階段從對話框上方搬到這裡 */}
+          <span className="stu-status-stage">{stageName(subqId)}</span>
         </div>
         <div className="stu-timer-wrap">
           {/* 只顯示數字（拿掉「全場剩餘時間」字樣），螢幕閱讀器仍會念出這是剩餘時間 */}
@@ -500,7 +502,6 @@ export default function Arena({ arenaState, onUpdate, onEndCompetition, onReplay
         </div>
 
         <div className="panel stu-chat-panel stu-arena-chat-panel">
-          <div className="eyebrow">{stageName(subqId)}</div>
           <div className="stu-chat-conv">
             <div className="stu-chat-thread" ref={threadRef}>
               {/* 還沒有對話時：可以作答就留白（不放提示文字）；不能作答（例如看舊階段）才提示沒有紀錄 */}
