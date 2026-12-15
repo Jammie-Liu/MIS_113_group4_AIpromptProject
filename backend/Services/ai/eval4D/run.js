@@ -53,5 +53,8 @@ if (!review) {
 
 const { html, summary } = renderReport(cases, review ? null : results);
 writeFileSync(out, html);
-if (summary) console.log(`\n答對 ${summary.pass}／${summary.total} 項（${summary.rate}%）`);
+if (summary) {
+  console.log(`\n有評出來的 ${summary.judged} 項裡答對 ${summary.pass} 項（${summary.judgedRate}%）`);
+  if (summary.errored) console.log(`⚠️ ${summary.errored} 題 AI 回覆格式壞掉，沒評出來`);
+}
 console.log(`\n成績表：${out}`);

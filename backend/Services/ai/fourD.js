@@ -40,6 +40,10 @@ function messageSystem(list) {
 - 給 2 分時，quote 必須符合判斷卡 2 分的條件；只符合 1 分的條件就給 1。不能推測學生「暗示」了什麼，只看寫出來的字。
 - reason 說明 quote 符合判斷卡的哪一個條件。
 
+回覆要短（18 個指標都要寫，太長會被截斷）：
+- quote 30 字以內；reason 40 字以內；"na" 的 reason 20 字以內。
+- 直接寫中文字，不要用 \\u 跳脫；不要用 \`\`\` 包起來。
+
 ${RULES}
 
 判斷卡：
@@ -84,12 +88,22 @@ function numberMessages(messages) {
     .join("\n");
 }
 
+// 回覆太長會被截斷、JSON 就壞掉（18 個指標都要寫理由和引用）；壞掉就再問一次
+const TRIES = 2;
 async function ask(system, content, mock) {
-  const text = await callAI({ system, messages: [{ role: "user", content }], maxTokens: 3000, mock });
-  debug("4D", "③ AI 的原始回覆", text);
-  const json = text.match(/\{[\s\S]*\}/);
-  if (!json) throw new Error("4D 評分 AI 沒有回傳 JSON：" + text);
-  return JSON.parse(json[0]);
+  let lastError;
+  for (let i = 1; i <= TRIES; i++) {
+    const text = await callAI({ system, messages: [{ role: "user", content }], maxTokens: 5000, mock });
+    debug("4D", `③ AI 的原始回覆${i > 1 ? `（第 ${i} 次）` : ""}`, text);
+    try {
+      const json = text.match(/\{[\s\S]*\}/);
+      if (!json) throw new Error("4D 評分 AI 沒有回傳 JSON：" + text.slice(0, 200));
+      return JSON.parse(json[0]);
+    } catch (e) {
+      lastError = e;
+    }
+  }
+  throw lastError;
 }
 
 // 練習題只評該題的適用指標：only 傳指標編號陣列；競賽不傳＝全部

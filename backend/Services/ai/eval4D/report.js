@@ -26,7 +26,12 @@ export function renderReport(cases, results) {
     byInd.set(x.id, s);
   }
   const pass = rows.filter((x) => x.pass).length;
-  const summary = ran ? { pass, total: rows.length, rate: Math.round((pass / rows.length) * 100) } : null;
+  const errored = cases.filter((c) => results?.get(c.id)?.error).length;
+  const erroredRows = rows.filter((x) => x.error).length;
+  // AI 回覆壞掉（不是判錯）的題目另外算，不然答對率會被拉低、看不出判斷準不準
+  const judged = rows.length - erroredRows;
+  const summary = ran ? { pass, total: rows.length, rate: Math.round((pass / rows.length) * 100), errored, erroredRows, judged,
+    judgedRate: judged ? Math.round((pass / judged) * 100) : 0 } : null;
 
   const indTable = [...byInd].map(([id, s]) => {
     const cls = !ran ? "" : s.pass === s.total ? "good" : s.pass / s.total >= 0.5 ? "mid" : "bad";
@@ -67,7 +72,7 @@ tr.good td{background:var(--good)}tr.bad td{background:var(--bad)}tr.mid td{back
 td.why{font-size:13px;color:var(--mute)}
 .ind{max-width:420px}
 details{background:var(--card);border:1px solid var(--line);border-radius:8px;margin:10px 0;padding:0 12px}
-details.bad{border-left:4px solid var(--badInk)}details.good{border-left:4px solid var(--goodInk)}
+details.bad{border-left:4px solid var(--badInk)}.warn{color:var(--badInk)}details.good{border-left:4px solid var(--goodInk)}
 summary{cursor:pointer;padding:10px 0;font-weight:600}
 .cid{display:inline-block;min-width:36px;color:var(--mute)}.stage{float:right;font-weight:400;color:var(--mute);font-size:13px}
 .convo{display:flex;flex-direction:column;gap:6px;margin:4px 0 8px}
@@ -78,7 +83,8 @@ summary{cursor:pointer;padding:10px 0;font-weight:600}
 </style></head><body><main>
 <h1>${ran ? "4D 評分 AI 成績表" : "4D 評分 AI 考卷（請檢查標準答案）"}</h1>
 <p class="sub">${ran ? `${new Date().toLocaleString("zh-TW")}・模型 ${esc(process.env.NOVA_MODEL ?? process.env.AI_MODE)}` : "每一題：最後一則學生訊息（或送出的答案）是被評的；表格是這一題「應該」拿的分數。"}</p>
-${ran ? `<p><span class="big">${summary.rate}%</span>　答對 ${summary.pass}／${summary.total} 項</p>` : `<p>共 ${cases.length} 題、${rows.length} 項檢查</p>`}
+${ran ? `<p><span class="big">${summary.judgedRate}%</span>　有評出來的 ${summary.judged} 項裡答對 ${summary.pass} 項</p>
+${summary.errored ? `<p class="warn">⚠️ ${summary.errored} 題 AI 回覆格式壞掉（共 ${summary.erroredRows} 項沒評出來），沒算進上面的答對率；含這些的答對率是 ${summary.rate}%</p>` : ""}` : `<p>共 ${cases.length} 題、${rows.length} 項檢查</p>`}
 <h2>各指標</h2>
 <table class="ind"><thead><tr><th>指標</th><th>考了幾項</th>${ran ? "<th>答對</th>" : ""}</tr></thead><tbody>${indTable}</tbody></table>
 <h2>每一題${ran ? "（有錯的會自動展開）" : ""}</h2>
