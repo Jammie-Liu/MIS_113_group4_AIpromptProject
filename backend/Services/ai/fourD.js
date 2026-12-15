@@ -320,11 +320,19 @@ export function programTrigger(id, messages) {
   return null;
 }
 
+const STUDENT_SIDE_TRIGGER = [...NEED_AI_BEFORE, "描-4", "描-1＋3", "委-3"];
+const SAYS_NOT_DONE = /^\s*(學生|這則|這一則)(訊息)?(並)?(沒有|沒|未)/;
+
 // 程式把關：觸發條件、證據
 function applyProgramChecks(r, x, messages) {
   const t = programTrigger(r.id, messages);
   if (t === "na" && !r.na) return { ...r, score: null, na: true, reason: `（程式判斷沒機會：${messages.length === 1 ? "第一則前面沒有 AI 回覆" : "AI 回覆不到 3 則"}）${r.reason}` };
   if (t === "yes" && r.na) return { ...r, score: 0, na: false, reason: `（程式判斷有機會，不適用改成 0）${r.reason}` };
+  // 不適用的理由在講「學生沒做」（「學生沒有查證」「這則沒有提供範例」）→ 其實是有機會但沒做，改成 0
+  // 只檢查觸發條件看「前面 AI 給了什麼／這則要 AI 產出什麼」的指標；新任務類的「這則不是新任務」是在講情境，不改
+  if (t !== "na" && r.na && STUDENT_SIDE_TRIGGER.includes(r.id) && SAYS_NOT_DONE.test(r.reason ?? "")) {
+    return { ...r, score: 0, na: false, reason: `（理由在講學生沒做，不適用改成 0）${r.reason}` };
+  }
   // 有給分（1、2）卻沒有引用學生原話 → 沒有證據，改成 0
   if (!r.na && r.score > 0 && !String(x?.quote ?? "").trim()) {
     return { ...r, score: 0, reason: `（沒有引用學生原話，改成 0）${r.reason}`, uncertain: true };

@@ -147,3 +147,18 @@ test("FOURD_SPLIT=1：依維度分開問 4 次，合起來跟一次評全部一�
     delete process.env.FOURD_SPLIT;
   }
 });
+
+test("理由檢查：不適用的理由在講「學生沒做」→ 改成 0；講情境的不改", () => {
+  const messages = [{ role: "student", content: "問題" }, { role: "ai", content: "回答" }, { role: "student", content: "謝謝" }];
+  const r = normalizeMessage({ indicators: [
+    { id: "辨-1", score: "na", reason: "學生沒有對 AI 的事實進行查證" },
+    { id: "描-4", score: "na", reason: "這則沒有提供範例" },
+    { id: "辨-2", score: "na", reason: "前面 AI 沒有推論或結論" },
+    { id: "描-5", score: "na", reason: "這則沒有提出新任務" },
+  ] }, undefined, messages);
+  const get = (id) => r.indicators.find((x) => x.id === id);
+  assert.equal(get("辨-1").score, 0);
+  assert.equal(get("描-4").score, 0);
+  assert.equal(get("辨-2").na, true);
+  assert.equal(get("描-5").na, true);
+});
