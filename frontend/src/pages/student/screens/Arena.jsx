@@ -3,7 +3,6 @@ import { createPortal } from 'react-dom';
 import {
   stageName, formatMatchTime, containsBannedWord, avatarColorFor,
   pushArenaUserMessage,
-  setCurrentSubQ,
 } from '../data.js';
 // 已改接後端、先註解保留的示範版（見 data.js 對應的註解）：
 // ARENA_CASE, STAGE_COUNT, resolveArenaAIReply, submitArenaAnswers, unlockNextStage
@@ -98,7 +97,7 @@ const TAB_ICONS = {
 
 const LEFT_VIEWS = {
   buzz: '參賽者已送出的答案',
-  info: '題目敘述與階段',
+  info: '題目敘述',
   hints: '教師提示',
 };
 
@@ -181,11 +180,6 @@ export default function Arena({ arenaState, onUpdate, onEndCompetition, onReplay
     if (!e.target.closest('input, textarea, button, a, label, select, svg, [role="tab"]')) {
       lastActiveInputRef.current = null;
     }
-  }
-
-  function gotoStage(n) {
-    if (n > state.unlockedSubQ) return; // 鎖住的階段點了沒反應
-    onUpdate((s) => setCurrentSubQ(s, n));
   }
 
   function sendPrompt() {
@@ -453,27 +447,6 @@ export default function Arena({ arenaState, onUpdate, onEndCompetition, onReplay
             <div className="stu-lpanel-scroll">
               <div className="stu-lpanel-subhead" style={{ margin: "0 0 8px" }}>{caseInfo.tag}</div>
               {caseInfo.brief.map((p, i) => <p className="stu-info-brief" key={i}>{p}</p>)}
-              <div className="stu-lpanel-subhead" style={{ margin: "14px 0 8px" }}>階段</div>
-              <div className="stu-info-list">
-                {caseInfo.stages.map((s, i) => {
-                  const n = i + 1;
-                  const locked = n > state.unlockedSubQ;
-                  const dim = n !== state.unlockedSubQ;
-                  if (locked) {
-                    return <div className="stu-case-item stu-case-item-locked" title="教師還沒開放這個階段" key={n}>{stageName(n)} <LockIcon className="stu-inline-icon" /></div>;
-                  }
-                  return (
-                    <button
-                      type="button"
-                      key={n}
-                      className={`stu-case-item${subqId === n ? ' stu-case-item-active' : ''}${dim ? ' stu-case-item-dim' : ''}`}
-                      onClick={() => gotoStage(n)}
-                    >
-                      {stageName(n)}：{s.title}
-                    </button>
-                  );
-                })}
-              </div>
             </div>
           )}
 
