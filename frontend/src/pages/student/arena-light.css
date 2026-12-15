@@ -41,8 +41,7 @@
 }
 .stu-root[data-theme="arena"][data-tone="light"] .stu-live-badge { color: var(--stu-accent); background: var(--stu-accent-bg); }
 
-/* 狀態列：組別圓點綠色、分數淺綠底；倒數計時深色字、不發光 */
-.stu-root[data-theme="arena"][data-tone="light"] .stu-status-dot { background: var(--d3); }
+/* 狀態列：倒數計時深色字、不發光（組別前的綠色圓點 2026-12-15 拿掉） */
 .stu-root[data-theme="arena"][data-tone="light"] .stu-timer { color: var(--ink); text-shadow: none; }
 
 /* 按鈕和自己的對話泡泡：青綠底白字 */
@@ -102,3 +101,16 @@
 .stu-root[data-theme="arena"][data-tone="light"] .stu-btn:active,
 .stu-root[data-theme="arena"][data-tone="light"] .stu-btn-ghost:active { transform: translateY(1px); box-shadow: 0 0 0 3px var(--stu-ring); }
 .stu-root[data-theme="arena"][data-tone="light"] .stu-btn-ghost { border: 1px solid #D5DAE3; background: #FFFFFF; }
+
+/* 作答畫面字小一點、對話輸入框矮一點（2026-12-15）：只改字和輸入框，方框大小不變 */
+.stu-root[data-theme="arena"][data-tone="light"] .stu-status-team { font-size: 14px; }
+.stu-root[data-theme="arena"][data-tone="light"] .stu-status-score,
+.stu-root[data-theme="arena"][data-tone="light"] .stu-status-stage { font-size: 13px; }
+.stu-root[data-theme="arena"][data-tone="light"] .stu-live4d-dim { font-size: 13px; }
+.stu-root[data-theme="arena"][data-tone="light"] .stu-candidate-text { font-size: 13px; }
+.stu-root[data-theme="arena"][data-tone="light"] .stu-bubble { font-size: 14px; line-height: 1.65; padding: 9px 13px; }
+.stu-root[data-theme="arena"][data-tone="light"] .stu-composer { padding: 4px 5px 4px 16px; border-radius: 18px; }
+.stu-root[data-theme="arena"][data-tone="light"] .stu-composer textarea { font-size: 14px; padding: 6px 0; }
+.stu-root[data-theme="arena"][data-tone="light"] .stu-send-btn { width: 32px; height: 32px; }
+.stu-root[data-theme="arena"][data-tone="light"] .stu-send-btn svg { width: 16px; height: 16px; }
+.stu-root[data-theme="arena"][data-tone="light"] .stu-candidate-manual-row input { font-size: 13px; }

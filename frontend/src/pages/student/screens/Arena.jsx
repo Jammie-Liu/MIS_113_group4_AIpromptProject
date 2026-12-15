@@ -386,7 +386,6 @@ export default function Arena({ arenaState, onUpdate, onEndCompetition, onReplay
       {/* 組別、分數、階段：2026-12-15 搬到上方選單列 logo 右邊 */}
       {statusSlot && createPortal(
         <div className="stu-status-left">
-          <span className="stu-status-dot" />
           <span className="stu-status-team">{state.myTeam}</span>
           {/* 2026-12-10 拿掉基本答案的圓圈（答中亮燈）：基本答案直接顯示給學生參考、不計分，狀態列只顯示分數 */}
           <span className="stu-status-score">{state.myScore} 分</span>
