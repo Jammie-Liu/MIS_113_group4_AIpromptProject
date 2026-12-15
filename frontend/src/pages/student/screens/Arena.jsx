@@ -500,7 +500,7 @@ export default function Arena({ arenaState, onUpdate, onEndCompetition, onReplay
         </div>
 
         <div className="panel stu-chat-panel stu-arena-chat-panel">
-          <div className="eyebrow">與 AI 對話 · {stageName(subqId)}：{caseInfo.stages[subqId - 1].title}</div>
+          <div className="eyebrow">{stageName(subqId)}</div>
           <div className="stu-chat-conv">
             <div className="stu-chat-thread" ref={threadRef}>
               {/* 還沒有對話時：可以作答就留白（不放提示文字）；不能作答（例如看舊階段）才提示沒有紀錄 */}
