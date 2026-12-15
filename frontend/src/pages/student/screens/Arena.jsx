@@ -11,7 +11,6 @@ import { IconSend } from '../icons.jsx';
 import ClassAnswersMap from '../components/ClassAnswersMap.jsx';
 import { sendArenaMessage, submitArenaAnswersLive } from '../useArenaSync.js';
 import { isSubmitEnter } from '../keys.js';
-import My4DCard from '../components/My4DCard.jsx';
 
 function MessageText({ text }) {
   const lines = text.split('\n');
@@ -44,12 +43,38 @@ function LockIcon({ className }) {
   );
 }
 
+// 即時 4D 長條（2026-12-15）：放在計時器那一列，四條平均分配寬度；原本的「我的 4D」按鈕和視窗拿掉
+// state.my4D 格式 { max, dims: [{ key, label, score }] }；還沒評分（null）時四條都是空的，數字顯示「—」
+const FOUR_D_DIMS = [
+  { key: 'D1', label: '委託' },
+  { key: 'D2', label: '描述' },
+  { key: 'D3', label: '辨識' },
+  { key: 'D4', label: '盡責' },
+];
+
+function Live4DBars({ my4D }) {
+  const max = my4D?.max ?? 25;
+  const dims = FOUR_D_DIMS.map((d) => ({ ...d, score: my4D?.dims.find((x) => x.key === d.key)?.score ?? null }));
+  // 分數最低的那條用黃色標出來（跟 My4DCard 一樣）；還沒評分就不標
+  const weakKey = my4D ? dims.reduce((low, d) => (low === null || d.score < low.score ? d : low), null)?.key : null;
+  return (
+    <div className="stu-live4d" role="group" aria-label={my4D ? '你的 4D 能力（即時）' : '你的 4D 能力：還沒有評分'}>
+      {dims.map((d) => (
+        <div className={`stu-live4d-dim${d.key === weakKey ? ' weak' : ''}`} key={d.key}>
+          <span className="stu-live4d-label">{d.label}</span>
+          <span className="stu-live4d-track"><span style={{ width: `${d.score === null ? 0 : Math.min(100, (d.score / max) * 100)}%` }} /></span>
+          <span className="stu-live4d-value">{d.score === null ? '—' : d.score.toFixed(1)}</span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 // 順序就是上方選單列的按鈕順序（2026-12-09 從狀態列中間移到選單列右邊）
 const LEFT_PANEL_TABS = {
   info: '題目敘述',
   hints: '教師提示',
   buzz: '全班的答案',
-  fourd: '我的 4D',
 };
 
 // 選單列按鈕的小圖示：文件、燈泡、兩個人
@@ -62,11 +87,6 @@ const TAB_ICONS = {
   hints: (
     <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <path d="M9 18h6M10 21h4" /><path d="M12 3a6 6 0 0 0-3.6 10.8c.7.5 1.1 1.3 1.1 2.2h5c0-.9.4-1.7 1.1-2.2A6 6 0 0 0 12 3z" />
-    </svg>
-  ),
-  fourd: (
-    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M4 20h16" /><path d="M7 16v-5M12 16V6M17 16v-8" />
     </svg>
   ),
   buzz: (
@@ -91,6 +111,9 @@ export default function Arena({ arenaState, onUpdate, onEndCompetition, onReplay
   // 上方選單列右邊的空位（StudentApp 的 #stu-nav-actions）：賽場畫面打開後才找得到，所以放在 effect 裡拿
   const [navSlot, setNavSlot] = useState(null);
   useEffect(() => { setNavSlot(document.getElementById('stu-nav-actions')); }, []);
+  // 上方選單列 logo 右邊的空位（StudentApp 的 #stu-nav-status）：組別、分數、階段放這裡
+  const [statusSlot, setStatusSlot] = useState(null);
+  useEffect(() => { setStatusSlot(document.getElementById('stu-nav-status')); }, []);
   useEffect(() => {
     if (leftCollapsed) return undefined;
     const onKey = (e) => { if (e.key === 'Escape') setLeftCollapsed(true); };
@@ -360,13 +383,19 @@ export default function Arena({ arenaState, onUpdate, onEndCompetition, onReplay
         </nav>,
         navSlot,
       )}
-      <div className="stu-arena-status-row">
+      {/* 組別、分數、階段：2026-12-15 搬到上方選單列 logo 右邊 */}
+      {statusSlot && createPortal(
         <div className="stu-status-left">
-          <span className="stu-status-dot" />
           <span className="stu-status-team">{state.myTeam}</span>
           {/* 2026-12-10 拿掉基本答案的圓圈（答中亮燈）：基本答案直接顯示給學生參考、不計分，狀態列只顯示分數 */}
           <span className="stu-status-score">{state.myScore} 分</span>
-        </div>
+          {/* 2026-12-15 目前階段從對話框上方搬到這裡 */}
+          <span className="stu-status-stage">{stageName(subqId)}</span>
+        </div>,
+        statusSlot,
+      )}
+      <div className="stu-arena-status-row">
+        <Live4DBars my4D={state.my4D} />
         <div className="stu-timer-wrap">
           {/* 只顯示數字（拿掉「全場剩餘時間」字樣），螢幕閱讀器仍會念出這是剩餘時間 */}
           <div className="stu-timer" role="timer" aria-label="全場剩餘時間">
@@ -448,12 +477,6 @@ export default function Arena({ arenaState, onUpdate, onEndCompetition, onReplay
             </div>
           )}
 
-          {leftView === 'fourd' && (
-            <div className="stu-lpanel-scroll">
-              <My4DCard my4D={state.my4D} title="你的 4D 能力（即時）" emptyText="多跟 AI 對話之後，這裡會顯示你目前的 4D 能力。" />
-            </div>
-          )}
-
           {leftView === 'hints' && (
             <div className="stu-lpanel-scroll">
               {state.hints.length === 0 ? (
@@ -500,7 +523,6 @@ export default function Arena({ arenaState, onUpdate, onEndCompetition, onReplay
         </div>
 
         <div className="panel stu-chat-panel stu-arena-chat-panel">
-          <div className="eyebrow">與 AI 對話 · {stageName(subqId)}：{caseInfo.stages[subqId - 1].title}</div>
           <div className="stu-chat-conv">
             <div className="stu-chat-thread" ref={threadRef}>
               {/* 還沒有對話時：可以作答就留白（不放提示文字）；不能作答（例如看舊階段）才提示沒有紀錄 */}

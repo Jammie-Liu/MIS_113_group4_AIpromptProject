@@ -108,7 +108,7 @@ const FIVE_MIN_WARNING_TEXT = '時間剩五分鐘，請盡快請 AI 彙整小組
 // 側邊欄、上方列、賽場入口都不顯示。練習題、課程等畫面的程式都還在，改成 false 就恢復
 const COMPETITION_ONLY = true;
 // 競賽畫面的淺色版（2026-12-10 layoutFE_1 試做，樣式在 arena-light.css）：改成 false 就回到深色。
-// 只套在賽場作答畫面（arena-student），賽場代碼、選組、排名揭曉、結果頁維持深色
+// 2026-12-15 起套在學生端所有畫面（賽場代碼、選組、作答、排名揭曉、結果頁）；原本只套在作答畫面
 const ARENA_LIGHT = true;
 // 測試用：預填假資料（backend 的 npm run seed）裡那場競賽的代碼
 const TEST_ARENA_CODE = '000000';
@@ -450,7 +450,7 @@ export default function StudentApp({ onBack }) {
   const showAppChrome = !COMPETITION_ONLY && !inArena;
 
   return (
-    <div className="stu-root" data-theme={COMPETITION_ONLY ? 'arena' : (darkMode ? 'dark' : 'light')} data-tone={COMPETITION_ONLY && ARENA_LIGHT && screen === 'arena-student' ? 'light' : undefined}>
+    <div className="stu-root" data-theme={COMPETITION_ONLY ? 'arena' : (darkMode ? 'dark' : 'light')} data-tone={COMPETITION_ONLY && ARENA_LIGHT ? 'light' : undefined}>
       {COMPETITION_ONLY ? (
         <div className={`stu-arena-bg${screen === 'arena-student' || screen === 'ranking-student' || screen === 'results-student' ? ' stu-arena-bg-play' : ''}`} aria-hidden="true">
           {/* 賽場代碼頁、選擇組別、賽場和結果頁都用首頁的星點、方塊、泡泡（HeroBackground lite）當動態背景 */}
@@ -461,10 +461,15 @@ export default function StudentApp({ onBack }) {
       <div className={`stu-main-col${(!showAppChrome || !sidebarOpen) ? ' stu-main-col-full' : ''}`}>
         {COMPETITION_ONLY && (
           <header className="landing-nav">
-            <a className="landing-logo" href="/" onClick={handleLogoClick}>
-              <LogoMark />
-              <span>Prompt Master</span>
-            </a>
+            <div className="stu-nav-left">
+              <a className="landing-logo" href="/" onClick={handleLogoClick} aria-label="Prompt Master">
+                <LogoMark />
+                {/* 賽場作答畫面只留 logo 圖案，右邊放組別、分數、階段（2026-12-15） */}
+                {screen !== 'arena-student' && <span>Prompt Master</span>}
+              </a>
+              {/* 賽場的組別／分數／階段畫在這裡（screens/Arena.jsx 用 createPortal），其他畫面是空的 */}
+              <div className="stu-nav-status" id="stu-nav-status" />
+            </div>
             {/* 賽場的「題目敘述／教師提示／全班的答案」按鈕畫在這裡（screens/Arena.jsx 用 createPortal），其他畫面是空的 */}
             <div className="stu-nav-actions" id="stu-nav-actions" />
           </header>

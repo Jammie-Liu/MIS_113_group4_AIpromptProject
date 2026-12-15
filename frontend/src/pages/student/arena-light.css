@@ -41,8 +41,7 @@
 }
 .stu-root[data-theme="arena"][data-tone="light"] .stu-live-badge { color: var(--stu-accent); background: var(--stu-accent-bg); }
 
-/* 狀態列：組別圓點綠色、分數淺綠底；倒數計時深色字、不發光 */
-.stu-root[data-theme="arena"][data-tone="light"] .stu-status-dot { background: var(--d3); }
+/* 狀態列：倒數計時深色字、不發光（組別前的綠色圓點 2026-12-15 拿掉） */
 .stu-root[data-theme="arena"][data-tone="light"] .stu-timer { color: var(--ink); text-shadow: none; }
 
 /* 按鈕和自己的對話泡泡：青綠底白字 */
@@ -102,3 +101,30 @@
 .stu-root[data-theme="arena"][data-tone="light"] .stu-btn:active,
 .stu-root[data-theme="arena"][data-tone="light"] .stu-btn-ghost:active { transform: translateY(1px); box-shadow: 0 0 0 3px var(--stu-ring); }
 .stu-root[data-theme="arena"][data-tone="light"] .stu-btn-ghost { border: 1px solid #D5DAE3; background: #FFFFFF; }
+
+/* 作答畫面字小一點、對話輸入框矮一點（2026-12-15）：只改字和輸入框，方框大小不變 */
+.stu-root[data-theme="arena"][data-tone="light"] .stu-status-team { font-size: 14px; }
+.stu-root[data-theme="arena"][data-tone="light"] .stu-status-score,
+.stu-root[data-theme="arena"][data-tone="light"] .stu-status-stage { font-size: 13px; }
+.stu-root[data-theme="arena"][data-tone="light"] .stu-live4d-dim { font-size: 13px; }
+.stu-root[data-theme="arena"][data-tone="light"] .stu-candidate-text { font-size: 13px; }
+.stu-root[data-theme="arena"][data-tone="light"] .stu-bubble { font-size: 14px; line-height: 1.65; padding: 9px 13px; }
+.stu-root[data-theme="arena"][data-tone="light"] .stu-composer { padding: 4px 5px 4px 16px; border-radius: 18px; }
+.stu-root[data-theme="arena"][data-tone="light"] .stu-composer textarea { font-size: 14px; padding: 6px 0; }
+.stu-root[data-theme="arena"][data-tone="light"] .stu-send-btn { width: 32px; height: 32px; }
+.stu-root[data-theme="arena"][data-tone="light"] .stu-send-btn svg { width: 16px; height: 16px; }
+.stu-root[data-theme="arena"][data-tone="light"] .stu-candidate-manual-row input { font-size: 13px; }
+
+/* 結果頁「各組互評」（沿用教師端深色的 .rs-acc／.rs-comments，2026-12-15 學生端全面改淺色時補上）：
+   標題原本白字、覆蓋率青色、留言深藍半透明底，白底上看不清楚，改成深色字＋淺灰底 */
+.stu-root[data-theme="arena"][data-tone="light"] .rs-acc { border-color: var(--line); box-shadow: 0 2px 10px rgba(26, 31, 51, .05); }
+.stu-root[data-theme="arena"][data-tone="light"] .rs-acc.open { border-color: var(--stu-accent); }
+.stu-root[data-theme="arena"][data-tone="light"] .rs-acc-head { color: var(--ink); }
+.stu-root[data-theme="arena"][data-tone="light"] .rs-acc-head:hover { background: var(--stu-muted-bg); }
+.stu-root[data-theme="arena"][data-tone="light"] .rs-acc-summary { color: var(--stu-accent-dark); }
+.stu-root[data-theme="arena"][data-tone="light"] .rs-acc-chev { color: var(--ink-faint); }
+.stu-root[data-theme="arena"][data-tone="light"] .stu-peer-solution { background: var(--stu-muted-bg); }
+.stu-root[data-theme="arena"][data-tone="light"] .rs-comments li { background: var(--stu-muted-bg); border-color: var(--line); }
+.stu-root[data-theme="arena"][data-tone="light"] .rs-comments p { color: var(--ink); }
+.stu-root[data-theme="arena"][data-tone="light"] .rs-peer-from { color: #FFFFFF; background: var(--d4); }
+.stu-root[data-theme="arena"][data-tone="light"] .stu-peer-input input { background: #FFFFFF; color: var(--ink); }

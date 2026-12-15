@@ -580,6 +580,19 @@
 .stu-arena-status-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; margin-bottom: 14px; gap: 10px; }
 /* 窄螢幕放不下就換行，倒數一樣靠右 */
 .stu-arena-status-row .stu-timer-wrap { margin-left: auto; }
+/* 計時器左邊的即時 4D：四條平均分配寬度（2026-12-15） */
+.stu-live4d { flex: 1; min-width: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; margin-right: 32px; }
+.stu-live4d-dim { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 10px; font-size: 14px; }
+.stu-live4d-label { font-weight: 700; color: var(--ink); white-space: nowrap; }
+.stu-live4d-track { height: 8px; border-radius: 999px; background: var(--stu-track-bg); overflow: hidden; }
+.stu-live4d-track span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--stu-accent-dark), var(--stu-accent)); transition: width .6s ease; }
+.stu-live4d-value { min-width: 2.6em; text-align: right; font-variant-numeric: tabular-nums; color: var(--ink-soft); font-weight: 600; }
+.stu-live4d-dim.weak .stu-live4d-label, .stu-live4d-dim.weak .stu-live4d-value { color: var(--d2); }
+.stu-live4d-dim.weak .stu-live4d-track span { background: linear-gradient(90deg, #C98A1E, var(--d2)); }
+/* 窄螢幕：四條排成兩排兩條 */
+@media (max-width: 720px) {
+  .stu-live4d { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 16px; margin-right: 16px; }
+}
 .stu-status-left { display: flex; align-items: center; gap: 10px; }
 .stu-status-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--d2); flex: none; }
 .stu-status-team { font-weight: 700; font-size: 15px; }
@@ -593,6 +606,7 @@
 @keyframes stuStarPop { 0% { transform: scale(.4); } 60% { transform: scale(1.35); } 100% { transform: scale(1); } }
 @media (prefers-reduced-motion: reduce) { .stu-status-star-lit { animation: none; } }
 .stu-status-score { font-weight: 700; font-size: 14px; color: var(--d3); background: var(--d3-bg); padding: 3px 10px; border-radius: 99px; }
+.stu-status-stage { font-weight: 700; font-size: 14px; color: var(--ink-soft); }
 .stu-timer-wrap { text-align: right; }
 .stu-timer { font-family: 'JetBrains Mono', monospace; font-size: 36px; font-weight: 700; line-height: 1; }
 /* 教師暫停競賽時，計時器數字左邊出現紅色暫停圖示，慢慢閃爍提醒 */
@@ -664,6 +678,12 @@
 /* 上方選單列右邊的三顆按鈕（2026-12-09 從狀態列中間移上來）：白底深色字＋小圖示，全班的答案旁邊加深色小膠囊顯示則數 */
 /* 選單列是三欄（logo／中間／右邊），按鈕從中間那欄開始就可以放，靠右對齊，按鈕文字才不會被擠到換行 */
 .landing-nav .stu-nav-actions { grid-column: 2 / 4; justify-self: end; }
+/* logo（賽場只留圖案）＋組別、分數、階段，放在選單列最左欄 */
+.stu-nav-left { display: flex; align-items: center; gap: 18px; justify-self: start; white-space: nowrap; }
+.stu-nav-status:empty { display: none; }
+/* 有組別／分數／階段時，左欄照內容寬度，右邊按鈕用剩下的空間，兩邊才不會黏在一起 */
+.landing-nav:has(.stu-nav-status:not(:empty)) { grid-template-columns: auto 1fr; }
+.landing-nav:has(.stu-nav-status:not(:empty)) .stu-nav-actions { grid-column: 2 / 3; }
 .stu-nav-tabs { display: flex; gap: 12px; }
 .stu-nav-tab {
   display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 14px;
@@ -681,8 +701,8 @@
   background: #1A1F33; color: #FFFFFF; font-size: 12.5px; font-weight: 700; line-height: 1.4;
 }
 .stu-nav-tab-count i { width: 6px; height: 6px; border-radius: 50%; background: var(--stu-accent); }
-/* 窄螢幕：只留圖示（和數字），文字藏起來，不然會擠到 logo */
-@media (max-width: 780px) {
+/* 窄螢幕：只留圖示（和數字），文字藏起來，不然會擠到 logo 右邊的組別、分數、階段（2026-12-15 從 780px 放寬到 1024px） */
+@media (max-width: 1024px) {
   .stu-nav-tabs { gap: 8px; }
   .stu-nav-tab { padding: 0 10px; }
   .stu-nav-tab-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
@@ -692,7 +712,7 @@
   .landing-nav:has(.stu-nav-tab) .landing-logo span { display: none; }
 }
 /* 狀態列的組別、分數不要被擠到一個字一行 */
-.stu-status-team, .stu-status-score { white-space: nowrap; }
+.stu-status-team, .stu-status-score, .stu-status-stage { white-space: nowrap; }
 @media (max-width: 1180px) {
   .stu-arena-layout-v2.stu-arena-layout-two { grid-template-columns: 1fr; }
   .stu-knowledge-drawer { bottom: auto; height: min(560px, 100%); }
