@@ -96,7 +96,6 @@ const TAB_ICONS = {
 };
 
 const LEFT_VIEWS = {
-  buzz: '參賽者已送出的答案',
   info: '題目敘述',
   hints: '教師提示',
 };
@@ -440,7 +439,7 @@ export default function Arena({ arenaState, onUpdate, onEndCompetition, onReplay
           </div>
 
           {leftView === 'buzz' && (
-            <ClassAnswersMap key={subqId} basicList={basicList} revealed={stage.revealed} buzzList={buzzList} />
+            <ClassAnswersMap key={subqId} basicList={basicList} revealed={stage.revealed} buzzList={buzzList} emptyText="" />
           )}
 
           {leftView === 'info' && (

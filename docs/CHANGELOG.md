@@ -37,6 +37,20 @@
 
 ## 修改紀錄
 
+### 2026-12-15 · Claude Code（協助苡瑄，全班的答案視窗拿掉兩段提示字）
+**做了什麼：**
+- `frontend/src/pages/student/screens/Arena.jsx`：「全班的答案」視窗標題下的「參賽者已送出的答案」拿掉；賽場的 `ClassAnswersMap` 傳 `emptyText=""`。
+- `frontend/src/pages/student/components/ClassAnswersMap.jsx`：`emptyText` 是空字串時，還沒人送答案就什麼都不顯示（原本顯示「還沒有人搶答，搶第一個！」）。結果頁照舊顯示「這個階段沒有人搶答。」
+
+**為什麼：**
+- 畫面精簡，不需要這兩段文字。
+
+**怎麼跑起來 / 怎麼驗證：**
+- 前端 `npm run dev`，學生端進賽場，按「全班的答案」。
+
+**還沒做完 / 下一步：**
+- 無。
+
 ### 2026-12-15 · Claude Code（協助苡瑄，題目敘述視窗拿掉「階段」列表）
 **做了什麼：**
 - `frontend/src/pages/student/screens/Arena.jsx`：「題目敘述」視窗下方的「階段」列表（階段一可點、階段二鎖住）刪掉，連同只有它在用的 `gotoStage`；視窗副標題從「題目敘述與階段」改成「題目敘述」。

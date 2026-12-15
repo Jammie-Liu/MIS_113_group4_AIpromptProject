@@ -9,7 +9,7 @@ import { avatarColorFor, clusterPublicBuzz } from '../data.js';
   - basicList：基本答案板，每格是答案文字，還沒答中的是 null
   - revealed：已經答中的格子編號（亮圓圈）
   - buzzList：全班搶答紀錄 [{ team, text, score }]
-  - emptyText：還沒有人搶答時顯示的文字
+  - emptyText：還沒有人搶答時顯示的文字；給空字串就什麼都不顯示（賽場 2026-12-15 起不顯示）
   換階段時由外層用 key 重新掛載，縮放／拖曳的視角就會重置。
 */
 
@@ -317,7 +317,7 @@ export default function ClassAnswersMap({ basicList, revealed, buzzList, emptyTe
       </div>
 
       {buzzList.length === 0 ? (
-        <div className="stu-observed-empty">{emptyText}</div>
+        emptyText ? <div className="stu-observed-empty">{emptyText}</div> : null
       ) : (
         <div className="stu-kmap-footer">
           <span className="stu-slido-count">{buzzClusters.length} 個答案</span>
