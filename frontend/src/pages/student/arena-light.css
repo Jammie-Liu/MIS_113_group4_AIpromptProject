@@ -114,6 +114,8 @@
 .stu-root[data-theme="arena"][data-tone="light"] .stu-send-btn { width: 32px; height: 32px; }
 .stu-root[data-theme="arena"][data-tone="light"] .stu-send-btn svg { width: 16px; height: 16px; }
 .stu-root[data-theme="arena"][data-tone="light"] .stu-candidate-manual-row input { font-size: 13px; }
+/* 送出答案按鈕矮一點、字小一點（2026-12-15） */
+.stu-root[data-theme="arena"][data-tone="light"] .stu-candidate-submit-btn { padding: 8px; font-size: 14px; border-radius: 8px; }
 
 /* 結果頁「各組互評」（沿用教師端深色的 .rs-acc／.rs-comments，2026-12-15 學生端全面改淺色時補上）：
    標題原本白字、覆蓋率青色、留言深藍半透明底，白底上看不清楚，改成深色字＋淺灰底 */
