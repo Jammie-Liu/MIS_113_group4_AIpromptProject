@@ -102,20 +102,20 @@
 .stu-root[data-theme="arena"][data-tone="light"] .stu-btn-ghost:active { transform: translateY(1px); box-shadow: 0 0 0 3px var(--stu-ring); }
 .stu-root[data-theme="arena"][data-tone="light"] .stu-btn-ghost { border: 1px solid #D5DAE3; background: #FFFFFF; }
 
-/* 作答畫面字小一點、對話輸入框矮一點（2026-12-15）：只改字和輸入框，方框大小不變 */
-.stu-root[data-theme="arena"][data-tone="light"] .stu-status-team { font-size: 14px; }
+/* 作答畫面字小一點、對話輸入框矮一點（2026-12-15，同日再小一號）：只改字和輸入框，方框大小不變 */
+.stu-root[data-theme="arena"][data-tone="light"] .stu-status-team { font-size: 13px; }
 .stu-root[data-theme="arena"][data-tone="light"] .stu-status-score,
-.stu-root[data-theme="arena"][data-tone="light"] .stu-status-stage { font-size: 13px; }
-.stu-root[data-theme="arena"][data-tone="light"] .stu-live4d-dim { font-size: 13px; }
-.stu-root[data-theme="arena"][data-tone="light"] .stu-candidate-text { font-size: 13px; }
-.stu-root[data-theme="arena"][data-tone="light"] .stu-bubble { font-size: 14px; line-height: 1.65; padding: 9px 13px; }
+.stu-root[data-theme="arena"][data-tone="light"] .stu-status-stage { font-size: 12px; }
+.stu-root[data-theme="arena"][data-tone="light"] .stu-live4d-dim { font-size: 12px; }
+.stu-root[data-theme="arena"][data-tone="light"] .stu-candidate-text { font-size: 12.5px; }
+.stu-root[data-theme="arena"][data-tone="light"] .stu-bubble { font-size: 13px; line-height: 1.65; padding: 8px 12px; }
 .stu-root[data-theme="arena"][data-tone="light"] .stu-composer { padding: 4px 5px 4px 16px; border-radius: 18px; }
-.stu-root[data-theme="arena"][data-tone="light"] .stu-composer textarea { font-size: 14px; padding: 6px 0; }
+.stu-root[data-theme="arena"][data-tone="light"] .stu-composer textarea { font-size: 13px; padding: 6px 0; }
 .stu-root[data-theme="arena"][data-tone="light"] .stu-send-btn { width: 32px; height: 32px; }
 .stu-root[data-theme="arena"][data-tone="light"] .stu-send-btn svg { width: 16px; height: 16px; }
-.stu-root[data-theme="arena"][data-tone="light"] .stu-candidate-manual-row input { font-size: 13px; }
+.stu-root[data-theme="arena"][data-tone="light"] .stu-candidate-manual-row input { font-size: 12.5px; }
 /* 送出答案按鈕矮一點、字小一點（2026-12-15） */
-.stu-root[data-theme="arena"][data-tone="light"] .stu-candidate-submit-btn { padding: 8px; font-size: 14px; border-radius: 8px; }
+.stu-root[data-theme="arena"][data-tone="light"] .stu-candidate-submit-btn { padding: 8px; font-size: 13px; border-radius: 8px; }
 
 /* 結果頁「各組互評」（沿用教師端深色的 .rs-acc／.rs-comments，2026-12-15 學生端全面改淺色時補上）：
    標題原本白字、覆蓋率青色、留言深藍半透明底，白底上看不清楚，改成深色字＋淺灰底 */
