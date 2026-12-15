@@ -3,7 +3,6 @@ import { createPortal } from 'react-dom';
 import {
   stageName, formatMatchTime, containsBannedWord, avatarColorFor,
   pushArenaUserMessage,
-  setCurrentSubQ,
 } from '../data.js';
 // 已改接後端、先註解保留的示範版（見 data.js 對應的註解）：
 // ARENA_CASE, STAGE_COUNT, resolveArenaAIReply, submitArenaAnswers, unlockNextStage
@@ -97,8 +96,7 @@ const TAB_ICONS = {
 };
 
 const LEFT_VIEWS = {
-  buzz: '參賽者已送出的答案',
-  info: '題目敘述與階段',
+  info: '題目敘述',
   hints: '教師提示',
 };
 
@@ -183,11 +181,6 @@ export default function Arena({ arenaState, onUpdate, onEndCompetition, onReplay
     }
   }
 
-  function gotoStage(n) {
-    if (n > state.unlockedSubQ) return; // 鎖住的階段點了沒反應
-    onUpdate((s) => setCurrentSubQ(s, n));
-  }
-
   function sendPrompt() {
     if (!interactive || aiPending) return;
     const val = input.trim();
@@ -196,7 +189,7 @@ export default function Arena({ arenaState, onUpdate, onEndCompetition, onReplay
     const pendingIndex = stage.messages.length + 1;
     const isFirst = stage.messages.length === 0;
     setInput('');
-    if (textareaRef.current) textareaRef.current.style.height = '';
+    if (textareaRef.current) { textareaRef.current.style.height = ''; textareaRef.current.style.overflowY = ''; }
     setAiPending(true);
     onUpdate((s) => pushArenaUserMessage(s, subqId, val));
     if (state.live) {
@@ -446,34 +439,13 @@ export default function Arena({ arenaState, onUpdate, onEndCompetition, onReplay
           </div>
 
           {leftView === 'buzz' && (
-            <ClassAnswersMap key={subqId} basicList={basicList} revealed={stage.revealed} buzzList={buzzList} />
+            <ClassAnswersMap key={subqId} basicList={basicList} revealed={stage.revealed} buzzList={buzzList} emptyText="" />
           )}
 
           {leftView === 'info' && (
             <div className="stu-lpanel-scroll">
               <div className="stu-lpanel-subhead" style={{ margin: "0 0 8px" }}>{caseInfo.tag}</div>
               {caseInfo.brief.map((p, i) => <p className="stu-info-brief" key={i}>{p}</p>)}
-              <div className="stu-lpanel-subhead" style={{ margin: "14px 0 8px" }}>階段</div>
-              <div className="stu-info-list">
-                {caseInfo.stages.map((s, i) => {
-                  const n = i + 1;
-                  const locked = n > state.unlockedSubQ;
-                  const dim = n !== state.unlockedSubQ;
-                  if (locked) {
-                    return <div className="stu-case-item stu-case-item-locked" title="教師還沒開放這個階段" key={n}>{stageName(n)} <LockIcon className="stu-inline-icon" /></div>;
-                  }
-                  return (
-                    <button
-                      type="button"
-                      key={n}
-                      className={`stu-case-item${subqId === n ? ' stu-case-item-active' : ''}${dim ? ' stu-case-item-dim' : ''}`}
-                      onClick={() => gotoStage(n)}
-                    >
-                      {stageName(n)}：{s.title}
-                    </button>
-                  );
-                })}
-              </div>
             </div>
           )}
 
@@ -558,7 +530,10 @@ export default function Arena({ arenaState, onUpdate, onEndCompetition, onReplay
                     setInput(e.target.value);
                     const el = e.target;
                     el.style.height = 'auto';
+                    // 高度會被四捨五入成整數 px（例如 34.4 → 34），差的那一點點會讓瀏覽器以為內容超出、跑出捲軸；
+                    // 所以只有真的超過最高 160px 時才開捲軸（2026-12-15）
                     el.style.height = Math.min(el.scrollHeight, 160) + 'px';
+                    el.style.overflowY = el.scrollHeight > 160 ? 'auto' : 'hidden';
                   }}
                   onKeyDown={(e) => {
                     if (isSubmitEnter(e) && !e.shiftKey) { e.preventDefault(); sendPrompt(); }
