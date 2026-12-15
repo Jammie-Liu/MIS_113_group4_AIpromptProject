@@ -37,6 +37,18 @@
 
 ## 修改紀錄
 
+### 2026-12-15 · Claude Code（協助亭慧，DEBUG 可以只看某一個 AI）
+**做了什麼：**
+- `backend/Services/ai/debug.js`：`DEBUG` 除了 `1`（全部印）之外，可以只印某一個 AI：`DEBUG=4d`（4D 評分）、`DEBUG=grade`（答案評分）、`DEBUG=baseline`（基本答案），逗號分隔可以看好幾個（例如 `DEBUG=4d,grade`）。
+- `fourD.js`、`grader.js`：只在對應的 DEBUG 開啟時才整理要印的內容。
+- `backend/Services/ai/README.md`：補上各個值的說明。
+
+**為什麼：**
+- 三個 AI 的過程一起印在終端機很亂，調整某一個 AI 時找不到要看的部分。
+
+**怎麼跑起來 / 怎麼驗證：**
+- `backend/.env` 設 `DEBUG=4d`，重開後端，學生端送訊息：終端機只會出現「===== 4D …」的段落。
+- 原本設 `DEBUG=1` 的人不用改，行為一樣（全部都印）。
 ### 2026-12-15 · Claude Code（協助苡瑄，競賽結束後的畫面整理）
 **做了什麼：**
 - `screens/RankingReveal.jsx`、`student.css`：
@@ -85,6 +97,9 @@
 **還沒做完 / 下一步：**
 - 無。
 
+題下方、最新的一則之上）：
+
+```
 ### 2026-12-15 · Claude Code（協助苡瑄，修掉對話輸入框右邊的深色捲軸）
 **做了什麼：**
 - `frontend/src/pages/student/screens/Arena.jsx`、`student.css`：對話輸入框平常不開捲軸，只有內容超過最高 160px 才開。原本高度被四捨五入成整數（例如 34.4 → 34），差的一點點讓瀏覽器以為內容超出，打一個字就跑出捲軸。

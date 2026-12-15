@@ -108,7 +108,7 @@ export async function judge4DAnswer({ stage, messages, answers, mock }) {
 
 // 程式檢查後的結果：每個指標的分數或不適用＋理由；被程式改過的標 ⚠️
 function debugJudgement(r) {
-  if (!isDebug()) return;
+  if (!isDebug("4D")) return;
   // 有機會的指標一行一個（分數＋理由）；不適用的併成一行，比較好找
   const lines = r.indicators.filter((x) => !x.na).map((x) => {
     const fixed = /改成 0/.test(x.reason ?? "") ? "⚠️ " : "";

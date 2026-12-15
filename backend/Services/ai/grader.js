@@ -69,7 +69,7 @@ export async function judgeAnswers({ stage, contents, basicAnswers, publicAnswer
   const json = raw.match(/\{[\s\S]*\}/);
   if (!json) throw new Error("評分 AI 沒有回傳 JSON：" + raw);
   const judged = normalize(JSON.parse(json[0]).items, { contents, basicAnswers, publicAnswers });
-  if (isDebug()) {
+  if (isDebug("答案評分")) {
     const label = { basic: "基本答案", public: "新答案", duplicate: "重複", none: "答非所問" };
     debug("答案評分", "④ 程式檢查後的判斷", judged.map((j, i) =>
       `${i + 1}. ${j.content}\n   → ${label[j.match] ?? j.match}${j.basic_ans_id ? `（基本答案 #${j.basic_ans_id}）` : ""}：${j.reason}`).join("\n"));
