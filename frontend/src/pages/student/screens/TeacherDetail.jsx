@@ -21,7 +21,7 @@ export default function TeacherDetail({ teacherId, onBack, onSelectCourse }) {
       <div className="panel" style={{ marginBottom: 16 }}>
         <div className="eyebrow">基本資料</div>
         <div style={{ marginTop: 4 }}>
-          <div className="stu-sd-row"><span className="stu-sd-label">Email</span><span className="stu-sd-value">{t.email}</span></div>
+          <div className="stu-sd-row"><span className="stu-sd-label">電子郵件</span><span className="stu-sd-value">{t.email}</span></div>
         </div>
       </div>
 
