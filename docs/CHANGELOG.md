@@ -198,7 +198,6 @@
 **還沒做完 / 下一步：**
 - 老師加減分、評語的 migration 仍延後（007 給題庫版本紀錄用了，這個改成 008）
 
-=======
 ### 2026-12-10｜Celine-MuMu（Claude Code 協助）｜新增題庫版本紀錄表 issue_version（migration 007）
 **做了什麼：**
 - `backend/migrations/007_issue_version.sql`：新表 `issue_version`，題庫每存檔一次記一筆（標題、內容、標籤名稱、公開與否的快照）
