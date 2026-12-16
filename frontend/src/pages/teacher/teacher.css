@@ -68,7 +68,8 @@ body:has(.app.dark-flow){
 .sb-spacer{flex:1;}
 
 .main-col{flex:1;min-width:0;position:relative;z-index:1;}
-.topbar-app{display:flex;align-items:center;justify-content:flex-start;gap:16px;padding:16px 28px;border-bottom:2px solid var(--line);background:var(--card);position:sticky;top:0;z-index:20;flex-wrap:wrap;}
+/* 上方列固定 69px 高（2026-12-16）：跟首頁、學生端的 .landing-nav 一樣高，見 landing/landing.css */
+.topbar-app{display:flex;align-items:center;justify-content:flex-start;gap:16px;box-sizing:border-box;height:69px;padding:0 28px;border-bottom:2px solid var(--line);background:var(--card);position:sticky;top:0;z-index:20;flex-wrap:wrap;}
 .crumb{font-size:18px;font-weight:700;font-family:'Tektur','Noto Sans TC',sans-serif;}
 .crumb .sub{display:block;font-family:'Noto Sans TC',sans-serif;font-size:12px;font-weight:400;color:var(--ink-soft);margin-top:2px;}
 main{padding:28px;}
