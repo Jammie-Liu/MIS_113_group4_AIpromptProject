@@ -137,6 +137,11 @@ export default function Arena({ arenaState, onUpdate, onEndCompetition, onReplay
   const caseInfo = state.caseInfo;
   const basicList = state.basicLists[subqId];
   const buzzList = state.publicBuzz[subqId];
+  // 「全班的答案」視窗開著時換到還沒人答的階段，就把視窗關掉（按鈕這時是不能點的）
+  const buzzEmpty = !(buzzList?.length > 0);
+  useEffect(() => {
+    if (buzzEmpty && leftView === 'buzz') setLeftCollapsed(true);
+  }, [buzzEmpty, leftView]);
 
   // 只有「目前教師開放到的那個階段」才能繼續對話／送出答案；
   // 競賽暫停、或正在看已經做完的階段（例如進到解方後回頭看原因），都只能檢視，不能再互動
@@ -358,11 +363,15 @@ export default function Arena({ arenaState, onUpdate, onEndCompetition, onReplay
         <nav className="stu-nav-tabs" aria-label="輔助資訊">
           {Object.entries(LEFT_PANEL_TABS).map(([id, label]) => {
             const on = !leftCollapsed && leftView === id;
+            // 「全班的答案」還沒有人答時按鈕變淡、不能點（2026-12-16），有第一個答案才能打開
+            const empty = id === 'buzz' && !(buzzList?.length > 0);
             return (
               <button
                 type="button"
                 key={id}
                 className={`stu-nav-tab${on ? ' stu-nav-tab-on' : ''}`}
+                disabled={empty}
+                title={empty ? '還沒有人送出答案' : undefined}
                 aria-expanded={on}
                 onClick={() => {
                   if (on) { setLeftCollapsed(true); return; }
@@ -444,7 +453,7 @@ export default function Arena({ arenaState, onUpdate, onEndCompetition, onReplay
           </div>
 
           {leftView === 'buzz' && (
-            <ClassAnswersMap key={subqId} basicList={basicList} revealed={stage.revealed} buzzList={buzzList} emptyText="" />
+            <ClassAnswersMap key={subqId} buzzList={buzzList} emptyText="" />
           )}
 
           {leftView === 'info' && (

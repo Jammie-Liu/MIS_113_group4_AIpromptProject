@@ -89,7 +89,6 @@
 .stu-root[data-theme="arena"] .stu-toast-badge { color: var(--paper); }
 
 .stu-root[data-theme="arena"] .stu-case-item-active { color: var(--stu-accent); }
-.stu-root[data-theme="arena"] .stu-basic-chip-tip { background: var(--stu-muted-bg); color: var(--ink); border: 1px solid var(--line); }
 /* 成績單總分：填滿底色＋淡青色框，大大的分數和名次在框裡上下置中 */
 .stu-root[data-theme="arena"] .stu-total-card {
   background: var(--card); border: 1px solid rgba(0, 240, 255, .4); border-radius: 14px; padding: 24px 22px;

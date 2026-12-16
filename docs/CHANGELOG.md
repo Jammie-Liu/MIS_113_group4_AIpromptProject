@@ -37,6 +37,20 @@
 
 ## 修改紀錄
 
+### 2026-12-16 · Claude Code（協助苡瑄，全班的答案拿掉基本答案框、沒答案時按鈕不能點）
+**做了什麼：**
+- `student/components/ClassAnswersMap.jsx`：「全班的答案」中間的基本答案框（1～6 圓圈）和連到它的線拿掉，只剩各組答案的方框，從畫布正中間往外排（像 Slido：有答案就多一塊，意思相近的併成同一塊、越多組答到字越大）。元件不再收 `basicList`、`revealed`，`AnswerDot` 也拿掉（沒人用了）。賽場和結果頁共用這個元件，兩邊都一起變。
+- `student/screens/Arena.jsx`、`student/screens/Results.jsx`：配合上面少傳兩個 props。
+- `student/screens/Arena.jsx`、`student/student.css`、`student/arena-light.css`：上方「全班的答案」按鈕在還沒人答時變淡（透明度 .45）、不能點，滑鼠移上去顯示「還沒有人送出答案」；視窗開著時換到還沒人答的階段會自動關掉。
+- `student/student.css`、`student/arena-theme.css`：刪掉沒用到的 `.stu-basic-chip*`、`.stu-kmap-center`、`.stu-kmap-lines` 樣式。
+
+**為什麼：**
+- 苡瑄覺得基本答案框不需要；沒有答案時按鈕不該能點。
+
+**驗證：**
+- `npx vite build` 通過；用暫時的示範資料在瀏覽器確認：沒答案時按鈕變淡、disabled；有 4 個答案時能打開、沒有中間框、方框從中間排開（截完已還原示範程式）。
+- 注意：「類似的答案併在同一塊」目前是前端用字面相似度判斷（`data.js` 的 `clusterPublicBuzz`），字差比較多、意思一樣的答案不會被併在一起；要照意思分群需要後端／AI 幫忙。
+
 ### 2026-12-16 · Claude Code（協助苡瑄，暫停畫面只留暫停圖示）
 **做了什麼：**
 - `student/screens/Arena.jsx`、`student/student.css`、`student/arena-light.css`：老師暫停時，作答區中間不再跳出白色小視窗和「競賽已暫停」字樣，改成只放一個大的暫停圖示（淡紅圓底、直徑 96px）。作答區一樣變淡、不能作答；「競賽已暫停」改成只給螢幕閱讀器念。

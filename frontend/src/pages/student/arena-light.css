@@ -28,6 +28,7 @@
 .stu-root[data-theme="arena"][data-tone="light"] .stu-nav-tab:hover,
 .stu-root[data-theme="arena"][data-tone="light"] .stu-nav-tab-on { background: var(--stu-accent-bg); }
 .stu-root[data-theme="arena"][data-tone="light"] .stu-nav-tab-on { border-color: var(--stu-accent); }
+.stu-root[data-theme="arena"][data-tone="light"] .stu-nav-tab:disabled:hover { background: #FFFFFF; }
 
 /* 方框：白底、淡灰框、很淡的陰影；標題列下面一條分隔線 */
 .stu-root[data-theme="arena"][data-tone="light"] .panel,
