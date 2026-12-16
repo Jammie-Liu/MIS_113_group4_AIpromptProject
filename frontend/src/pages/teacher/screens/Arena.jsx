@@ -295,10 +295,10 @@ export default function Arena({ config, onBack, backLabel, onOpenTeam, onEnd, on
     }
   }
 
-  // 即時模式：開放階段二（解方），重新計時
+  // 即時模式：開放找解方，重新計時
   function openStageTwo() {
-    if (!window.confirm('開放階段二（解方）？階段一就不能再作答了，倒數會重新開始。')) return
-    liveControl('next-stage', { message: '已開放階段二（解方）', status: 'running' })
+    if (!window.confirm('開放找解方？找原因就不能再作答了，倒數會重新開始。')) return
+    liveControl('next-stage', { message: '已開放找解方', status: 'running' })
   }
 
   // 老師按「開始第 N 回合」：學生開始作答、同時開始倒數；每回合開始時學生的對話記憶清空，所以知識地圖、提醒也一起重來
@@ -556,7 +556,7 @@ export default function Arena({ config, onBack, backLabel, onOpenTeam, onEnd, on
                 const current = n === round && phase !== 'finished' && !done
                 return (
                   <li key={n} className={done ? 'done' : current ? 'current' : ''}>
-                    <b>{n === 1 ? '階段一・原因' : '階段二・解方'}</b>
+                    <b>{n === 1 ? '找原因' : '找解方'}</b>
                     <span>{done ? '✓ 已完成' : current ? (isPaused ? '暫停中' : PHASE_LABEL[phase]) : '尚未開始'}</span>
                   </li>
                 )
@@ -592,7 +592,7 @@ export default function Arena({ config, onBack, backLabel, onOpenTeam, onEnd, on
                 </button>
               )}
               {round === 1 && playing && (
-                <button type="button" className="arena-tool-btn" disabled={controlling} onClick={openStageTwo} title="結束階段一，開放階段二（解方），倒數重新開始">開放階段二</button>
+                <button type="button" className="arena-tool-btn" disabled={controlling} onClick={openStageTwo} title="結束找原因，開放找解方，倒數重新開始">開放找解方</button>
               )}
               <button className="hint-btn sm end-comp-btn" disabled={controlling} onClick={endCompetition} title="提前結束整場競賽，直接前往評分">結束並評分 →</button>
             </div>
@@ -616,7 +616,7 @@ export default function Arena({ config, onBack, backLabel, onOpenTeam, onEnd, on
 
         {isPaused && <div className="mon-alert" role="status"><IconPause size={13} /> 競賽已暫停，學生目前不能作答。</div>}
         {playing && !isPaused && totalSeconds === 0 && (
-          <div className="mon-alert next" role="status">本階段時間到了。{round === 1 ? '按「開放階段二」進入下一階段，或' : '可以'}按「結束並評分」。（時間到學生還是可以作答，要停下來請按暫停）</div>
+          <div className="mon-alert next" role="status">本階段時間到了。{round === 1 ? '按「開放找解方」進入下一階段，或' : '可以'}按「結束並評分」。（時間到學生還是可以作答，要停下來請按暫停）</div>
         )}
 
         <div className="mon-body">
@@ -647,7 +647,7 @@ export default function Arena({ config, onBack, backLabel, onOpenTeam, onEnd, on
                 const current = n === round && phase !== 'finished' && !done
                 return (
                   <li key={n} className={done ? 'done' : current ? 'current' : ''}>
-                    <b>{live ? `階段${n === 1 ? '一（原因）' : '二（解方）'}` : `回合 ${n}`}</b>
+                    <b>{live ? (n === 1 ? '找原因' : '找解方') : `回合 ${n}`}</b>
                     <span>{done ? '✓ 已完成' : current ? PHASE_LABEL[phase] : '尚未開始'}</span>
                   </li>
                 )
@@ -726,7 +726,7 @@ export default function Arena({ config, onBack, backLabel, onOpenTeam, onEnd, on
             )}
             {live ? (
               round === 1 && playing && (
-                <button type="button" className="arena-tool-btn" disabled={controlling} onClick={openStageTwo} title="結束階段一，開放階段二（解方），倒數重新開始">開放階段二（解方）</button>
+                <button type="button" className="arena-tool-btn" disabled={controlling} onClick={openStageTwo} title="結束找原因，開放找解方，倒數重新開始">開放找解方</button>
               )
             ) : (
               <button type="button" className="arena-tool-btn" disabled={!playing} onClick={endRoundEarly} title="只結束這一回合，直接進入評分">結束第 {round} 回合</button>
@@ -740,7 +740,7 @@ export default function Arena({ config, onBack, backLabel, onOpenTeam, onEnd, on
         )}
         {live && playing && !isPaused && totalSeconds === 0 && (
           <div className="arena-alert phase-alert next" role="status">
-            <span className="alert-text">本階段時間到了。{round === 1 ? '按上方的「開放階段二（解方）」進入下一階段，或' : '可以'}按「結束整場並評分」結束競賽。（時間到學生還是可以作答，要停下來請按暫停）</span>
+            <span className="alert-text">本階段時間到了。{round === 1 ? '按上方的「開放找解方」進入下一階段，或' : '可以'}按「結束整場並評分」結束競賽。（時間到學生還是可以作答，要停下來請按暫停）</span>
           </div>
         )}
         {phase === 'scoring' && (

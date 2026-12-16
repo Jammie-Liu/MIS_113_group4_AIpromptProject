@@ -59,7 +59,6 @@
 /* 輸入框：白底、淡灰框 */
 .stu-root[data-theme="arena"][data-tone="light"] .stu-code-input,
 .stu-root[data-theme="arena"][data-tone="light"] .stu-candidate-manual-row input,
-.stu-root[data-theme="arena"][data-tone="light"] .stu-peer-input input,
 .stu-root[data-theme="arena"][data-tone="light"] .stu-composer { background: #FFFFFF; border-color: #D5DAE3; }
 
 /* 彈出視窗、提示：淺色遮罩、淡陰影，不要青色光暈 */
@@ -117,19 +116,6 @@
 /* 送出答案按鈕矮一點、字小一點（2026-12-15） */
 .stu-root[data-theme="arena"][data-tone="light"] .stu-candidate-submit-btn { padding: 8px; font-size: 13px; border-radius: 8px; }
 
-/* 結果頁「各組互評」（沿用教師端深色的 .rs-acc／.rs-comments，2026-12-15 學生端全面改淺色時補上）：
-   標題原本白字、覆蓋率青色、留言深藍半透明底，白底上看不清楚，改成深色字＋淺灰底 */
-.stu-root[data-theme="arena"][data-tone="light"] .rs-acc { border-color: var(--line); box-shadow: 0 2px 10px rgba(26, 31, 51, .05); }
-.stu-root[data-theme="arena"][data-tone="light"] .rs-acc.open { border-color: var(--stu-accent); }
-.stu-root[data-theme="arena"][data-tone="light"] .rs-acc-head { color: var(--ink); }
-.stu-root[data-theme="arena"][data-tone="light"] .rs-acc-head:hover { background: var(--stu-muted-bg); }
-.stu-root[data-theme="arena"][data-tone="light"] .rs-acc-summary { color: var(--stu-accent-dark); }
-.stu-root[data-theme="arena"][data-tone="light"] .rs-acc-chev { color: var(--ink-faint); }
-.stu-root[data-theme="arena"][data-tone="light"] .stu-peer-solution { background: var(--stu-muted-bg); }
-.stu-root[data-theme="arena"][data-tone="light"] .rs-comments li { background: var(--stu-muted-bg); border-color: var(--line); }
-.stu-root[data-theme="arena"][data-tone="light"] .rs-comments p { color: var(--ink); }
-.stu-root[data-theme="arena"][data-tone="light"] .rs-peer-from { color: #FFFFFF; background: var(--d4); }
-.stu-root[data-theme="arena"][data-tone="light"] .stu-peer-input input { background: #FFFFFF; color: var(--ink); }
 
 /* 捲軸：教師端 teacher.css 把整個網站的捲軸設成深藍色（#2A3350），淺色版白底上太顯眼，學生端改成淺灰（2026-12-15） */
 .stu-root[data-theme="arena"][data-tone="light"] ::-webkit-scrollbar-thumb { background: #CBD1DC; border-radius: 99px; }
@@ -148,5 +134,3 @@ html:has(.stu-root[data-theme="arena"][data-tone="light"]) body::-webkit-scrollb
    原本沿用首頁的 'IBM Plex Mono', 'Noto Sans TC'，中文是黑體、英文和數字卻是打字機等寬字，
    像「第 3 名・77.1 分」「4D」「AI」夾在中文裡很突兀。計時器、分數大字這些有自己指定字型的不受影響 */
 .stu-root[data-theme="arena"][data-tone="light"] { font-family: 'Noto Sans TC', sans-serif; }
-/* 各組互評折疊標題右邊的「覆蓋率 83%・1 則留言」沿用教師端樣式是等寬字，中英混排一樣改回內文字型 */
-.stu-root[data-theme="arena"][data-tone="light"] .rs-acc-summary { font-family: inherit; }

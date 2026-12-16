@@ -71,7 +71,7 @@ function HomeHero({ myName, practiceState }) {
   return (
     <div className="stu-home-hero">
       <div className="stu-home-hero-copy">
-        <div className="stu-home-hero-kicker"><span className="stu-home-live-dot" />STUDENT SPACE</div>
+        <div className="stu-home-hero-kicker"><span className="stu-home-live-dot" />學生空間</div>
         <div className="stu-home-hero-title">歡迎回來，{myName}</div>
         <div className="stu-home-hero-sub">每一次對話都是一次練習，繼續累積你的提示能力吧。</div>
       </div>

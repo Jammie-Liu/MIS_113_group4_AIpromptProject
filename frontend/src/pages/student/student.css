@@ -579,9 +579,8 @@
 /* 狀態列（2026-12-09）：中間的三顆按鈕移到上方選單列，這裡只剩左邊組別／圓圈／分數、右邊倒數 */
 .stu-arena-status-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; margin-bottom: 14px; gap: 10px; }
 /* 窄螢幕放不下就換行，倒數一樣靠右 */
-.stu-arena-status-row .stu-timer-wrap { margin-left: auto; }
 /* 計時器左邊的即時 4D：四條平均分配寬度（2026-12-15） */
-.stu-live4d { flex: 1; min-width: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; margin-right: 32px; }
+.stu-live4d { flex: 1; min-width: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; }
 .stu-live4d-dim { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 10px; font-size: 14px; }
 .stu-live4d-label { font-weight: 700; color: var(--ink); white-space: nowrap; }
 .stu-live4d-track { height: 8px; border-radius: 999px; background: var(--stu-track-bg); overflow: hidden; }
@@ -685,6 +684,12 @@
 .landing-nav:has(.stu-nav-status:not(:empty)) { grid-template-columns: auto 1fr; }
 .landing-nav:has(.stu-nav-status:not(:empty)) .stu-nav-actions { grid-column: 2 / 3; }
 .stu-nav-tabs { display: flex; gap: 12px; }
+/* 上方選單列右邊：三顆按鈕＋計時器（2026-12-16）。計時器外框固定寬度、數字靠右，秒數跳動時不會推動按鈕；
+   寬度留了暫停圖示的位置，暫停時圖示出現也不會擠到按鈕 */
+.stu-nav-right { display: flex; align-items: center; gap: 22px; }
+.stu-nav-timer { flex: none; width: 150px; display: flex; justify-content: flex-end; }
+.stu-nav-timer .stu-timer { font-size: 30px; font-variant-numeric: tabular-nums; }
+.stu-nav-timer .stu-timer-paused { font-size: 24px; }
 .stu-nav-tab {
   display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 14px;
   border: 2px solid transparent; border-radius: 8px; background: #FFFFFF; color: #141826;
@@ -935,10 +940,6 @@
 .stu-res-tabs { display: flex; gap: 6px; margin-bottom: 18px; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 4px; width: fit-content; }
 .stu-res-tab { border: none; background: transparent; padding: 8px 15px; border-radius: 7px; font-size: 15px; font-weight: 500; color: var(--ink-soft); cursor: pointer; font-family: inherit; }
 .stu-res-tab-active { background: var(--stu-accent); color: #fff; }
-.stu-peer-list { display: flex; flex-direction: column; gap: 12px; }
-.stu-peer-solution { font-size: 15px; color: var(--ink); line-height: 1.85; margin-bottom: 12px; white-space: pre-line; background: var(--paper); border-radius: 10px; padding: 12px 14px; }
-.stu-peer-input { display: flex; gap: 8px; margin-top: 12px; }
-.stu-peer-input input { flex: 1; padding: 9px 12px; border: 1px solid var(--line); border-radius: 8px; font-size: 14.5px; font-family: inherit; }
 .stu-podium-wrap { display: flex; justify-content: center; align-items: flex-end; gap: 14px; padding: 20px 10px 6px; }
 .stu-podium-slot { display: flex; flex-direction: column; align-items: center; width: 120px; }
 .stu-podium-slot .stu-medal { font-size: 27px; margin-bottom: 6px; }
