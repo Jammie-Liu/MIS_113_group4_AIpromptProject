@@ -55,7 +55,7 @@ if (!review) {
   let failed = 0;
   const queue = [...cases];
   // 一次跑 3 題，比一題一題快，又不會一次打太多；依維度分開評時每題本身就問 4 次，一次跑 1 題
-  if (isSplit()) console.log("依維度分開評（FOURD_SPLIT=1）");
+  console.log(isSplit() ? "依維度分開評" : "一次評全部指標（FOURD_SPLIT=0）");
   await Promise.all(Array.from({ length: isSplit() ? 1 : 3 }, async () => {
     while (queue.length) {
       const c = queue.shift();

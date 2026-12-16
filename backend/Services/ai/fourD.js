@@ -124,10 +124,11 @@ async function ask(system, content, mock, label = "") {
   throw lastError;
 }
 
-// FOURD_SPLIT=1（backend/.env）：每則訊息依維度分開問 4 次，每次只評一個維度的指標
-// 沒設或 0：一次評全部指標（原本的做法）
-// Nova Lite 一次評 18 個指標容易搞混；換 Claude 後可以用考卷（eval4D）比較兩種做法再決定
-export const isSplit = () => process.env.FOURD_SPLIT === "1";
+// 預設（沒設或 FOURD_SPLIT=1）：每則訊息依維度分開問 4 次，每次只評一個維度的指標
+// FOURD_SPLIT=0（backend/.env）：一次評全部指標
+// Nova Lite 一次評 18 個指標容易搞混（考卷：一次評全部 74%、分開評 78%），2026-12-16 改成預設分開評；
+// 換 Claude 後用考卷（eval4D）比較兩種做法再決定要不要改回來
+export const isSplit = () => process.env.FOURD_SPLIT !== "0";
 
 // 把各維度的回覆合成一份（跟一次評全部的格式一樣），後面的檢查照舊
 function mergeGroups(groups, answers, privacyDim) {

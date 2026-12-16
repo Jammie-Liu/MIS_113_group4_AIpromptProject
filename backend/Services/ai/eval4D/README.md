@@ -19,7 +19,7 @@ node --env-file=.env Services/ai/eval4D/run.js 辨-1 盡-4    # 只跑有考這�
 node Services/ai/eval4D/run.js --review                     # 不呼叫 AI，只產生考卷給人檢查標準答案
 ```
 
-比較「一次評全部」和「依維度分開評」：`.env` 的 `FOURD_SPLIT` 分別設 `0`、`1` 各跑一次（成績表最上面會寫是哪一種）。
+比較「一次評全部」和「依維度分開評」：`.env` 不設（預設分開評）和設 `FOURD_SPLIT=0`（一次評全部）各跑一次（成績表最上面會寫是哪一種）。
 
 跑完用瀏覽器打開 `Services/ai/eval4D/report.html`：上面是每個指標的答對率，下面是每一題；有錯的題目會自動展開，
 可以看到標準答案、AI 給的分數和 AI 的理由。
