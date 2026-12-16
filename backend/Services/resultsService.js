@@ -1,6 +1,7 @@
 import {
   listAnswers, listBoard, listStudentFourD, listStudentsWithActivity,
 } from '../Models/teacherCompetitionModel.js'
+import { listLatestFourD } from '../Models/fourDModel.js'
 
 /*
   4D 彙整與結果頁的計算（docs/api-teacher-competition.md 3.6、3.8；docs/api-student.md 8.6）。
@@ -98,6 +99,22 @@ export async function computeFourD(c) {
     },
     suggestions,
   }
+}
+
+// 學生賽場的即時 4D（docs/api-student.md 8.7）：自己每個階段的目前分數＋評語，還沒被評過的階段是 null
+export async function computeStudentFourD(stuId) {
+  const dims = { 1: {}, 2: {} }
+  const suggestions = { 1: {}, 2: {} }
+  for (const r of await listLatestFourD(stuId)) {
+    const stage = r.stage_type === '原因' ? 1 : 2
+    dims[stage][r.dim] = r.score
+    suggestions[stage][r.dim] = r.suggestion
+  }
+  const toStage = (n) => {
+    const scores = withTotal(dims[n])
+    return scores && { ...scores, suggestions: Object.fromEntries(DIMS.map((d) => [d, suggestions[n][d] ?? null])) }
+  }
+  return { 1: toStage(1), 2: toStage(2) }
 }
 
 // 名次：分數高的在前，同分同名次（1、2、2、4）；分數是 null 的不排名

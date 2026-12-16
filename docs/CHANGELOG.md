@@ -37,6 +37,26 @@
 
 ## 修改紀錄
 
+### 2026-12-16｜Celine-MuMu（Claude Code 協助）｜學生賽場的即時 4D 長條接上後端
+**做了什麼：**
+- 後端新增 `GET /student/fourd`（`api-student.md` 8.7）：學生讀自己兩個階段目前的 D1～D4、總分、評語；只有自己看得到。
+  - `Models/fourDModel.js` 的 `listLatestFourD`、`Services/resultsService.js` 的 `computeStudentFourD`
+- 前端 `useArenaSync.js`：每 5 秒拿一次，填進 `my4D`（改成兩個階段分開）；`screens/Arena.jsx` 的長條顯示目前這個階段的分數。
+- 資料表、評分方式都沒有改。
+- 順手刪掉這份檔案裡合併時留下的一行 `=======`。
+
+**為什麼：**
+- 已完成 2026-12-15「即時 4D 改成計時器那列的四條長條」的待辦：評分早就有存，只是學生沒有 API 可以讀，所以長條一直是空的。
+- 4D 是每個階段各評一份（`scoring-design.md` 四），所以開放階段二後長條會從「—」重新開始。
+
+**怎麼跑起來 / 怎麼驗證：**
+- 學生進賽場問 AI 一則，等幾秒，計時器左邊的長條會出現分數；老師開放階段二後變回「—」，送出答案後「盡責」會更新。
+- 已用真的 AI（`AI_MODE=nova`）走過一次：學生端分數跟教師端 4D 一致，同組的另一位學生看不到。
+
+**還沒做完 / 下一步：**
+- ⚠️ 測試時有一次 4D 評分被 AWS 擋下（Too many requests），那次的分數就沒有了。重試由亭慧的 PR #152 處理（`fourD.js` 等 5～15 秒再試），合併後再確認一次。
+
+=======
 ### 2026-12-16 · Claude Code（協助亭慧，4D 評分預設改成依維度分開評）
 **做了什麼：**
 - `backend/Services/ai/fourD.js`：沒設 `FOURD_SPLIT` 時改成依維度分開評；要一次評全部改設 `FOURD_SPLIT=0`。

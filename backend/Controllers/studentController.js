@@ -15,7 +15,7 @@ import { isDuplicate } from '../Services/answerMatch.js'
 import { judgeStudentAnswers } from '../Services/answerJudge.js'
 import { scoreAnswers } from '../Services/ai/scoring.js'
 import { gradeAnswer, gradeMessage } from '../Services/fourDService.js'
-import { computeResults } from '../Services/resultsService.js'
+import { computeResults, computeStudentFourD } from '../Services/resultsService.js'
 
 /* 學生端 API，規格見 docs/api-student.md（節號標在每支前面） */
 
@@ -260,6 +260,11 @@ export async function getHints(req, res) {
   res.json({
     hints: hints.map((h) => ({ hintId: h.hint_id, content: h.content, toGroup: h.group_id !== null, time: h.time })),
   })
+}
+
+// 8.7 GET /student/fourd：自己的即時 4D（兩個階段分開，只有自己看得到）
+export async function getFourD(req, res) {
+  res.json({ stages: await computeStudentFourD(req.student.stu_id) })
 }
 
 /* ---------- 8.6 結果 ---------- */

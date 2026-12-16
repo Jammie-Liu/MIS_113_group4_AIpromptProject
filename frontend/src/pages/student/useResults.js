@@ -31,7 +31,8 @@ function toRanking(kind, r) {
   return { label: LABELS[kind], top3, mine, breakdown };
 }
 
-function toMy4D(m) {
+// 後端的 4D（8.6 的 my4D、8.7 的每個階段）→ 4D 卡、賽場長條用的格式
+export function toMy4D(m) {
   if (!m) return null;
   return {
     max: 25,
