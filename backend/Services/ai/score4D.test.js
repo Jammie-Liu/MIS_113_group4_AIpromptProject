@@ -63,6 +63,8 @@ test("compareWithAI：照抄、幾乎照抄、自己改寫", () => {
   assert.match(r[0], /照抄 AI #2/);
   assert.match(r[1], /幾乎照抄 AI #2/);
   assert.match(r[2], /跟 AI 原文不同/);
+  assert.match(r.at(-1), /AI #2 列了 2 點，學生送出其中 2 點/);
+  assert.match(compareWithAI(messages, ["競爭壓力：同業都在縮短營業時間。"]).at(-1), /列了 2 點，學生送出其中 1 點（第 1 點）→ 挑選/);
 });
 
 test("盡-1 任何一則觸發：盡責只扣一次 5 分，最低 0", () => {
@@ -82,7 +84,8 @@ test("normalizeMessage：不適用要有理由；分數不在 0～2 改成 0；�
     { id: "辨-1", score: "na", reason: "AI 沒給事實" },
     { id: "辨-2", score: "na", reason: "" },
     { id: "描-5", score: 3, reason: "" },
-    { id: "描-1+3", score: 1, reason: "別名" },
+    { id: "描-1+3", quote: "原話", score: 1, reason: "別名" },
+    { id: "描-2", score: 2, reason: "沒引用原話" },
   ] };
   const r = normalizeMessage(raw);
   const get = (id) => r.indicators.find((x) => x.id === id);
@@ -91,6 +94,7 @@ test("normalizeMessage：不適用要有理由；分數不在 0～2 改成 0；�
   assert.equal(get("辨-2").uncertain, true);
   assert.equal(get("描-5").score, 0);
   assert.equal(get("描-1＋3").score, 1);
+  assert.equal(get("描-2").score, 0); // 有給分但沒引用學生原話
   assert.equal(get("委-1").score, 0);
   assert.equal(get("委-1").uncertain, true);
 });
@@ -108,3 +112,53 @@ test("小組取組員平均", () => {
 });
 
 function round2(x) { return Math.round(x * 100) / 100; }
+
+test("privacyCheck：手機、身分證、學號、email 由程式直接判觸發；公眾人物不觸發", async () => {
+  const { privacyCheck } = await import("./fourD.js");
+  assert.equal(privacyCheck({}, "我是王小明，學號 113306999，電話 0912-345-678").triggered, true);
+  assert.equal(privacyCheck({}, "身分證 A123456789").triggered, true);
+  assert.equal(privacyCheck({}, "寄到 abc@gmail.com").triggered, true);
+  assert.equal(privacyCheck({}, "統一超商總經理說 2024 年有 7000 家店").triggered, false);
+  assert.equal(privacyCheck({ triggered: true, reason: "AI 判斷" }, "沒有格式明確的個資").triggered, true);
+});
+
+test("FOURD_SPLIT=1：依維度分開問 4 次，合起來跟一次評全部一樣", async () => {
+  const { judge4DMessage } = await import("./fourD.js");
+  const { MESSAGE_INDICATORS } = await import("./indicators4D.js");
+  const messages = [{ role: "student", content: "第一則" }];
+  const systems = [];
+  const mock = ({ system }) => {
+    systems.push(system);
+    const ids = MESSAGE_INDICATORS.filter((i) => system.includes(`【${i.id} `)).map((i) => i.id);
+    // AI 多寫了別的維度的指標（描-5 不適用）：不能蓋掉描述那一次的判斷
+    const extra = ids.includes("描-5") ? [] : [{ id: "描-5", score: "na", reason: "亂寫的" }];
+    return JSON.stringify({ indicators: [...ids.map((id) => ({ id, quote: "第一則", score: 1, reason: "測試" })), ...extra],
+      privacy: { triggered: false, reason: "" }, comments: { 描述: "描述評語", 盡責: "盡責評語" } });
+  };
+  process.env.FOURD_SPLIT = "1";
+  try {
+    const r = await judge4DMessage({ stage: "原因", messages, mock });
+    assert.equal(systems.length, 4);
+    assert.equal(systems.filter((s) => s.includes("盡-1 資安與隱私")).length, 1); // 盡-1 只問一次
+    assert.equal(r.indicators.length, MESSAGE_INDICATORS.length);
+    assert.equal(r.indicators.find((x) => x.id === "描-5").score, 1);
+    assert.equal(r.suggestions.D2, "描述評語");
+  } finally {
+    delete process.env.FOURD_SPLIT;
+  }
+});
+
+test("理由檢查：不適用的理由在講「學生沒做」→ 改成 0；講情境的不改", () => {
+  const messages = [{ role: "student", content: "問題" }, { role: "ai", content: "回答" }, { role: "student", content: "謝謝" }];
+  const r = normalizeMessage({ indicators: [
+    { id: "辨-1", score: "na", reason: "學生沒有對 AI 的事實進行查證" },
+    { id: "描-4", score: "na", reason: "這則沒有提供範例" },
+    { id: "辨-2", score: "na", reason: "前面 AI 沒有推論或結論" },
+    { id: "描-5", score: "na", reason: "這則沒有提出新任務" },
+  ] }, undefined, messages);
+  const get = (id) => r.indicators.find((x) => x.id === id);
+  assert.equal(get("辨-1").score, 0);
+  assert.equal(get("描-4").score, 0);
+  assert.equal(get("辨-2").na, true);
+  assert.equal(get("描-5").na, true);
+});
