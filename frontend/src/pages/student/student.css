@@ -609,6 +609,15 @@
 @media (prefers-reduced-motion: reduce) { .stu-status-star-lit { animation: none; } }
 .stu-status-score { font-weight: 700; font-size: 14px; color: var(--d3); background: var(--d3-bg); padding: 3px 10px; border-radius: 99px; }
 .stu-status-stage { font-weight: 700; font-size: 14px; color: var(--ink-soft); }
+/* 第二階段開放後的「找原因｜找解方」切換鈕（2026-12-17）：膠囊外框，目前看的那段填青色 */
+.stu-stage-switch { display: inline-flex; padding: 3px; gap: 2px; border: 1px solid #D5DAE3; border-radius: 99px; background: #FFFFFF; }
+.stu-stage-switch button {
+  border: 0; border-radius: 99px; padding: 3px 12px; background: transparent; color: var(--ink-soft);
+  font: inherit; font-family: 'Noto Sans TC', sans-serif; font-size: 12.5px; font-weight: 700; white-space: nowrap; cursor: pointer;
+}
+.stu-stage-switch button:hover { background: var(--stu-accent-bg, #E8F7FA); }
+.stu-stage-switch button.on { background: var(--stu-accent); color: #FFFFFF; cursor: default; }
+.stu-stage-switch button:focus-visible { outline: 2px solid var(--stu-accent); outline-offset: 1px; }
 .stu-timer-wrap { text-align: right; }
 .stu-timer { font-family: 'JetBrains Mono', monospace; font-size: 36px; font-weight: 700; line-height: 1; }
 /* 教師暫停競賽時，計時器數字左邊出現紅色暫停圖示，慢慢閃爍提醒 */

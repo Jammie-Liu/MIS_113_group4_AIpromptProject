@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
   stageName, formatMatchTime, containsBannedWord, avatarColorFor,
-  pushArenaUserMessage,
+  pushArenaUserMessage, setCurrentSubQ,
 } from '../data.js';
 // 已改接後端、先註解保留的示範版（見 data.js 對應的註解）：
 // ARENA_CASE, STAGE_COUNT, resolveArenaAIReply, submitArenaAnswers, unlockNextStage
@@ -405,8 +405,27 @@ export default function Arena({ arenaState, onUpdate, onEndCompetition, onReplay
           <span className="stu-status-team">{state.myTeam}</span>
           {/* 2026-12-10 拿掉基本答案的圓圈（答中亮燈）：基本答案直接顯示給學生參考、不計分，狀態列只顯示分數 */}
           <span className="stu-status-score">{state.myScore} 分</span>
-          {/* 2026-12-15 目前階段從對話框上方搬到這裡 */}
-          <span className="stu-status-stage">{stageName(subqId)}</span>
+          {/* 2026-12-15 目前階段從對話框上方搬到這裡。
+              2026-12-17：老師開放第二階段後改成「找原因｜找解方」切換鈕，可以跳回第一階段看當時的對話、基本答案和全班的答案
+              （回頭看的階段只能看、不能再對話或送答案，見上面的 lockReason）。12-15 拿掉題目敘述裡的階段列表時一起不見了，這裡補回來 */}
+          {state.unlockedSubQ > 1 ? (
+            <div className="stu-stage-switch" role="tablist" aria-label="切換階段">
+              {Array.from({ length: state.unlockedSubQ }, (_, i) => i + 1).map((n) => (
+                <button
+                  type="button"
+                  role="tab"
+                  key={n}
+                  aria-selected={subqId === n}
+                  className={subqId === n ? 'on' : ''}
+                  onClick={() => onUpdate((s) => setCurrentSubQ(s, n))}
+                >
+                  {stageName(n)}
+                </button>
+              ))}
+            </div>
+          ) : (
+            <span className="stu-status-stage">{stageName(subqId)}</span>
+          )}
         </div>,
         statusSlot,
       )}
