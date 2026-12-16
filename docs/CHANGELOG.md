@@ -182,6 +182,42 @@
 
 **還沒做完 / 下一步：**
 - 標準答案等亭慧檢查確認；還沒用真的模型跑過。
+### 2026-12-09｜Celine-MuMu（Claude Code 協助）｜結果公布改回規格：老師確認評分後才公布
+**做了什麼：**
+- `backend/Controllers/studentController.js`：`PUBLISH_BEFORE_GRADING` 改成 `false`，學生要等老師按「確認評分」才看得到結果（之前暫時是比賽一結束就公布）
+- 學生端不用改：還沒公布時排名揭曉顯示「等待老師公布結果」，每 5 秒再問一次（`useResults.js` 只更新註解）
+- `api-student.md` 8.6、`api-teacher-competition.md`、`student-integration-status.md` 拿掉「暫時的做法」說明
+
+**為什麼：**
+- 規格（`scoring-design.md` 八）本來就是確認評分後才公布；暫時的做法是為了測試方便
+
+**怎麼跑起來 / 怎麼驗證：**
+- 老師結束比賽 → 學生停在「等待老師公布結果」→ 老師在結果頁按「確認評分」→ 5 秒內學生看到排名
+- 測試時想一結束就看到結果：暫時把 `PUBLISH_BEFORE_GRADING` 改成 `true`，不要 commit
+
+**還沒做完 / 下一步：**
+- 老師加減分、評語的 migration 仍延後（007 給題庫版本紀錄用了，這個改成 008）
+
+=======
+### 2026-12-10｜Celine-MuMu（Claude Code 協助）｜新增題庫版本紀錄表 issue_version（migration 007）
+**做了什麼：**
+- `backend/migrations/007_issue_version.sql`：新表 `issue_version`，題庫每存檔一次記一筆（標題、內容、標籤名稱、公開與否的快照）
+  - `kind`：`create` 新增、`edit` 編輯（只改公開／私人也算）、`fork` 改編建立、`contrib` 別人改編後公開（記在原本那份，`from_issue_id` 指向改編的那份）
+  - 基本答案不放進版本
+  - 現有題庫各補一筆 `create`／`fork`；改編且公開的，在原本那份補一筆 `contrib`
+- `api-teacher-competition.md`、`db-todo.md` 更新狀態
+
+**為什麼：**
+- `system-flow.md` 八的版本紀錄，教師端畫面目前用 `library.js` 的假資料
+
+**怎麼跑起來 / 怎麼驗證：**
+- 2026-12-10 已經對 AWS 跑過 `npm run migrate`，其他人不用再跑；補了 `create` 13 筆、`fork` 3 筆、`contrib` 2 筆，跟現有題庫對得上
+- 要改欄位請新增 008 以後的 migration，不要改 007
+
+**還沒做完 / 下一步：**
+- 新增／編輯／改編題庫時寫入 `issue_version`（`issueModel.js`）
+- 讀版本紀錄的 API，教師端 `library.js` 換掉假資料
+- 之前延後的「老師加減分、評語」migration 改用 008
 
 ### 2026-12-15 · Claude Code（協助亭慧，盡-4 判斷卡改寫、取最後一次、程式比對照抄）
 **做了什麼：**
