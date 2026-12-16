@@ -1,10 +1,11 @@
 import { useCallback, useRef, useState } from 'react';
-import { avatarColorFor, clusterPublicBuzz } from '../data.js';
+import { avatarColorFor } from '../data.js';
 
 /*
   「全班的答案」地圖：賽場（Arena.jsx 的「全班的答案」視窗）和競賽結束後的結果頁（Results.jsx）共用，
-  兩邊長得一樣。像 Slido：有人答就多一個方框，意思相近的答案併成同一個方框（越多隊答到字越大），
-  可以縮放、拖曳，方框只顯示小標題、滑鼠移上去看完整答案。
+  兩邊長得一樣。像 Slido：有人答就跳出來；同一組的答案放在同一個方框裡（2026-12-17 從「意思相近的併一起」
+  改成「依組別分塊」），每個答案一行小標題，答案之間用細線隔開；方框上方是組別標籤和這組的總分。
+  可以縮放、拖曳，滑鼠移上去看這組每個答案的完整內容。
   （2026-12-16 拿掉中間的基本答案框和連到它的線，只剩答案方框，從畫布正中間往外排）
   props：
   - buzzList：全班搶答紀錄 [{ team, text, score }]
@@ -15,7 +16,19 @@ import { avatarColorFor, clusterPublicBuzz } from '../data.js';
 // 星星形狀：學生端已經改用下面的圓圈，但教師端 teacher/components/LiveClassMap.jsx 還在用，先留著
 export const STAR_PATH = 'M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z';
 
-// 「全班的答案」版面（仿 Slido）：意思相近的答案併成的方框，從畫布正中間往外排。
+// 依組別分塊：照第一次出現的順序，每組一塊 { team, teams: [team], entries, score（這組答案分數加總） }
+function groupByTeam(buzzList) {
+  const groups = [];
+  buzzList.forEach((entry) => {
+    let g = groups.find((x) => x.team === entry.team);
+    if (!g) { g = { team: entry.team, teams: [entry.team], entries: [], score: 0 }; groups.push(g); }
+    g.entries.push(entry);
+    g.score += entry.score ?? 0;
+  });
+  return groups;
+}
+
+// 「全班的答案」版面（仿 Slido）：每組一個方框，從畫布正中間往外排。
 // 做法是先在 JS 裡算好每個方框的大小，再一個一個找不會重疊的位置放上去：
 // 1. 大小：每行最多 10 個字（自己切行，不交給瀏覽器自動換行，才算得出準確的寬高）；
 //    越多隊答到同一個意思，字越大，方框跟著變大。
@@ -79,13 +92,15 @@ function rectsOverlap(a, b, gap) {
 function layoutKmap(clusters) {
   const placed = [];
   const nodes = clusters.map((cluster, index) => {
-    const fontSize = Math.min(14 + (cluster.teams.length - 1) * 4, 26);
-    const title = kmapTitle(cluster.text);
-    const lines = splitKmapLines(title);
+    // 每個答案取小標題、切成行；lines 的每一項是 { text, first }，first＝這個答案的第一行（上面畫分隔線）
+    const fontSize = 15;
+    const lines = cluster.entries.flatMap((entry, ei) => splitKmapLines(kmapTitle(entry.text))
+      .map((text, li) => ({ text, first: ei > 0 && li === 0 })));
+    const KMAP_SEP = 13; // 答案之間的分隔：上下各 6px＋1px 線，要跟 .stu-kmap-node-line.is-first 一致
     const padX = Math.round(fontSize * 0.8);
     const padY = Math.round(fontSize * 0.6);
-    const boxW = Math.ceil(Math.max(...lines.map(kmapTextUnits)) * fontSize) + padX * 2 + 4;
-    const boxH = Math.ceil(lines.length * fontSize * 1.4) + padY * 2 + 4;
+    const boxW = Math.ceil(Math.max(...lines.map((l) => kmapTextUnits(l.text))) * fontSize) + padX * 2 + 4;
+    const boxH = Math.ceil(lines.length * fontSize * 1.4) + (cluster.entries.length - 1) * KMAP_SEP + padY * 2 + 4;
     const w = Math.max(boxW, cluster.teams.length * KMAP_TAG_W);
     const h = boxH + KMAP_TAG_H;
     // 第一個方框從左邊開始放（180°），之後用黃金角錯開；畫布是寬的，左右擺比上下擺更不會撐高整張圖
@@ -104,7 +119,7 @@ function layoutKmap(clusters) {
       }
     }
     placed.push(spot.rect);
-    return { cluster, title, fontSize, lines, padX, padY, boxW, x: spot.cx, y: spot.cy };
+    return { cluster, fontSize, lines, padX, padY, boxW, x: spot.cx, y: spot.cy };
   });
   // 以正中央為準量左右、上下最遠到哪裡（對稱），縮放時整張圖才會維持在正中間
   let halfW = 1;
@@ -127,7 +142,7 @@ export default function ClassAnswersMap({ buzzList, emptyText = '還沒有人搶
   const kmapDragRef = useRef(null);
   // 滑鼠停在哪個方框上：{ cluster, x, y, below }，x／y 是相對畫布的座標（顯示完整答案的浮動框用）
   const [kmapTip, setKmapTip] = useState(null);
-  const buzzClusters = clusterPublicBuzz(buzzList);
+  const buzzClusters = groupByTeam(buzzList);
   const kmapLayout = layoutKmap(buzzClusters);
   // 預設視角：整張圖等比例縮放到剛好填滿畫布，四周留 24px。
   // 放不下就縮小；答案少、圖很小時也會放大，但最多 1.6 倍，不然只有一兩個答案時字會大得誇張
@@ -260,9 +275,9 @@ export default function ClassAnswersMap({ buzzList, emptyText = '還沒有人搶
               <div
                 className="stu-kmap-node"
                 style={{ left: node.x, top: node.y, width: node.boxW, fontSize: node.fontSize, padding: `${node.padY}px ${node.padX}px` }}
-                key={node.cluster.text}
+                key={node.cluster.team}
                 tabIndex={0}
-                aria-label={`${node.cluster.teams.join('、')}：${node.cluster.text}`}
+                aria-label={`${node.cluster.team}：${node.cluster.entries.map((e) => e.text).join('；')}`}
                 onMouseEnter={(e) => showKmapTip(e, node.cluster)}
                 onMouseLeave={() => setKmapTip(null)}
                 onFocus={(e) => showKmapTip(e, node.cluster)}
@@ -275,7 +290,7 @@ export default function ClassAnswersMap({ buzzList, emptyText = '還沒有人搶
                     </span>
                   ))}
                 </div>
-                {node.lines.map((line, i) => <span className="stu-kmap-node-line" key={i}>{line}</span>)}
+                {node.lines.map((line, i) => <span className={`stu-kmap-node-line${line.first ? ' is-first' : ''}`} key={i}>{line.text}</span>)}
               </div>
             ))}
           </div>
@@ -302,7 +317,7 @@ export default function ClassAnswersMap({ buzzList, emptyText = '還沒有人搶
         emptyText ? <div className="stu-observed-empty">{emptyText}</div> : null
       ) : (
         <div className="stu-kmap-footer">
-          <span className="stu-slido-count">{buzzClusters.length} 個答案</span>
+          <span className="stu-slido-count">{buzzList.length} 個答案</span>
           <div className="stu-slido-legend">
             {[...new Set(buzzList.map((e) => e.team))].map((team) => (
               <span className="stu-slido-legend-item" key={team}>

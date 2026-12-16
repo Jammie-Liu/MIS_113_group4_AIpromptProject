@@ -805,6 +805,8 @@
   box-shadow: 0 6px 18px rgba(0, 0, 0, .35);
 }
 .stu-kmap-node-line { display: block; white-space: nowrap; }
+/* 同一組有好幾個答案時，每個答案之間一條細線（上下各 6px＋1px，要跟 layoutKmap 的 KMAP_SEP 一致） */
+.stu-kmap-node-line.is-first { margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--line); }
 /* 方框上方的隊伍標籤：第一個是最先答到的隊（帶分數），後面是答到相近意思的隊 */
 .stu-kmap-node-teams { position: absolute; left: 50%; bottom: 100%; transform: translateX(-50%); margin-bottom: 4px; display: flex; gap: 4px; white-space: nowrap; }
 .stu-kmap-node-team { padding: 1px 7px; border-radius: 99px; color: #fff; font-size: 11px; font-weight: 700; line-height: 1.5; }
