@@ -217,3 +217,10 @@ export function getHints() {
 export function getResults() {
   return request('GET', '/results');
 }
+
+/* ---------- 8.7 即時 4D ---------- */
+
+// 自己兩個階段目前的 4D：{ stages: { 1: { D1, D2, D3, D4, total, suggestions } | null, 2: … } }；還沒被評過＝null
+export function getFourD() {
+  return request('GET', '/fourd');
+}

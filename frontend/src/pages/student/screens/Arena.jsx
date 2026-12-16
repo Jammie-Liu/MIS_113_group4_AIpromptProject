@@ -43,7 +43,7 @@ function LockIcon({ className }) {
 }
 
 // 即時 4D 長條（2026-12-15）：放在計時器那一列，四條平均分配寬度；原本的「我的 4D」按鈕和視窗拿掉
-// state.my4D 格式 { max, dims: [{ key, label, score }] }；還沒評分（null）時四條都是空的，數字顯示「—」
+// my4D 是目前這個階段的（state.my4D[階段]），格式 { max, dims: [{ key, label, score }] }；還沒評分（null）時四條都是空的，數字顯示「—」
 const FOUR_D_DIMS = [
   { key: 'D1', label: '委託' },
   { key: 'D2', label: '描述' },
@@ -388,7 +388,7 @@ export default function Arena({ arenaState, onUpdate, onEndCompetition, onReplay
         statusSlot,
       )}
       <div className="stu-arena-status-row">
-        <Live4DBars my4D={state.my4D} />
+        <Live4DBars my4D={state.my4D?.[subqId]} />
         <div className="stu-timer-wrap">
           {/* 只顯示數字（拿掉「全場剩餘時間」字樣），螢幕閱讀器仍會念出這是剩餘時間 */}
           <div className="stu-timer" role="timer" aria-label="全場剩餘時間">

@@ -1,8 +1,9 @@
 import { useEffect, useRef } from 'react';
 import {
-  ApiError, getBoard, getCompetition, getHints, getMe, getMessages, getPublicAnswers, secondsLeft,
+  ApiError, getBoard, getCompetition, getFourD, getHints, getMe, getMessages, getPublicAnswers, poll, secondsLeft,
   sendMessage, submitAnswers,
 } from '../../api/student.js';
+import { toMy4D } from './useResults.js';
 
 /*
   賽場接後端（docs/api-student.md 第 4～8 節）。
@@ -16,9 +17,11 @@ import {
 
   教師提示（hints）也從後端拿（GET /student/hints）：多了一則，StudentApp 就會跳出「老師傳來提示」的視窗。
   本場分數（myScore）也從後端拿：這組兩個階段加起來的總分（GET /student/competition 的 scores.group），重新整理不會歸零。
+  即時 4D（my4D）另外每 5 秒拿一次（GET /student/fourd）：評分在背景做、要好幾秒，不用跟著 2 秒一次；拿失敗也不影響作答。
 */
 
 const POLL_MS = 2000;
+const FOURD_POLL_MS = 5000; // 跟教師監控台的 4D 一樣
 const STAGE_TITLES = { 原因: '找出問題發生的原因', 解方: '提出應對方案' };
 
 const teamLabel = (groupId) => `第 ${groupId} 組`;
@@ -80,9 +83,8 @@ async function loadInitialState() {
     myPersonalScore: c.scores?.mine ?? 0, // 我自己送的答案拿到的總分（後端算）
     // 第一階段的小成績單（2026-12-10）：老師開放第二階段的那一刻存一份，Arena 跳視窗給學生看；看完按繼續就清掉
     stageReport: null,
-    // 個人即時 4D（2026-12-10）：格式跟結果頁一樣 { max, dims }。⚠️ 後端還沒有給學生讀即時 4D 的 API，
-    // 目前一律是 null（賽場「我的 4D」視窗顯示還沒有評分）；之後後端加好（例如 GET /student/fourd），在 refresh 裡拿來填這裡
-    my4D: null,
+    // 個人即時 4D：兩個階段分開，賽場顯示目前這個階段的；每份格式 { max, dims }，還沒評分是 null
+    my4D: { 1: null, 2: null },
     live: true, // 有接後端：Arena.jsx 用這個決定要不要藏起 Demo 教師按鈕
   };
 }
@@ -137,6 +139,7 @@ export function useArenaSync({ active, setArenaState, onEnded, onLost }) {
     if (!active) return undefined;
     let stopped = false;
     let timer = null;
+    let stopFourD = null;
 
     const handleError = (err) => {
       if (err instanceof ApiError && err.status === 401) { handlersRef.current.onLost(); return true; }
@@ -160,12 +163,15 @@ export function useArenaSync({ active, setArenaState, onEnded, onLost }) {
         if (stopped) return;
         setArenaState(initial);
         tick();
+        stopFourD = poll(getFourD, ({ stages }) => {
+          setArenaState((prev) => prev && { ...prev, my4D: { 1: toMy4D(stages[1]), 2: toMy4D(stages[2]) } });
+        }, FOURD_POLL_MS);
       } catch (err) {
         if (!handleError(err) && !stopped) timer = setTimeout(() => window.location.reload(), 3000);
       }
     })();
 
-    return () => { stopped = true; clearTimeout(timer); };
+    return () => { stopped = true; clearTimeout(timer); stopFourD?.(); };
   }, [active]);
 }
 
