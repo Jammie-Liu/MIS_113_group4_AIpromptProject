@@ -685,10 +685,10 @@
 .landing-nav:has(.stu-nav-status:not(:empty)) .stu-nav-actions { grid-column: 2 / 3; }
 .stu-nav-tabs { display: flex; gap: 12px; }
 /* 上方選單列右邊：三顆按鈕＋計時器（2026-12-16）。
-   計時器數字用 Tektur＋等寬數字，「00:00」到「59:59」都是 86px 寬；外框固定 118px（數字 86＋暫停圖示 24＋間隔 8），
-   數字靠左緊跟在按鈕後面（間隔 18px）。秒數跳動、暫停圖示出現時外框寬度都不變，所以不會推動左邊的按鈕 */
+   計時器數字用 Tektur＋等寬數字，「00:00」到「59:59」都是 86px 寬，秒數跳動時寬度不變，所以不會推動左邊的按鈕。
+   計時器貼齊選單列右邊，跟按鈕間隔 18px。老師暫停時數字左邊會多一個暫停圖示，按鈕會往左移一次（只有暫停那一下） */
 .stu-nav-right { display: flex; align-items: center; gap: 18px; }
-.stu-nav-timer { flex: none; width: 118px; display: flex; justify-content: flex-start; }
+.stu-nav-timer { flex: none; display: flex; justify-content: flex-end; }
 .stu-nav-timer .stu-timer { font-size: 30px; font-variant-numeric: tabular-nums; }
 .stu-nav-timer .stu-timer-paused { font-size: 24px; }
 .stu-nav-tab {
