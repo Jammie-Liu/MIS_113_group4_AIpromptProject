@@ -52,6 +52,7 @@ async function runCase(c) {
 const results = new Map();
 if (!review) {
   let done = 0;
+  let failed = 0;
   const queue = [...cases];
   // 一次跑 3 題，比一題一題快，又不會一次打太多；依維度分開評時每題本身就問 4 次，一次跑 1 題
   if (isSplit()) console.log("依維度分開評（FOURD_SPLIT=1）");
@@ -62,6 +63,12 @@ if (!review) {
         results.set(c.id, await withRetry(() => runCase(c)));
       } catch (e) {
         results.set(c.id, { error: String(e.message ?? e) });
+        console.log(`  ✗ 出錯：${String(e.message ?? e).slice(0, 200)}`);
+        // 前 3 題都出錯：多半是 AWS 登入過期、網路或設定問題，不是 AI 判錯，先停下來
+        if (++failed >= 3 && failed === done + 1) {
+          console.error("\n✗ 前 3 題都出錯，先停止。請看上面的錯誤訊息（常見：aws login 過期 → 重新 aws login）。");
+          process.exit(1);
+        }
       }
       console.log(`(${++done}/${cases.length}) ${c.id} ${c.title}`);
     }
