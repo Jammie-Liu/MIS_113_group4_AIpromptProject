@@ -351,7 +351,10 @@ export default function Arena({ arenaState, onUpdate, onEndCompetition, onReplay
   return (
     <div className="stu-arena-main" onClick={handleArenaBackgroundClick}>
       {/* 題目敘述／教師提示／全班的答案：畫在上方選單列右邊（白底按鈕）；全班的答案旁的數字＝這個階段全班已經送出的答案數 */}
+      {/* 計時器：2026-12-16 從 4D 長條那一列搬到上方選單列最右邊（三顆按鈕右邊）。
+          外框固定寬度、數字靠右對齊：秒數變化時數字寬度會差一點點，固定寬度才不會推動左邊的按鈕 */}
       {navSlot && createPortal(
+        <div className="stu-nav-right">
         <nav className="stu-nav-tabs" aria-label="輔助資訊">
           {Object.entries(LEFT_PANEL_TABS).map(([id, label]) => {
             const on = !leftCollapsed && leftView === id;
@@ -373,7 +376,15 @@ export default function Arena({ arenaState, onUpdate, onEndCompetition, onReplay
               </button>
             );
           })}
-        </nav>,
+        </nav>
+        <div className="stu-timer-wrap stu-nav-timer">
+          {/* 只顯示數字（拿掉「全場剩餘時間」字樣），螢幕閱讀器仍會念出這是剩餘時間 */}
+          <div className="stu-timer" role="timer" aria-label="全場剩餘時間">
+            {state.isArenaPaused && <span className="stu-timer-paused" title="競賽已暫停" aria-label="競賽已暫停"><PauseIcon /></span>}
+            {formatMatchTime(state.matchSecondsLeft)}
+          </div>
+        </div>
+        </div>,
         navSlot,
       )}
       {/* 組別、分數、階段：2026-12-15 搬到上方選單列 logo 右邊 */}
@@ -389,13 +400,6 @@ export default function Arena({ arenaState, onUpdate, onEndCompetition, onReplay
       )}
       <div className="stu-arena-status-row">
         <Live4DBars my4D={state.my4D?.[subqId]} />
-        <div className="stu-timer-wrap">
-          {/* 只顯示數字（拿掉「全場剩餘時間」字樣），螢幕閱讀器仍會念出這是剩餘時間 */}
-          <div className="stu-timer" role="timer" aria-label="全場剩餘時間">
-            {state.isArenaPaused && <span className="stu-timer-paused" title="競賽已暫停" aria-label="競賽已暫停"><PauseIcon /></span>}
-            {formatMatchTime(state.matchSecondsLeft)}
-          </div>
-        </div>
       </div>
       <div className="stu-arena-layout-v2 stu-arena-layout-two">
         {/* 教師暫停競賽（2026-12-09）：原本的太空人計時長條和「競賽已暫停」橫條拿掉，改成作答區整塊調暗、中間跳出小視窗（只放暫停圖示和「競賽已暫停」）。

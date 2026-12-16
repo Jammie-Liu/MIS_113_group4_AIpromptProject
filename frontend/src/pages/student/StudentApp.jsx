@@ -138,7 +138,7 @@ export default function StudentApp({ onBack }) {
   // 一開始是空的（2026-12-10 拿掉預設的測試場代碼 000000，學生自己輸入）
   const [codeInput, setCodeInput] = useState('');
   // 加入賽場分兩步：先輸入賽場代碼（'code'），再輸入名字（'name'）才進賽場。
-  // 競賽模式沒有登入，系統不知道是誰，所以要學生自己填；名字存進 myName，之後組員名單、互評都用這個
+  // 競賽模式沒有登入，系統不知道是誰，所以要學生自己填；名字存進 myName，之後組員名單都用這個
   // 這個分頁已經加入過（存著通行碼）：先 'checking' 找回自己，再到 'resume' 問要回到競賽還是用新學生加入
   const [joinStep, setJoinStep] = useState(() => (COMPETITION_ONLY && hasToken() ? 'checking' : 'code'));
   // 「回到競賽」確認畫面要顯示的：{ name, groupId, code, status }
@@ -569,7 +569,7 @@ export default function StudentApp({ onBack }) {
           )}
           {screen === 'team' && <TeamForm myStudentId={myStudentId} onStart={enterArena} onLost={handleLostSession} />}
           {screen === 'ranking-student' && <RankingReveal onDone={() => goto('results-student')} results={COMPETITION_ONLY ? results : null} />}
-          {screen === 'results-student' && <Results showToast={showToast} arenaState={arenaState} results={COMPETITION_ONLY ? results : null} />}
+          {screen === 'results-student' && <Results arenaState={arenaState} results={COMPETITION_ONLY ? results : null} />}
           </div>
         </main>
       </div>

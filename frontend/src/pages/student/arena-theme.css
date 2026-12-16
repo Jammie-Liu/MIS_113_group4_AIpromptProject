@@ -57,8 +57,6 @@
   background: var(--card);
   border-color: rgba(0, 240, 255, .22);
 }
-/* 結果頁「各組互評」的折疊方框（沿用教師端 .rs-acc，原本是半透明）也填滿 */
-.stu-root[data-theme="arena"] .rs-acc { background: var(--card); }
 
 .stu-root[data-theme="arena"] .stu-modal-veil { background: rgba(5, 6, 14, .5); }
 .stu-root[data-theme="arena"] .stu-modal-box {
@@ -103,11 +101,9 @@
 
 /* 這幾個輸入框原本沒寫底色，用的是瀏覽器預設的白底黑字 */
 .stu-root[data-theme="arena"] .stu-code-input,
-.stu-root[data-theme="arena"] .stu-candidate-manual-row input,
-.stu-root[data-theme="arena"] .stu-peer-input input { background: var(--paper); color: var(--ink); }
+.stu-root[data-theme="arena"] .stu-candidate-manual-row input { background: var(--paper); color: var(--ink); }
 .stu-root[data-theme="arena"] .stu-code-input:focus,
 .stu-root[data-theme="arena"] .stu-candidate-manual-row input:focus,
-.stu-root[data-theme="arena"] .stu-peer-input input:focus,
 .stu-root[data-theme="arena"] .stu-composer:focus-within { outline: none; border-color: var(--stu-accent); }
 .stu-root[data-theme="arena"] input::placeholder { color: var(--ink-faint); }
 
