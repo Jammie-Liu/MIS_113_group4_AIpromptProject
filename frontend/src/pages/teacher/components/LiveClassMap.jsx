@@ -1,18 +1,18 @@
 import { useEffect, useState } from 'react'
-import ClassAnswersMap, { STAR_PATH } from '../../student/components/ClassAnswersMap.jsx'
-import { avatarColorFor, clusterPublicBuzz } from '../../student/data.js'
+import ClassAnswersMap, { STAR_PATH, groupByTeam } from '../../student/components/ClassAnswersMap.jsx'
+import { avatarColorFor } from '../../student/data.js'
 import Modal from './Modal.jsx'
 
 /*
   教師端的「全班答案地圖」（2026-12-09）：直接用學生端那張可以縮放、拖曳的地圖（student/components/ClassAnswersMap.jsx），
   只是把監控台的後端資料（GET /monitor）轉成地圖要的格式：
   - 中間的基本答案星星：只要「任一組」答出就亮（老師／投影看的是全班的角度；學生端看的是自己這組）
-  - 四周的方框：這個階段的公開搶答，意思相近的併成同一框（地圖元件自己會併）
+  - 四周的方框：這個階段的公開搶答，同一組的答案放在同一框（地圖元件自己會分，2026-12-17 從「意思相近的併一起」改成依組別）
   - 上面可以切「原因／解方」；預設是目前進行中的階段，老師開放解方後會自動跳過去
   用在兩個地方：
   - 投影視窗的「投影答案」（size="projector"）：整張地圖撐滿畫面
   - 監控台右邊的公開搶答區（size="panel"）：欄位太窄，整張地圖縮下去字會看不到，所以改成「整理過的地圖」——
-    上面基本答案星星、下面意思相近的答案併成一框一框排好（跟地圖同一套合併規則、同樣的組別顏色），
+    上面基本答案星星、下面每組一框排好（跟地圖同一套分塊規則、同樣的組別顏色），
     右上角「⤢ 放大地圖」打開完整的地圖視窗（可以縮放、拖曳）
 */
 const STAGE_NAMES = { 1: '原因', 2: '解方' }
@@ -79,11 +79,11 @@ export default function LiveClassMap({ monitor, size = 'panel', emptyText }) {
 
 /*
   整理過的地圖（公開搶答區用）：不畫連線、不用縮放，改成由上往下排好——
-  基本答案星星（任一組答出就亮，滑鼠移上去看內容）→ 搶答的答案方框（意思相近的併在一起，
-  上面是答到的組別標籤，越多組答到排越前面、字越大）。
+  基本答案星星（任一組答出就亮，滑鼠移上去看內容）→ 搶答的答案方框（2026-12-17 改成每組一框：
+  上面是組別標籤＋這組答案的分數加總，下面一行一個答案、答案之間用細線隔開；照組別第一次答的順序排）。
 */
 function CompactMap({ data, emptyText }) {
-  const clusters = clusterPublicBuzz(data.buzzList).sort((a, b) => b.teams.length - a.teams.length)
+  const clusters = groupByTeam(data.buzzList)
   return (
     <div className="lcm-compact">
       <div className="lcm-basic" aria-label="基本答案">
@@ -104,13 +104,11 @@ function CompactMap({ data, emptyText }) {
       {clusters.length === 0 ? <p className="mon-note">{emptyText}</p> : (
         <ul className="lcm-clusters">
           {clusters.map((c) => (
-            <li key={c.text} className={`lcm-cluster${c.teams.length > 1 ? ' multi' : ''}`} title={c.entries.map((e) => `${e.team}：${e.text}`).join('\n')}>
+            <li key={c.team} className="lcm-cluster" title={c.entries.map((e) => e.text).join('\n')}>
               <div className="lcm-cluster-teams">
-                {c.teams.map((team, i) => (
-                  <span key={team} style={{ background: avatarColorFor(team) }}>{team}{i === 0 && ` +${c.score}`}</span>
-                ))}
+                <span style={{ background: avatarColorFor(c.team) }}>{c.team} +{c.score}</span>
               </div>
-              <p>{c.text}</p>
+              {c.entries.map((e, i) => <p key={i}>{e.text}</p>)}
             </li>
           ))}
         </ul>

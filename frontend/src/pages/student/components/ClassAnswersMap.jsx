@@ -16,8 +16,8 @@ import { avatarColorFor } from '../data.js';
 // 星星形狀：學生端已經改用下面的圓圈，但教師端 teacher/components/LiveClassMap.jsx 還在用，先留著
 export const STAR_PATH = 'M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z';
 
-// 依組別分塊：照第一次出現的順序，每組一塊 { team, teams: [team], entries, score（這組答案分數加總） }
-function groupByTeam(buzzList) {
+// 依組別分塊（教師端 LiveClassMap 的監控台清單也用這支）：照第一次出現的順序，每組一塊 { team, teams: [team], entries, score（這組答案分數加總） }
+export function groupByTeam(buzzList) {
   const groups = [];
   buzzList.forEach((entry) => {
     let g = groups.find((x) => x.team === entry.team);

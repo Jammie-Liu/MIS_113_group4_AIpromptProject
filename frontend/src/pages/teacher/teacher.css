@@ -2322,8 +2322,8 @@ div.hist-link:hover .hist-arrow{color:var(--accent);transform:translateX(3px);}
 .lcm-star.on span{color:#3A2A00;}
 .lcm-clusters{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;}
 .lcm-cluster{padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.035);border:1px solid var(--line);}
-.lcm-cluster.multi{border-color:rgba(0,240,255,.35);background:rgba(0,240,255,.05);}
-.lcm-cluster.multi p{font-size:13.5px;font-weight:700;}
+/* 同一組好幾個答案：答案之間一條細線（2026-12-17 改成每組一框） */
+.lcm-cluster p+p{margin-top:6px;padding-top:6px;border-top:1px solid var(--line);}
 .lcm-cluster-teams{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:4px;}
 .lcm-cluster-teams span{padding:0 7px;border-radius:99px;color:#fff;font-size:10.5px;font-weight:700;line-height:1.6;}
 .lcm-cluster p{margin:0;font-size:12.5px;line-height:1.5;color:var(--ink);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
