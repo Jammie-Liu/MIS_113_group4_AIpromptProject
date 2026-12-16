@@ -3,7 +3,7 @@ import { createTeacherToken } from '../Middleware/teacherAuth.js'
 import { createTeacher, findTeacherByLoginId, updateTeacherName } from '../Models/teacherModel.js'
 import {
   STAGE_TYPES, createIssue, deleteBasicAnswer, findBasicAnswer, findVisibleIssue, forkIssue, listBasicAnswersByStage,
-  listIssues, listVisibleLabels, markBaselineGenerating, updateBasicAnswer, updateIssue,
+  listIssues, listVersions, listVisibleLabels, markBaselineGenerating, updateBasicAnswer, updateIssue,
 } from '../Models/issueModel.js'
 import {
   confirmGrading, createCompetition, findOwnCompetition, listAnswers, listBoard, listCompetitions,
@@ -59,6 +59,7 @@ function toIssueSummary(i, profId) {
     // 改編自哪一份（原創＝null）；原本那份被刪掉的話 topic 會是 null
     source: i.source_issue_id ? { issueId: i.source_issue_id, topic: i.source_topic, ownerName: i.source_owner_name } : null,
     competitionCount: i.competition_count,
+    versionCount: i.version_count,
     avgScore: null, // 要等 4D 評分接上資料庫才算得出來
     isMine: i.prof_id === profId,
     baselineStatus: i.baseline_status,
@@ -212,6 +213,26 @@ export async function patchIssue(req, res) {
   }
   await updateIssue(issueId, changes)
   res.json(await issueDetail(issueId, req.teacher.prof_id))
+}
+
+// 2.5.6 GET /teacher/issues/:issueId/versions：版本紀錄，新的在前
+export async function getVersions(req, res) {
+  const issueId = parseId(req.params.issueId)
+  if (!(await findVisibleIssue(issueId, req.teacher.prof_id))) throw new HttpError(404, 'ISSUE_NOT_FOUND', '找不到這個題目')
+  const versions = await listVersions(issueId, req.teacher.prof_id)
+  res.json({
+    versions: versions.map((v) => ({
+      versionId: v.ver_id,
+      kind: v.kind,
+      editor: { teacherId: v.prof_id, name: v.editor_name },
+      fromIssueId: v.from_issue_id,
+      topic: v.topic,
+      content: v.content,
+      labels: v.labels,
+      publicity: v.publicity,
+      savedAt: v.saved_at,
+    })),
+  })
 }
 
 // 2.5 修改／刪除基本答案共用：自己的題目、還沒有學生答到

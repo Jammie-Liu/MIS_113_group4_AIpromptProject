@@ -338,6 +338,7 @@ export default function TeacherApp({ onBack }) {
       playSuccess()
       if (thenLaunch) setLaunch({ show: true, bankId: bank.id })
       else setDetailBank(bank)
+      if (bank.forkOf) loadAll() // 改編的存成公開時，原題庫也會多一筆版本紀錄，重新拿筆數
     } catch (err) {
       notify(err.message || '儲存題庫失敗')
     }
@@ -440,7 +441,6 @@ export default function TeacherApp({ onBack }) {
     setLibrary((list) => list.map((b) => ({
       ...b,
       ownerName: b.ownerId === user.id ? name : b.ownerName,
-      versions: b.versions.map((v) => (v.editorId === user.id ? { ...v, editorName: name } : v)),
     })))
   }
 

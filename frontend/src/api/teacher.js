@@ -98,6 +98,11 @@ export function getIssue(issueId) {
   return request('GET', `/issues/${issueId}`);
 }
 
+// 版本紀錄，新的在前：{ versions: [{ versionId, kind, editor, fromIssueId, topic, content, labels, publicity, savedAt }] }
+export function getIssueVersions(issueId) {
+  return request('GET', `/issues/${issueId}/versions`);
+}
+
 // { topic, content, labels, publicity }；基本答案由 AI 在背景產生，看 getIssue 的 baselineStatus
 export function createIssue(data) {
   return request('POST', '/issues', data);
