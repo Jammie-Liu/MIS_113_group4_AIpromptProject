@@ -105,10 +105,10 @@ function ActiveCompetitions({ competitions, onOpen }) {
                 : c.serverStatus === 'waiting'
                   ? <span className="nh-comp-status idle">未開始</span>
                   : <span className="nh-comp-status live">進行中</span>}
-              <div className="nh-comp-joined" title={`已加入 ${c.joinedCount} 人，應到 ${c.stuNum} 人`}>
-                {c.joinedCount}<span>／{c.stuNum}</span>
-              </div>
             </div>
+          </div>
+          <div className="nh-comp-joined" title={`已加入 ${c.joinedCount} 人，應到 ${c.stuNum} 人`}>
+            {c.joinedCount}<span>／{c.stuNum} 人</span>
           </div>
         </button>
       ))}

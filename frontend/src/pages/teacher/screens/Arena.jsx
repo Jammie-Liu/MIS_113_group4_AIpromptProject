@@ -606,13 +606,12 @@ export default function Arena({ config, onBack, backLabel, onOpenTeam, onEnd, on
                   </button>
                 )
               })}
+              {/* 代碼：點一下就複製（2026-12-09，不再跳出小框框） */}
+              <button type="button" className={`mon-sub-btn mon-code-btn${codeCopied ? ' copied' : ''}`} onClick={copyCode} title="點一下複製學生加入代碼">
+                {codeCopied ? '✓ 已複製' : <>代碼 <b className="mono">{config.code}</b></>}
+              </button>
             </div>
           </div>
-
-          {/* 代碼：角落小角標，點一下就複製（跟上面投影代碼是兩回事：這個給老師自己複製，投影代碼是秀給全班看） */}
-          <button type="button" className={`arena-code-chip${codeCopied ? " copied" : ""}`} onClick={copyCode} title="點擊複製賽場代碼">
-            {codeCopied ? '✓ 已複製' : config.code}
-          </button>
         </header>
 
         {isPaused && <div className="mon-alert" role="status"><IconPause size={13} /> 競賽已暫停，學生目前不能作答。</div>}
@@ -686,6 +685,16 @@ export default function Arena({ config, onBack, backLabel, onOpenTeam, onEnd, on
                 </button>
               )
             })}
+            <div className="arena-popover-wrap">
+              <button type="button" className="arena-tool-btn" onClick={() => togglePopover('code')} aria-expanded={popover === 'code'}>分享代碼 ▾</button>
+              {popover === 'code' && (
+                <div className="arena-popover code-popover" role="dialog" aria-label="學生加入代碼">
+                  <span>學生加入代碼</span>
+                  <strong className="mono">{config.code}</strong>
+                  <button type="button" className="arena-popover-copy" onClick={copyCode}>{codeCopied ? '✓ 已複製' : '複製代碼'}</button>
+                </div>
+              )}
+            </div>
             {/* 真的競賽（接後端）才有：推播提示給全班或某一組，學生端會跳提醒視窗 */}
             {config.competitionId && <LiveHints competitionId={config.competitionId} groupCount={config.groupCount} onToast={onToast} />}
             <div className="arena-popover-wrap">
@@ -724,10 +733,6 @@ export default function Arena({ config, onBack, backLabel, onOpenTeam, onEnd, on
             )}
             <button className="hint-btn end-comp-btn" disabled={controlling} onClick={endCompetition} title="提前結束整場競賽，直接前往評分">結束整場並評分 <span aria-hidden="true">→</span></button>
           </div>
-
-          <button type="button" className={`arena-code-chip${codeCopied ? " copied" : ""}`} onClick={copyCode} title="點擊複製賽場代碼">
-            {codeCopied ? '✓ 已複製' : config.code}
-          </button>
         </div>
 
         {isPaused && (
