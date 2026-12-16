@@ -68,11 +68,16 @@ export default function RankingReveal({ onDone, results }) {
   // 接後端：還在拿資料、或還沒公布（等老師確認評分）
   if (live && !results.published) {
     return (
-      <div className="stu-rank-reveal">
+      <div className="stu-rank-reveal is-waiting">
         <div className="stu-rank-head">
           <p className="stu-rank-kicker">遊戲結束</p>
           <h2>競賽結束！</h2>
           <p className="stu-rank-sub">{results.loading ? '讀取結果中…' : '等待老師公布結果…'}</p>
+        </div>
+        {/* 等待時畫面不要整片空白：三個跳動的點＋一句說明，讓學生知道要留在這裡（公布後會自動開始揭曉） */}
+        <div className="stu-rank-wait">
+          <div className="stu-rank-wait-dots" aria-hidden="true"><span /><span /><span /></div>
+          <p>老師確認評分後，這裡會自動揭曉排名，請留在這個畫面。</p>
         </div>
       </div>
     );
@@ -135,10 +140,10 @@ export default function RankingReveal({ onDone, results }) {
           <>
             <p>
               {mine.score == null
-                ? <>你這場沒有分組，所以沒有隊伍名次。</>
+                ? <>你這場沒有分組，所以沒有小組名次。</>
                 : inTop3
-                  ? <>恭喜！<b>{mine.team}</b>（你的隊伍）拿下{ranking.label}第 <b>{mine.place}</b> 名・{mine.score.toFixed(1)} 分</>
-                  : <><b>{mine.team}</b>（你的隊伍）{ranking.label}全班第 <b>{mine.place}</b> 名 / 共 {mine.teamCount} 隊・{mine.score.toFixed(1)} 分</>}
+                  ? <>恭喜！<b>{mine.team}</b>（你們這組）拿下{ranking.label}第 <b>{mine.place}</b> 名・{mine.score.toFixed(1)} 分</>
+                  : <><b>{mine.team}</b>（你們這組）{ranking.label}全班第 <b>{mine.place}</b> 名 / 共 {mine.teamCount} 組・{mine.score.toFixed(1)} 分</>}
             </p>
             {/* 自己的 4D 能力指標：個人的，不分解方／4D 排名，切換排名時不變 */}
             {MY_4D && <section className="stu-my4d" aria-label="你的 4D 能力指標">

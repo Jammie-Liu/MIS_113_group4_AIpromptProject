@@ -206,9 +206,7 @@
 ```
 
 - `role`：`student` 或 `ai`
-- AI 的訊息（2026-12-09 起）：`content` 是**聊天區**顯示的自然語言回答；`points` 是**勾選區**的列點（從 AI 的回答裡挑出**這個階段**（原因階段只有原因）、**跟題目有關**的原因或解方，其他說明、提醒不列），
-  前端每個列點旁邊放勾選框。兩者在資料庫存在同一則 `message.content`（回答＋「【候選答案】」列點），後端讀出來時拆開。
-  沒有原因或解方的回覆（例如回應道謝、解釋名詞）`points` 是空陣列
+- AI 的訊息：`content` 是 AI 的回答。`points`（2026-12-10 起）一律是空陣列：勾選區拿掉了，AI 不再附候選答案列點；欄位暫時保留相容，前端拿掉勾選區後可以一起刪。
 
 資料表：`message`
 
@@ -276,18 +274,18 @@
 ```json
 {
   "results": [
-    { "content": "供應商為了壓成本讓員工超時", "result": "basic", "boardIndex": 0, "score": 0.5 },
-    { "content": "平台沒有稽核供應商", "result": "basic", "boardIndex": 2, "score": 0.5 },
+    { "content": "供應商為了壓成本讓員工超時", "result": "basic", "boardIndex": 0, "score": 0 },
+    { "content": "平台沒有稽核供應商", "result": "basic", "boardIndex": 2, "score": 0 },
     { "content": "消費者不在意", "result": "public", "score": 1 }
   ],
-  "summary": { "basicCount": 2, "publicCount": 1, "duplicateCount": 0, "noneCount": 0, "totalScore": 2 }
+  "summary": { "basicCount": 2, "publicCount": 1, "duplicateCount": 0, "noneCount": 0, "totalScore": 1 }
 }
 ```
 
 - `result`：`basic`（基本答案）、`public`（搶答成功）、`duplicate`（重複）、`none`（答非所問：離題、客套話，0 分、不進公開搶答區；**串 AI 之後才會出現**）。存在 `stu_ans.result`（migration 005）
 - `boardIndex`：亮的是第幾格（從 0 開始，跟第 7 節的 `index` 對應）
 - 分數（評分規格，2026-11-26 確認）：
-  - 對到基本答案、這組第一次答到：**0.5 分**；這組已經答過：0 分
+  - 對到基本答案：**0 分**（2026-12-10 從 0.5 改成 0：基本答案會顯示給學生看）
   - 全新的答案、第一個提出：**1 分**；別人已經提過：0 分
 
 > 「像不像」由 AI 判斷（`backend/Services/ai/grader.js`，看意思不看字面，會判斷答非所問），分數由 `scoring.js` 算，
@@ -309,16 +307,16 @@
   "boardSize": 6,
   "cells": [
     { "index": 0, "revealed": true, "content": "供應商為壓低成本而讓員工超時工作", "byName": "王小明" },
-    { "index": 1, "revealed": false },
+    { "index": 1, "revealed": false, "content": "消費者只在意價格" },
     { "index": 2, "revealed": true, "content": "平台對供應商缺乏勞動條件稽核", "byName": "林小美" },
-    { "index": 3, "revealed": false },
-    { "index": 4, "revealed": false },
-    { "index": 5, "revealed": false }
+    { "index": 3, "revealed": false, "content": "…" },
+    { "index": 4, "revealed": false, "content": "…" },
+    { "index": 5, "revealed": false, "content": "…" }
   ]
 }
 ```
 
-- 還沒亮的格子**不回傳內容**，避免從網路請求偷看答案
+- 2026-12-10 改：**還沒亮的格子也回傳內容**。基本答案直接顯示給學生看，讓學生自己避開這些答案、去想新的（原本還沒亮的格子不回內容）
 - `byName`：這組裡第一個答到的人
 
 錯誤：還沒選組 → `409 NO_GROUP`；`stage` 還沒開放 → `409 STAGE_NOT_OPEN`
@@ -373,9 +371,8 @@
 
 `GET /student/results`
 
-> ⚠️ **暫時的做法（2026-12-09，為了測試方便）：比賽一結束（`status = ended`）就公布**，用 AI 分數加上老師當下的調整，
-> `confirmed` 表示老師按過確認評分了沒。**之後要改回規格**（`docs/scoring-design.md` 八）：老師確認評分之前不公布。
-> 程式在 `backend/Controllers/studentController.js` 的 `PUBLISH_BEFORE_GRADING`，改成 `false` 就是規格的做法。
+> 照規格（`docs/scoring-design.md` 八）：**老師按「確認評分」之後才公布**（比賽結束但老師還沒確認，一樣回「還沒公布」）。
+> 測試時想一結束就看到結果：`backend/Controllers/studentController.js` 的 `PUBLISH_BEFORE_GRADING` 暫時改成 `true`（不要 commit）。
 
 還沒公布時：回 `200` `{ "published": false, "status": "running" }`（`status` 是競賽目前的狀態），前端顯示「等待結果」，每 5 秒問一次。
 
@@ -415,6 +412,33 @@
 - 全班答案（地圖）用第 7、8 節，結束後還是可以讀
 
 資料表：`competition`（`graded_at`）、`stu_ans`、`score_4d`、`group_grade`（待新增）
+
+---
+
+## 8.7 我的即時 4D
+
+`GET /student/fourd`（賽場每 5 秒問一次）
+
+回 `200`：**自己（個人）**兩個階段目前的 4D，比賽進行中就看得到；看不到別人的。
+
+```json
+{
+  "stages": {
+    "1": {
+      "D1": 12.5, "D2": 9.38, "D3": 0, "D4": 12.5, "total": 34.38,
+      "suggestions": { "D1": "…", "D2": "…", "D3": null, "D4": "…" }
+    },
+    "2": null
+  }
+}
+```
+
+- `D1` 委託、`D2` 描述、`D3` 辨識、`D4` 盡責，各滿分 25；`total` 滿分 100
+- 每個階段取**最新一組**（就是到目前為止的回合分數，算法同 `api-teacher-competition.md` 3.6）；這個階段還沒被評過＝`null`
+- 評分在背景做：送出訊息或答案後，要等 AI 評完（通常幾秒）分數才會變
+- `suggestions`：各維度最近一次的評語，沒有＝空字串或 `null`；賽場目前只顯示分數，沒有用到
+
+資料表：`score_4d`、`message`、`stu_ans`、`question`
 
 ---
 

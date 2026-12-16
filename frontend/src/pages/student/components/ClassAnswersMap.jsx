@@ -3,17 +3,23 @@ import { avatarColorFor, clusterPublicBuzz } from '../data.js';
 
 /*
   「全班的答案」地圖：賽場（Arena.jsx 的「全班的答案」視窗）和競賽結束後的結果頁（Results.jsx）共用，
-  兩邊長得一樣。中間是基本答案板（星星），四周是各隊搶答的答案（意思相近的併成同一個方框），
+  兩邊長得一樣。中間是基本答案板（圓圈），四周是各隊搶答的答案（意思相近的併成同一個方框），
   可以縮放、拖曳，方框只顯示小標題、滑鼠移上去看完整答案。
   props：
   - basicList：基本答案板，每格是答案文字，還沒答中的是 null
-  - revealed：已經答中的格子編號（亮星星）
+  - revealed：已經答中的格子編號（亮圓圈）
   - buzzList：全班搶答紀錄 [{ team, text, score }]
-  - emptyText：還沒有人搶答時顯示的文字
+  - emptyText：還沒有人搶答時顯示的文字；給空字串就什麼都不顯示（賽場 2026-12-15 起不顯示）
   換階段時由外層用 key 重新掛載，縮放／拖曳的視角就會重置。
 */
 
+// 星星形狀：學生端已經改用下面的圓圈，但教師端 teacher/components/LiveClassMap.jsx 還在用，先留著
 export const STAR_PATH = 'M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z';
+
+// 基本答案格的形狀（2026-12-09 從星星改成圓圈）：狀態列和基本答案板共用，還沒答出是空心、答出填色發光
+export function AnswerDot({ className }) {
+  return <svg className={className} viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /></svg>;
+}
 
 // 「全班的答案」版面（仿 Slido）：中間是基本答案框，四周是意思相近的答案併成的方框。
 // 做法是先在 JS 裡算好每個方框的大小，再一個一個找不會重疊的位置放上去：
@@ -136,7 +142,7 @@ export default function ClassAnswersMap({ basicList, revealed, buzzList, emptyTe
   const KMAP_FIT_MAX = 1.6;
   const kmapFit = Math.min(KMAP_FIT_MAX, (kmapCanvasSize.width / 2 - 24) / kmapLayout.halfW, (kmapCanvasSize.height / 2 - 24) / kmapLayout.halfH);
 
-  // 心智圖像地圖一樣可以縮放／拖曳平移：縮放用 wheel 滾輪（也給 +/- 按鈕，滑鼠沒有滾輪或在
+  // 心智圖像地圖一樣可以縮放／拖曳平移：縮放用 Ctrl／⌘＋滾輪或觸控板捏合（也給 +/- 按鈕，滑鼠沒有滾輪或在
   // 觸控裝置上也能用），平移用拖曳（pointer event，滑鼠／觸控都支援）。拖曳只記「這次拖曳的
   // 起點座標＋拖曳開始當下的 pan 值」（kmapDragRef），移動時用目前座標減起點算差值加回去，
   // 不是每次 move 都疊加（那樣會累積誤差，滑鼠移動速度一快還會飄移）。
@@ -151,13 +157,25 @@ export default function ClassAnswersMap({ basicList, revealed, buzzList, emptyTe
   // 「全班的答案」切換視圖離開／回來時會整個卸載重掛（條件渲染），所以掛跟卸載監聽器都要在
   // 這支 callback 裡自己做，不能只掛一次。
   const kmapCanvasCleanupRef = useRef(null);
+  const [kmapWheelHint, setKmapWheelHint] = useState(false);
+  const kmapWheelHintTimerRef = useRef(null);
+  const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
   const attachKmapCanvas = useCallback((node) => {
     if (kmapCanvasCleanupRef.current) {
       kmapCanvasCleanupRef.current();
       kmapCanvasCleanupRef.current = null;
     }
     if (node) {
+      // 2026-12-15 改：一般滾輪讓頁面照常捲動（結果頁很長，滑過答案圖時不該被卡住、變成縮放），
+      // 按住 Ctrl／⌘ 滾輪才縮放；觸控板雙指捏合瀏覽器也是送「ctrlKey＝true 的 wheel」，所以捏合照樣能縮放。
+      // 沒按鍵就滾的話，在圖上浮出提示 1.5 秒，告訴學生怎麼縮放。
       const onWheel = (e) => {
+        if (!e.ctrlKey && !e.metaKey) {
+          setKmapWheelHint(true);
+          clearTimeout(kmapWheelHintTimerRef.current);
+          kmapWheelHintTimerRef.current = setTimeout(() => setKmapWheelHint(false), 1500);
+          return;
+        }
         e.preventDefault();
         setKmapZoom((z) => Math.min(KMAP_ZOOM_MAX, Math.max(KMAP_ZOOM_MIN, z - e.deltaY * 0.0015)));
       };
@@ -172,6 +190,7 @@ export default function ClassAnswersMap({ basicList, revealed, buzzList, emptyTe
       observer.observe(node);
       kmapCanvasCleanupRef.current = () => {
         node.removeEventListener('wheel', onWheel);
+        clearTimeout(kmapWheelHintTimerRef.current);
         observer.disconnect();
       };
     }
@@ -231,6 +250,9 @@ export default function ClassAnswersMap({ basicList, revealed, buzzList, emptyTe
         onPointerLeave={handleKmapPointerUp}
         onDoubleClick={kmapResetView}
       >
+        <div className={`stu-kmap-wheel-hint${kmapWheelHint ? ' is-shown' : ''}`} aria-hidden="true">
+          <span>按住 {isMac ? '⌘' : 'Ctrl'} 再滾動滑鼠，可以縮放答案圖</span>
+        </div>
         <div className="stu-kmap-zoom-controls" onPointerDown={(e) => e.stopPropagation()} onDoubleClick={(e) => e.stopPropagation()}>
           <button type="button" className="stu-kmap-zoom-btn" aria-label="放大" onClick={() => kmapZoomBy(0.2)}>＋</button>
           <button type="button" className="stu-kmap-zoom-btn" aria-label="縮小" onClick={() => kmapZoomBy(-0.2)}>－</button>
@@ -259,7 +281,7 @@ export default function ClassAnswersMap({ basicList, revealed, buzzList, emptyTe
                 const lit = revealed.includes(i);
                 return (
                   <span className={`stu-basic-chip${lit ? ' stu-basic-chip-revealed' : ''}`} key={i}>
-                    <svg className="stu-basic-chip-star" viewBox="0 0 24 24" aria-hidden="true"><path d={STAR_PATH} /></svg>
+                    <AnswerDot className="stu-basic-chip-star" />
                     <span className="stu-basic-chip-num">{i + 1}</span>
                     {lit && <span className="stu-basic-chip-tip">{answer}</span>}
                   </span>
@@ -311,7 +333,7 @@ export default function ClassAnswersMap({ basicList, revealed, buzzList, emptyTe
       </div>
 
       {buzzList.length === 0 ? (
-        <div className="stu-observed-empty">{emptyText}</div>
+        emptyText ? <div className="stu-observed-empty">{emptyText}</div> : null
       ) : (
         <div className="stu-kmap-footer">
           <span className="stu-slido-count">{buzzClusters.length} 個答案</span>

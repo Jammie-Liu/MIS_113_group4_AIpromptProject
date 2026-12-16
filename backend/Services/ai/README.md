@@ -17,7 +17,7 @@
 
 - 權限用 `aws login` 的暫時身分，**沒有 API 金鑰**。過期就重新 `aws login`。
 - 模型在 `us-east-1`（`BEDROCK_REGION` 可改），跟資料庫（雪梨）不同區沒關係。
-- `DEBUG=1` 會印出 4D 評分 AI 的原始回覆。
+- `DEBUG=1` 會印出每個 AI 的每一步；只想看其中一個用 `DEBUG=4d`／`grade`／`baseline`（見下方「實際試」）。
 
 ## 函式格式（給後端呼叫）
 
@@ -25,10 +25,8 @@
 
 | 函式 | 什麼時候呼叫 | 傳入 | 回傳 |
 |---|---|---|---|
-| `askAnswerAI(history, content, { stage, topic })`（`answerAI.js`） | 學生每送出一則訊息 | 這位學生這個階段之前的 `message`：`[{ role: "student" \| "ai", content }]`、這則訊息；`stage`＝`question.type`、`topic`＝題目文字（issue 的 topic＋content），用來挑候選答案 | 更新後的完整對話（一樣用 `student`／`ai`），最後一則是 AI 回覆：**回答＋「【候選答案】」列點**。回答由回答 AI 產生（不知道題目和階段，排版分段）；候選答案由另一次呼叫從回答裡挑出
-**這個階段**（原因階段只挑原因）、**跟題目有關**的內容，不新增回答裡沒有的。每則訊息呼叫 AI 兩次，可以直接存進 `message.content`；
-讀的時候用 `splitReply(內容)` 拆成 `{ reply, points }`：`reply` 給聊天區、`points` 給勾選區 |
-| `generateBaseline({ issue, questions })`（`baseline.js`） | 老師新增題目後，一次 | `issue`（`topic`、`content`）、這個 issue 的 `question`（`q_id`、`type`），原因和解方一起問 | `{ prompt, answers, rows }`；`rows` 是要存進 `basic_ans` 的 `[{ q_id, content }]`，一個面向一列（**意思相近的已經合併成一列**） |
+| `askAnswerAI(history, content)`（`answerAI.js`） | 學生每送出一則訊息 | 這位學生這個階段之前的 `message`：`[{ role: "student" \| "ai", content }]`、這則訊息 | 更新後的完整對話（一樣用 `student`／`ai`），最後一則是 AI 的回答（自然語言、分段排版；問題不清楚時會先反問），直接存進 `message.content`。2026-12-10 拿掉勾選區，不再附候選答案列點；舊訊息用 `splitReply` 拿掉後面的「【候選答案】」 |
+| `generateBaseline({ issue, questions })`（`baseline.js`） | 老師新增題目後，一次 | `issue`（`topic`、`content`）、這個 issue 的 `question`（`q_id`、`type`），原因和解方一起問 | `{ prompt, answers, rows }`；`rows` 是要存進 `basic_ans` 的 `[{ q_id, content }]`，一個面向一列，格式「面向名稱：」＋換行後每個細項一行「● 細項」（畫面要保留換行） |
 | `judgeAnswers({ stage, contents, basicAnswers, publicAnswers })`（`grader.js`） | 學生送出答案 | `stage`＝`question.type`；`contents`＝這次勾選的幾項；`basicAnswers`＝這個階段的 `basic_ans`（`basic_ans_id`、`content`）；`publicAnswers`＝全班搶答成功的 `stu_ans`（`stu_ans_id`、`content`） | 每一項的判斷 `{ content, match: basic／public／duplicate／none, basic_ans_id, stu_ans_id, reason }` |
 | `scoreAnswers(judgements, revealedIds)`（`scoring.js`） | 接在 `judgeAnswers` 後 | 判斷結果、這一組（`group_id`）在這個階段已經亮過的 `basic_ans_id` | `{ rows, total }`；`rows` 每一項就是一列 `stu_ans`：`{ content, basic_ans_id, score }`，加上 `result`、`reason`（不呼叫 AI） |
 | **`update4DMessage({ state, stage, messages, only })`**（`round4D.js`，後端用這個） | 學生**每送出一則訊息** | 資料庫存的 `state`（第一則之前用 `emptyState()`）、到這一則為止的 `message`；練習題用 `only` | `{ state, rows, total, indicators, uncertain }`：把 `state`（JSON）和 `rows`（`score_4d` 的 D1～D4）**原封不動存起來**；`rows` 就是到目前為止的回合分數 |
@@ -44,7 +42,7 @@
 - 評分：`basic` 這一組第一次答到 0.5 分（同一組已經亮過 → `duplicate` 0 分）；`public` 全班第一個提出 1 分；`duplicate` 已經有人搶答過 0 分；`none` 離題 0 分、不進公開搶答區。
 - 4D（逐則評分）：每則只評「這一則」，前面的對話當背景。每個指標先看**觸發條件**（`indicators4D.js` 的 `trigger`），前提不成立＝不適用、不列入平均。
   每個指標的回合分數＝有機會那幾則的平均（整回合都不適用 → 0；練習用「要提示」提早結束時傳 `missingAs: null`＝未觀察到）。
-  維度分數 ＝ 核心平均加總 ÷ 核心滿分 × 25 ＋ 進階平均加總（最高 25）；盡-4 只在送出答案時評；盡-1 任何一則觸發 → D4 扣一次 5 分（最低 0）。
+  維度分數 ＝ 核心平均加總 ÷ 核心滿分 × 25 ＋ 進階平均加總（最高 25）；盡-4 只在送出答案時評、取最後一次（程式先比對答案是不是照抄 AI、是不是挑選，`compareWithAI`）；給 1、2 分要引用學生原話（`quote`），沒有 → 0；看對話長相就知道的觸發條件由程式決定（`programTrigger`）；盡-1 任何一則觸發 → D4 扣一次 5 分（最低 0）。
 
 **AI 只負責判斷，分數一律由程式計算**；AI 回傳的編號不存在、分數不在 0～2、證據不是學生訊息等情況，由各檔案的 `normalize` 擋下並標記。
 
@@ -83,7 +81,24 @@ node --test            # 自動測試（計分規則、格式整理；不呼叫�
 ```
 
 實際試 AI 的回答、評分：啟動前後端（`backend/README.md`），`.env` 設 `AI_MODE=nova`，從網頁操作。
-`DEBUG=1` 會在後端終端機印出 4D 評分、挑候選答案的 AI 原始回覆。
+`backend/.env` 加 `DEBUG=1`，後端終端機會印出每個 AI 的每一步（`debug.js`）。
+只想看其中一個 AI，改成下面的值（逗號分隔可以看好幾個，例如 `DEBUG=4d,grade`）：
+
+| `DEBUG=` | 印出 |
+|---|---|
+| `1` 或 `all` | 全部 |
+| `4d` | 只有 4D 評分 |
+| `grade` | 只有答案評分 |
+| `baseline` | 只有基本答案 |
+
+改完要重開後端才會生效。
+
+- **基本答案**（`baseline`）：① 丟給 AI 的問題 → ② AI 的原版回答 → ③ 列出細項 → ④ 分成面向
+- **4D 評分**（`4d`，每則訊息、每次送出答案）：① 評第幾則、學生說了什麼 → ② 交給 AI 的內容 → ③ AI 的原始回覆 → ④ 程式檢查後的結果（⚠️＝程式改過）→ ⑤ 到目前為止的分數
+- **答案評分**（`grade`，每次送出答案）：① 學生送出的答案 → ② 交給 AI 的內容 → ③ AI 的原始回覆 → ④ 程式檢查後的判斷 → ⑤ 最後的分數
+
+4D 評分預設每則訊息**依維度分開問 4 次**（每次只評一個維度的指標，同時送出）；`backend/.env` 加 `FOURD_SPLIT=0` 改成一次評全部指標。
+Nova Lite 一次評 18 個指標容易搞混，分開評比較準，但費用約 2～3 倍；換模型後用考卷（`eval4D/`）兩種都跑一次再決定。改完要重開後端。
 
 PowerShell 切換模式：`$env:AI_MODE="nova"`、`$env:NOVA_MODEL="us.amazon.nova-2-lite-v1:0"`。
 

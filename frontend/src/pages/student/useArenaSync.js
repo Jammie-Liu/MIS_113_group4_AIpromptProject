@@ -1,8 +1,9 @@
 import { useEffect, useRef } from 'react';
 import {
-  ApiError, getBoard, getCompetition, getHints, getMe, getMessages, getPublicAnswers, secondsLeft,
+  ApiError, getBoard, getCompetition, getFourD, getHints, getMe, getMessages, getPublicAnswers, poll, secondsLeft,
   sendMessage, submitAnswers,
 } from '../../api/student.js';
+import { toMy4D } from './useResults.js';
 
 /*
   賽場接後端（docs/api-student.md 第 4～8 節）。
@@ -16,9 +17,11 @@ import {
 
   教師提示（hints）也從後端拿（GET /student/hints）：多了一則，StudentApp 就會跳出「老師傳來提示」的視窗。
   本場分數（myScore）也從後端拿：這組兩個階段加起來的總分（GET /student/competition 的 scores.group），重新整理不會歸零。
+  即時 4D（my4D）另外每 5 秒拿一次（GET /student/fourd）：評分在背景做、要好幾秒，不用跟著 2 秒一次；拿失敗也不影響作答。
 */
 
 const POLL_MS = 2000;
+const FOURD_POLL_MS = 5000; // 跟教師監控台的 4D 一樣
 const STAGE_TITLES = { 原因: '找出問題發生的原因', 解方: '提出應對方案' };
 
 const teamLabel = (groupId) => `第 ${groupId} 組`;
@@ -66,7 +69,9 @@ async function loadInitialState() {
     currentSubQ: Math.max(1, c.currentStage),
     stages,
     publicBuzz,
-    basicLists, // 每個階段的答案板：亮了的格子是答案文字，還沒亮的是 null
+    basicLists, // 每個階段的答案板：亮了的格子是答案文字，還沒亮的是 null（全班的答案地圖用）
+    // 每個階段所有基本答案的內容（2026-12-10）：不管答中沒，左欄直接列出來讓學生避開
+    boardTexts: {},
     caseInfo: {
       tag: c.topic,
       brief: [c.content],
@@ -75,6 +80,11 @@ async function loadInitialState() {
     hints: [],
     myTeam: teamLabel(me.groupId),
     myScore: c.scores?.group ?? 0, // 這組的總分（後端算）
+    myPersonalScore: c.scores?.mine ?? 0, // 我自己送的答案拿到的總分（後端算）
+    // 第一階段的小成績單（2026-12-10）：老師開放第二階段的那一刻存一份，Arena 跳視窗給學生看；看完按繼續就清掉
+    stageReport: null,
+    // 個人即時 4D：兩個階段分開，賽場顯示目前這個階段的；每份格式 { max, dims }，還沒評分是 null
+    my4D: { 1: null, 2: null },
     live: true, // 有接後端：Arena.jsx 用這個決定要不要藏起 Demo 教師按鈕
   };
 }
@@ -90,7 +100,7 @@ async function refresh(setArenaState) {
 
   setArenaState((prev) => {
     if (!prev) return prev;
-    const next = { ...prev, ...timingFields(c, receivedAt), myScore: c.scores?.group ?? prev.myScore, stages: { ...prev.stages }, publicBuzz: { ...prev.publicBuzz }, basicLists: { ...prev.basicLists } };
+    const next = { ...prev, ...timingFields(c, receivedAt), myScore: c.scores?.group ?? prev.myScore, myPersonalScore: c.scores?.mine ?? prev.myPersonalScore, stages: { ...prev.stages }, publicBuzz: { ...prev.publicBuzz }, basicLists: { ...prev.basicLists }, boardTexts: { ...prev.boardTexts } };
     // 教師提示：只有數量變了才換掉（不然每 2 秒都是新陣列，會一直觸發畫面更新）
     if (hints.length !== (prev.hints?.length ?? 0)) {
       next.hints = hints.map((h) => ({ text: h.content, at: new Date(h.time).getTime() }));
@@ -100,11 +110,22 @@ async function refresh(setArenaState) {
     opened.forEach((n, i) => {
       const board = boards[i];
       next.basicLists[n] = board.cells.map((cell) => (cell.revealed ? cell.content : null));
+      next.boardTexts[n] = board.cells.map((cell) => cell.content ?? null);
       next.stages[n] = { ...prev.stages[n], revealed: board.cells.filter((cell) => cell.revealed).map((cell) => cell.index) };
       next.publicBuzz[n] = buzzes[i].answers.map((a) => ({
         team: teamLabel(a.groupId), text: a.content, score: a.score, at: new Date(a.time).getTime(),
       }));
     });
+    // 第一階段結束（老師剛開放第二階段）：存一份第一階段的小成績單。
+    // 這時候第二階段才剛開始、還沒有人送答案，所以後端給的總分就等於第一階段的分數
+    if (prev.unlockedSubQ === 1 && c.currentStage >= 2 && next.stages[1]) {
+      next.stageReport = {
+        stage: 1,
+        mine: c.scores?.mine ?? 0,
+        group: c.scores?.group ?? 0,
+        publicCount: (next.publicBuzz[1] ?? []).filter((a) => a.team === prev.myTeam && a.score > 0).length,
+      };
+    }
     return next;
   });
   return c;
@@ -118,6 +139,7 @@ export function useArenaSync({ active, setArenaState, onEnded, onLost }) {
     if (!active) return undefined;
     let stopped = false;
     let timer = null;
+    let stopFourD = null;
 
     const handleError = (err) => {
       if (err instanceof ApiError && err.status === 401) { handlersRef.current.onLost(); return true; }
@@ -141,19 +163,22 @@ export function useArenaSync({ active, setArenaState, onEnded, onLost }) {
         if (stopped) return;
         setArenaState(initial);
         tick();
+        stopFourD = poll(getFourD, ({ stages }) => {
+          setArenaState((prev) => prev && { ...prev, my4D: { 1: toMy4D(stages[1]), 2: toMy4D(stages[2]) } });
+        }, FOURD_POLL_MS);
       } catch (err) {
         if (!handleError(err) && !stopped) timer = setTimeout(() => window.location.reload(), 3000);
       }
     })();
 
-    return () => { stopped = true; clearTimeout(timer); };
+    return () => { stopped = true; clearTimeout(timer); stopFourD?.(); };
   }, [active]);
 }
 
 /* ---------- Arena.jsx 送出用 ---------- */
 
 // 送訊息拿 AI 回覆；回傳 Arena 格式的 AI 訊息 { role: 'ai', text, points, pending: false }
-// text：聊天區顯示的自然語言回答；points：勾選區的列點
+// text：聊天區顯示的回答；points：後端已不再給列點（勾選區拿掉），一律是空陣列
 export async function sendArenaMessage(stage, text) {
   const { aiMessage } = await sendMessage(stage, text);
   return { role: 'ai', text: aiMessage.content ?? '', points: aiMessage.points ?? [], pending: false };

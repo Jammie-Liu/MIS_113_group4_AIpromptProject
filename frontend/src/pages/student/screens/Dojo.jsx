@@ -8,6 +8,7 @@ import {
 } from '../data.js';
 import { IconFile, IconSend } from '../icons.jsx';
 import ConfirmModal from '../components/ConfirmModal.jsx';
+import { isSubmitEnter } from '../keys.js';
 
 function SubmitModal({ open, outcomeType, text, onChangeText, onCancel, onConfirm }) {
   if (!open) return null;
@@ -359,7 +360,7 @@ export default function Dojo({ problemId, state, onUpdate, onBack, onGoToNextPro
                   el.style.height = Math.min(el.scrollHeight, 160) + 'px';
                 }}
                 onKeyDown={(e) => {
-                  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendPrompt(); }
+                  if (isSubmitEnter(e) && !e.shiftKey) { e.preventDefault(); sendPrompt(); }
                 }}
               />
               <button type="button" className="stu-send-btn" aria-label="送出" title="送出" disabled={aiPending || roundEnded} onClick={sendPrompt}>
