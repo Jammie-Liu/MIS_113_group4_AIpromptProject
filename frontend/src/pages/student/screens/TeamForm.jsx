@@ -128,7 +128,7 @@ export default function TeamForm({ myStudentId, onStart, onLost }) {
             disabled={!myGroup}
             onClick={() => devCompetition('start').then(() => setStatus('running')).catch(handleError)}
           >
-            （Demo）老師開始競賽 → 進入賽場
+            （示範）老師開始競賽 → 進入賽場
           </button>
         )}
       </div>
