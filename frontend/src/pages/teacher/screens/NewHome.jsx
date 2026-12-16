@@ -93,20 +93,16 @@ function ActiveCompetitions({ competitions, onOpen }) {
     <div className="nh-comp-grid">
       {competitions.map((c) => (
         <button key={c.id} type="button" className="nh-comp-card pop-in" onClick={() => onOpen(c)} aria-label={`進入競賽：${c.title}`}>
-          <div className="nh-comp-row">
-            <div className="nh-comp-main">
-              <span className="nh-comp-code mono">{c.code}</span>
-              <h3>{c.title}</h3>
-            </div>
-            <div className="nh-comp-corner">
-              {/* 狀態標籤：還沒按「開始競賽」是「未開始」，結束等確認評分是「待確認評分」，其餘(含暫停)是「進行中」 */}
-              {c.stage === 'grading'
-                ? <span className="nh-comp-status grading">待確認評分</span>
-                : c.serverStatus === 'waiting'
-                  ? <span className="nh-comp-status idle">未開始</span>
-                  : <span className="nh-comp-status live">進行中</span>}
-            </div>
+          <div className="nh-comp-top">
+            <span className="nh-comp-code mono">{c.code}</span>
+            {/* 狀態標籤：還沒按「開始競賽」是「未開始」，結束等確認評分是「待確認評分」，其餘(含暫停)是「進行中」 */}
+            {c.stage === 'grading'
+              ? <span className="nh-comp-status grading">待確認評分</span>
+              : c.serverStatus === 'waiting'
+                ? <span className="nh-comp-status idle">未開始</span>
+                : <span className="nh-comp-status live">進行中</span>}
           </div>
+          <h3>{c.title}</h3>
           <div className="nh-comp-joined" title={`已加入 ${c.joinedCount} 人，應到 ${c.stuNum} 人`}>
             {c.joinedCount}<span>／{c.stuNum} 人</span>
           </div>
