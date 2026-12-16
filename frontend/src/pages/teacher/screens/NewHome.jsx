@@ -72,7 +72,6 @@ export default function NewHome({ loading, user, competitions, mine, shared, onO
                   {b.forkOf && <div className="nh-fork">改編自 {b.forkOf.ownerName}</div>}
                   <p>{b.content}</p>
                   <div className="lib-tags">{b.tags.map((t) => <span key={t} className={`lib-tag${activeTags.includes(t) ? ' on' : ''}`}>#{t}</span>)}</div>
-                  <div className="nh-bank-foot">版本紀錄 {b.versions.length} 筆</div>
                 </button>
               )
             })}

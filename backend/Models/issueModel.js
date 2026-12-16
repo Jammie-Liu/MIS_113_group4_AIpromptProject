@@ -8,14 +8,18 @@ import { pool, query } from '../db/pool.js'
 export const STAGE_TYPES = { 1: '原因', 2: '解方' }
 const TYPE_STAGE = { 原因: 1, 解方: 2 }
 
-// 列表和詳情共用的欄位：標籤、出題老師、用這份比過幾場
-const ISSUE_FIELDS = `
+// 這個老師看得到的版本：自己的題庫全部看得到；別人的公開題庫只看得到「存檔當下是公開」的版本（私人時的草稿不給看）
+const versionVisible = (prof) => `(i.prof_id = ${prof} OR v.publicity)`
+
+// 列表和詳情共用的欄位：標籤、出題老師、用這份比過幾場、版本紀錄幾筆。prof：目前老師的參數（例如 '$1'）
+const issueFields = (prof) => `
   i.issue_id, i.topic, i.content, i.publicity, i.prof_id, i.source_issue_id,
   i.baseline_status, i.created_at, i.updated_at, p.name AS owner_name,
   COALESCE((SELECT array_agg(l.l_name ORDER BY l.l_name)
               FROM issue_label il JOIN label l ON l.l_id = il.l_id
              WHERE il.issue_id = i.issue_id), '{}') AS labels,
   (SELECT count(*)::int FROM competition c WHERE c.issue_id = i.issue_id) AS competition_count,
+  (SELECT count(*)::int FROM issue_version v WHERE v.issue_id = i.issue_id AND ${versionVisible(prof)}) AS version_count,
   src.topic AS source_topic, srcp.name AS source_owner_name`
 
 // 改編自哪一份（原創的就是空的）
@@ -34,7 +38,7 @@ export async function listIssues(profId, scope, labels) {
                             WHERE il.issue_id = i.issue_id AND l.l_name = ANY($2))`
   }
   const { rows } = await query(
-    `SELECT ${ISSUE_FIELDS} FROM issue i ${ISSUE_JOINS}
+    `SELECT ${issueFields('$1')} FROM issue i ${ISSUE_JOINS}
       WHERE ${where} ORDER BY i.issue_id DESC`,
     params,
   )
@@ -44,7 +48,7 @@ export async function listIssues(profId, scope, labels) {
 // 看得到才回傳（自己的或公開的），否則 null
 export async function findVisibleIssue(issueId, profId) {
   const { rows } = await query(
-    `SELECT ${ISSUE_FIELDS} FROM issue i ${ISSUE_JOINS}
+    `SELECT ${issueFields('$2')} FROM issue i ${ISSUE_JOINS}
       WHERE i.issue_id = $1 AND (i.prof_id = $2 OR i.publicity)`,
     [issueId, profId],
   )
@@ -92,6 +96,45 @@ async function inTransaction(fn) {
   }
 }
 
+/*
+  版本紀錄（docs/system-flow.md 八、migration 007）：存好題目和標籤之後、同一個交易裡呼叫，把現在的內容記一筆。
+  kind：'create' 新增、'edit' 編輯、'fork' 改編建立。
+  這份如果是改編別人的、而且現在是公開的，原本那份也多記一筆 'contrib'（別人改編後公開）。
+*/
+async function recordVersion(client, issueId, kind) {
+  const snapshot = `i.prof_id, i.topic, i.content,
+    COALESCE((SELECT array_agg(l.l_name ORDER BY l.l_name)
+                FROM issue_label il JOIN label l ON l.l_id = il.l_id WHERE il.issue_id = i.issue_id), '{}'),
+    i.publicity`
+  await client.query(
+    `INSERT INTO issue_version (issue_id, kind, prof_id, topic, content, labels, publicity)
+     SELECT i.issue_id, $2, ${snapshot} FROM issue i WHERE i.issue_id = $1`,
+    [issueId, kind],
+  )
+  await client.query(
+    `INSERT INTO issue_version (issue_id, kind, from_issue_id, prof_id, topic, content, labels, publicity)
+     SELECT src.issue_id, 'contrib', i.issue_id, ${snapshot}
+       FROM issue i JOIN issue src ON src.issue_id = i.source_issue_id
+      WHERE i.issue_id = $1 AND i.publicity AND src.prof_id <> i.prof_id`,
+    [issueId],
+  )
+}
+
+// 一份題庫的版本紀錄，新的在前（只列這個老師看得到的，筆數跟 version_count 一致）
+export async function listVersions(issueId, profId) {
+  const { rows } = await query(
+    `SELECT v.ver_id, v.kind, v.prof_id, p.name AS editor_name, v.from_issue_id, v.topic, v.content, v.labels,
+            v.publicity, v.saved_at
+       FROM issue_version v
+       JOIN issue i ON i.issue_id = v.issue_id
+       JOIN professor p ON p.prof_id = v.prof_id
+      WHERE v.issue_id = $1 AND ${versionVisible('$2')}
+      ORDER BY v.saved_at DESC, v.ver_id DESC`,
+    [issueId, profId],
+  )
+  return rows
+}
+
 // 新增題目：issue（baseline_status 預設 generating）＋兩題 question＋標籤，同一個交易
 export async function createIssue(profId, { topic, content, labels, publicity }) {
   return inTransaction(async (client) => {
@@ -103,6 +146,7 @@ export async function createIssue(profId, { topic, content, labels, publicity })
       await client.query('INSERT INTO question (issue_id, type) VALUES ($1, $2)', [issue.issue_id, type])
     }
     await replaceLabels(client, issue.issue_id, labels)
+    await recordVersion(client, issue.issue_id, 'create')
     return issue.issue_id
   })
 }
@@ -136,6 +180,7 @@ export async function forkIssue(profId, sourceId, { topic, content, labels, publ
     const copied = copiedStages === 2
     if (copied) await client.query(`UPDATE issue SET baseline_status = 'ready' WHERE issue_id = $1`, [issue.issue_id])
     await replaceLabels(client, issue.issue_id, labels)
+    await recordVersion(client, issue.issue_id, 'fork')
     return { issueId: issue.issue_id, copied }
   })
 }
@@ -150,6 +195,7 @@ export async function updateIssue(issueId, { topic, content, publicity, labels }
       [issueId, topic ?? null, content ?? null, publicity ?? null],
     )
     if (labels) await replaceLabels(client, issueId, labels)
+    await recordVersion(client, issueId, 'edit')
   })
 }
 
