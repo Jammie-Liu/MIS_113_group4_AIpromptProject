@@ -43,7 +43,7 @@ function LockIcon({ className }) {
 }
 
 // 即時 4D 長條（2026-12-15）：放在計時器那一列，四條平均分配寬度；原本的「我的 4D」按鈕和視窗拿掉
-// state.my4D 格式 { max, dims: [{ key, label, score }] }；還沒評分（null）時四條都是空的，數字顯示「—」
+// my4D 是目前這個階段的（state.my4D[階段]），格式 { max, dims: [{ key, label, score }] }；還沒評分（null）時四條都是空的，數字顯示「—」
 const FOUR_D_DIMS = [
   { key: 'D1', label: '委託' },
   { key: 'D2', label: '描述' },
@@ -399,7 +399,7 @@ export default function Arena({ arenaState, onUpdate, onEndCompetition, onReplay
         statusSlot,
       )}
       <div className="stu-arena-status-row">
-        <Live4DBars my4D={state.my4D} />
+        <Live4DBars my4D={state.my4D?.[subqId]} />
       </div>
       <div className="stu-arena-layout-v2 stu-arena-layout-two">
         {/* 教師暫停競賽（2026-12-09）：原本的太空人計時長條和「競賽已暫停」橫條拿掉，改成作答區整塊調暗、中間跳出小視窗（只放暫停圖示和「競賽已暫停」）。

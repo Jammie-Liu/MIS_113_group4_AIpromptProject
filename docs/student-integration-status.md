@@ -42,6 +42,7 @@
 | **教師提示**：老師送出後跳出「老師傳來提示」的視窗 | `GET /student/hints` | `useArenaSync.js`（多了一則就跳）；老師端在 `teacher/components/LiveHints.jsx` 送 |
 | **本場分數**（賽場左上角的「N 分」）：這組兩個階段加起來的總分，重新整理不會歸零 | `GET /student/competition` 的 `scores.group` | `useArenaSync.js` |
 | **4D 評分**（每則訊息、每次送答案，背景做） | 不用前端呼叫，後端自己做 | `backend/Services/fourDService.js`（每個學生一條排隊，依序評分） |
+| **即時 4D**（計時器左邊四條長條）：自己在目前這個階段的 D1～D4 | `GET /student/fourd` | `useArenaSync.js`（每 5 秒）、`screens/Arena.jsx` 的 `Live4DBars` |
 | **排名揭曉**：解方排名、4D 排名、自己這組的 4D | `GET /student/results` | `useResults.js`、`screens/RankingReveal.jsx` |
 | **我的成績單**：排名、作答得分、組 4D | `GET /student/results` | `useResults.js`、`screens/Results.jsx` |
 
@@ -144,6 +145,7 @@
 - [x] 本場分數改由後端算（PR #122）
 - [x] 結果頁 API（PR #123）和結果頁畫面、確認評分（PR #124）
 - [x] 結果改回規格：老師按「確認評分」後學生才看得到（`PUBLISH_BEFORE_GRADING = false`，2026-12-09）
+- [x] 賽場即時 4D 長條接後端（`GET /student/fourd`，2026-12-16）
 
 還沒做：
 - [ ] ⚠️ migration 007：`competition.started_at`、`group_grade`（老師加減分、評語）
