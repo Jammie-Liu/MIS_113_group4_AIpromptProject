@@ -60,7 +60,7 @@ export default function LiveGroupsBoard({ monitor, fourd, error, onToast, compet
     )
   }
 
-  const { competition, groups, ungrouped, publicAnswers, basicAnswers } = monitor
+  const { competition, groups, ungrouped, publicAnswers } = monitor
   const stage = Math.max(1, competition.currentStage)
   const shownStages = [1, 2].filter((n) => n <= stage)
   const fourdByGroup = Object.fromEntries((fourd?.groups ?? []).map((g) => [g.groupId, g]))
@@ -106,21 +106,6 @@ export default function LiveGroupsBoard({ monitor, fourd, error, onToast, compet
                       )
                     })}
                   </div>
-                </div>
-                <div className="mg-boards">
-                  {shownStages.map((n) => {
-                    const size = basicAnswers[n]?.length ?? 0
-                    const lit = g.revealed[n].length
-                    return (
-                      <div key={n} className="mg-board" title={`${STAGE_NAMES[n]}：答出 ${lit} / ${size} 格基本答案`}>
-                        <span>{STAGE_NAMES[n]}</span>
-                        <span className="mg-stars" aria-hidden="true">
-                          {Array.from({ length: size }, (_, i) => <i key={i} className={g.revealed[n].includes(i) ? 'on' : ''} />)}
-                        </span>
-                        <small>{lit}/{size}</small>
-                      </div>
-                    )
-                  })}
                 </div>
                 <div className="mg-members">
                   {g.members.length === 0 ? <small>還沒有人</small> : g.members.map((m) => (
@@ -242,14 +227,14 @@ function GroupDetailModal({ group, monitor, fourd, onToast, onClose }) {
         <div className="gd-boards">
           {shownStages.map((n) => {
             const cells = basicAnswers[n] ?? []
-            const lit = group.revealed[n]
             return (
               <div key={n} className="gd-board">
-                <b>{STAGE_NAMES[n]} <small>答出 {lit.length} / {cells.length}</small></b>
+                {/* 2026-12-17 拿掉答出亮星星和「答出 x / y」，只列基本答案內容 */}
+                <b>{STAGE_NAMES[n]}</b>
                 <ol>
-                  {cells.map((c) => (
-                    <li key={c.basicAnswerId} className={lit.includes(c.index) ? 'on' : ''}>
-                      <span aria-hidden="true">{lit.includes(c.index) ? '★' : '☆'}</span>{c.content}
+                  {cells.map((c, i) => (
+                    <li key={c.basicAnswerId}>
+                      <span aria-hidden="true">{i + 1}.</span>{c.content}
                     </li>
                   ))}
                 </ol>

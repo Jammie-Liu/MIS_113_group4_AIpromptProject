@@ -46,9 +46,8 @@ export function useMonitorSync(competitionId) {
 
 export function LiveGroupsPanel({ data, error }) {
   if (!data) return <section className="arena-panel live-groups"><p className="live-note">{error || '載入中…'}</p></section>
-  const { competition, groups, ungrouped, publicAnswers, basicAnswers } = data
+  const { competition, groups, ungrouped, publicAnswers } = data
   const stage = Math.max(1, competition.currentStage)
-  const boardSize = (n) => basicAnswers[n]?.length ?? 0
 
   return (
     <section className="arena-panel live-groups" aria-labelledby="live-groups-heading">
@@ -66,11 +65,6 @@ export function LiveGroupsPanel({ data, error }) {
               <b>第 {g.groupId} 組</b>
               <span className="live-group-score">{g.score} 分</span>
             </header>
-            <div className="live-group-boards">
-              {[1, 2].filter((n) => n <= stage).map((n) => (
-                <span key={n}>{STAGE_NAMES[n]}：亮 {g.revealed[n].length}／{boardSize(n)} 格</span>
-              ))}
-            </div>
             {g.members.length === 0 ? <p className="live-note">還沒有人</p> : (
               <ul>
                 {g.members.map((m) => (

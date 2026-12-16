@@ -37,6 +37,20 @@
 
 ## 修改紀錄
 
+### 2026-12-17 · Claude Code（協助苡瑄，教師端拿掉基本答案亮燈）
+**做了什麼：**
+- `teacher/components/LiveClassMap.jsx`：監控台右邊答案清單上方的基本答案亮燈星星（1～N、「x / y」）拿掉；`toMapData` 只剩 `buzzList`。
+- `teacher/components/LiveGroupsBoard.jsx`：各組卡片裡「原因／解方」的亮燈星星列拿掉；點開某組的詳細視窗，「基本答案」只列內容（1. 2. 編號），不再有 ★／☆ 和「答出 x / y」。
+- `teacher/components/LiveMonitor.jsx`：各組即時狀況卡片的「原因：亮 x／y 格」那行拿掉。
+- `teacher/teacher.css`：刪掉 `.lcm-basic*`、`.lcm-star*`、`.mg-board*`、`.mg-stars`、`.live-group-boards`、`.gd-board li.on` 等用不到的樣式（container query 裡相關的部分也一起清掉）；詳細視窗的基本答案文字改成一般顏色。
+- 沒動：結果頁（`LiveResults.jsx`）、歷史紀錄（`HistoryDetail.jsx`）裡統計「答出幾格」的數字。
+
+**為什麼：**
+- 苡瑄要教師端也拿掉基本答案亮燈（學生端之前已經拿掉）。
+
+**驗證：**
+- `npx vite build` 通過；用暫時的示範頁面（假的監控資料）在瀏覽器確認各組卡片、詳細視窗的顯示，截完已還原。
+
 ### 2026-12-17 · Claude Code（協助苡瑄，教師端全班答案也改成依組別分塊）
 **做了什麼：**
 - `teacher/components/LiveClassMap.jsx`：監控台右邊公開搶答區的清單，從「意思相近的答案併成一框」改成「每組一框」：上面是組別標籤＋這組答案的分數加總，下面一行一個答案、答案之間用細線隔開。基本答案星星保留不動。投影視窗的「投影答案」和「⤢ 放大地圖」本來就是用學生端的 `ClassAnswersMap`，上一筆改完就已經是依組別分塊。
