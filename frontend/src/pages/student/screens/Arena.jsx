@@ -8,19 +8,10 @@ import {
 // ARENA_CASE, STAGE_COUNT, resolveArenaAIReply, submitArenaAnswers, unlockNextStage
 import { IconSend } from '../icons.jsx';
 import ClassAnswersMap from '../components/ClassAnswersMap.jsx';
+import MessageText from '../components/MessageText.jsx';
 import { sendArenaMessage, submitArenaAnswersLive } from '../useArenaSync.js';
 import { isSubmitEnter } from '../keys.js';
 
-function MessageText({ text }) {
-  const lines = text.split('\n');
-  return (
-    <>
-      {lines.map((line, i) => (
-        <span key={i}>{line}{i < lines.length - 1 && <br />}</span>
-      ))}
-    </>
-  );
-}
 
 // 暫停圖示（兩條直槓）：教師暫停競賽時放在計時器旁、暫停視窗上
 function PauseIcon({ className }) {
