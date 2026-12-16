@@ -32,8 +32,23 @@ export function toBank(i) {
     forkOf: i.source ? { bankId: i.source.issueId, topic: i.source.topic, ownerName: i.source.ownerName } : null,
     scores: [], // 平均分數要等 4D 評分接上（avgScore 目前一律 null）
     competitionCount: i.competitionCount,
-    versions: [], // 版本紀錄還沒接（第二批）
+    versionCount: i.versionCount ?? 0, // 版本紀錄的內容打開題庫詳細時才拿（getIssueVersions）
     baselineStatus: i.baselineStatus,
+  }
+}
+
+// 版本紀錄 → 題庫詳細「版本紀錄」的格式；kind 的名稱對到 library.js 的 VERSION_LABELS
+export function toVersion(v) {
+  return {
+    id: v.versionId,
+    kind: v.kind === 'fork' ? 'fork-create' : v.kind,
+    at: toLocalStr(v.savedAt),
+    editorId: v.editor.teacherId,
+    editorName: v.editor.name,
+    topic: v.topic,
+    content: v.content,
+    tags: v.labels,
+    sourceBankId: v.fromIssueId,
   }
 }
 

@@ -3,7 +3,8 @@ import Modal from './Modal.jsx'
 import { Spinner } from './CuteLoader.jsx'
 import AttachmentPicker from './AttachmentPicker.jsx'
 import { GROUP_COUNT, PRESET_TAG_GROUPS, PRESET_TAGS, STU_NUM, STAGE_MINUTES, VERSION_LABELS, averageScore, formatTime, parseTags } from '../library.js'
-import { getIssue, getLabels, regenerateBasicAnswers } from '../../../api/teacher.js'
+import { getIssue, getIssueVersions, getLabels, regenerateBasicAnswers } from '../../../api/teacher.js'
+import { toVersion } from '../apiAdapters.js'
 
 function VisibilityChips({ value, onChange }) {
   return (
@@ -230,9 +231,61 @@ function BasicAnswers({ bankId, mine, onToast, onStatus }) {
   )
 }
 
-export function BankDetailModal({ bank, banks, user, onClose, onEdit, onLaunch, onOpenBank, onToast, onBaselineStatus }) {
+// 版本紀錄（接後端 GET /teacher/issues/:id/versions，新的在前）：打開題庫、或筆數變了就重新拿
+function Versions({ bank, banks, user, onOpenBank }) {
+  const [versions, setVersions] = useState(null)
+  const [error, setError] = useState('')
   const [openVersion, setOpenVersion] = useState(null)
-  useEffect(() => { setOpenVersion(null) }, [bank?.id])
+
+  useEffect(() => {
+    let stopped = false
+    setVersions(null)
+    setError('')
+    setOpenVersion(null)
+    getIssueVersions(bank.id)
+      .then((r) => { if (!stopped) setVersions(r.versions.map(toVersion)) })
+      .catch((err) => { if (!stopped) setError(err.message || '讀取失敗') })
+    return () => { stopped = true }
+  }, [bank.id, bank.versionCount])
+
+  return (
+    <section className="lib-versions" aria-label="版本紀錄">
+      <h3>版本紀錄 <small>{versions?.length ?? bank.versionCount} 筆</small></h3>
+      {error && <p className="lib-basic-note">{error}</p>}
+      {!versions && !error && <Spinner label="版本紀錄載入中" />}
+      {versions && (
+        <ol>
+          {versions.map((v) => {
+            const source = v.sourceBankId ? banks.find((b) => b.id === v.sourceBankId) : null
+            const open = openVersion === v.id
+            return (
+              <li key={v.id} className={`lib-version ${v.kind}`}>
+                <div className="lib-version-row">
+                  <span className="lib-version-kind">{VERSION_LABELS[v.kind]}</span>
+                  <span className="lib-version-who">{v.editorName}{v.editorId === user.id ? '（我）' : ''}</span>
+                  <span className="lib-version-at mono">{formatTime(v.at)}</span>
+                  <button type="button" className="lib-link" aria-expanded={open} onClick={() => setOpenVersion(open ? null : v.id)}>{open ? '收合' : '看這版內容'}</button>
+                </div>
+                {open && (
+                  <div className="lib-version-body">
+                    <b>{v.topic}</b>
+                    <p>{v.content}</p>
+                    {v.tags.length > 0 && <div className="lib-tags">{v.tags.map((t) => <span key={t} className="lib-tag">#{t}</span>)}</div>}
+                    {source && source.id !== bank.id && (source.visibility === 'public' || source.ownerId === user.id) && (
+                      <button type="button" className="lib-link" onClick={() => onOpenBank(source)}>打開 {v.editorName} 的改編版本 →</button>
+                    )}
+                  </div>
+                )}
+              </li>
+            )
+          })}
+        </ol>
+      )}
+    </section>
+  )
+}
+
+export function BankDetailModal({ bank, banks, user, onClose, onEdit, onLaunch, onOpenBank, onToast, onBaselineStatus }) {
   const mine = bank?.ownerId === user.id
   const avg = bank ? averageScore(bank) : null
   const origin = bank?.forkOf ? banks.find((b) => b.id === bank.forkOf.bankId) : null
@@ -267,36 +320,7 @@ export function BankDetailModal({ bank, banks, user, onClose, onEdit, onLaunch, 
             <button type="button" className="hint-btn sm" onClick={() => onLaunch(bank)}>用這份發起競賽</button>
           </div>
 
-          {/* 版本紀錄還沒有後端（第二批），沒有紀錄就先不顯示 */}
-          {bank.versions.length > 0 && <section className="lib-versions" aria-label="版本紀錄">
-            <h3>版本紀錄 <small>{bank.versions.length} 筆</small></h3>
-            <ol>
-              {[...bank.versions].reverse().map((v) => {
-                const source = v.sourceBankId ? banks.find((b) => b.id === v.sourceBankId) : null
-                const open = openVersion === v.id
-                return (
-                  <li key={v.id} className={`lib-version ${v.kind}`}>
-                    <div className="lib-version-row">
-                      <span className="lib-version-kind">{VERSION_LABELS[v.kind]}</span>
-                      <span className="lib-version-who">{v.editorName}{v.editorId === user.id ? '（我）' : ''}</span>
-                      <span className="lib-version-at mono">{formatTime(v.at)}</span>
-                      <button type="button" className="lib-link" aria-expanded={open} onClick={() => setOpenVersion(open ? null : v.id)}>{open ? '收合' : '看這版內容'}</button>
-                    </div>
-                    {open && (
-                      <div className="lib-version-body">
-                        <b>{v.topic}</b>
-                        <p>{v.content}</p>
-                        {v.tags.length > 0 && <div className="lib-tags">{v.tags.map((t) => <span key={t} className="lib-tag">#{t}</span>)}</div>}
-                        {source && source.id !== bank.id && (source.visibility === 'public' || source.ownerId === user.id) && (
-                          <button type="button" className="lib-link" onClick={() => onOpenBank(source)}>打開 {v.editorName} 的改編版本 →</button>
-                        )}
-                      </div>
-                    )}
-                  </li>
-                )
-              })}
-            </ol>
-          </section>}
+          <Versions bank={bank} banks={banks} user={user} onOpenBank={onOpenBank} />
         </>
       )}
     </Modal>
