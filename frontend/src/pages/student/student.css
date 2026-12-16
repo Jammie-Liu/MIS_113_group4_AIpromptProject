@@ -577,7 +577,9 @@
 /* 頂部狀態列：隊名＋基本答案小圓點（答對幾格就亮幾顆，顆數依題目而定）＋總分，跟計時器分開
    左右對齊，不疊在一起 */
 /* 狀態列（2026-12-09）：中間的三顆按鈕移到上方選單列，這裡只剩左邊組別／圓圈／分數、右邊倒數 */
-.stu-arena-status-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; margin-bottom: 14px; gap: 10px; }
+/* 4D 長條那一列：上下間距都是 28px（上面是 .stu-main 的上邊距，下面是這裡的 margin-bottom，2026-12-16 從 14px 改成一樣）；
+   高度固定 20px，arena-theme.css 算作答區高度時才扣得準 */
+.stu-arena-status-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; height: 20px; margin-bottom: 28px; gap: 10px; }
 /* 窄螢幕放不下就換行，倒數一樣靠右 */
 /* 計時器左邊的即時 4D：四條平均分配寬度（2026-12-15） */
 .stu-live4d { flex: 1; min-width: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; }
@@ -591,6 +593,7 @@
 /* 窄螢幕：四條排成兩排兩條 */
 @media (max-width: 720px) {
   .stu-live4d { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 16px; margin-right: 16px; }
+  .stu-arena-status-row { height: auto; }
 }
 .stu-status-left { display: flex; align-items: center; gap: 10px; }
 .stu-status-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--d2); flex: none; }
