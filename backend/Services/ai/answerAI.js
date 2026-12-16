@@ -32,6 +32,7 @@ export const toModelRole = (role) => (role === "ai" ? "assistant" : "user");
 export async function askAnswerAI(history, content) {
   const messages = [...history, { role: "student", content }];
   const reply = (await callAI({
+    priority: "high", // 學生在等回覆，排在 4D 評分等背景工作前面
     system: REPLY_SYSTEM,
     // 之前的 AI 回覆只給回答那段（舊訊息可能帶「【候選答案】」）
     messages: messages.map((m) => ({ role: toModelRole(m.role), content: m.role === "ai" ? splitReply(m.content).reply : m.content })),
