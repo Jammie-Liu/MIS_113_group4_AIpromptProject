@@ -117,7 +117,7 @@ export default function TeamForm({ myStudentId, onStart, onLost }) {
       <div className="stu-team-foot">
         {error && <p className="stu-form-error" role="alert">{error}</p>}
         <p className={myGroup ? 'is-ready' : ''}>
-          {myGroup && `你在第 ${myGroup.groupId} 組（${myGroup.members.length} 人），等待老師開始競賽…`}
+          {myGroup && '等待老師開始競賽…'}
           {!myGroup && started && '競賽已經開始了！點一個方框加入，就會直接進入賽場。'}
         </p>
         {/* 教師端還沒做「開始」之前的測試用：真的把這場競賽改成開始（backend/Routes/dev.js） */}

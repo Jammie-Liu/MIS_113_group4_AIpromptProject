@@ -15,7 +15,6 @@ export default function Settings({ myName, myEmail, onSaveName, onSaveEmail, dar
   const [editingEmail, setEditingEmail] = useState(false);
   const [weeklyReminder, setWeeklyReminder] = useState(false);
   const [nicknameOnLeaderboard, setNicknameOnLeaderboard] = useState(false);
-  const [sharePromptWithOtherTeams, setSharePromptWithOtherTeams] = useState(true);
   const [uiScale, setUiScale] = useState(getUiScaleId());
 
   function handleScaleChange(id) {
@@ -120,10 +119,6 @@ export default function Settings({ myName, myEmail, onSaveName, onSaveEmail, dar
         <div className="stu-set-row">
           <div><div className="stu-t">排行榜顯示暱稱而非本名</div></div>
           <Switch checked={nicknameOnLeaderboard} onChange={setNicknameOnLeaderboard} ariaLabel="排行榜顯示暱稱而非本名" />
-        </div>
-        <div className="stu-set-row">
-          <div><div className="stu-t">允許其他隊伍在互評時看到我方提示紀錄</div></div>
-          <Switch checked={sharePromptWithOtherTeams} onChange={setSharePromptWithOtherTeams} ariaLabel="允許其他隊伍在互評時看到我方提示紀錄" />
         </div>
       </div>
 
