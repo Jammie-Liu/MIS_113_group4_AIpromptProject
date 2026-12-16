@@ -402,7 +402,7 @@ export default function Arena({ arenaState, onUpdate, onEndCompetition, onReplay
         <Live4DBars my4D={state.my4D?.[subqId]} />
       </div>
       <div className="stu-arena-layout-v2 stu-arena-layout-two">
-        {/* 教師暫停競賽（2026-12-09）：原本的太空人計時長條和「競賽已暫停」橫條拿掉，改成作答區整塊調暗、中間跳出小視窗（只放暫停圖示和「競賽已暫停」）。
+        {/* 教師暫停競賽（2026-12-09）：原本的太空人計時長條和「競賽已暫停」橫條拿掉，改成作答區整塊調暗、中間只放一個大的暫停圖示（2026-12-16 拿掉小視窗和文字）。
             遮罩只蓋作答區（候選清單＋AI 對話），上方「全班的答案／題目敘述／教師提示」三顆按鈕在遮罩外面，暫停時還是可以點；
             點開的視窗（z-index 比暫停遮罩高）會蓋在暫停視窗上面，關掉後暫停視窗又露出來。老師按恢復，遮罩就自動消失 */}
         {/* 第一階段的小成績單（2026-12-10）：老師開放第二階段時跳出來，個人和小組在第一階段的成績；按「繼續第二階段」關掉 */}
@@ -425,9 +425,10 @@ export default function Arena({ arenaState, onUpdate, onEndCompetition, onReplay
         {state.isArenaPaused && (
           <>
             <div className="stu-pause-backdrop" />
+            {/* 2026-12-16 拿掉白色小視窗和「競賽已暫停」字樣，只留中間的暫停圖示；文字留給螢幕閱讀器念（畫面上看不到） */}
             <div className="stu-pause-dialog" role="status" aria-live="polite">
               <span className="stu-pause-dialog-icon"><PauseIcon /></span>
-              <b>競賽已暫停</b>
+              <span className="stu-pause-sr">競賽已暫停</span>
             </div>
           </>
         )}

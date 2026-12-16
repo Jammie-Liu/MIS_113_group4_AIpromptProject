@@ -618,23 +618,24 @@
 @media (prefers-reduced-motion: reduce) { .stu-timer-paused { animation: none; } }
 /* 文字前後的小圖示（暫停、鎖頭），跟文字垂直置中 */
 .stu-inline-icon { display: inline-block; vertical-align: -0.15em; margin-right: 6px; flex-shrink: 0; }
-/* 教師暫停競賽（2026-12-09 取代原本的太空人計時長條和暫停橫條）：作答區調暗、中間跳出小視窗。
+/* 教師暫停競賽（2026-12-09 取代原本的太空人計時長條和暫停橫條）：作答區調暗、中間放暫停圖示。
    z-index 4：比作答區高、比上方按鈕打開的視窗（遮罩 5、視窗 6）低，所以暫停時還是能打開那三個視窗來看 */
 .stu-pause-backdrop {
   position: absolute; inset: 0; z-index: 4; border-radius: 14px;
   background: rgba(5, 6, 14, .7); animation: stuFadeIn .2s ease both;
 }
+/* 2026-12-16：不要白色小視窗和文字，只在作答區正中間放一個大的暫停圖示（淡紅圓底＋紅色暫停符號） */
 .stu-pause-dialog {
   position: absolute; top: 50%; left: 50%; z-index: 4; transform: translate(-50%, -50%);
-  width: min(320px, calc(100% - 32px)); padding: 32px 24px 28px; border-radius: 18px; text-align: center;
-  background: var(--card); border: 1px solid var(--d1); box-shadow: 0 18px 50px rgba(0, 0, 0, .5);
   animation: stuPauseIn .22s cubic-bezier(.2,.8,.3,1) both;
 }
 .stu-pause-dialog-icon {
-  display: inline-flex; align-items: center; justify-content: center; width: 72px; height: 72px; margin-bottom: 16px;
-  border-radius: 50%; background: var(--d1-bg); color: var(--d1); font-size: 36px;
+  display: inline-flex; align-items: center; justify-content: center; width: 96px; height: 96px;
+  border-radius: 50%; background: var(--d1-bg); color: var(--d1); font-size: 48px;
+  box-shadow: 0 10px 30px rgba(26, 31, 51, .12);
 }
-.stu-pause-dialog b { display: block; font-size: 26px; letter-spacing: .06em; color: var(--d1); }
+/* 「競賽已暫停」只給螢幕閱讀器，畫面上不顯示 */
+.stu-pause-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 @keyframes stuPauseIn { from { opacity: 0; transform: translate(-50%, -46%); } }
 @media (prefers-reduced-motion: reduce) { .stu-pause-backdrop, .stu-pause-dialog { animation: none; } }
 
