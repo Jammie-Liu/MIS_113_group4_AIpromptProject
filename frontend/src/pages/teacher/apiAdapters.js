@@ -48,6 +48,7 @@ export function toVersion(v) {
     topic: v.topic,
     content: v.content,
     tags: v.labels,
+    visibility: v.publicity ? 'public' : 'private',
     sourceBankId: v.fromIssueId,
   }
 }

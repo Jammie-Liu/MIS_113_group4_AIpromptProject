@@ -325,7 +325,8 @@ export default function TeacherApp({ onBack }) {
   // 改編（editing 是別人的題庫）會另存一份我的，基本答案從原本那份複製，原本那份不動
   async function handleSaveBank(data) {
     const editing = bankForm.editing
-    const isFork = Boolean(editing && editing.ownerId !== user.id)
+    // fromVersion：從某個舊版另存一份，跟改編一樣是新的一份、不動原本那份
+    const isFork = Boolean(editing && (editing.fromVersion || editing.ownerId !== user.id))
     try {
       const payload = toIssuePayload(data)
       const saved = isFork ? await forkIssue(editing.id, payload)
@@ -534,6 +535,7 @@ export default function TeacherApp({ onBack }) {
         onOpenBank={setDetailBank}
         onEdit={(bank) => { setDetailBank(null); setBankForm({ show: true, editing: bank, thenLaunch: false }) }}
         onLaunch={(bank) => setLaunch({ show: true, bankId: bank.id })}
+        onCopyVersion={(bank, thenLaunch) => { setDetailBank(null); setBankForm({ show: true, editing: bank, thenLaunch }) }}
         onToast={notify}
         onBaselineStatus={(id, status) => setLibrary((list) => list.map((b) => (b.id === id && b.baselineStatus !== status ? { ...b, baselineStatus: status } : b)))}
       />
