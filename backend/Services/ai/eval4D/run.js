@@ -4,16 +4,18 @@
 //   node --env-file=.env Services/ai/eval4D/run.js            全部跑
 //   node --env-file=.env Services/ai/eval4D/run.js 辨-1 盡-4   只跑有考這幾個指標的題目
 //   node Services/ai/eval4D/run.js --review                    不呼叫 AI，只產生考卷（給人檢查標準答案）
+//   加 --exam=2                                                 用第二份考卷（cases2.js）；不加＝第一份（cases.js）
 // 跑完打開 Services/ai/eval4D/report.html（瀏覽器）看結果
 import { writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { CASES } from "./cases.js";
 import { judge4DMessage, judge4DAnswer, isSplit } from "../fourD.js";
 import { renderReport } from "./report.js";
 
 const args = process.argv.slice(2);
 const review = args.includes("--review");
 const only = args.filter((a) => !a.startsWith("--"));
+const exam = args.find((a) => a.startsWith("--exam="))?.split("=")[1] ?? "1";
+const { CASES } = await import(exam === "1" ? "./cases.js" : `./cases${exam}.js`);
 const cases = only.length ? CASES.filter((c) => only.some((id) => id in c.expect)) : CASES;
 const out = fileURLToPath(new URL("./report.html", import.meta.url));
 
@@ -66,7 +68,7 @@ if (!review) {
   }));
 }
 
-const { html, summary } = renderReport(cases, review ? null : results);
+const { html, summary } = renderReport(cases, review ? null : results, { exam });
 writeFileSync(out, html);
 if (summary) {
   console.log(`\n有評出來的 ${summary.judged} 項裡答對 ${summary.pass} 項（${summary.judgedRate}%）`);

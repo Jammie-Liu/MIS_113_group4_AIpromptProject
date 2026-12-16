@@ -7,7 +7,7 @@ const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<
 const show = (v) => (v === "na" ? "不適用" : v === true ? "觸發" : v === false ? "不觸發" : Array.isArray(v) ? v.map(show).join(" 或 ") : String(v));
 const ok = (expect, got) => (Array.isArray(expect) ? expect.includes(got) : expect === got);
 
-export function renderReport(cases, results) {
+export function renderReport(cases, results, { exam = "1" } = {}) {
   const ran = Boolean(results);
   const rows = [];
   for (const c of cases) {
@@ -57,7 +57,7 @@ export function renderReport(cases, results) {
   }).join("");
 
   const html = `<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${ran ? "4D 評分 AI 成績表" : "4D 評分 AI 考卷"}</title>
+<title>${ran ? "4D 評分 AI 成績表" : "4D 評分 AI 考卷"}（第 ${exam} 份）</title>
 <style>
 :root{--bg:#f6f7f9;--card:#fff;--ink:#1d2330;--mute:#667085;--line:#e4e7ec;--good:#e7f6ec;--goodInk:#1a7f37;--bad:#fdecec;--badInk:#c62828;--mid:#fff6e0;--stu:#eef4ff;--ai:#f2f4f7;--ans:#fff8e6}
 @media (prefers-color-scheme:dark){:root{--bg:#14161b;--card:#1d2027;--ink:#e6e8ec;--mute:#9aa3b2;--line:#2e333d;--good:#16301f;--goodInk:#6fd08c;--bad:#3a1d1d;--badInk:#ff8a80;--mid:#3a3218;--stu:#1c2840;--ai:#262a33;--ans:#3a3218}}
@@ -81,7 +81,7 @@ summary{cursor:pointer;padding:10px 0;font-weight:600}
 .msg.student{background:var(--stu)}.msg.ai{background:var(--ai)}.msg.answer{background:var(--ans)}
 .msg:last-of-type{outline:2px solid var(--line)}
 </style></head><body><main>
-<h1>${ran ? "4D 評分 AI 成績表" : "4D 評分 AI 考卷（請檢查標準答案）"}</h1>
+<h1>${ran ? "4D 評分 AI 成績表" : "4D 評分 AI 考卷（請檢查標準答案）"}・第 ${exam} 份考卷</h1>
 <p class="sub">${ran ? `${new Date().toLocaleString("zh-TW")}・模型 ${esc(process.env.NOVA_MODEL ?? process.env.AI_MODE)}・${process.env.FOURD_SPLIT === "1" ? "依維度分開評（FOURD_SPLIT=1）" : "一次評全部指標"}` : "每一題：最後一則學生訊息（或送出的答案）是被評的；表格是這一題「應該」拿的分數。"}</p>
 ${ran ? `<p><span class="big">${summary.judgedRate}%</span>　有評出來的 ${summary.judged} 項裡答對 ${summary.pass} 項</p>
 ${summary.errored ? `<p class="warn">⚠️ ${summary.errored} 題 AI 回覆格式壞掉（共 ${summary.erroredRows} 項沒評出來），沒算進上面的答對率；含這些的答對率是 ${summary.rate}%</p>` : ""}` : `<p>共 ${cases.length} 題、${rows.length} 項檢查</p>`}
