@@ -144,10 +144,13 @@ export default function Arena({ arenaState, onUpdate, onEndCompetition, onReplay
   }, [buzzEmpty, leftView]);
 
   // 只有「目前教師開放到的那個階段」才能繼續對話／送出答案；
-  // 競賽暫停、或正在看已經做完的階段（例如進到解方後回頭看原因），都只能檢視，不能再互動
+  // 競賽暫停、時間到、或正在看已經做完的階段（例如進到解方後回頭看原因），都只能檢視，不能再互動
+  // （2026-12-17 加「時間到」：倒數到 0 就鎖住輸入框和送出按鈕，等老師開下一階段或結束競賽）
   const stageIsLive = subqId === state.unlockedSubQ;
+  const timeUp = state.matchSecondsLeft <= 0;
   let lockReason = null;
   if (state.isArenaPaused) lockReason = '競賽已暫停';
+  else if (stageIsLive && timeUp) lockReason = '時間到，不能再對話或送出答案。';
   else if (!stageIsLive) lockReason = '這個階段已經不是目前最新開放的階段，僅供查看，不能再對話或送出答案。';
   const interactive = !lockReason;
 
