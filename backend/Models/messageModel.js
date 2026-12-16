@@ -3,15 +3,15 @@ import { splitReply } from '../Services/ai/answerAI.js'
 
 /*
   message 表（跟 AI 的對話）。
-  AI 回覆怎麼存（2026-12-09）：message.content 是「自然語言的回答」＋最後一段「【候選答案】」列點（只放原因／解方，AI 層 answerAI.js）。
-  讀出來時用 AI 層的 splitReply 拆開：回答給聊天區（content），列點給勾選區（points）（docs/api-student.md 5.1）。
+  AI 回覆怎麼存：message.content 就是 AI 的回答（2026-12-10 拿掉勾選區，不再附「【候選答案】」列點）。
+  2026-12-09～12-10 存的舊訊息後面還帶「【候選答案】」，讀出來時用 AI 層的 splitReply 拿掉（docs/api-student.md 5.1）。
 */
 
 export function toPoints(content) {
   return splitReply(content).points
 }
 
-// 聊天區要顯示的那段（不含「【候選答案】」列點）
+// 聊天區要顯示的回答（拿掉舊訊息後面的「【候選答案】」）
 export function toReply(content) {
   return splitReply(content).reply
 }

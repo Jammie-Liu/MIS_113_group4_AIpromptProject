@@ -21,11 +21,14 @@ export function scoreRound(items, { only, missingAs = 0 } = {}) {
   const inScope = INDICATORS.filter((i) => !only || only.includes(i.id));
 
   // 1. 每個指標：只平均「有機會」的那幾次（不適用的不列入）
+  //    盡-4（answerOnly）取最後一次：每次送出答案都看「到目前為止的全部答案」，最後一次最完整
   const indicators = inScope.map((ind) => {
     const scores = items
       .flatMap((it) => it.indicators.filter((x) => x.id === ind.id && !x.na && x.score !== null))
       .map((x) => x.score);
-    const avg = scores.length ? scores.reduce((s, x) => s + x, 0) / scores.length : missingAs;
+    const avg = !scores.length ? missingAs
+      : ind.answerOnly ? scores.at(-1)
+      : scores.reduce((s, x) => s + x, 0) / scores.length;
     return { id: ind.id, avg: avg === null ? null : round(avg), count: scores.length };
   });
   const avgOf = new Map(indicators.map((x) => [x.id, x.avg]));

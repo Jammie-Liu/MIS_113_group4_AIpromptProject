@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { MESSAGE_INDICATORS } from "./indicators4D.js";
 import { scoreRound, teamScore4D } from "./score4D.js";
-import { normalizeMessage, normalizeAnswer } from "./fourD.js";
+import { normalizeMessage, normalizeAnswer, compareWithAI } from "./fourD.js";
 
 // 小工具：一則訊息的評分。all＝其他指標的分數（"na"＝不適用），overrides 改特定指標
 function msg(all, overrides = {}, privacy = false) {
@@ -47,6 +47,22 @@ test("D2（描述）：核心平均一半＋進階 描-4 平均 2 → 4/8×25 + 
 test("盡-4 只看送出答案那幾次；還沒送出 → 0", () => {
   assert.equal(dim(scoreRound([msg(0, { "盡-3": 2 })]), "D4"), 12.5); // (0+2)/4×25
   assert.equal(dim(scoreRound([msg(0, { "盡-3": 2 }), ans(2)]), "D4"), 25);
+});
+
+test("盡-4 取最後一次送出答案的判斷，不取平均", () => {
+  assert.equal(dim(scoreRound([msg(0, { "盡-3": 2 }), ans(0), ans(2)]), "D4"), 25);
+  assert.equal(dim(scoreRound([msg(0, { "盡-3": 2 }), ans(2), ans(0)]), "D4"), 12.5);
+});
+
+test("compareWithAI：照抄、幾乎照抄、自己改寫", () => {
+  const messages = [
+    { role: "student", content: "還有其他原因嗎" },
+    { role: "ai", content: "還有兩個原因：\n\n1. 競爭壓力：同業都在縮短營業時間。\n2. 供應鏈問題：貨源不穩定。" },
+  ];
+  const r = compareWithAI(messages, ["競爭壓力：同業都在縮短營業時間。", "供應鏈問題：貨源不太穩定", "員工太累，留不住人"]);
+  assert.match(r[0], /照抄 AI #2/);
+  assert.match(r[1], /幾乎照抄 AI #2/);
+  assert.match(r[2], /跟 AI 原文不同/);
 });
 
 test("盡-1 任何一則觸發：盡責只扣一次 5 分，最低 0", () => {

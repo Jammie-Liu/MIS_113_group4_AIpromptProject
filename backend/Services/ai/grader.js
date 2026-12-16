@@ -1,4 +1,5 @@
 import { callAI } from "./aiClient.js";
+import { debug, isDebug } from "./debug.js";
 
 // 評分 AI：只判斷每一項答案「對到什麼」，分數由 scoring.js 算
 // 欄位名稱照資料庫：basic_ans（basic_ans_id, content）、stu_ans（stu_ans_id, content）
@@ -61,8 +62,17 @@ export async function judgeAnswers({ stage, contents, basicAnswers, publicAnswer
   const items = contents.map((c, i) => `${i + 1}. ${c}`).join("\n");
   const content = `【基本答案】\n${list(basicAnswers, "basic_ans_id")}\n\n【已經搶答成功的答案】\n${list(publicAnswers, "stu_ans_id")}\n\n<學生答案>\n${items}\n</學生答案>`;
 
+  debug("答案評分", `① 學生送出的答案（${stage}）`, items);
+  debug("答案評分", "② 交給 AI 的內容", content);
   const raw = await callAI({ system: graderSystem(stage), messages: [{ role: "user", content }], mock });
+  debug("答案評分", "③ AI 的原始回覆", raw);
   const json = raw.match(/\{[\s\S]*\}/);
   if (!json) throw new Error("評分 AI 沒有回傳 JSON：" + raw);
-  return normalize(JSON.parse(json[0]).items, { contents, basicAnswers, publicAnswers });
+  const judged = normalize(JSON.parse(json[0]).items, { contents, basicAnswers, publicAnswers });
+  if (isDebug("答案評分")) {
+    const label = { basic: "基本答案", public: "新答案", duplicate: "重複", none: "答非所問" };
+    debug("答案評分", "④ 程式檢查後的判斷", judged.map((j, i) =>
+      `${i + 1}. ${j.content}\n   → ${label[j.match] ?? j.match}${j.basic_ans_id ? `（基本答案 #${j.basic_ans_id}）` : ""}：${j.reason}`).join("\n"));
+  }
+  return judged;
 }

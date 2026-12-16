@@ -1930,6 +1930,8 @@ input[type=datetime-local]::-webkit-calendar-picker-indicator:hover{opacity:1;}
 .lib-basic h3 small{font:400 12px 'Noto Sans TC',sans-serif;color:var(--ink-soft);margin-left:4px;}
 .lib-basic-stage{margin:6px 0 10px;font-size:13.5px;}
 .lib-basic-stage ol{margin:4px 0 0;padding-left:20px;line-height:1.7;}
+/* 基本答案是「面向名稱：」＋換行後每個細項一行「● 」（AI 層 baseline.js），要保留換行才看得到列點 */
+.lib-basic-stage li,.hd-board li>span:first-child,.gd-board li{white-space:pre-line;}
 .lib-basic-note{margin:4px 0;font-size:13px;color:var(--ink-soft);}
 
 /* 題庫工具列右邊：「排序方式」「標籤分類」兩顆獨立按鈕（2026-12-02） */
