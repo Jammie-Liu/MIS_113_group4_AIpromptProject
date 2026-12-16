@@ -49,8 +49,8 @@
 - `system-flow.md` 八的版本紀錄，教師端畫面目前用 `library.js` 的假資料
 
 **怎麼跑起來 / 怎麼驗證：**
-- 合併後由一個人對 AWS 跑 `cd backend && npm run migrate`（大家共用同一個資料庫，只要跑一次）
-- SQL 還沒實際執行過（沒有本機 PostgreSQL），跑之前請先看一下
+- 2026-12-10 已經對 AWS 跑過 `npm run migrate`，其他人不用再跑；補了 `create` 13 筆、`fork` 3 筆、`contrib` 2 筆，跟現有題庫對得上
+- 要改欄位請新增 008 以後的 migration，不要改 007
 
 **還沒做完 / 下一步：**
 - 新增／編輯／改編題庫時寫入 `issue_version`（`issueModel.js`）
