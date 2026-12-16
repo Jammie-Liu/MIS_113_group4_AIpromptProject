@@ -37,6 +37,19 @@
 
 ## 修改紀錄
 
+### 2026-12-17 · Claude Code（協助苡瑄，教師端結果頁、歷史紀錄拿掉基本答案答出統計）
+**做了什麼：**
+- `teacher/components/LiveResults.jsx`：競賽結果的各組成績表拿掉「原因／解方答出 x／y 格」那一欄。
+- `teacher/screens/HistoryDetail.jsx`：歷史紀錄的各組成績表拿掉「原因答出」「解方答出」兩欄；「基本答案」區塊只列內容，拿掉每格「x 組答出」標籤。
+- `teacher/teacher.css`：表格欄位寬度跟著少欄重排（`.live-results-row`、`.hd-group-row`），刪掉 `.hd-hit`。
+- `LiveGroupsBoard.jsx`、`LiveResults.jsx`、`HistoryDetail.jsx` 開頭說明註解跟著更新。
+
+**為什麼：**
+- 苡瑄要教師端完全拿掉基本答案答出／亮燈的資訊（監控台上一筆已拿掉）。
+
+**驗證：**
+- `npx vite build` 通過。結果頁、歷史紀錄沒有在瀏覽器實際打開看（需要有結束的競賽資料）。
+
 ### 2026-12-17 · Claude Code（協助苡瑄，教師端拿掉基本答案亮燈）
 **做了什麼：**
 - `teacher/components/LiveClassMap.jsx`：監控台右邊答案清單上方的基本答案亮燈星星（1～N、「x / y」）拿掉；`toMapData` 只剩 `buzzList`。
