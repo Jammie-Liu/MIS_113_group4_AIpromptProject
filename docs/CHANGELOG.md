@@ -37,6 +37,24 @@
 
 ## 修改紀錄
 
+### 2026-12-16 · Claude Code（協助亭慧，AI 請求排隊、被 AWS 擋時重試久一點）
+**做了什麼：**
+- `backend/Services/ai/aiClient.js`：
+  - 所有 AI 請求先排隊，同時最多送出 `AI_MAX_CONCURRENCY` 個（`backend/.env`，沒設＝4）。
+  - 回答學生的 AI（`answerAI.js` 傳 `priority: "high"`）插隊排在最前面；4D 評分、答案評分、基本答案在背景照順序排。
+  - AWS 說請求太頻繁時，等 2、4、8、16、30、30 秒重試（約 1.5 分鐘），等的時候先把名額讓給別人。
+- `backend/Services/ai/fourD.js`：拿掉自己的重試（改由 `aiClient.js` 統一處理）。
+- 新增 `aiClient.test.js`（排隊上限、插隊、重試）；測試 34 pass。
+- 新增 `backend/Services/ai/eval4D/load.js` 壓力測試：模擬多位學生同時送訊息（真的 AI，不碰資料庫），印出學生等回覆的秒數、4D 評完的秒數、被擋次數、失敗則數。跑法：`node --env-file=.env Services/ai/eval4D/load.js 30 3`（30 人、每人 3 則）。
+
+**為什麼：**
+- 預設改成依維度分開評後，每則訊息要問 4 次，全班同時送訊息時請求一口氣湧進去被 AWS 擋；原本只重試約 30 秒就放棄，那一則就沒有 4D 分數，也不會補評。回答學生的 AI 也可能被一起擋住。
+
+**怎麼跑起來 / 怎麼驗證：**
+- 不用改 `.env`；要調整同時送出的數量就加 `AI_MAX_CONCURRENCY=數字`。終端機出現「AWS 說請求太頻繁，N 秒後重試」是正常的。
+
+**還沒做完 / 下一步：**
+- 📢 比賽前用接近全班的人數實際測一次；排隊一直很長就要到 AWS 申請提高 Nova 的請求上限。
 ### 2026-12-17｜Celine-MuMu（Claude Code 協助）｜教師端首頁加速
 **做了什麼：**
 - 後端競賽列表（`GET /teacher/competitions`）：平均 4D 改成一次查完所有場次（`listFourDScores`、`computeAverageFourD`），原本每場各查 2 次。
