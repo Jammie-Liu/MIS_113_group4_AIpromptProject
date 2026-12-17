@@ -11,7 +11,7 @@ import { DEMO_FOURD } from '../data.js'
   - 每一組一張卡片，大方向是秀出「各組的平均 4D 能力」：組平均＝組員個人 4D 的平均（只算已經有分數的組員，
     後端算好給 groups[].overall），顯示總分（滿分 100）＋委託、描述、辨識、盡責四條長條（各滿分 25），
     並標出這組目前最需要加強的維度（平均分數最低的那個）。
-  - 點一組 → 再彈出一層視窗列出這組每位同學的 4D，可以切換「整體／階段一／階段二」。
+  - 點一組 → 再彈出一層視窗列出這組每位同學的 4D，可以切換「整體／找原因／找解方」。
   資料：接後端的競賽（有 competitionId）每 5 秒問一次 GET /teacher/competitions/:id/fourd
   （docs/api-teacher-competition.md 3.6，學生每問 AI 一次就評一次，後端整理成個人、小組的平均）；
   沒有 competitionId 的示範競賽用 data.js 的 DEMO_FOURD。還沒被評過的組、同學分數是 null，顯示「還沒有評分」。
@@ -25,8 +25,8 @@ export const DIMS = [
 const POLL_MS = 5000
 const STAGE_TABS = [
   { key: 'overall', label: '整體' },
-  { key: '1', label: '階段一（原因）' },
-  { key: '2', label: '階段二（解方）' },
+  { key: '1', label: '找原因' },
+  { key: '2', label: '找解方' },
 ]
 
 export function groupName(groupId) {
@@ -130,7 +130,7 @@ export default function LiveFourD({ data, error }) {
 }
 
 /*
-  點一組之後的視窗：列出這組每位同學的 4D，可以切換「整體／階段一／階段二」。
+  點一組之後的視窗：列出這組每位同學的 4D，可以切換「整體／找原因／找解方」。
   2026-12-09 拆成獨立元件，監控台新版面的各組卡片（LiveGroupsBoard）也用同一個。
 */
 export function GroupFourDModal({ data, groupId, onClose }) {

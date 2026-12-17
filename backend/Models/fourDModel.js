@@ -53,3 +53,20 @@ export async function listAnswerContents(stuId, qId) {
     'SELECT content FROM stu_ans WHERE stu_id = $1 AND q_id = $2 ORDER BY time, stu_ans_id', [stuId, qId])
   return rows.map((r) => r.content)
 }
+
+// 一個學生自己的目前分數（學生端 8.7）：每個階段、每個維度最新的一筆
+// 回傳 [{ stage_type, dim, score, suggestion }]；還沒被評過＝空陣列
+export async function listLatestFourD(stuId) {
+  const { rows } = await query(
+    `SELECT DISTINCT ON (q.q_id, sc.type)
+            q.type AS stage_type, sc.type AS dim, sc.score::float AS score, sc.suggestion
+       FROM score_4d sc
+       LEFT JOIN message m ON m.mess_id = sc.mess_id
+       LEFT JOIN stu_ans a ON a.stu_ans_id = sc.stu_ans_id
+       JOIN question q ON q.q_id = COALESCE(m.q_id, a.q_id)
+      WHERE m.stu_id = $1 OR a.stu_id = $1
+      ORDER BY q.q_id, sc.type, sc.time DESC, sc.score_4d_id DESC`,
+    [stuId],
+  )
+  return rows
+}

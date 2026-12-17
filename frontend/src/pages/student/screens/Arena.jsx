@@ -2,25 +2,16 @@ import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
   stageName, formatMatchTime, containsBannedWord, avatarColorFor,
-  pushArenaUserMessage,
+  pushArenaUserMessage, setCurrentSubQ,
 } from '../data.js';
 // 已改接後端、先註解保留的示範版（見 data.js 對應的註解）：
 // ARENA_CASE, STAGE_COUNT, resolveArenaAIReply, submitArenaAnswers, unlockNextStage
 import { IconSend } from '../icons.jsx';
 import ClassAnswersMap from '../components/ClassAnswersMap.jsx';
+import MessageText from '../components/MessageText.jsx';
 import { sendArenaMessage, submitArenaAnswersLive } from '../useArenaSync.js';
 import { isSubmitEnter } from '../keys.js';
 
-function MessageText({ text }) {
-  const lines = text.split('\n');
-  return (
-    <>
-      {lines.map((line, i) => (
-        <span key={i}>{line}{i < lines.length - 1 && <br />}</span>
-      ))}
-    </>
-  );
-}
 
 // 暫停圖示（兩條直槓）：教師暫停競賽時放在計時器旁、暫停視窗上
 function PauseIcon({ className }) {
@@ -43,7 +34,7 @@ function LockIcon({ className }) {
 }
 
 // 即時 4D 長條（2026-12-15）：放在計時器那一列，四條平均分配寬度；原本的「我的 4D」按鈕和視窗拿掉
-// state.my4D 格式 { max, dims: [{ key, label, score }] }；還沒評分（null）時四條都是空的，數字顯示「—」
+// my4D 是目前這個階段的（state.my4D[階段]），格式 { max, dims: [{ key, label, score }] }；還沒評分（null）時四條都是空的，數字顯示「—」
 const FOUR_D_DIMS = [
   { key: 'D1', label: '委託' },
   { key: 'D2', label: '描述' },
@@ -137,12 +128,20 @@ export default function Arena({ arenaState, onUpdate, onEndCompetition, onReplay
   const caseInfo = state.caseInfo;
   const basicList = state.basicLists[subqId];
   const buzzList = state.publicBuzz[subqId];
+  // 「全班的答案」視窗開著時換到還沒人答的階段，就把視窗關掉（按鈕這時是不能點的）
+  const buzzEmpty = !(buzzList?.length > 0);
+  useEffect(() => {
+    if (buzzEmpty && leftView === 'buzz') setLeftCollapsed(true);
+  }, [buzzEmpty, leftView]);
 
   // 只有「目前教師開放到的那個階段」才能繼續對話／送出答案；
-  // 競賽暫停、或正在看已經做完的階段（例如進到解方後回頭看原因），都只能檢視，不能再互動
+  // 競賽暫停、時間到、或正在看已經做完的階段（例如進到解方後回頭看原因），都只能檢視，不能再互動
+  // （2026-12-17 加「時間到」：倒數到 0 就鎖住輸入框和送出按鈕，等老師開下一階段或結束競賽）
   const stageIsLive = subqId === state.unlockedSubQ;
+  const timeUp = state.matchSecondsLeft <= 0;
   let lockReason = null;
   if (state.isArenaPaused) lockReason = '競賽已暫停';
+  else if (stageIsLive && timeUp) lockReason = '時間到，不能再對話或送出答案。';
   else if (!stageIsLive) lockReason = '這個階段已經不是目前最新開放的階段，僅供查看，不能再對話或送出答案。';
   const interactive = !lockReason;
 
@@ -351,15 +350,22 @@ export default function Arena({ arenaState, onUpdate, onEndCompetition, onReplay
   return (
     <div className="stu-arena-main" onClick={handleArenaBackgroundClick}>
       {/* 題目敘述／教師提示／全班的答案：畫在上方選單列右邊（白底按鈕）；全班的答案旁的數字＝這個階段全班已經送出的答案數 */}
+      {/* 計時器：2026-12-16 從 4D 長條那一列搬到上方選單列最右邊（三顆按鈕右邊）。
+          外框固定寬度、數字靠右對齊：秒數變化時數字寬度會差一點點，固定寬度才不會推動左邊的按鈕 */}
       {navSlot && createPortal(
+        <div className="stu-nav-right">
         <nav className="stu-nav-tabs" aria-label="輔助資訊">
           {Object.entries(LEFT_PANEL_TABS).map(([id, label]) => {
             const on = !leftCollapsed && leftView === id;
+            // 「全班的答案」還沒有人答時按鈕變淡、不能點（2026-12-16），有第一個答案才能打開
+            const empty = id === 'buzz' && !(buzzList?.length > 0);
             return (
               <button
                 type="button"
                 key={id}
                 className={`stu-nav-tab${on ? ' stu-nav-tab-on' : ''}`}
+                disabled={empty}
+                title={empty ? '還沒有人送出答案' : undefined}
                 aria-expanded={on}
                 onClick={() => {
                   if (on) { setLeftCollapsed(true); return; }
@@ -373,7 +379,15 @@ export default function Arena({ arenaState, onUpdate, onEndCompetition, onReplay
               </button>
             );
           })}
-        </nav>,
+        </nav>
+        <div className="stu-timer-wrap stu-nav-timer">
+          {/* 只顯示數字（拿掉「全場剩餘時間」字樣），螢幕閱讀器仍會念出這是剩餘時間 */}
+          <div className="stu-timer" role="timer" aria-label="全場剩餘時間">
+            {state.isArenaPaused && <span className="stu-timer-paused" title="競賽已暫停" aria-label="競賽已暫停"><PauseIcon /></span>}
+            {formatMatchTime(state.matchSecondsLeft)}
+          </div>
+        </div>
+        </div>,
         navSlot,
       )}
       {/* 組別、分數、階段：2026-12-15 搬到上方選單列 logo 右邊 */}
@@ -382,23 +396,35 @@ export default function Arena({ arenaState, onUpdate, onEndCompetition, onReplay
           <span className="stu-status-team">{state.myTeam}</span>
           {/* 2026-12-10 拿掉基本答案的圓圈（答中亮燈）：基本答案直接顯示給學生參考、不計分，狀態列只顯示分數 */}
           <span className="stu-status-score">{state.myScore} 分</span>
-          {/* 2026-12-15 目前階段從對話框上方搬到這裡 */}
-          <span className="stu-status-stage">{stageName(subqId)}</span>
+          {/* 2026-12-15 目前階段從對話框上方搬到這裡。
+              2026-12-17：老師開放第二階段後改成「找原因｜找解方」切換鈕，可以跳回第一階段看當時的對話、基本答案和全班的答案
+              （回頭看的階段只能看、不能再對話或送答案，見上面的 lockReason）。12-15 拿掉題目敘述裡的階段列表時一起不見了，這裡補回來 */}
+          {state.unlockedSubQ > 1 ? (
+            <div className="stu-stage-switch" role="tablist" aria-label="切換階段">
+              {Array.from({ length: state.unlockedSubQ }, (_, i) => i + 1).map((n) => (
+                <button
+                  type="button"
+                  role="tab"
+                  key={n}
+                  aria-selected={subqId === n}
+                  className={subqId === n ? 'on' : ''}
+                  onClick={() => onUpdate((s) => setCurrentSubQ(s, n))}
+                >
+                  {stageName(n)}
+                </button>
+              ))}
+            </div>
+          ) : (
+            <span className="stu-status-stage">{stageName(subqId)}</span>
+          )}
         </div>,
         statusSlot,
       )}
       <div className="stu-arena-status-row">
-        <Live4DBars my4D={state.my4D} />
-        <div className="stu-timer-wrap">
-          {/* 只顯示數字（拿掉「全場剩餘時間」字樣），螢幕閱讀器仍會念出這是剩餘時間 */}
-          <div className="stu-timer" role="timer" aria-label="全場剩餘時間">
-            {state.isArenaPaused && <span className="stu-timer-paused" title="競賽已暫停" aria-label="競賽已暫停"><PauseIcon /></span>}
-            {formatMatchTime(state.matchSecondsLeft)}
-          </div>
-        </div>
+        <Live4DBars my4D={state.my4D?.[subqId]} />
       </div>
       <div className="stu-arena-layout-v2 stu-arena-layout-two">
-        {/* 教師暫停競賽（2026-12-09）：原本的太空人計時長條和「競賽已暫停」橫條拿掉，改成作答區整塊調暗、中間跳出小視窗（只放暫停圖示和「競賽已暫停」）。
+        {/* 教師暫停競賽（2026-12-09）：原本的太空人計時長條和「競賽已暫停」橫條拿掉，改成作答區整塊調暗、中間只放一個大的暫停圖示（2026-12-16 拿掉小視窗和文字）。
             遮罩只蓋作答區（候選清單＋AI 對話），上方「全班的答案／題目敘述／教師提示」三顆按鈕在遮罩外面，暫停時還是可以點；
             點開的視窗（z-index 比暫停遮罩高）會蓋在暫停視窗上面，關掉後暫停視窗又露出來。老師按恢復，遮罩就自動消失 */}
         {/* 第一階段的小成績單（2026-12-10）：老師開放第二階段時跳出來，個人和小組在第一階段的成績；按「繼續第二階段」關掉 */}
@@ -421,9 +447,10 @@ export default function Arena({ arenaState, onUpdate, onEndCompetition, onReplay
         {state.isArenaPaused && (
           <>
             <div className="stu-pause-backdrop" />
+            {/* 2026-12-16 拿掉白色小視窗和「競賽已暫停」字樣，只留中間的暫停圖示；文字留給螢幕閱讀器念（畫面上看不到） */}
             <div className="stu-pause-dialog" role="status" aria-live="polite">
               <span className="stu-pause-dialog-icon"><PauseIcon /></span>
-              <b>競賽已暫停</b>
+              <span className="stu-pause-sr">競賽已暫停</span>
             </div>
           </>
         )}
@@ -439,7 +466,7 @@ export default function Arena({ arenaState, onUpdate, onEndCompetition, onReplay
           </div>
 
           {leftView === 'buzz' && (
-            <ClassAnswersMap key={subqId} basicList={basicList} revealed={stage.revealed} buzzList={buzzList} emptyText="" />
+            <ClassAnswersMap key={subqId} buzzList={buzzList} emptyText="" />
           )}
 
           {leftView === 'info' && (

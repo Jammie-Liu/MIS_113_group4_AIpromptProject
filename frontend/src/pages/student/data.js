@@ -610,14 +610,9 @@ export const ARENA_CASE = {
 
 export const STAGE_COUNT = ARENA_CASE.stages.length; // 固定 2：原因、解方
 
-const CN_NUM = ['', '一', '二', '三', '四', '五', '六', '七', '八', '九', '十'];
-export function stageLabel(n) {
-  return CN_NUM[n] || String(n);
-}
-
-// 階段的完整名稱，例如「階段一（原因）」
+// 階段的完整名稱，例如「找原因」「找解方」
 export function stageName(n) {
-  return `階段${stageLabel(n)}（${ARENA_CASE.stages[n - 1].type}）`;
+  return `找${ARENA_CASE.stages[n - 1].type}`;
 }
 
 // ⬇ 已改接後端（2026-11-25），先註解保留；確定不用再刪掉。命中判斷改由後端（backend/Services/answerMatch.js）
@@ -856,7 +851,7 @@ export const DEMO_RANKING = {
     ],
     mine: { team: '第 3 組', place: 4, score: 76.5, teamCount: 5 },
     // 成績單上自己隊伍的分數組成（假資料）
-    breakdown: [['各組互評平均分', '86'], ['AI 評分（參考）', '81'], ['獨特貢獻加分', '+6'], ['幻覺扣分', '−0'], ['老師調整', '−8']],
+    breakdown: [['AI 評分（參考）', '81'], ['獨特貢獻加分', '+6'], ['幻覺扣分', '−0'], ['老師調整', '−8']],
   },
   fourD: {
     label: '4D 排名',

@@ -222,6 +222,7 @@
 `POST /teacher/issues/:issueId/fork`
 
 把別的老師**公開**的題庫複製一份成「我的改編版本」，**原本那份不會被改到**（`docs/system-flow.md` 八）。
+也可以用在自己的題庫：前端從版本紀錄的舊版「另存一份」就是用這支。
 
 送：改編後的內容（前端「改編成我的版本」表單填好的）
 
@@ -245,8 +246,37 @@
 
 列表和詳情（2.1、2.2）多一個 `source`：改編自哪一份，`{ "issueId": 1, "topic": "供應鏈勞動爭議", "ownerName": "王大明" }`；原創的是 `null`。
 
-> 版本紀錄（每次存檔記一筆、別人改編公開時記進原題庫）：資料表 `issue_version` 已在 migration 007 建好（規則見該檔開頭註解）；
-> 存檔時寫入、讀取版本紀錄的 API 還沒做。
+### 2.5.6 版本紀錄
+
+`GET /teacher/issues/:issueId/versions`
+
+回 `200`：這份題庫的版本，**新的在前**。列表和詳情（2.1、2.2）另外有 `versionCount`（筆數）。
+
+```json
+{
+  "versions": [
+    {
+      "versionId": 21, "kind": "contrib",
+      "editor": { "teacherId": 1, "name": "張欣綠" }, "fromIssueId": 40,
+      "topic": "……", "content": "……", "labels": ["供應鏈"], "publicity": true,
+      "savedAt": "2026-12-16T14:00:00Z"
+    }
+  ]
+}
+```
+
+| `kind` | 什麼時候記 |
+|---|---|
+| `create` | 新增題庫（2.3） |
+| `edit` | 修改題庫（2.4），每存檔一次一筆 |
+| `fork` | 改編別人的題庫（2.5.5），記在改編的那份 |
+| `contrib` | 別人的改編版本存檔時是**公開**的，記在**原本那份**；`fromIssueId`＝改編的那份（其他種類是 `null`） |
+
+- 內容是存檔當下的快照，跟題庫存檔在同一個交易；改基本答案不算一版
+- 自己的題庫看得到全部版本；別人的公開題庫只看得到**存檔當下是公開**的版本（私人時的草稿不給看），`versionCount` 也照這個算
+- 看不到的題目 → `404 ISSUE_NOT_FOUND`
+
+資料表：`issue_version`（migration 007）、`professor`
 
 ### 2.6 所有標籤
 
@@ -538,7 +568,7 @@
 |---|---|
 | `startedAt` | 老師按「開始競賽」的時間；⚠️ 要等 migration 007（`competition.started_at`），目前一律 `null` |
 | `avgAnswerScore` | 參賽者作答平均分數：每個學生 `stu_ans.score` 加總的平均；沒人作答＝`null` |
-| `avg4dScore` | 參賽者的平均 4D 總分（同 3.6 全班 `overall.total`）；沒有分數＝`null` |
+| `avg4dScore` | 參賽者的平均 4D 總分（同 3.6 全班 `overall.total`）；沒有分數＝`null`。只有 `status=history` 會算，`active` 一律 `null`（首頁不顯示，免得變慢） |
 
 比賽時長＝`endedAt − startedAt`，前端自己算。
 
@@ -569,7 +599,7 @@
 ## 5. 第二批（這份還沒定義）
 
 - 結果頁、確認評分：已定義（3.8）
-- **題庫版本紀錄**（`system-flow.md` 八）：資料表 `issue_version` 已建（migration 007）；存檔時寫入、讀取的 API 還沒做；改編已經做了（2.5.5）
+- **題庫版本紀錄**（`system-flow.md` 八）：已經做了（2.5.6）；改編也做了（2.5.5）
 - **平均分數 `avgScore`**：要等 4D 評分接上資料庫
 - **密碼**
 

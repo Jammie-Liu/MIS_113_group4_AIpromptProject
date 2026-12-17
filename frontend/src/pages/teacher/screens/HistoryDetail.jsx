@@ -9,8 +9,8 @@ import CuteLoader from '../components/CuteLoader.jsx'
   內容先自己定（之後可以再調）：
   1. 標題列：題目、競賽日期、「看題庫」（2026-12-02 拿掉賽場代碼）
   2. 數字卡：作答平均分數、平均 4D 分數、比賽時長、參賽人數（已加入／應到）、組數、每階段時間
-  3. 各組成績：依總分排名，列出成員、兩個階段各答出幾格基本答案、總分
-  4. 基本答案：每個階段的答案板，每一格有幾組答出
+  3. 各組成績：依總分排名，列出成員、總分（2026-12-17 拿掉「各答出幾格基本答案」）
+  4. 基本答案：每個階段的基本答案內容（2026-12-17 拿掉每一格「幾組答出」）
   5. 公開搶答區：每個階段搶到的答案（哪一組、誰、內容、得分）
   資料來自後端監控台 API（GET /teacher/competitions/:id/monitor），競賽結束後一樣拿得到，所以不用另外開 API。
   作答平均分數、平均 4D 分數、比賽時長後端還沒提供，先顯示「—」（見 apiAdapters.js toCompetition）。
@@ -36,7 +36,6 @@ export default function HistoryDetail({ competition, bank, onBack, onOpenBank })
 
   const c = competition
   const groups = data ? [...data.groups].sort((a, b) => b.score - a.score || a.groupId - b.groupId) : []
-  const boardSize = data ? { 1: data.basicAnswers[1].length, 2: data.basicAnswers[2].length } : { 1: 0, 2: 0 }
   const joined = data ? data.groups.reduce((n, g) => n + g.members.length, 0) + data.ungrouped.length : c.joinedCount
 
   return (
@@ -78,7 +77,6 @@ export default function HistoryDetail({ competition, bank, onBack, onOpenBank })
                   <span role="columnheader">名次</span>
                   <span role="columnheader">組別</span>
                   <span role="columnheader">成員</span>
-                  {STAGES.map((s) => <span key={s.id} role="columnheader">{s.name}答出</span>)}
                   <span role="columnheader">總分</span>
                 </div>
                 {groups.map((g, i) => (
@@ -90,7 +88,6 @@ export default function HistoryDetail({ competition, bank, onBack, onOpenBank })
                         <span key={m.studentId} className="lib-tag" title={`送出 ${m.answerCount} 次答案、${m.messageCount} 則對話`}>{m.name}</span>
                       ))}
                     </span>
-                    {STAGES.map((s) => <span key={s.id} role="cell" className="hist-num">{g.revealed[s.id].length} / {boardSize[s.id]}</span>)}
                     <span role="cell" className="hist-num hd-score">{fmtScore(g.score)}</span>
                   </div>
                 ))}
@@ -107,15 +104,10 @@ export default function HistoryDetail({ competition, bank, onBack, onOpenBank })
                   <h3>{s.name}</h3>
                   {data.basicAnswers[s.id].length === 0 ? <small className="hd-empty">沒有基本答案</small> : (
                     <ol className="hd-board">
-                      {data.basicAnswers[s.id].map((b) => {
-                        const hit = data.groups.filter((g) => g.revealed[s.id].includes(b.index)).length
-                        return (
-                          <li key={b.basicAnswerId}>
-                            <span>{b.content}</span>
-                            <span className={`hd-hit${hit ? '' : ' none'}`}>{hit} 組答出</span>
-                          </li>
-                        )
-                      })}
+                      {/* 2026-12-17 拿掉每格「x 組答出」，只列基本答案內容 */}
+                      {data.basicAnswers[s.id].map((b) => (
+                        <li key={b.basicAnswerId}><span>{b.content}</span></li>
+                      ))}
                     </ol>
                   )}
                 </div>

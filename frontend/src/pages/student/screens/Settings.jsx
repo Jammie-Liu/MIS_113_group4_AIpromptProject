@@ -15,7 +15,6 @@ export default function Settings({ myName, myEmail, onSaveName, onSaveEmail, dar
   const [editingEmail, setEditingEmail] = useState(false);
   const [weeklyReminder, setWeeklyReminder] = useState(false);
   const [nicknameOnLeaderboard, setNicknameOnLeaderboard] = useState(false);
-  const [sharePromptWithOtherTeams, setSharePromptWithOtherTeams] = useState(true);
   const [uiScale, setUiScale] = useState(getUiScaleId());
 
   function handleScaleChange(id) {
@@ -45,11 +44,11 @@ export default function Settings({ myName, myEmail, onSaveName, onSaveEmail, dar
 
   function handleSaveEmail() {
     const val = emailDraft.trim();
-    if (!val) { showToast('Email 不能是空的。'); return; }
+    if (!val) { showToast('電子郵件不能是空的。'); return; }
     onSaveEmail(val);
     setEmailDraft(val);
     setEditingEmail(false);
-    showToast('已儲存 Email');
+    showToast('已儲存電子郵件');
   }
 
   return (
@@ -79,11 +78,11 @@ export default function Settings({ myName, myEmail, onSaveName, onSaveEmail, dar
           )}
         </div>
         <div className="stu-set-row">
-          <div><div className="stu-t">Email</div></div>
+          <div><div className="stu-t">電子郵件</div></div>
           {!editingEmail ? (
             <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
               <span>{myEmail}</span>
-              <button type="button" className="stu-bio-edit-btn" aria-label="編輯 Email" title="編輯 Email" onClick={enterEditEmail}>
+              <button type="button" className="stu-bio-edit-btn" aria-label="編輯電子郵件" title="編輯電子郵件" onClick={enterEditEmail}>
                 <IconPencil />
               </button>
             </div>
@@ -120,10 +119,6 @@ export default function Settings({ myName, myEmail, onSaveName, onSaveEmail, dar
         <div className="stu-set-row">
           <div><div className="stu-t">排行榜顯示暱稱而非本名</div></div>
           <Switch checked={nicknameOnLeaderboard} onChange={setNicknameOnLeaderboard} ariaLabel="排行榜顯示暱稱而非本名" />
-        </div>
-        <div className="stu-set-row">
-          <div><div className="stu-t">允許其他隊伍在互評時看到我方提示紀錄</div></div>
-          <Switch checked={sharePromptWithOtherTeams} onChange={setSharePromptWithOtherTeams} ariaLabel="允許其他隊伍在互評時看到我方提示紀錄" />
         </div>
       </div>
 

@@ -3,13 +3,13 @@ import { createTeacherToken } from '../Middleware/teacherAuth.js'
 import { createTeacher, findTeacherByLoginId, updateTeacherName } from '../Models/teacherModel.js'
 import {
   STAGE_TYPES, createIssue, deleteBasicAnswer, findBasicAnswer, findVisibleIssue, forkIssue, listBasicAnswersByStage,
-  listIssues, listVisibleLabels, markBaselineGenerating, updateBasicAnswer, updateIssue,
+  listIssues, listVersions, listVisibleLabels, markBaselineGenerating, updateBasicAnswer, updateIssue,
 } from '../Models/issueModel.js'
 import {
   confirmGrading, createCompetition, findOwnCompetition, listAnswers, listBoard, listCompetitions,
   listStudentsWithActivity,
 } from '../Models/teacherCompetitionModel.js'
-import { computeFourD, computeResults } from '../Services/resultsService.js'
+import { computeAverageFourD, computeFourD, computeResults } from '../Services/resultsService.js'
 import { CONTROL_ACTIONS, controlCompetition } from '../Models/competitionControl.js'
 import { startBaselineGeneration } from '../Services/baselineService.js'
 import { createHint, listHints } from '../Models/hintModel.js'
@@ -59,6 +59,7 @@ function toIssueSummary(i, profId) {
     // 改編自哪一份（原創＝null）；原本那份被刪掉的話 topic 會是 null
     source: i.source_issue_id ? { issueId: i.source_issue_id, topic: i.source_topic, ownerName: i.source_owner_name } : null,
     competitionCount: i.competition_count,
+    versionCount: i.version_count,
     avgScore: null, // 要等 4D 評分接上資料庫才算得出來
     isMine: i.prof_id === profId,
     baselineStatus: i.baseline_status,
@@ -214,6 +215,26 @@ export async function patchIssue(req, res) {
   res.json(await issueDetail(issueId, req.teacher.prof_id))
 }
 
+// 2.5.6 GET /teacher/issues/:issueId/versions：版本紀錄，新的在前
+export async function getVersions(req, res) {
+  const issueId = parseId(req.params.issueId)
+  if (!(await findVisibleIssue(issueId, req.teacher.prof_id))) throw new HttpError(404, 'ISSUE_NOT_FOUND', '找不到這個題目')
+  const versions = await listVersions(issueId, req.teacher.prof_id)
+  res.json({
+    versions: versions.map((v) => ({
+      versionId: v.ver_id,
+      kind: v.kind,
+      editor: { teacherId: v.prof_id, name: v.editor_name },
+      fromIssueId: v.from_issue_id,
+      topic: v.topic,
+      content: v.content,
+      labels: v.labels,
+      publicity: v.publicity,
+      savedAt: v.saved_at,
+    })),
+  })
+}
+
 // 2.5 修改／刪除基本答案共用：自己的題目、還沒有學生答到
 async function editableBasicAnswer(req) {
   const b = await findBasicAnswer(parseId(req.params.basicAnswerId))
@@ -280,10 +301,11 @@ export async function getCompetitions(req, res) {
   const status = req.query.status ?? 'active'
   if (status !== 'active' && status !== 'history') throw new HttpError(400, 'VALIDATION_ERROR', 'status 要是 active 或 history')
   const list = await listCompetitions(req.teacher.prof_id, status)
-  // 平均 4D（歷史紀錄用）：每場算一次全班平均總分
-  await Promise.all(list.map(async (c) => {
-    c.avg4d = (await computeFourD(c)).summary.class.overall?.total ?? null
-  }))
+  // 平均 4D 只有歷史紀錄會顯示：已結束的一次查完；還沒結束的不算，回 null
+  if (status === 'history') {
+    const averages = await computeAverageFourD(list.map((c) => c.com_id))
+    for (const c of list) c.avg4d = averages.get(c.com_id) ?? null
+  }
   res.json({ competitions: list.map(toCompetition) })
 }
 

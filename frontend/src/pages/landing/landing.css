@@ -15,12 +15,15 @@
   font-family: 'IBM Plex Mono', 'Noto Sans TC', monospace;
 }
 
+/* 上方選單列高度固定 69px（2026-12-16）：跟學生端賽場那條一樣高（按鈕 36px＋上下各 16px＋底線 1px），
+   首頁、學生端每個畫面、教師登入頁都用這條，換畫面時選單列不會忽高忽低。教師端的 .topbar-app 也設成同樣高度 */
 .landing-nav {
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   column-gap: 16px;
   align-items: center;
-  height: 56px;
+  box-sizing: border-box;
+  height: 69px;
   padding: 0 32px;
   background: #000;
 }
@@ -38,17 +41,6 @@
   white-space: nowrap;
 }
 .landing-logo-mark { flex: none; width: 32px; height: 28px; }
-
-.landing-links { display: flex; gap: 48px; }
-.landing-link {
-  padding: 0;
-  border: 0;
-  background: none;
-  color: inherit;
-  font: inherit;
-  font-size: 11.2px;
-  cursor: pointer;
-}
 
 .landing-btn {
   width: 190px;
@@ -152,7 +144,6 @@
 
 @media (max-width: 640px) {
   .landing-nav { padding: 0 16px; }
-  .landing-links { gap: 20px; }
   .landing-btn { width: 150px; height: 48px; font-size: 16px; }
 }
 

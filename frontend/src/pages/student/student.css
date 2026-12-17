@@ -577,11 +577,12 @@
 /* 頂部狀態列：隊名＋基本答案小圓點（答對幾格就亮幾顆，顆數依題目而定）＋總分，跟計時器分開
    左右對齊，不疊在一起 */
 /* 狀態列（2026-12-09）：中間的三顆按鈕移到上方選單列，這裡只剩左邊組別／圓圈／分數、右邊倒數 */
-.stu-arena-status-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; margin-bottom: 14px; gap: 10px; }
+/* 4D 長條那一列：上下間距都是 28px（上面是 .stu-main 的上邊距，下面是這裡的 margin-bottom，2026-12-16 從 14px 改成一樣）；
+   高度固定 20px，arena-theme.css 算作答區高度時才扣得準 */
+.stu-arena-status-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; height: 20px; margin-bottom: 28px; gap: 10px; }
 /* 窄螢幕放不下就換行，倒數一樣靠右 */
-.stu-arena-status-row .stu-timer-wrap { margin-left: auto; }
 /* 計時器左邊的即時 4D：四條平均分配寬度（2026-12-15） */
-.stu-live4d { flex: 1; min-width: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; margin-right: 32px; }
+.stu-live4d { flex: 1; min-width: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; }
 .stu-live4d-dim { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 10px; font-size: 14px; }
 .stu-live4d-label { font-weight: 700; color: var(--ink); white-space: nowrap; }
 .stu-live4d-track { height: 8px; border-radius: 999px; background: var(--stu-track-bg); overflow: hidden; }
@@ -592,6 +593,7 @@
 /* 窄螢幕：四條排成兩排兩條 */
 @media (max-width: 720px) {
   .stu-live4d { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 16px; margin-right: 16px; }
+  .stu-arena-status-row { height: auto; }
 }
 .stu-status-left { display: flex; align-items: center; gap: 10px; }
 .stu-status-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--d2); flex: none; }
@@ -607,6 +609,15 @@
 @media (prefers-reduced-motion: reduce) { .stu-status-star-lit { animation: none; } }
 .stu-status-score { font-weight: 700; font-size: 14px; color: var(--d3); background: var(--d3-bg); padding: 3px 10px; border-radius: 99px; }
 .stu-status-stage { font-weight: 700; font-size: 14px; color: var(--ink-soft); }
+/* 第二階段開放後的「找原因｜找解方」切換鈕（2026-12-17）：膠囊外框，目前看的那段填青色 */
+.stu-stage-switch { display: inline-flex; padding: 3px; gap: 2px; border: 1px solid #D5DAE3; border-radius: 99px; background: #FFFFFF; }
+.stu-stage-switch button {
+  border: 0; border-radius: 99px; padding: 3px 12px; background: transparent; color: var(--ink-soft);
+  font: inherit; font-family: 'Noto Sans TC', sans-serif; font-size: 12.5px; font-weight: 700; white-space: nowrap; cursor: pointer;
+}
+.stu-stage-switch button:hover { background: var(--stu-accent-bg, #E8F7FA); }
+.stu-stage-switch button.on { background: var(--stu-accent); color: #FFFFFF; cursor: default; }
+.stu-stage-switch button:focus-visible { outline: 2px solid var(--stu-accent); outline-offset: 1px; }
 .stu-timer-wrap { text-align: right; }
 .stu-timer { font-family: 'JetBrains Mono', monospace; font-size: 36px; font-weight: 700; line-height: 1; }
 /* 教師暫停競賽時，計時器數字左邊出現紅色暫停圖示，慢慢閃爍提醒 */
@@ -616,23 +627,24 @@
 @media (prefers-reduced-motion: reduce) { .stu-timer-paused { animation: none; } }
 /* 文字前後的小圖示（暫停、鎖頭），跟文字垂直置中 */
 .stu-inline-icon { display: inline-block; vertical-align: -0.15em; margin-right: 6px; flex-shrink: 0; }
-/* 教師暫停競賽（2026-12-09 取代原本的太空人計時長條和暫停橫條）：作答區調暗、中間跳出小視窗。
+/* 教師暫停競賽（2026-12-09 取代原本的太空人計時長條和暫停橫條）：作答區調暗、中間放暫停圖示。
    z-index 4：比作答區高、比上方按鈕打開的視窗（遮罩 5、視窗 6）低，所以暫停時還是能打開那三個視窗來看 */
 .stu-pause-backdrop {
   position: absolute; inset: 0; z-index: 4; border-radius: 14px;
   background: rgba(5, 6, 14, .7); animation: stuFadeIn .2s ease both;
 }
+/* 2026-12-16：不要白色小視窗和文字，只在作答區正中間放一個大的暫停圖示（淡紅圓底＋紅色暫停符號） */
 .stu-pause-dialog {
   position: absolute; top: 50%; left: 50%; z-index: 4; transform: translate(-50%, -50%);
-  width: min(320px, calc(100% - 32px)); padding: 32px 24px 28px; border-radius: 18px; text-align: center;
-  background: var(--card); border: 1px solid var(--d1); box-shadow: 0 18px 50px rgba(0, 0, 0, .5);
   animation: stuPauseIn .22s cubic-bezier(.2,.8,.3,1) both;
 }
 .stu-pause-dialog-icon {
-  display: inline-flex; align-items: center; justify-content: center; width: 72px; height: 72px; margin-bottom: 16px;
-  border-radius: 50%; background: var(--d1-bg); color: var(--d1); font-size: 36px;
+  display: inline-flex; align-items: center; justify-content: center; width: 96px; height: 96px;
+  border-radius: 50%; background: var(--d1-bg); color: var(--d1); font-size: 48px;
+  box-shadow: 0 10px 30px rgba(26, 31, 51, .12);
 }
-.stu-pause-dialog b { display: block; font-size: 26px; letter-spacing: .06em; color: var(--d1); }
+/* 「競賽已暫停」只給螢幕閱讀器，畫面上不顯示 */
+.stu-pause-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 @keyframes stuPauseIn { from { opacity: 0; transform: translate(-50%, -46%); } }
 @media (prefers-reduced-motion: reduce) { .stu-pause-backdrop, .stu-pause-dialog { animation: none; } }
 
@@ -685,6 +697,13 @@
 .landing-nav:has(.stu-nav-status:not(:empty)) { grid-template-columns: auto 1fr; }
 .landing-nav:has(.stu-nav-status:not(:empty)) .stu-nav-actions { grid-column: 2 / 3; }
 .stu-nav-tabs { display: flex; gap: 12px; }
+/* 上方選單列右邊：三顆按鈕＋計時器（2026-12-16）。
+   計時器數字用 Tektur＋等寬數字，「00:00」到「59:59」都是 86px 寬，秒數跳動時寬度不變，所以不會推動左邊的按鈕。
+   計時器貼齊選單列右邊，跟按鈕間隔 18px。老師暫停時數字左邊會多一個暫停圖示，按鈕會往左移一次（只有暫停那一下） */
+.stu-nav-right { display: flex; align-items: center; gap: 18px; }
+.stu-nav-timer { flex: none; display: flex; justify-content: flex-end; }
+.stu-nav-timer .stu-timer { font-size: 30px; font-variant-numeric: tabular-nums; }
+.stu-nav-timer .stu-timer-paused { font-size: 24px; }
 .stu-nav-tab {
   display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 14px;
   border: 2px solid transparent; border-radius: 8px; background: #FFFFFF; color: #141826;
@@ -694,6 +713,10 @@
 .stu-nav-tab:hover { background: #E8F7FA; }
 .stu-nav-tab:active { transform: translateY(1px); }
 .stu-nav-tab:focus-visible { outline: 2px solid var(--stu-accent); outline-offset: 2px; }
+/* 不能點的狀態（「全班的答案」還沒有人答）：整顆變淡、滑鼠移上去不變色 */
+.stu-nav-tab:disabled { opacity: .45; cursor: not-allowed; }
+.stu-nav-tab:disabled:hover { background: #FFFFFF; }
+.stu-nav-tab:disabled:active { transform: none; }
 /* 打開中的那顆：外框換成青色 */
 .stu-nav-tab-on { border-color: var(--stu-accent); background: #E8F7FA; }
 .stu-nav-tab-count {
@@ -737,35 +760,9 @@
 .stu-lpanel-subhead { font-size: 13.5px; font-weight: 700; color: var(--ink); }
 .stu-live-badge { font-size: 11px; font-weight: 700; color: var(--d4); background: var(--d4-bg); border-radius: 99px; padding: 2px 9px; margin-left: 8px; vertical-align: 1px; }
 
-.stu-basic-chip-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
-/* 基本答案格是圓圈（2026-12-09 從星星改）：還沒答出是空心圓圈＋淡色數字，答出就亮起（跟狀態列的圓圈同一套），滑鼠移上去看答案 */
-.stu-basic-chip {
-  position: relative; height: 30px; display: inline-flex; align-items: center; justify-content: center;
-  font-size: 11px; font-weight: 800; color: var(--ink-faint);
-}
-.stu-basic-chip-star {
-  position: absolute; width: 30px; height: 30px; left: 50%; top: 50%; transform: translate(-50%, -50%);
-  fill: transparent; stroke: var(--ink-faint); stroke-width: 1.3; stroke-linejoin: round;
-}
-.stu-basic-chip-num { position: relative; top: 1px; }
-.stu-basic-chip-revealed { color: var(--paper); cursor: default; }
-.stu-basic-chip-revealed .stu-basic-chip-star {
-  fill: var(--d2); stroke: var(--d2); filter: drop-shadow(0 0 4px var(--d2));
-  animation: stuChipStarPop .5s cubic-bezier(.2,.8,.3,1.4) both;
-}
-@keyframes stuChipStarPop { 0% { transform: translate(-50%, -50%) scale(.4); } 60% { transform: translate(-50%, -50%) scale(1.3); } 100% { transform: translate(-50%, -50%) scale(1); } }
-@media (prefers-reduced-motion: reduce) { .stu-basic-chip-revealed .stu-basic-chip-star { animation: none; } }
-.stu-basic-chip-tip {
-  position: absolute; top: calc(100% + 7px); left: 50%; transform: translateX(-50%);
-  background: var(--ink); color: #fff; font-size: 12.5px; font-weight: 500; line-height: 1.5; text-align: left;
-  padding: 7px 10px; border-radius: 8px; width: max-content; max-width: 220px;
-  opacity: 0; pointer-events: none; transition: opacity .15s ease; z-index: 20;
-  white-space: pre-line;
-}
-.stu-basic-chip-revealed:hover .stu-basic-chip-tip { opacity: 1; }
 
-/* 「全班的答案」（仿 Slido）：中間是基本答案板（.stu-kmap-center），四周是意思相近的答案併成的
-   方框（.stu-kmap-node），中心跟每個方框之間用 SVG 線連起來（.stu-kmap-lines）。
+/* 「全班的答案」（仿 Slido）：意思相近的答案併成的方框（.stu-kmap-node），從畫布正中間往外排
+   （2026-12-16 拿掉中間的基本答案框和連線）。
    方框大小、位置都在 Arena.jsx 的 layoutKmap 用 px 算好（以畫布正中央 .stu-kmap-origin 為原點），
    保證不重疊；畫布放不下時整層縮小。
 
@@ -807,16 +804,7 @@
 }
 .stu-kmap-zoom-btn:hover { background: var(--paper); }
 .stu-kmap-zoom-btn-reset { font-size: 13px; }
-/* 寬高要跟 Arena.jsx 的 KMAP_CENTER 一致，排版才閃得開 */
-.stu-kmap-center {
-  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 2;
-  border: 1.5px dashed var(--line); border-radius: 12px; padding: 8px 10px; background: var(--card);
-  width: 160px;
-}
-/* 滑鼠移到基本答案框上時整個框提到最上層（方框是 z-index 3），圓圈的提示字才不會被旁邊的答案方框蓋住 */
-.stu-kmap-center:hover, .stu-kmap-center:focus-within { z-index: 6; }
 .stu-kmap-origin { position: absolute; left: 50%; top: 50%; width: 0; height: 0; }
-.stu-kmap-origin .stu-kmap-lines { position: absolute; left: 0; top: 0; overflow: visible; z-index: 1; }
 /* 方框的寬度、字級、padding 都由 layoutKmap 算好用 inline style 帶進來（每行 10 個字是 JS 切好的，
    每一行一個 span、不自動換行），這樣畫面上的大小才跟排版時算的一致，方框不會疊在一起 */
 .stu-kmap-node {
@@ -826,6 +814,8 @@
   box-shadow: 0 6px 18px rgba(0, 0, 0, .35);
 }
 .stu-kmap-node-line { display: block; white-space: nowrap; }
+/* 同一組有好幾個答案時，每個答案之間一條細線（上下各 6px＋1px，要跟 layoutKmap 的 KMAP_SEP 一致） */
+.stu-kmap-node-line.is-first { margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--line); }
 /* 方框上方的隊伍標籤：第一個是最先答到的隊（帶分數），後面是答到相近意思的隊 */
 .stu-kmap-node-teams { position: absolute; left: 50%; bottom: 100%; transform: translateX(-50%); margin-bottom: 4px; display: flex; gap: 4px; white-space: nowrap; }
 .stu-kmap-node-team { padding: 1px 7px; border-radius: 99px; color: #fff; font-size: 11px; font-weight: 700; line-height: 1.5; }
@@ -935,10 +925,6 @@
 .stu-res-tabs { display: flex; gap: 6px; margin-bottom: 18px; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 4px; width: fit-content; }
 .stu-res-tab { border: none; background: transparent; padding: 8px 15px; border-radius: 7px; font-size: 15px; font-weight: 500; color: var(--ink-soft); cursor: pointer; font-family: inherit; }
 .stu-res-tab-active { background: var(--stu-accent); color: #fff; }
-.stu-peer-list { display: flex; flex-direction: column; gap: 12px; }
-.stu-peer-solution { font-size: 15px; color: var(--ink); line-height: 1.85; margin-bottom: 12px; white-space: pre-line; background: var(--paper); border-radius: 10px; padding: 12px 14px; }
-.stu-peer-input { display: flex; gap: 8px; margin-top: 12px; }
-.stu-peer-input input { flex: 1; padding: 9px 12px; border: 1px solid var(--line); border-radius: 8px; font-size: 14.5px; font-family: inherit; }
 .stu-podium-wrap { display: flex; justify-content: center; align-items: flex-end; gap: 14px; padding: 20px 10px 6px; }
 .stu-podium-slot { display: flex; flex-direction: column; align-items: center; width: 120px; }
 .stu-podium-slot .stu-medal { font-size: 27px; margin-bottom: 6px; }

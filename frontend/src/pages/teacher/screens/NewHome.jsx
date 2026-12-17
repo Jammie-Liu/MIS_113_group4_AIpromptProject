@@ -1,16 +1,16 @@
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { DEFAULT_SORT, SORT_OPTIONS, averageScore, formatTime, sortBanks } from '../library.js'
-import CuteLoader from '../components/CuteLoader.jsx'
+import { DEFAULT_SORT, SORT_OPTIONS, averageScore, sortBanks } from '../library.js'
+import CuteLoader, { Spinner } from '../components/CuteLoader.jsx'
 
 /*
   新版教師首頁（docs/system-flow.md 八）：
-  1. 「已建立的競賽」（2026-12-02 從「進行中的競賽」改名）：已建立、還沒結束，點了進監控台；卡片右上角標「未開始」（灰）／「進行中」（紅）。歷史競賽紀錄 2026-12-02 移到右上角頭像選單（screens/History.jsx）。
+  1. 「已建立的競賽」（2026-12-02 從「進行中的競賽」改名）：已建立、還沒結束，點了進監控台；卡片右上角標「未開始」（灰）／「進行中」（紅）／「待確認評分」（黃）。歷史競賽紀錄 2026-12-02 移到右上角頭像選單（screens/History.jsx）。
   2. 「題庫」：工具列左邊切「我的題庫」／「共享題庫」，右邊是「排序方式」「標籤分類」兩顆按鈕（不做搜尋）。
      題庫一律依平均分數由高到低排，還沒有分數的排最後。
   3. 畫面最下面正中間固定一顆「＋」：選「新增題庫」或「發起競賽」，捲到哪裡都按得到。
 */
-export default function NewHome({ loading, user, competitions, mine, shared, onOpenCompetition, onOpenBank, onCreateBank, onLaunch }) {
+export default function NewHome({ loading, competitionsLoading, user, competitions, mine, shared, onOpenCompetition, onOpenBank, onCreateBank, onLaunch }) {
   const [tab, setTab] = useState('mine')
   const [tags, setTags] = useState([])
   const [sort, setSort] = useState(DEFAULT_SORT)
@@ -20,7 +20,7 @@ export default function NewHome({ loading, user, competitions, mine, shared, onO
   const activeTags = tags.filter((t) => allTags.includes(t))
   const shown = sortBanks(activeTags.length ? list.filter((b) => activeTags.some((t) => b.tags.includes(t))) : list, sort)
 
-  // 第一次讀資料還沒回來：整頁先放 loading（「＋」也先不出現，資料都還沒有，按了也選不到題庫）
+  // 題庫第一次還沒回來（競賽自己有一小塊 loading，不用等它）：整頁先放 loading（「＋」也先不出現，資料都還沒有，按了也選不到題庫）
   if (loading) return <CuteLoader messages={['正在把你的題庫搬過來', '幫你整理已建立的競賽', '小星球努力搬運中']} />
 
   return (
@@ -28,17 +28,17 @@ export default function NewHome({ loading, user, competitions, mine, shared, onO
       <section className="home-section" aria-labelledby="nhCompTitle">
         <div className="home-section-heading">
           <div>
-            <p className="home-section-kicker">即時進行</p>
             <h2 id="nhCompTitle">已建立的競賽</h2>
           </div>
         </div>
-        <ActiveCompetitions competitions={competitions} onOpen={onOpenCompetition} />
+        {competitionsLoading
+          ? <div className="nh-empty"><Spinner label="競賽載入中" /></div>
+          : <ActiveCompetitions competitions={competitions} onOpen={onOpenCompetition} />}
       </section>
 
       <section className="home-section" aria-labelledby="nhBankTitle">
         <div className="home-section-heading">
           <div>
-            <p className="home-section-kicker">出題素材</p>
             <h2 id="nhBankTitle">題庫</h2>
           </div>
         </div>
@@ -74,7 +74,6 @@ export default function NewHome({ loading, user, competitions, mine, shared, onO
                   {b.forkOf && <div className="nh-fork">改編自 {b.forkOf.ownerName}</div>}
                   <p>{b.content}</p>
                   <div className="lib-tags">{b.tags.map((t) => <span key={t} className={`lib-tag${activeTags.includes(t) ? ' on' : ''}`}>#{t}</span>)}</div>
-                  <div className="nh-bank-foot">版本紀錄 {b.versions.length} 筆</div>
                 </button>
               )
             })}
@@ -96,30 +95,18 @@ function ActiveCompetitions({ competitions, onOpen }) {
       {competitions.map((c) => (
         <button key={c.id} type="button" className="nh-comp-card pop-in" onClick={() => onOpen(c)} aria-label={`進入競賽：${c.title}`}>
           <div className="nh-comp-top">
-            <span className="nh-live-dot" aria-hidden="true" />
-            <span>賽場代碼 <b className="mono">{c.code}</b></span>
-            {/* 狀態標籤：還沒按「開始競賽」是灰色「未開始」，開始之後（含暫停、待確認評分）是紅色「進行中」 */}
-            {c.serverStatus === 'waiting'
-              ? <span className="nh-comp-status idle">未開始</span>
-              : <span className="nh-comp-status live">進行中</span>}
+            <span className="nh-comp-code mono">{c.code}</span>
+            {/* 狀態標籤：還沒按「開始競賽」是「未開始」，結束等確認評分是「待確認評分」，其餘(含暫停)是「進行中」 */}
+            {c.stage === 'grading'
+              ? <span className="nh-comp-status grading">待確認評分</span>
+              : c.serverStatus === 'waiting'
+                ? <span className="nh-comp-status idle">未開始</span>
+                : <span className="nh-comp-status live">進行中</span>}
           </div>
           <h3>{c.title}</h3>
-          <ul>
-            {/* 接後端後：應到人數、每階段分鐘數（固定兩個階段）；舊的假資料還是每組上限、回合數 */}
-            {c.stageMinutes ? (
-              <>
-                <li>已加入 {c.joinedCount}／應到 {c.stuNum} 人</li>
-                <li>{c.groupCount} 組・2 階段，每階段 {c.stageMinutes} 分鐘</li>
-              </>
-            ) : (
-              <>
-                <li>{c.groupCount} 組・每組上限 {c.groupCap} 人</li>
-                <li>{c.rounds} 回合・每回合 {c.timeLimit} 分鐘</li>
-              </>
-            )}
-            <li>建立於 {formatTime(c.createdAt)}</li>
-          </ul>
-          <div className="course-card-footer"><span>{c.stage === 'grading' ? '比賽結束，待確認評分' : '進入監控台'}</span><span className="course-arrow" aria-hidden="true">↗</span></div>
+          <div className="nh-comp-joined" title={`已加入 ${c.joinedCount} 人，應到 ${c.stuNum} 人`}>
+            {c.joinedCount}<span>／{c.stuNum} 人</span>
+          </div>
         </button>
       ))}
     </div>
@@ -139,14 +126,13 @@ function SortMenu({ sort, onChange }) {
   const [open, setOpen] = useState(false)
   const ref = useRef(null)
   useOutsideClose(open, ref, () => setOpen(false))
-  // 按鈕上只寫「排序方式」（2026-12-02，原本連目前選的一起寫太長）；目前選哪個看展開的清單，或滑鼠移上去看提示
+  // 按鈕只放圖示（icon 已經看得出是排序）；目前選哪個看展開的清單，或滑鼠移上去看提示
   const label = SORT_OPTIONS.find((o) => o.id === sort)?.label ?? SORT_OPTIONS[0].label
 
   return (
     <div className="nh-filter" ref={ref}>
-      <button type="button" className={`nh-filter-btn${sort !== DEFAULT_SORT ? ' active' : ''}`} aria-haspopup="true" aria-expanded={open} onClick={() => setOpen((v) => !v)} title={`排序方式：${label}`}>
+      <button type="button" className={`nh-filter-btn icon-only${sort !== DEFAULT_SORT ? ' active' : ''}`} aria-haspopup="true" aria-expanded={open} aria-label={`排序方式：${label}`} onClick={() => setOpen((v) => !v)} title={`排序方式：${label}`}>
         {SORT_ICON}
-        <span>排序方式</span>
         <span className="nh-filter-caret" aria-hidden="true">▾</span>
       </button>
       {open && (
@@ -175,14 +161,13 @@ function TagMenu({ allTags, list, selected, onChange }) {
     onChange(selected.includes(t) ? selected.filter((x) => x !== t) : [...selected, t])
   }
 
-  // 按鈕上只寫「標籤分類」（2026-12-02）；選了哪些看展開的清單，按鈕會亮起來，滑鼠移上去也看得到
+  // 按鈕只放圖示（icon 已經看得出是篩選標籤）；選了哪些看展開的清單，按鈕會亮起來，滑鼠移上去也看得到
   const label = selected.length === 0 ? '全部' : selected.length <= 2 ? selected.map((t) => `#${t}`).join('、') : `已選 ${selected.length} 個`
 
   return (
     <div className="nh-filter" ref={ref}>
-      <button type="button" className={`nh-filter-btn${selected.length ? ' active' : ''}`} aria-haspopup="true" aria-expanded={open} onClick={() => setOpen((v) => !v)} title={`標籤分類：${label}`}>
+      <button type="button" className={`nh-filter-btn icon-only${selected.length ? ' active' : ''}`} aria-haspopup="true" aria-expanded={open} aria-label={`標籤分類：${label}`} onClick={() => setOpen((v) => !v)} title={`標籤分類：${label}`}>
         {FUNNEL_ICON}
-        <span>標籤分類</span>
         <span className="nh-filter-caret" aria-hidden="true">▾</span>
       </button>
       {open && (
