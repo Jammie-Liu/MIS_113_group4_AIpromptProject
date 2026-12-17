@@ -108,6 +108,9 @@ PowerShell 切換模式：`$env:AI_MODE="nova"`、`$env:NOVA_MODEL="us.amazon.no
 
 ## 用 Nova 測試時發現（換 Claude 後要再確認）
 
+換 Claude 前後要做的事整理在 [docs/todo-claude-migration.md](../../../docs/todo-claude-migration.md)；有新的待辦請加進去。
+
+
 - 基礎答案整理時沒有合併同義項目（原因 12 項、解方 17 項有明顯重複；另一次 14 項裡 3 項相近）→ 2026-12 已處理：
   整理的指示寫明「意思相近也合併」，並多一步 `mergeSimilar` 再檢查一次每個階段的清單（AI 回傳看不懂時維持原清單，不會弄丟項目）。
 - 4D：描-8 和辨-3 混淆；理由與分數不一致；`indicators` 回成物件、編號寫成簡稱（程式已處理）。
