@@ -37,6 +37,20 @@
 
 ## 修改紀錄
 
+### 2026-12-17 · Claude Code（協助亭慧，換 Claude 模型的待辦清單）
+**做了什麼：**
+- 新增 `docs/todo-claude-migration.md`：換成 Claude 之前和之後要做的事（AWS 開通與額度、模型 ID 與參數、提示快取、考卷與壓力測試要重跑、為了 Nova 加的規則要重新檢查、文件要改）。
+- `backend/Services/ai/README.md` 加上連結。
+
+**為什麼：**
+- 經費大約一個月後下來，屆時換成 Claude；把目前討論到的事集中在一份清單，換之前持續更新。
+
+**怎麼跑起來 / 怎麼驗證：**
+- 純文件，不影響功能。
+
+**還沒做完 / 下一步：**
+- 📢 改 AI 層、發現「換 Claude 後要處理」的事，請加進 `docs/todo-claude-migration.md`。
+
 ### 2026-12-16 · Claude Code（協助亭慧，AI 請求排隊、被 AWS 擋時重試久一點）
 **做了什麼：**
 - `backend/Services/ai/aiClient.js`：
