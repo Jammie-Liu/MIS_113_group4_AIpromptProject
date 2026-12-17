@@ -68,7 +68,8 @@ body:has(.app.dark-flow){
 .sb-spacer{flex:1;}
 
 .main-col{flex:1;min-width:0;position:relative;z-index:1;}
-.topbar-app{display:flex;align-items:center;justify-content:flex-start;gap:16px;padding:16px 28px;border-bottom:2px solid var(--line);background:var(--card);position:sticky;top:0;z-index:20;flex-wrap:wrap;}
+/* 上方列固定 69px 高（2026-12-16）：跟首頁、學生端的 .landing-nav 一樣高，見 landing/landing.css */
+.topbar-app{display:flex;align-items:center;justify-content:flex-start;gap:16px;box-sizing:border-box;height:69px;padding:0 28px;border-bottom:2px solid var(--line);background:var(--card);position:sticky;top:0;z-index:20;flex-wrap:wrap;}
 .crumb{font-size:18px;font-weight:700;font-family:'Tektur','Noto Sans TC',sans-serif;}
 .crumb .sub{display:block;font-family:'Noto Sans TC',sans-serif;font-size:12px;font-weight:400;color:var(--ink-soft);margin-top:2px;}
 main{padding:28px;}
@@ -1971,7 +1972,7 @@ div.hist-link:hover .hist-arrow{color:var(--accent);transform:translateX(3px);}
 .hd-stat-k{font-size:12px;color:var(--ink-soft);}
 .hd-stat-v{margin-top:6px;font:700 22px 'JetBrains Mono',monospace;color:var(--ink);}
 .hd-stat-v small{margin-left:6px;font:400 12px 'IBM Plex Mono','Noto Sans TC',monospace;color:var(--ink-faint);}
-.hd-group-row{grid-template-columns:52px 80px 1fr 80px 80px 70px;}
+.hd-group-row{grid-template-columns:52px 80px 1fr 70px;}
 .hd-rank{font:700 15px 'JetBrains Mono',monospace;color:var(--ink-faint);}
 .hd-rank.top1{color:var(--gold, #E8B931);}
 .hd-rank.top2{color:var(--silver, #A9B4C2);}
@@ -1987,16 +1988,14 @@ div.hist-link:hover .hist-arrow{color:var(--accent);transform:translateX(3px);}
 .hd-board{margin:0;padding-left:22px;display:grid;gap:8px;font-size:13px;}
 .hd-board li{padding-left:2px;}
 .hd-board li>span:first-child{margin-right:8px;}
-.hd-hit{display:inline-block;font-size:11.5px;padding:1px 8px;border-radius:99px;background:var(--accent-bg);color:var(--accent);white-space:nowrap;}
-.hd-hit.none{background:var(--t-muted-bg, #EEF2F8);color:var(--ink-faint);}
 .hd-public{list-style:none;margin:0;padding:0;display:grid;gap:10px;}
 .hd-public li{border-left:3px solid var(--accent);padding:2px 0 2px 10px;}
 .hd-public p{margin:4px 0 0;font-size:13px;line-height:1.6;}
 .hd-public-who{font-size:12.5px;color:var(--ink-soft);display:flex;align-items:baseline;gap:4px;}
 .hd-public-who b{color:var(--ink);}
 .hd-public-score{margin-left:auto;font:700 12.5px 'JetBrains Mono',monospace;color:var(--accent);}
-@media (max-width:760px){.hd-two{grid-template-columns:1fr}.hd-group-row{grid-template-columns:40px 70px 1fr 64px 64px 56px}.hd-group-row.head{display:grid}}
-@media (max-width:560px){.acc-history:has(.hd-group-row){overflow-x:auto}.hd-group-row{min-width:520px}}
+@media (max-width:760px){.hd-two{grid-template-columns:1fr}.hd-group-row{grid-template-columns:40px 70px 1fr 56px}.hd-group-row.head{display:grid}}
+@media (max-width:560px){.acc-history:has(.hd-group-row){overflow-x:auto}.hd-group-row{min-width:400px}}
 
 /* 可愛的 loading（components/CuteLoader.jsx，2026-12-02）：固定在視窗正中間（掛在 body 底下），不擋滑鼠 */
 .cute-loader{position:fixed;inset:0;z-index:35;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:var(--ink-soft);text-align:center;font-family:'IBM Plex Mono','Noto Sans TC',monospace;}
@@ -2041,7 +2040,6 @@ div.hist-link:hover .hist-arrow{color:var(--accent);transform:translateX(3px);}
 .live-group-card{border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;}
 .live-group-card header{display:flex;justify-content:space-between;align-items:baseline;}
 .live-group-score{font-weight:700;}
-.live-group-boards{display:flex;flex-direction:column;gap:2px;font-size:12.5px;color:var(--ink-soft);}
 .live-group-card ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:4px;font-size:13px;}
 .live-group-card li{display:flex;flex-direction:column;}
 .live-group-card li small{font-size:11.5px;color:var(--ink-soft);}
@@ -2058,7 +2056,7 @@ div.hist-link:hover .hist-arrow{color:var(--accent);transform:translateX(3px);}
 .live-results-top h4{margin:0 0 6px;font-size:14px;}
 .live-results-top ol{margin:0;padding-left:18px;font-size:13.5px;line-height:1.8;}
 .live-results-table{display:flex;flex-direction:column;font-size:13px;border:1px solid var(--line);border-radius:12px;overflow:hidden;}
-.live-results-row{display:grid;grid-template-columns:80px 1.6fr 1fr 0.8fr 1.1fr 1.1fr;gap:8px;padding:9px 12px;border-top:1px solid var(--line);align-items:center;}
+.live-results-row{display:grid;grid-template-columns:80px 1.6fr 0.8fr 1.1fr 1.1fr;gap:8px;padding:9px 12px;border-top:1px solid var(--line);align-items:center;}
 .live-results-row.head{border-top:none;font-weight:700;color:var(--ink-soft);}
 
 /* 新增題庫的附件區塊（components/AttachmentPicker.jsx，2026-12-09） */
@@ -2200,12 +2198,6 @@ div.hist-link:hover .hist-arrow{color:var(--accent);transform:translateX(3px);}
 .mg-dim-track span{display:block;height:100%;border-radius:inherit;background:var(--g);opacity:.85;transition:width .6s ease;}
 .mg-dim.weak{color:#FFC93C;}
 .mg-dim.weak .mg-dim-track span{background:#FFC93C;}
-.mg-boards{display:grid;gap:3px;}
-.mg-board{display:grid;grid-template-columns:30px 1fr auto;align-items:center;gap:6px;font-size:10.5px;color:var(--ink-faint);}
-.mg-board small{font-family:'JetBrains Mono',monospace;}
-.mg-stars{display:flex;flex-wrap:wrap;gap:3px;}
-.mg-stars i{width:9px;height:9px;clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%);background:rgba(255,255,255,.14);}
-.mg-stars i.on{background:#FFC93C;}
 .mg-members{display:flex;flex-wrap:wrap;gap:4px;min-height:0;overflow:hidden;max-height:52px;}
 .mg-members small{font-size:11px;color:var(--ink-faint);}
 .mg-member{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:700;background:color-mix(in srgb,var(--g) 22%,#1D2238);color:var(--ink);border:1.5px solid color-mix(in srgb,var(--g) 50%,transparent);}
@@ -2244,10 +2236,9 @@ div.hist-link:hover .hist-arrow{color:var(--accent);transform:translateX(3px);}
    先藏組員圓點，再藏 4D 四條長條（留圓環），太窄時組名和分數上下排——內容不會互相疊在一起 */
 .mg-card>*{flex-shrink:0;}
 @container (max-height: 178px){.mg-members{display:none;}}
-@container (max-height: 138px){.mg-dims{display:none;}.mg-donut{width:40px;height:40px;}.mg-mid{position:absolute;right:12px;top:50%;transform:translateY(-62%);}.mg-boards{padding-right:48px;}}
-@container (max-height: 104px){.mg-boards{display:none;}.mg-mid{position:static;transform:none;}}
-@container (max-width: 205px){.mg-dims{display:none;}.mg-top{flex-direction:column;align-items:flex-start;gap:0;}.mg-mid{position:static;transform:none;}.mg-boards{padding-right:0;}}
-@container (max-width: 160px){.mg-board{grid-template-columns:1fr auto;}.mg-board>span:first-child{display:none;}}
+@container (max-height: 138px){.mg-dims{display:none;}.mg-donut{width:40px;height:40px;}.mg-mid{position:absolute;right:12px;top:50%;transform:translateY(-62%);}}
+@container (max-height: 104px){.mg-mid{position:static;transform:none;}}
+@container (max-width: 205px){.mg-dims{display:none;}.mg-top{flex-direction:column;align-items:flex-start;gap:0;}.mg-mid{position:static;transform:none;}}
 /* 螢幕不夠寬（筆電）時，題目和公開搶答區窄一點，把寬度讓給各組卡片 */
 @media (max-width:1500px){.mon-q{width:236px;}.mon-groups-body{grid-template-columns:minmax(0,1fr) 270px;}.mon-q-files ul{grid-template-columns:1fr 1fr;}}
 
@@ -2269,10 +2260,8 @@ div.hist-link:hover .hist-arrow{color:var(--accent);transform:translateX(3px);}
 .gd-board b{display:block;font-size:13px;margin-bottom:6px;}
 .gd-board b small{font-weight:400;color:var(--ink-faint);margin-left:4px;}
 .gd-board ol{list-style:none;margin:0;padding:0;display:grid;gap:5px;}
-.gd-board li{display:flex;gap:7px;font-size:13px;color:var(--ink-faint);line-height:1.5;}
+.gd-board li{display:flex;gap:7px;font-size:13px;color:var(--ink);line-height:1.5;}
 .gd-board li span{color:var(--ink-faint);}
-.gd-board li.on{color:var(--ink);}
-.gd-board li.on span{color:#FFC93C;}
 .gd-buzz{list-style:none;margin:0;padding:0;display:grid;gap:8px;}
 .gd-buzz li{padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.03);border-left:3px solid var(--accent);font-size:13px;line-height:1.5;}
 .gd-buzz li span{display:block;font-size:11px;color:var(--ink-faint);margin-bottom:2px;}
@@ -2310,19 +2299,10 @@ div.hist-link:hover .hist-arrow{color:var(--accent);transform:translateX(3px);}
 .lcm-expand{border:1px solid var(--line);background:transparent;color:var(--ink-soft);border-radius:999px;padding:3px 10px;font:inherit;font-size:11.5px;cursor:pointer;white-space:nowrap;}
 .lcm-expand:hover{border-color:var(--accent);color:var(--accent);}
 .lcm-compact{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:10px;scrollbar-width:thin;padding-right:2px;}
-.lcm-basic{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:12px;border:1px dashed rgba(255,201,60,.35);background:rgba(255,201,60,.04);}
-.lcm-basic-label{font-size:11px;color:var(--ink-faint);white-space:nowrap;}
-.lcm-basic small{margin-left:auto;font:11px 'JetBrains Mono',monospace;color:var(--ink-faint);}
-.lcm-stars{display:flex;flex-wrap:wrap;gap:3px;}
-.lcm-star{position:relative;width:22px;height:22px;display:grid;place-items:center;}
-.lcm-star svg{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:var(--ink-faint);stroke-width:1.5;}
-.lcm-star span{position:relative;font:700 8.5px 'JetBrains Mono',monospace;color:var(--ink-faint);top:1px;}
-.lcm-star.on svg{fill:#FFC93C;stroke:#FFC93C;filter:drop-shadow(0 0 4px rgba(255,201,60,.6));}
-.lcm-star.on span{color:#3A2A00;}
 .lcm-clusters{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;}
 .lcm-cluster{padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.035);border:1px solid var(--line);}
-.lcm-cluster.multi{border-color:rgba(0,240,255,.35);background:rgba(0,240,255,.05);}
-.lcm-cluster.multi p{font-size:13.5px;font-weight:700;}
+/* 同一組好幾個答案：答案之間一條細線（2026-12-17 改成每組一框） */
+.lcm-cluster p+p{margin-top:6px;padding-top:6px;border-top:1px solid var(--line);}
 .lcm-cluster-teams{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:4px;}
 .lcm-cluster-teams span{padding:0 7px;border-radius:99px;color:#fff;font-size:10.5px;font-weight:700;line-height:1.6;}
 .lcm-cluster p{margin:0;font-size:12.5px;line-height:1.5;color:var(--ink);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}

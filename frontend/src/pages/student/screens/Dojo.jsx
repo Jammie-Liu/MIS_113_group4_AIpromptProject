@@ -9,6 +9,7 @@ import {
 import { IconFile, IconSend } from '../icons.jsx';
 import ConfirmModal from '../components/ConfirmModal.jsx';
 import { isSubmitEnter } from '../keys.js';
+import MessageText from '../components/MessageText.jsx';
 
 function SubmitModal({ open, outcomeType, text, onChangeText, onCancel, onConfirm }) {
   if (!open) return null;
@@ -48,16 +49,6 @@ function IndicatorInfoModal({ modal, onClose }) {
   );
 }
 
-function MessageText({ text }) {
-  const lines = text.split('\n');
-  return (
-    <>
-      {lines.map((line, i) => (
-        <span key={i}>{line}{i < lines.length - 1 && <br />}</span>
-      ))}
-    </>
-  );
-}
 
 function indicatorRowHtml(r, includeEvidence, onEvidenceClick, onInfoClick) {
   const b = indicatorBadgeInfo(r.score);

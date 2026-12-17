@@ -46,7 +46,14 @@ export const pool = new pg.Pool({
     ca: [...tls.rootCertificates, fs.readFileSync(new URL('../certs/global-bundle.pem', import.meta.url), 'utf8')],
   },
   max: 10,
+  // 用完的連線留 5 分鐘再關（pg 預設 10 秒）：資料庫在雪梨，重新連一次約要 1 秒，留著的話查一次約 0.15 秒。
+  // 不設成永遠不關：資料庫要沒有人連著，閒置一陣子後才會自己暫停
+  idleTimeoutMillis: 5 * 60 * 1000,
+  keepAlive: true,
 })
+
+// 閒置中的連線被資料庫或網路切斷時會走到這裡；沒有接的話整個後端會跟著掛掉。下次查詢會自動開新的連線
+pool.on('error', (err) => console.error('閒置的資料庫連線斷了（會自動重連）：', err.message))
 
 // 只要用一次就好的查詢，直接 query(sql, params)；需要交易（transaction）時再用 pool.connect()。
 export function query(text, params) {

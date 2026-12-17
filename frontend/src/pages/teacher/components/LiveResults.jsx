@@ -6,7 +6,7 @@ import { playSuccess } from '../sound.js'
 /*
   教師結果頁接後端（docs/api-teacher-competition.md 3.8）：只在真的競賽（有 competitionId）時用，
   示範用的結果頁（screens/Results.jsx 的 ResultsBody：加減分、幻覺標記、知識地圖…）照舊。
-  - 各組的解方分數／名次、4D 分數／名次、每個階段答出幾格、搶答成功幾則、組員
+  - 各組的解方分數／名次、4D 分數／名次、搶答成功幾則、組員
   - 班級 4D（共用監控台的 LiveFourD）
   - 「確認評分」：記下 graded_at，之後顯示兩個排名的前三名
   ⚠️ 老師加減分、評語要等 migration 007（目前 adjust 都是 0）；
@@ -75,13 +75,12 @@ export default function LiveResults({ competitionId, caseName, onBackHome, onToa
 
         <div className="live-results-table" role="table" aria-label="各組成績">
           <div className="live-results-row head" role="row">
-            <span>組別</span><span>組員</span><span>原因／解方答出</span><span>搶答成功</span><span>解方分數（名次）</span><span>4D 分數（名次）</span>
+            <span>組別</span><span>組員</span><span>搶答成功</span><span>解方分數（名次）</span><span>4D 分數（名次）</span>
           </div>
           {groups.map((g) => (
             <div className="live-results-row" role="row" key={g.groupId}>
               <span><b>第 {g.groupId} 組</b></span>
               <span>{g.members.map((m) => m.name).join('、')}</span>
-              <span>{g.revealed[1]}／{g.revealed[2]} 格</span>
               <span>{g.publicCount[1] + g.publicCount[2]} 則</span>
               <span>{fmt(g.solution?.final)}{g.solution?.rank ? `（第 ${g.solution.rank} 名）` : ''}</span>
               <span>{fmt(g.fourd?.final)}{g.fourd?.rank ? `（第 ${g.fourd.rank} 名）` : ''}</span>

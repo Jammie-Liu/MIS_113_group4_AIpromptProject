@@ -60,7 +60,7 @@ export default function Results({ arenaState, results }) {
             ))}
           </div>
           <div className="panel stu-res-classmap">
-            <ClassAnswersMap key={answerStage} basicList={shownAnswers.basicList} revealed={shownAnswers.revealed} buzzList={shownAnswers.buzzList} emptyText="這個階段沒有人搶答。" />
+            <ClassAnswersMap key={answerStage} buzzList={shownAnswers.buzzList} emptyText="這個階段沒有人搶答。" />
           </div>
         </>
       )}

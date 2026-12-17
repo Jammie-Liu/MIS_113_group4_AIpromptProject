@@ -85,6 +85,8 @@ function isClickAction(target) {
   而把邏輯往上搬。
 */
 
+const NOTHING_LOADED = { library: false, active: false, history: false }
+
 export default function TeacherApp({ onBack }) {
   // 登入狀態（docs/system-flow.md 一）：還沒登入只顯示登入／註冊畫面。帳號只有 ID＋姓名，密碼之後再做
   // 已經接後端（docs/api-teacher-competition.md）：帳號、題庫、競賽都從後端拿，格式用 apiAdapters.js 轉成畫面原本的樣子
@@ -93,7 +95,8 @@ export default function TeacherApp({ onBack }) {
   const [checkingLogin, setCheckingLogin] = useState(hasTeacherToken())
   // 登入後第一次讀題庫和競賽還沒回來：首頁、歷史紀錄先顯示 loading，不要先跳「你還沒有題庫」讓人以為資料不見了。
   // 之後新增、修改完重新讀（loadAll）不會再顯示，免得畫面一直閃
-  const [dataLoaded, setDataLoaded] = useState(false)
+  // 題庫、進行中的競賽、歷史競賽分開記：哪個先回來就先顯示哪個
+  const [loaded, setLoaded] = useState(NOTHING_LOADED)
   // 新版首頁的題庫與競賽（進行中＋歷史）
   const [library, setLibrary] = useState([])
   const [competitions, setCompetitions] = useState([])
@@ -142,18 +145,31 @@ export default function TeacherApp({ onBack }) {
 
   // 登入後（或換人登入）載入題庫和競賽
   useEffect(() => {
-    setDataLoaded(false)
-    if (user) loadAll().finally(() => setDataLoaded(true))
+    setLoaded(NOTHING_LOADED)
+    if (user) loadAll()
   }, [user?.id])
 
-  // 從後端重新拿題庫（我的＋共享）和競賽（進行中＋歷史），新增、修改、發起競賽之後都呼叫一次
+  // 從後端重新拿題庫（我的＋共享）和競賽（進行中＋歷史），新增、修改、發起競賽之後都呼叫一次。
+  // 三份各自拿、先到先顯示，不用等最慢的那份
   async function loadAll() {
+    const part = (key, request, apply) => request.then(apply).finally(() => setLoaded((l) => ({ ...l, [key]: true })))
+    const mergeCompetitions = (res, ended) => {
+      const fresh = res.competitions.map((c) => toCompetition(c, user.id))
+      const ids = new Set(fresh.map((c) => c.id))
+      // 只換掉自己這一份（進行中或歷史），另一份留著
+      setCompetitions((list) => {
+        const others = list.filter((c) => (c.status === 'ended') !== ended && !ids.has(c.id))
+        return ended ? [...others, ...fresh] : [...fresh, ...others]
+      })
+    }
     try {
-      const [mineRes, sharedRes, activeRes, historyRes] = await Promise.all([
-        getIssues('mine'), getIssues('shared'), getCompetitions('active'), getCompetitions('history'),
+      await Promise.all([
+        part('library', Promise.all([getIssues('mine'), getIssues('shared')]), ([mineRes, sharedRes]) => {
+          setLibrary([...mineRes.issues, ...sharedRes.issues].map(toBank))
+        }),
+        part('active', getCompetitions('active'), (res) => mergeCompetitions(res, false)),
+        part('history', getCompetitions('history'), (res) => mergeCompetitions(res, true)),
       ])
-      setLibrary([...mineRes.issues, ...sharedRes.issues].map(toBank))
-      setCompetitions([...activeRes.competitions, ...historyRes.competitions].map((c) => toCompetition(c, user.id)))
     } catch (err) {
       if (err.status === 401) { setUser(null); return }
       notify(err.message || '讀取題庫失敗')
@@ -466,7 +482,8 @@ export default function TeacherApp({ onBack }) {
             )}
             {screen === 'teacher-home' && (
               <NewHome
-                loading={!dataLoaded}
+                loading={!loaded.library}
+                competitionsLoading={!loaded.active}
                 user={user}
                 competitions={activeCompetitions}
                 mine={mine}
@@ -481,7 +498,7 @@ export default function TeacherApp({ onBack }) {
               <TeacherHome userName={user.name} courses={courses} onSelectCourse={handleSelectCourse} onCreateCourse={handleCreateCourse} />
             )}
             {screen === 'history' && (
-              <History loading={!dataLoaded} history={history} banks={library} user={user} onOpenBank={setDetailBank} onOpenDetail={(c) => { setHistoryDetailId(c.id); goto('history-detail') }} />
+              <History loading={!loaded.library || !loaded.history} history={history} banks={library} user={user} onOpenBank={setDetailBank} onOpenDetail={(c) => { setHistoryDetailId(c.id); goto('history-detail') }} />
             )}
             {screen === 'history-detail' && historyDetail && (
               <HistoryDetail competition={historyDetail} bank={historyDetailBank} onBack={() => goto('history')} onOpenBank={setDetailBank} />
