@@ -567,7 +567,7 @@
 |---|---|
 | `startedAt` | 老師按「開始競賽」的時間；⚠️ 要等 migration 007（`competition.started_at`），目前一律 `null` |
 | `avgAnswerScore` | 參賽者作答平均分數：每個學生 `stu_ans.score` 加總的平均；沒人作答＝`null` |
-| `avg4dScore` | 參賽者的平均 4D 總分（同 3.6 全班 `overall.total`）；沒有分數＝`null` |
+| `avg4dScore` | 參賽者的平均 4D 總分（同 3.6 全班 `overall.total`）；沒有分數＝`null`。只有 `status=history` 會算，`active` 一律 `null`（首頁不顯示，免得變慢） |
 
 比賽時長＝`endedAt − startedAt`，前端自己算。
 

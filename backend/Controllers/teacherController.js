@@ -9,7 +9,7 @@ import {
   confirmGrading, createCompetition, findOwnCompetition, listAnswers, listBoard, listCompetitions,
   listStudentsWithActivity,
 } from '../Models/teacherCompetitionModel.js'
-import { computeFourD, computeResults } from '../Services/resultsService.js'
+import { computeAverageFourD, computeFourD, computeResults } from '../Services/resultsService.js'
 import { CONTROL_ACTIONS, controlCompetition } from '../Models/competitionControl.js'
 import { startBaselineGeneration } from '../Services/baselineService.js'
 import { createHint, listHints } from '../Models/hintModel.js'
@@ -301,10 +301,11 @@ export async function getCompetitions(req, res) {
   const status = req.query.status ?? 'active'
   if (status !== 'active' && status !== 'history') throw new HttpError(400, 'VALIDATION_ERROR', 'status 要是 active 或 history')
   const list = await listCompetitions(req.teacher.prof_id, status)
-  // 平均 4D（歷史紀錄用）：每場算一次全班平均總分
-  await Promise.all(list.map(async (c) => {
-    c.avg4d = (await computeFourD(c)).summary.class.overall?.total ?? null
-  }))
+  // 平均 4D 只有歷史紀錄會顯示：已結束的一次查完；還沒結束的不算，回 null
+  if (status === 'history') {
+    const averages = await computeAverageFourD(list.map((c) => c.com_id))
+    for (const c of list) c.avg4d = averages.get(c.com_id) ?? null
+  }
   res.json({ competitions: list.map(toCompetition) })
 }
 
