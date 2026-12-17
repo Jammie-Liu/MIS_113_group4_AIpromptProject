@@ -1,5 +1,5 @@
 import {
-  listAnswers, listBoard, listStudentFourD, listStudentsWithActivity,
+  listAnswers, listBoard, listFourDScores, listStudentFourD, listStudentsWithActivity,
 } from '../Models/teacherCompetitionModel.js'
 import { listLatestFourD } from '../Models/fourDModel.js'
 
@@ -99,6 +99,24 @@ export async function computeFourD(c) {
     },
     suggestions,
   }
+}
+
+/*
+  競賽列表的平均 4D（3.8）：一次算好幾場，回傳 Map：com_id → 全班平均總分（沒有分數的場次不在裡面）。
+  算法跟 computeFourD 的 class.overall.total 一樣：每個學生兩個階段平均，再全班平均。
+*/
+export async function computeAverageFourD(comIds) {
+  const byCom = new Map() // com_id → Map(stu_id → { 1: {D1..}, 2: {..} })
+  for (const r of await listFourDScores(comIds)) {
+    if (!byCom.has(r.com_id)) byCom.set(r.com_id, new Map())
+    const students = byCom.get(r.com_id)
+    if (!students.has(r.stu_id)) students.set(r.stu_id, { 1: {}, 2: {} })
+    students.get(r.stu_id)[r.stage_type === '原因' ? 1 : 2][r.dim] = r.score
+  }
+  return new Map([...byCom].map(([comId, students]) => {
+    const overall = [...students.values()].map((st) => aggregate([withTotal(st[1]), withTotal(st[2])], avg))
+    return [comId, aggregate(overall, avg)?.total ?? null]
+  }))
 }
 
 // 學生賽場的即時 4D（docs/api-student.md 8.7）：自己每個階段的目前分數＋評語，還沒被評過的階段是 null

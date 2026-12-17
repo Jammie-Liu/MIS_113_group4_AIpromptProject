@@ -37,6 +37,16 @@
 
 ## 修改紀錄
 
+### 2026-12-17｜Celine-MuMu（Claude Code 協助）｜教師端首頁加速
+**做了什麼：**
+- 後端競賽列表（`GET /teacher/competitions`）：平均 4D 改成一次查完所有場次（`listFourDScores`、`computeAverageFourD`），原本每場各查 2 次。
+- `status=active` 不再算 `avg4dScore`，一律回 `null`（首頁本來就不顯示）；`status=history` 不變。
+- 資料庫連線用完後留 5 分鐘再關（原本 10 秒，`backend/db/pool.js`）：閒置超過 10 秒再操作，原本要重新連線約 1 秒。學生端也會變快。
+- 教師端首頁：題庫、進行中的競賽、歷史競賽分開載入，先到先顯示，不用等最慢的那份（`TeacherApp.jsx`、`NewHome.jsx`）。
+
+**為什麼：**
+- 資料庫在雪梨，每查一次來回約 0.15 秒，競賽越多首頁越慢。
+
 ### 2026-12-17 · Claude Code（協助苡瑄，AI 回覆的 ** 改成真的粗體）
 **做了什麼：**
 - 新增 `student/components/MessageText.jsx`：AI 回覆的文字顯示元件，處理常見的 Markdown 符號：`**粗體**` → 粗體字、行首 `#`／`##`／`###` 標題 → 拿掉井字號整行粗體、行首 `- `／`* ` 列點 → `•`，換行照舊。其他符號照原樣顯示。不用 `dangerouslySetInnerHTML`，AI 回答裡如果有 HTML 標籤也只會當文字顯示，不會被執行。
