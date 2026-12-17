@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Modal from './Modal.jsx'
 import { Spinner } from './CuteLoader.jsx'
 import AttachmentPicker from './AttachmentPicker.jsx'
@@ -85,7 +85,9 @@ export function BankFormModal({ show, editing, user, onClose, onSave }) {
   const [tried, setTried] = useState(false)
   // 標籤庫：每次打開視窗跟後端拿一次（別的老師剛新增的標籤也拿得到）；拿不到就只顯示預設標籤
   const [library, setLibrary] = useState([])
-  const isFork = Boolean(editing && editing.ownerId !== user.id)
+  // fromVersion：從自己題庫的某個舊版另存一份（VersionView）；存檔跟改編一樣是新的一份，原本那份不動
+  const isOwnCopy = Boolean(editing?.fromVersion && editing.ownerId === user.id)
+  const isFork = Boolean(editing && (editing.fromVersion || editing.ownerId !== user.id))
 
   useEffect(() => {
     if (!show) return undefined
@@ -98,9 +100,9 @@ export function BankFormModal({ show, editing, user, onClose, onSave }) {
     if (!show) return
     setTried(false)
     setForm(editing
-      ? { topic: isFork ? `${editing.topic}（改編）` : editing.topic, content: editing.content, picked: [...editing.tags], otherOn: false, otherText: '', visibility: isFork ? 'public' : editing.visibility }
+      ? { topic: isOwnCopy ? `${editing.topic}（舊版）` : isFork ? `${editing.topic}（改編）` : editing.topic, content: editing.content, picked: [...editing.tags], otherOn: false, otherText: '', visibility: isOwnCopy ? 'private' : isFork ? 'public' : editing.visibility }
       : emptyBankForm())
-  }, [show, editing, isFork])
+  }, [show, editing, isFork, isOwnCopy])
 
   const errors = {
     topic: !form.topic.trim() ? '請填標題' : '',
@@ -117,14 +119,19 @@ export function BankFormModal({ show, editing, user, onClose, onSave }) {
 
   const set = (field) => (e) => setForm((f) => ({ ...f, [field]: e.target.value }))
   const showErr = (field) => (tried && errors[field] ? <small className="field-error">{errors[field]}</small> : null)
-  const title = !editing ? '新增題庫' : isFork ? '改編這份題庫' : '編輯題庫'
+  const title = !editing ? '新增題庫' : isOwnCopy ? '用這一版另存一份題庫' : isFork ? '改編這份題庫' : '編輯題庫'
 
   return (
     <Modal show={show} onClose={onClose} labelledBy="bankFormTitle">
       <div className="modal-head" id="bankFormTitle">
         <div className="name">{title}</div>
         {/* 改編別人的題庫時留這段提醒：存檔不會改到原本那份，是規則不是說明文字 */}
-        {isFork && (
+        {isOwnCopy && (
+          <div style={{ fontSize: 12.5, color: 'var(--ink-soft)', marginTop: 6 }}>
+            這是舊版的內容。存檔後會變成新的一份題庫，目前那份不會被改到；基本答案會一起複製過來。
+          </div>
+        )}
+        {isFork && !isOwnCopy && (
           <div style={{ fontSize: 12.5, color: 'var(--ink-soft)', marginTop: 6 }}>
             這份是 {editing.ownerName} 的題庫。存檔後會變成你自己的一份改編版本，原本那份不會被改到；基本答案會一起複製過來，之後可以再改。
           </div>
@@ -149,7 +156,7 @@ export function BankFormModal({ show, editing, user, onClose, onSave }) {
         <VisibilityChips value={form.visibility} onChange={(v) => setForm((f) => ({ ...f, visibility: v }))} />
         <div className="lib-form-actions">
           <button type="button" className="hint-btn ghost sm" onClick={onClose}>取消</button>
-          <button type="submit" className="hint-btn sm">{isFork ? '另存為我的改編版本' : editing ? '儲存修改' : '建立題庫'}</button>
+          <button type="submit" className="hint-btn sm">{isOwnCopy ? '另存成新題庫' : isFork ? '另存為我的改編版本' : editing ? '儲存修改' : '建立題庫'}</button>
         </div>
       </form>
     </Modal>
@@ -231,17 +238,28 @@ function BasicAnswers({ bankId, mine, onToast, onStatus }) {
   )
 }
 
+// 從自己的舊版另存的，後端也記成 fork，名稱要跟「從別人的題庫改編」分開
+function versionLabel(v, bank, banks) {
+  if (v.kind === 'fork-create' && banks.find((b) => b.id === bank.forkOf?.bankId)?.ownerId === v.editorId) return '從自己的舊版另存'
+  return VERSION_LABELS[v.kind]
+}
+
+// 這一版的內容是不是跟題庫目前的內容一樣
+function sameContent(v, bank) {
+  const tags = (list) => [...list].sort().join('\n')
+  return v.topic === bank.topic && v.content === bank.content && tags(v.tags) === tags(bank.tags)
+}
+
 // 版本紀錄（接後端 GET /teacher/issues/:id/versions，新的在前）：打開題庫、或筆數變了就重新拿
-function Versions({ bank, banks, user, onOpenBank }) {
+// 整筆都可以點，點了進到那一版的完整內容（VersionView）
+function Versions({ bank, banks, user, onOpenVersion }) {
   const [versions, setVersions] = useState(null)
   const [error, setError] = useState('')
-  const [openVersion, setOpenVersion] = useState(null)
 
   useEffect(() => {
     let stopped = false
     setVersions(null)
     setError('')
-    setOpenVersion(null)
     getIssueVersions(bank.id)
       .then((r) => { if (!stopped) setVersions(r.versions.map(toVersion)) })
       .catch((err) => { if (!stopped) setError(err.message || '讀取失敗') })
@@ -255,46 +273,95 @@ function Versions({ bank, banks, user, onOpenBank }) {
       {!versions && !error && <Spinner label="版本紀錄載入中" />}
       {versions && (
         <ol>
-          {versions.map((v) => {
-            const source = v.sourceBankId ? banks.find((b) => b.id === v.sourceBankId) : null
-            const open = openVersion === v.id
-            return (
-              <li key={v.id} className={`lib-version ${v.kind}`}>
-                <div className="lib-version-row">
-                  <span className="lib-version-kind">{VERSION_LABELS[v.kind]}</span>
-                  <span className="lib-version-who">{v.editorName}{v.editorId === user.id ? '（我）' : ''}</span>
-                  <span className="lib-version-at mono">{formatTime(v.at)}</span>
-                  <button type="button" className="lib-link" aria-expanded={open} onClick={() => setOpenVersion(open ? null : v.id)}>{open ? '收合' : '看這版內容'}</button>
-                </div>
-                {open && (
-                  <div className="lib-version-body">
-                    <b>{v.topic}</b>
-                    <p>{v.content}</p>
-                    {v.tags.length > 0 && <div className="lib-tags">{v.tags.map((t) => <span key={t} className="lib-tag">#{t}</span>)}</div>}
-                    {source && source.id !== bank.id && (source.visibility === 'public' || source.ownerId === user.id) && (
-                      <button type="button" className="lib-link" onClick={() => onOpenBank(source)}>打開 {v.editorName} 的改編版本 →</button>
-                    )}
-                  </div>
-                )}
-              </li>
-            )
-          })}
+          {versions.map((v) => (
+            <li key={v.id}>
+              <button type="button" className={`lib-version ${v.kind}`} onClick={() => onOpenVersion(v)}>
+                <span className="lib-version-kind">{versionLabel(v, bank, banks)}</span>
+                <span className="lib-version-who">{v.editorName}{v.editorId === user.id ? '（我）' : ''}</span>
+                <span className="lib-version-at mono">{formatTime(v.at)}</span>
+                <span className="lib-version-go" aria-hidden="true">→</span>
+                <span className="lib-version-topic">{v.topic}</span>
+              </button>
+            </li>
+          ))}
         </ol>
       )}
     </section>
   )
 }
 
-export function BankDetailModal({ bank, banks, user, onClose, onEdit, onLaunch, onOpenBank, onToast, onBaselineStatus }) {
+/*
+  某一版：版面和按鈕跟點開一份題庫一樣（標題、內容、標籤、基本答案、編輯、發起競賽）。
+  - base：這一版屬於哪份題庫。「別人改編後公開」的是對方那份，其他的就是目前這份
+  - 內容跟 base 目前的一樣：按鈕直接用 base
+  - 是舊內容：競賽一定是用題庫「目前」的內容，所以編輯、發起都先另存成新的一份，不動 base
+  - 對方的改編版本已經改成私人（base 是 null）：只能看
+  基本答案沒有分版本，顯示的是 base 目前的。
+*/
+function VersionView({ version: v, bank, banks, base, user, onBack, onOpenBank, onEdit, onLaunch, onCopyVersion }) {
+  const mine = base?.ownerId === user.id
+  const current = Boolean(base) && sameContent(v, base)
+  const backRef = useRef(null)
+  // 從清單下面點進來，捲回最上面才看得到標題
+  useEffect(() => { backRef.current?.focus(); backRef.current?.scrollIntoView({ block: 'center' }) }, [v.id])
+  const asBank = base && { ...base, topic: v.topic, content: v.content, tags: v.tags, fromVersion: v.id }
+
+  return (
+    <div className="lib-version-view">
+      <button ref={backRef} type="button" className="lib-link" onClick={onBack}>← 回到題庫</button>
+      <div className="modal-head">
+        <div className="name">{v.topic}</div>
+        <div className="lib-detail-meta">
+          <span className={`lib-vis ${v.visibility}`}>{v.visibility === 'public' ? '公開' : '私人'}</span>
+          <span>{versionLabel(v, bank, banks)}：{v.editorName}{v.editorId === user.id ? '（我）' : ''}</span>
+          <span className="mono">{formatTime(v.at)}</span>
+          <span>{current ? '跟目前的內容一樣' : base ? '舊版內容' : '對方已經改成私人，只能看'}</span>
+        </div>
+        {base && base.id !== bank.id && (
+          <div className="lib-fork-note">
+            {base.ownerName} 的改編題庫
+            <button type="button" className="lib-link" onClick={() => onOpenBank(base)}>看這份題庫</button>
+          </div>
+        )}
+      </div>
+      <p className="lib-detail-content">{v.content}</p>
+      {v.tags.length > 0 && <div className="lib-tags">{v.tags.map((t) => <span key={t} className="lib-tag">#{t}</span>)}</div>}
+      {base && (
+        <>
+          <BasicAnswers bankId={base.id} mine={false} />
+          <div className="lib-detail-actions">
+            <button type="button" className="hint-btn ghost sm" onClick={() => (current ? onEdit(base) : onCopyVersion(asBank, false))}>
+              {!mine ? '改編成我的版本' : current ? '編輯' : '編輯並另存一份'}
+            </button>
+            <button type="button" className="hint-btn sm" onClick={() => (current ? onLaunch(base) : onCopyVersion(asBank, true))}>用這份發起競賽</button>
+          </div>
+        </>
+      )}
+    </div>
+  )
+}
+
+export function BankDetailModal({ bank, banks, user, onClose, onEdit, onLaunch, onOpenBank, onCopyVersion, onToast, onBaselineStatus }) {
   const mine = bank?.ownerId === user.id
   const avg = bank ? averageScore(bank) : null
   const origin = bank?.forkOf ? banks.find((b) => b.id === bank.forkOf.bankId) : null
   const originVisible = origin && (origin.visibility === 'public' || origin.ownerId === user.id)
+  const [version, setVersion] = useState(null) // 正在看哪一版；null＝看題庫本身
+  useEffect(() => { setVersion(null) }, [bank?.id])
+  // 「別人改編後公開」的那一版屬於對方的題庫；對方改成私人就看不到了（null）
+  const versionBase = version?.sourceBankId
+    ? banks.find((b) => b.id === version.sourceBankId && (b.visibility === 'public' || b.ownerId === user.id)) ?? null
+    : bank
 
   return (
     <Modal show={Boolean(bank)} onClose={onClose} labelledBy="bankDetailTitle">
+      {bank && version && (
+        <VersionView version={version} bank={bank} banks={banks} base={versionBase} user={user} onBack={() => setVersion(null)}
+          onOpenBank={onOpenBank} onEdit={onEdit} onLaunch={onLaunch} onCopyVersion={onCopyVersion} />
+      )}
       {bank && (
-        <>
+        // 看某一版時先藏起來、不拿掉，回來時不用重新讀取
+        <div hidden={Boolean(version)}>
           <div className="modal-head" id="bankDetailTitle">
             <div className="name">{bank.topic}</div>
             <div className="lib-detail-meta">
@@ -320,8 +387,8 @@ export function BankDetailModal({ bank, banks, user, onClose, onEdit, onLaunch, 
             <button type="button" className="hint-btn sm" onClick={() => onLaunch(bank)}>用這份發起競賽</button>
           </div>
 
-          <Versions bank={bank} banks={banks} user={user} onOpenBank={onOpenBank} />
-        </>
+          <Versions bank={bank} banks={banks} user={user} onOpenVersion={setVersion} />
+        </div>
       )}
     </Modal>
   )
