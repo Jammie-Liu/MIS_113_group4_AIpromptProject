@@ -42,13 +42,14 @@
 - `backend/Services/ai/fourD.js`：4D 評分 AI 回的 JSON 壞掉時（錯誤訊息 `Expected ',' or ']' after array element`），那則訊息的 4D 分數就沒評到。現在解析失敗時會先修再解析：
   - `repairBrackets`：括號沒配對好時補上（亭慧實測抓到的：`indicators` 陣列最後寫成 `...false}}`，少了 `]`）。
   - `repairQuotes`：學生原話裡的英文雙引號 `"` 沒有跳脫時補上；指示裡也加一行「quote、reason 不要用英文雙引號，改成「」」。
-- 新增 `fourD.test.js`（5 個測試，含亭慧實測那段回覆）。
+- 新增 `fourD.test.js`（6 個測試，含亭慧實測那段回覆）。
+- 修過還是壞掉時，錯誤訊息開頭會是「JSON 修過還是壞掉」，DEBUG=4d 會印出修過的版本，方便再追。
 
 **為什麼：**
 - 原本「壞掉就再問一次」救不回來：Nova 設了 temperature 0，同樣的輸入會得到一模一樣的壞 JSON（實測第 2 次也一樣壞）。
 
 **怎麼跑起來 / 怎麼驗證：**
-- `cd backend && node --test Services/ai/*.test.js`（39 個全過）。
+- `cd backend && node --test Services/ai/*.test.js`（40 個全過）。
 - 網頁上重送原本會失敗的訊息，後端不會再出現「4D 評分失敗」。
 
 ### 2026-12-17 · Claude Code（協助亭慧，換 Claude 模型的待辦清單）

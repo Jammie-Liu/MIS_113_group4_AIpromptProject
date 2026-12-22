@@ -111,8 +111,9 @@ export function repairQuotes(s) {
   return out;
 }
 
-// AI 有時括號沒配對好，例如 indicators 陣列最後寫成 "...false}}"（少了 ]）。
-// 照順序記住開了哪些 { [，遇到對不上的右括號時先補上少掉的那個；最後還沒關的也補上
+// AI 有時括號沒配對好，例如 indicators 陣列最後寫成 "...false}}"（第二個 } 應該是 ]）。
+// 照順序記住開了哪些 { [，遇到對不上的右括號，就換成「這裡該關的那個」；最後還沒關的補上。
+// 用「換掉」不用「補上」：後面還有 "privacy"、"comments" 時，補上的話整個物件會提早結束
 export function repairBrackets(s) {
   const stack = [];
   let out = "", inStr = false;
@@ -127,9 +128,9 @@ export function repairBrackets(s) {
     if (c === '"') inStr = true;
     else if (c === "{" || c === "[") stack.push(c === "{" ? "}" : "]");
     else if (c === "}" || c === "]") {
-      if (!stack.includes(c)) continue; // 多出來的右括號：丟掉
-      while (stack.at(-1) !== c) out += stack.pop(); // 先補上少掉的
-      stack.pop();
+      if (!stack.length) continue; // 多出來的右括號：丟掉
+      out += stack.pop(); // 對得上就是原本的括號，對不上就換成該關的那個
+      continue;
     }
     out += c;
   }
@@ -139,7 +140,12 @@ export function repairBrackets(s) {
 // 先照原樣解析；壞掉的話修引號、修括號後再試一次
 function parseJSON(text) {
   const fixed = fixEscapes(text);
-  try { return JSON.parse(fixed); } catch { return JSON.parse(repairBrackets(repairQuotes(fixed))); }
+  try { return JSON.parse(fixed); } catch { /* 往下修 */ }
+  const repaired = repairBrackets(repairQuotes(fixed));
+  try { return JSON.parse(repaired); } catch (e) {
+    debug("4D", "JSON 修過還是壞掉（修過的版本）", repaired);
+    throw new Error(`JSON 修過還是壞掉：${e.message}`);
+  }
 }
 
 // 回覆太長會被截斷、JSON 就壞掉（18 個指標都要寫理由和引用）；壞掉就再問一次

@@ -36,3 +36,11 @@ test("修 JSON：字串裡的括號不會被當成括號；最後沒關的會補
   const ok = JSON.stringify({ a: [{ b: "]}" }], c: {} });
   assert.equal(repairBrackets(ok), ok);
 });
+
+test("修 JSON：少了 ] 而且後面還有 privacy、comments", () => {
+  const bad = '{"indicators":[{"id":"盡-3","score":"na"},{"id":"盡-1","score":0}},"privacy":{"triggered":false,"reason":""},"comments":{"盡責":"x"}}';
+  const r = JSON.parse(repairBrackets(repairQuotes(bad)));
+  assert.equal(r.indicators.length, 2);
+  assert.equal(r.privacy.triggered, false);
+  assert.equal(r.comments["盡責"], "x");
+});
