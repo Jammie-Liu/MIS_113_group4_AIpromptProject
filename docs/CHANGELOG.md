@@ -37,6 +37,20 @@
 
 ## 修改紀錄
 
+### 2026-12-22 · Claude Code（協助亭慧，修 4D 評分 JSON 壞掉）
+**做了什麼：**
+- `backend/Services/ai/fourD.js`：4D 評分 AI 照抄學生原話時，原話裡的英文雙引號 `"` 沒有跳脫，JSON 就壞掉（錯誤訊息 `Expected ',' or ']' after array element`），那則訊息的 4D 分數就沒評到。
+  - 新增 `repairQuotes`：JSON 解析失敗時，把字串裡多出來的 `"` 補上跳脫再解析一次。
+  - 指示裡加一行：quote、reason 裡不要用英文雙引號，改成「」。
+- 新增 `fourD.test.js`（3 個測試）。
+
+**為什麼：**
+- 原本「壞掉就再問一次」救不回來：Nova 設了 temperature 0，同樣的輸入會得到一模一樣的壞 JSON。
+
+**怎麼跑起來 / 怎麼驗證：**
+- `cd backend && node --test Services/ai/*.test.js`（37 個全過）。
+- 網頁上送一則有英文雙引號的訊息（例如 `市政府推出 "Stay Away" 廣告`），後端不會再出現「4D 評分失敗」。
+
 ### 2026-12-17 · Claude Code（協助亭慧，換 Claude 模型的待辦清單）
 **做了什麼：**
 - 新增 `docs/todo-claude-migration.md`：換成 Claude 之前和之後要做的事（AWS 開通與額度、模型 ID 與參數、提示快取、考卷與壓力測試要重跑、為了 Nova 加的規則要重新檢查、文件要改）。

@@ -44,6 +44,7 @@ function messageSystem(list, { privacy = true } = {}) {
 回覆要短（${list.length} 個指標都要寫，太長會被截斷）：
 - quote 30 字以內；reason 40 字以內；"na" 的 reason 20 字以內。
 - 直接寫中文字，不要用 \\u 跳脫；不要用 \`\`\` 包起來。
+- quote、reason 裡不要出現英文雙引號 "，原話裡有的話改成「」。
 
 ${RULES}
 
@@ -92,6 +93,29 @@ function numberMessages(messages) {
 // AI 有時在字串裡寫出 JSON 不接受的反斜線（例如 \u 後面不是 4 個 16 進位數字），先改成一般的反斜線字元
 const fixEscapes = (s) => s.replace(/\\(?!["\\/bfnrt]|u[0-9a-fA-F]{4})/g, "\\\\");
 
+// AI 照抄學生原話時，原話裡的英文雙引號 " 沒有跳脫（例如 "quote":"他們叫 "Stay Away" 廣告"），JSON 就壞掉。
+// temperature 0 時重問一次也會得到一模一樣的回覆，所以要在這裡修：
+// 字串裡遇到 "，看後面接的是什麼——接 , } ] : 或結尾（逗號後面還要接下一個欄位）才是字串的結尾，其他都當成內容，補上 \
+export function repairQuotes(s) {
+  let out = "", inStr = false;
+  for (let i = 0; i < s.length; i++) {
+    const c = s[i];
+    if (!inStr) { if (c === '"') inStr = true; out += c; continue; }
+    if (c === "\\") { out += c + (s[i + 1] ?? ""); i++; continue; }
+    if (c !== '"') { out += c; continue; }
+    const rest = s.slice(i + 1).trimStart();
+    const closes = rest === "" || /^[}\]:]/.test(rest) || /^,\s*["{\[\d\-tfn]/.test(rest);
+    if (closes) inStr = false;
+    out += closes ? c : '\\"';
+  }
+  return out;
+}
+
+function parseJSON(text) {
+  const fixed = fixEscapes(text);
+  try { return JSON.parse(fixed); } catch { return JSON.parse(repairQuotes(fixed)); }
+}
+
 // 回覆太長會被截斷、JSON 就壞掉（18 個指標都要寫理由和引用）；壞掉就再問一次
 const TRIES = 2;
 async function ask(system, content, mock, label = "") {
@@ -102,7 +126,7 @@ async function ask(system, content, mock, label = "") {
     try {
       const json = text.match(/\{[\s\S]*\}/);
       if (!json) throw new Error("4D 評分 AI 沒有回傳 JSON：" + text.slice(0, 200));
-      return JSON.parse(fixEscapes(json[0]));
+      return parseJSON(json[0]);
     } catch (e) {
       lastError = e;
     }
