@@ -111,9 +111,35 @@ export function repairQuotes(s) {
   return out;
 }
 
+// AI 有時括號沒配對好，例如 indicators 陣列最後寫成 "...false}}"（少了 ]）。
+// 照順序記住開了哪些 { [，遇到對不上的右括號時先補上少掉的那個；最後還沒關的也補上
+export function repairBrackets(s) {
+  const stack = [];
+  let out = "", inStr = false;
+  for (let i = 0; i < s.length; i++) {
+    const c = s[i];
+    if (inStr) {
+      out += c;
+      if (c === "\\") { out += s[i + 1] ?? ""; i++; }
+      else if (c === '"') inStr = false;
+      continue;
+    }
+    if (c === '"') inStr = true;
+    else if (c === "{" || c === "[") stack.push(c === "{" ? "}" : "]");
+    else if (c === "}" || c === "]") {
+      if (!stack.includes(c)) continue; // 多出來的右括號：丟掉
+      while (stack.at(-1) !== c) out += stack.pop(); // 先補上少掉的
+      stack.pop();
+    }
+    out += c;
+  }
+  return out + stack.reverse().join("");
+}
+
+// 先照原樣解析；壞掉的話修引號、修括號後再試一次
 function parseJSON(text) {
   const fixed = fixEscapes(text);
-  try { return JSON.parse(fixed); } catch { return JSON.parse(repairQuotes(fixed)); }
+  try { return JSON.parse(fixed); } catch { return JSON.parse(repairBrackets(repairQuotes(fixed))); }
 }
 
 // 回覆太長會被截斷、JSON 就壞掉（18 個指標都要寫理由和引用）；壞掉就再問一次

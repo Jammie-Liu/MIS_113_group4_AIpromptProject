@@ -39,17 +39,17 @@
 
 ### 2026-12-22 · Claude Code（協助亭慧，修 4D 評分 JSON 壞掉）
 **做了什麼：**
-- `backend/Services/ai/fourD.js`：4D 評分 AI 照抄學生原話時，原話裡的英文雙引號 `"` 沒有跳脫，JSON 就壞掉（錯誤訊息 `Expected ',' or ']' after array element`），那則訊息的 4D 分數就沒評到。
-  - 新增 `repairQuotes`：JSON 解析失敗時，把字串裡多出來的 `"` 補上跳脫再解析一次。
-  - 指示裡加一行：quote、reason 裡不要用英文雙引號，改成「」。
-- 新增 `fourD.test.js`（3 個測試）。
+- `backend/Services/ai/fourD.js`：4D 評分 AI 回的 JSON 壞掉時（錯誤訊息 `Expected ',' or ']' after array element`），那則訊息的 4D 分數就沒評到。現在解析失敗時會先修再解析：
+  - `repairBrackets`：括號沒配對好時補上（亭慧實測抓到的：`indicators` 陣列最後寫成 `...false}}`，少了 `]`）。
+  - `repairQuotes`：學生原話裡的英文雙引號 `"` 沒有跳脫時補上；指示裡也加一行「quote、reason 不要用英文雙引號，改成「」」。
+- 新增 `fourD.test.js`（5 個測試，含亭慧實測那段回覆）。
 
 **為什麼：**
-- 原本「壞掉就再問一次」救不回來：Nova 設了 temperature 0，同樣的輸入會得到一模一樣的壞 JSON。
+- 原本「壞掉就再問一次」救不回來：Nova 設了 temperature 0，同樣的輸入會得到一模一樣的壞 JSON（實測第 2 次也一樣壞）。
 
 **怎麼跑起來 / 怎麼驗證：**
-- `cd backend && node --test Services/ai/*.test.js`（37 個全過）。
-- 網頁上送一則有英文雙引號的訊息（例如 `市政府推出 "Stay Away" 廣告`），後端不會再出現「4D 評分失敗」。
+- `cd backend && node --test Services/ai/*.test.js`（39 個全過）。
+- 網頁上重送原本會失敗的訊息，後端不會再出現「4D 評分失敗」。
 
 ### 2026-12-17 · Claude Code（協助亭慧，換 Claude 模型的待辦清單）
 **做了什麼：**

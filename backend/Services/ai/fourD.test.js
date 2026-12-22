@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { repairQuotes } from "./fourD.js";
+import { repairQuotes, repairBrackets } from "./fourD.js";
 
 test("修 JSON：原話裡沒跳脫的英文雙引號", () => {
   const bad = '{"indicators":[{"id":"描-5","quote":"市政府推出"Stay Away"廣告","score":2,"reason":"有背景"},{"id":"辨-1","quote":"","score":"na","reason":"沒有"}]}';
@@ -21,4 +21,18 @@ test("修 JSON：引號在字串結尾前、後面接逗號的情況", () => {
 test("修 JSON：本來就正確的 JSON 不會被改壞", () => {
   const ok = JSON.stringify({ x: 'a "b" c', y: ["1", { z: "\\n" }], n: null });
   assert.equal(repairQuotes(ok), ok);
+});
+
+test("修 JSON：陣列最後少了 ]（Nova 實際回覆：...false}}）", () => {
+  const bad = '{"indicators":[{"id":"描-5","quote":"列出 3 項對策","score":2},{"id":"描-6","quote":"","score":"na","reason":"沒有"}}';
+  assert.throws(() => JSON.parse(bad));
+  const r = JSON.parse(repairBrackets(repairQuotes(bad)));
+  assert.equal(r.indicators.length, 2);
+  assert.equal(r.indicators[1].score, "na");
+});
+
+test("修 JSON：字串裡的括號不會被當成括號；最後沒關的會補上", () => {
+  assert.deepEqual(JSON.parse(repairBrackets('{"a":"x}]{","b":[1,{"c":2}')), { a: "x}]{", b: [1, { c: 2 }] });
+  const ok = JSON.stringify({ a: [{ b: "]}" }], c: {} });
+  assert.equal(repairBrackets(ok), ok);
 });
