@@ -2,6 +2,7 @@ import { callAI } from "./aiClient.js";
 import { INDICATORS, MESSAGE_INDICATORS, ANSWER_INDICATORS, DIMENSIONS, PRIVACY_RULE } from "./indicators4D.js";
 import { splitReply } from "./answerAI.js";
 import { debug, isDebug } from "./debug.js";
+import { parseAIJSON } from "./aiJSON.js";
 
 // 4D 評分 AI：逐則評分（2026-12 決定，見 docs/scoring-design.md 第四節）
 // - 學生每送出一則訊息，評「這一則」；前面的對話只當背景，讓 AI 看懂這則在回應什麼
@@ -44,6 +45,7 @@ function messageSystem(list, { privacy = true } = {}) {
 回覆要短（${list.length} 個指標都要寫，太長會被截斷）：
 - quote 30 字以內；reason 40 字以內；"na" 的 reason 20 字以內。
 - 直接寫中文字，不要用 \\u 跳脫；不要用 \`\`\` 包起來。
+- quote、reason 裡不要出現英文雙引號 "，原話裡有的話改成「」。
 
 ${RULES}
 
@@ -89,9 +91,6 @@ function numberMessages(messages) {
     .join("\n");
 }
 
-// AI 有時在字串裡寫出 JSON 不接受的反斜線（例如 \u 後面不是 4 個 16 進位數字），先改成一般的反斜線字元
-const fixEscapes = (s) => s.replace(/\\(?!["\\/bfnrt]|u[0-9a-fA-F]{4})/g, "\\\\");
-
 // 回覆太長會被截斷、JSON 就壞掉（18 個指標都要寫理由和引用）；壞掉就再問一次
 const TRIES = 2;
 async function ask(system, content, mock, label = "") {
@@ -100,10 +99,9 @@ async function ask(system, content, mock, label = "") {
     const text = await callAI({ system, messages: [{ role: "user", content }], maxTokens: 5000, mock });
     debug("4D", `③ AI 的原始回覆${label}${i > 1 ? `（第 ${i} 次）` : ""}`, text);
     try {
-      const json = text.match(/\{[\s\S]*\}/);
-      if (!json) throw new Error("4D 評分 AI 沒有回傳 JSON：" + text.slice(0, 200));
-      return JSON.parse(fixEscapes(json[0]));
+      return parseAIJSON(text, "4D 評分 AI");
     } catch (e) {
+      debug("4D", "③ JSON 修不好", e.message);
       lastError = e;
     }
   }

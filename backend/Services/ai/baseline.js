@@ -1,5 +1,6 @@
 import { callAI } from "./aiClient.js";
 import { debug as log } from "./debug.js";
+import { parseAIJSON } from "./aiJSON.js";
 const RUNS = 1; // 同一題問幾次（2026-12-09 改成 1 次；要改回多次合併，把數字改大就好）
 const TRIES = 2; // 整理不出任何面向時，重新問一次（最多問幾輪）
 
@@ -79,10 +80,8 @@ export async function groupIntoFacets(type, details, mock) {
     messages: [{ role: "user", content: `階段：${type}\n${details.map((x, i) => `${i + 1}. ${x}`).join("\n")}` }],
     mock: mock ?? JSON.stringify({ facets: [{ name: "（假）面向", items: details.map((_, i) => i + 1) }] }),
   });
-  const json = String(text).match(/\{[\s\S]*\}/);
   try {
-    if (!json) throw new Error("沒有 JSON");
-    const facets = applyFacets(details, JSON.parse(json[0]));
+    const facets = applyFacets(details, parseAIJSON(text, "分面向的 AI"));
     debug(`④ ${type}：分成面向（最後存進資料庫的樣子）`, facets.join("\n"));
     return facets;
   } catch {
@@ -122,9 +121,7 @@ async function generateOnce({ prompt, questions, mock }) {
     messages: [{ role: "user", content: answers.map((a, i) => (answers.length > 1 ? `【回答 ${i + 1}】\n${a}` : a)).join("\n\n") }],
     mock: typeof mock === "function" ? mock : (mock ?? JSON.stringify({ 原因: ["（假）原因一", "（假）原因二"], 解方: ["（假）解方一"] })),
   });
-  const json = text.match(/\{[\s\S]*\}/);
-  if (!json) throw new Error("整理基礎答案時 AI 沒有回傳 JSON：" + text);
-  const byType = JSON.parse(json[0]);
+  const byType = parseAIJSON(text, "整理基礎答案的 AI");
   debug("③ 列出細項", ["原因", "解方"].map((t) => `${t}：\n${(byType[t] ?? []).map((x, i) => `  ${i + 1}. ${x}`).join("\n")}`).join("\n"));
 
   // 一個面向 = basic_ans 的一列（一格答案板）

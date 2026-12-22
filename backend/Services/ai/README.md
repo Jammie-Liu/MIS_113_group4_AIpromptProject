@@ -36,6 +36,8 @@
 | `judge4DAnswer({ stage, messages, answers })`（`fourD.js`） | 學生**每送出一次答案** | 到目前為止的 `message`、到目前為止送出的 `stu_ans.content` 陣列 | 只有盡-4 的判斷（附證據） |
 | `scoreRound(items, { only, missingAs })`、`teamScore4D(scores)`（`score4D.js`） | 每次評完都可以算：傳「到目前為止」的 items＝即時分數；傳整回合＝回合分數 | 這位學生這個階段**每一次**的判斷結果（上面兩個函式的回傳，依時間排序）；組員的回合分數 | `{ rows, total, indicators, uncertain }`；`rows` 就是 `score_4d` 的四列 `{ type: "D1"～"D4", score, suggestion }`；`indicators` 是每個指標的平均與有機會的次數；小組取組員平均（不呼叫 AI） |
 
+**讀 AI 回的 JSON**：4D 評分、答案評分、基本答案都用 `aiJSON.js` 的 `parseAIJSON`。Nova 回的 JSON 常有小錯（括號沒配對、少了逗號、原話裡的英文雙引號沒跳脫、回覆被截斷），temperature 0 時重問也會一樣錯，所以標準 JSON 讀不了時，改用「寬鬆讀法」照結構一層一層讀、遇到錯誤用規則判斷怎麼接下去（規則寫在檔案開頭）。讀不出來的錯誤訊息開頭是「JSON 修過還是壞掉」。
+
 **D1～D4 對應**（照老師端 `frontend/src/pages/teacher/data.js` 的 `DIM_4D`）：D1 委託、D2 描述、D3 辨識、D4 盡責。
 
 計分規則見 [docs/scoring-design.md](../../../docs/scoring-design.md)：
