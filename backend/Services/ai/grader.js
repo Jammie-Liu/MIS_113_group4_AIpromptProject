@@ -1,5 +1,6 @@
 import { callAI } from "./aiClient.js";
 import { debug, isDebug } from "./debug.js";
+import { parseAIJSON } from "./aiJSON.js";
 
 // 評分 AI：只判斷每一項答案「對到什麼」，分數由 scoring.js 算
 // 欄位名稱照資料庫：basic_ans（basic_ans_id, content）、stu_ans（stu_ans_id, content）
@@ -66,9 +67,7 @@ export async function judgeAnswers({ stage, contents, basicAnswers, publicAnswer
   debug("答案評分", "② 交給 AI 的內容", content);
   const raw = await callAI({ system: graderSystem(stage), messages: [{ role: "user", content }], mock });
   debug("答案評分", "③ AI 的原始回覆", raw);
-  const json = raw.match(/\{[\s\S]*\}/);
-  if (!json) throw new Error("評分 AI 沒有回傳 JSON：" + raw);
-  const judged = normalize(JSON.parse(json[0]).items, { contents, basicAnswers, publicAnswers });
+  const judged = normalize(parseAIJSON(raw, "評分 AI").items, { contents, basicAnswers, publicAnswers });
   if (isDebug("答案評分")) {
     const label = { basic: "基本答案", public: "新答案", duplicate: "重複", none: "答非所問" };
     debug("答案評分", "④ 程式檢查後的判斷", judged.map((j, i) =>

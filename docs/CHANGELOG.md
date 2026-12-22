@@ -37,19 +37,21 @@
 
 ## 修改紀錄
 
-### 2026-12-22 · Claude Code（協助亭慧，修 4D 評分 JSON 壞掉）
+### 2026-12-22 · Claude Code（協助亭慧，修 AI 回的 JSON 壞掉）
 **做了什麼：**
-- `backend/Services/ai/fourD.js`：4D 評分 AI 回的 JSON 壞掉時（錯誤訊息 `Expected ',' or ']' after array element`），那則訊息的 4D 分數就沒評到。現在解析失敗時會先修再解析：
-  - `repairBrackets`：括號沒配對好時補上（亭慧實測抓到的：`indicators` 陣列最後寫成 `...false}}`，少了 `]`）。
-  - `repairQuotes`：學生原話裡的英文雙引號 `"` 沒有跳脫時補上；指示裡也加一行「quote、reason 不要用英文雙引號，改成「」」。
-- 新增 `fourD.test.js`（6 個測試，含亭慧實測那段回覆）。
-- 修過還是壞掉時，錯誤訊息開頭會是「JSON 修過還是壞掉」，DEBUG=4d 會印出修過的版本，方便再追。
+- 新增 `backend/Services/ai/aiJSON.js`（`parseAIJSON`）：AI 回的 JSON 壞掉時先修再讀。**4D 評分、答案評分（`grader.js`）、基本答案（`baseline.js` 兩處）四個地方都改用它**，原本只有 4D 有修 `\u`，其他三處完全沒有修。會修：
+  - 括號沒配對好（亭慧實測抓到：4D 的 `indicators` 陣列最後寫成 `...false}}`，少了 `]`，錯誤訊息 `Expected ',' or ']' after array element`）
+  - 字串裡沒跳脫的英文雙引號（學生原話裡的 `"Stay Away"`）；4D 指示也加一行「quote、reason 不要用英文雙引號」
+  - 不合法的反斜線、最後一個元素後面多的逗號
+  - 回覆被截斷：已經完整的部分留下來（寫到一半的那筆不收）
+- 修不好時錯誤訊息開頭是「JSON 修過還是壞掉（哪個 AI）」；`DEBUG=4d` 會印出原因。
+- 新增 `aiJSON.test.js`（8 個測試，含亭慧實測那段回覆）。
 
 **為什麼：**
 - 原本「壞掉就再問一次」救不回來：Nova 設了 temperature 0，同樣的輸入會得到一模一樣的壞 JSON（實測第 2 次也一樣壞）。
 
 **怎麼跑起來 / 怎麼驗證：**
-- `cd backend && node --test Services/ai/*.test.js`（40 個全過）。
+- `cd backend && node --test Services/ai/*.test.js`（42 個全過，`FOURD_SPLIT=0` 也全過）。
 - 網頁上重送原本會失敗的訊息，後端不會再出現「4D 評分失敗」。
 
 ### 2026-12-17 · Claude Code（協助亭慧，換 Claude 模型的待辦清單）

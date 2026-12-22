@@ -2,6 +2,7 @@ import { callAI } from "./aiClient.js";
 import { INDICATORS, MESSAGE_INDICATORS, ANSWER_INDICATORS, DIMENSIONS, PRIVACY_RULE } from "./indicators4D.js";
 import { splitReply } from "./answerAI.js";
 import { debug, isDebug } from "./debug.js";
+import { parseAIJSON } from "./aiJSON.js";
 
 // 4D 評分 AI：逐則評分（2026-12 決定，見 docs/scoring-design.md 第四節）
 // - 學生每送出一則訊息，評「這一則」；前面的對話只當背景，讓 AI 看懂這則在回應什麼
@@ -90,64 +91,6 @@ function numberMessages(messages) {
     .join("\n");
 }
 
-// AI 有時在字串裡寫出 JSON 不接受的反斜線（例如 \u 後面不是 4 個 16 進位數字），先改成一般的反斜線字元
-const fixEscapes = (s) => s.replace(/\\(?!["\\/bfnrt]|u[0-9a-fA-F]{4})/g, "\\\\");
-
-// AI 照抄學生原話時，原話裡的英文雙引號 " 沒有跳脫（例如 "quote":"他們叫 "Stay Away" 廣告"），JSON 就壞掉。
-// temperature 0 時重問一次也會得到一模一樣的回覆，所以要在這裡修：
-// 字串裡遇到 "，看後面接的是什麼——接 , } ] : 或結尾（逗號後面還要接下一個欄位）才是字串的結尾，其他都當成內容，補上 \
-export function repairQuotes(s) {
-  let out = "", inStr = false;
-  for (let i = 0; i < s.length; i++) {
-    const c = s[i];
-    if (!inStr) { if (c === '"') inStr = true; out += c; continue; }
-    if (c === "\\") { out += c + (s[i + 1] ?? ""); i++; continue; }
-    if (c !== '"') { out += c; continue; }
-    const rest = s.slice(i + 1).trimStart();
-    const closes = rest === "" || /^[}\]:]/.test(rest) || /^,\s*["{\[\d\-tfn]/.test(rest);
-    if (closes) inStr = false;
-    out += closes ? c : '\\"';
-  }
-  return out;
-}
-
-// AI 有時括號沒配對好，例如 indicators 陣列最後寫成 "...false}}"（第二個 } 應該是 ]）。
-// 照順序記住開了哪些 { [，遇到對不上的右括號，就換成「這裡該關的那個」；最後還沒關的補上。
-// 用「換掉」不用「補上」：後面還有 "privacy"、"comments" 時，補上的話整個物件會提早結束
-export function repairBrackets(s) {
-  const stack = [];
-  let out = "", inStr = false;
-  for (let i = 0; i < s.length; i++) {
-    const c = s[i];
-    if (inStr) {
-      out += c;
-      if (c === "\\") { out += s[i + 1] ?? ""; i++; }
-      else if (c === '"') inStr = false;
-      continue;
-    }
-    if (c === '"') inStr = true;
-    else if (c === "{" || c === "[") stack.push(c === "{" ? "}" : "]");
-    else if (c === "}" || c === "]") {
-      if (!stack.length) continue; // 多出來的右括號：丟掉
-      out += stack.pop(); // 對得上就是原本的括號，對不上就換成該關的那個
-      continue;
-    }
-    out += c;
-  }
-  return out + stack.reverse().join("");
-}
-
-// 先照原樣解析；壞掉的話修引號、修括號後再試一次
-function parseJSON(text) {
-  const fixed = fixEscapes(text);
-  try { return JSON.parse(fixed); } catch { /* 往下修 */ }
-  const repaired = repairBrackets(repairQuotes(fixed));
-  try { return JSON.parse(repaired); } catch (e) {
-    debug("4D", "JSON 修過還是壞掉（修過的版本）", repaired);
-    throw new Error(`JSON 修過還是壞掉：${e.message}`);
-  }
-}
-
 // 回覆太長會被截斷、JSON 就壞掉（18 個指標都要寫理由和引用）；壞掉就再問一次
 const TRIES = 2;
 async function ask(system, content, mock, label = "") {
@@ -156,10 +99,9 @@ async function ask(system, content, mock, label = "") {
     const text = await callAI({ system, messages: [{ role: "user", content }], maxTokens: 5000, mock });
     debug("4D", `③ AI 的原始回覆${label}${i > 1 ? `（第 ${i} 次）` : ""}`, text);
     try {
-      const json = text.match(/\{[\s\S]*\}/);
-      if (!json) throw new Error("4D 評分 AI 沒有回傳 JSON：" + text.slice(0, 200));
-      return parseJSON(json[0]);
+      return parseAIJSON(text, "4D 評分 AI");
     } catch (e) {
+      debug("4D", "③ JSON 修不好", e.message);
       lastError = e;
     }
   }
