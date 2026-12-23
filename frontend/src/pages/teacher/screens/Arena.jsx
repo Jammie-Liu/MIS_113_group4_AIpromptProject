@@ -603,7 +603,7 @@ export default function Arena({ config, onBack, backLabel, onOpenTeam, onEnd, on
           </div>
         </header>
 
-        {isPaused && <div className="mon-alert" role="status"><IconPause size={13} /> 競賽已暫停，學生目前不能作答。</div>}
+        {/* 2026-12-23 拿掉「競賽已暫停」提示列：倒數旁邊已經有紅色暫停圖示、按鈕也變成「恢復」 */}
         {playing && !isPaused && totalSeconds === 0 && (
           <div className="mon-alert next" role="status">本階段時間到了。{round === 1 ? '按「開放找解方」進入下一階段，或' : '可以'}按「結束並評分」。（時間到學生還是可以作答，要停下來請按暫停）</div>
         )}
