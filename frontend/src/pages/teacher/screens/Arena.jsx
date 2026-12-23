@@ -13,7 +13,6 @@ import LiveHints from '../components/LiveHints.jsx'
 import { LiveGroupsPanel, useMonitorSync } from '../components/LiveMonitor.jsx'
 import LiveGroupsBoard from '../components/LiveGroupsBoard.jsx'
 import MonitorQuestion from '../components/MonitorQuestion.jsx'
-import JoinQr from '../components/JoinQr.jsx'
 import { secondsLeft } from '../../../api/student.js'
 
 function pad(n) { return String(n).padStart(2, '0') }
@@ -49,7 +48,7 @@ const SCORING_SECONDS = 4
 const SUGGEST_MS = 5000
 const ARENA_CACHE = new Map()
 // 投影視窗的標題（題目／全班答案／加入代碼共用同一個視窗，按哪顆就切成哪個內容）
-const PROJECT_TITLES = { question: '題目', answers: '全班答案' }
+const PROJECT_TITLES = { question: '題目', answers: '全班答案', code: '加入代碼' }
 // 監控台倒數的方形外框：圓角方形，從上邊正中間開始順時針畫一圈
 
 const CLOCK_LABEL = { ready: '等待開始競賽', playing: '本回合剩餘', scoring: 'AI 評分中', between: '回合結束', finished: '競賽結束' }
@@ -477,7 +476,7 @@ export default function Arena({ config, onBack, backLabel, onOpenTeam, onEnd, on
 
   const projectorEl = projectorWin && (
     <ProjectorWindow win={projectorWin} title={`${PROJECT_TITLES[projectMode] ?? '投影'}｜${config.caseName}`} onClose={() => setProjectorWin(null)}>
-      <ProjectorView mode={projectMode} title={config.caseName} caseData={config.caseData} note={config.note} kmap={kmap} win={projectorWin} monitor={live ? monitor.data : null} />
+      <ProjectorView mode={projectMode} title={config.caseName} caseData={config.caseData} note={config.note} kmap={kmap} win={projectorWin} code={config.code} monitor={live ? monitor.data : null} />
     </ProjectorWindow>
   )
 
@@ -576,10 +575,11 @@ export default function Arena({ config, onBack, backLabel, onOpenTeam, onEnd, on
               {round === 1 && playing && (
                 <button type="button" className="arena-tool-btn" disabled={controlling} onClick={openStageTwo} title="結束找原因，開放找解方，倒數重新開始">開放找解方</button>
               )}
+              <button className="hint-btn sm mon-end-btn" disabled={controlling} onClick={endCompetition} title="提前結束整場競賽，直接前往評分">結束並評分 →</button>
             </div>
             <div className="mon-actions-sub">
-              {/* 2026-12-23 拿掉「投影代碼」：加入代碼和 QR Code 已經直接顯示在控制列最右邊 */}
-              {[['question', '投影題目'], ['answers', '投影答案']].map(([mode, label]) => {
+              {/* 加入代碼（2026-12-23 改回）：控制列不再直接放 QR Code，改用「投影代碼」在投影視窗顯示大代碼＋QR Code */}
+              {[['question', '投影題目'], ['answers', '投影答案'], ['code', '投影代碼']].map(([mode, label]) => {
                 const on = projectorWin && projectMode === mode
                 return (
                   <button key={mode} type="button" className={`mon-sub-btn${on ? ' on' : ''}`} onClick={() => toggleProjector(mode)} aria-pressed={Boolean(on)}
@@ -588,20 +588,13 @@ export default function Arena({ config, onBack, backLabel, onOpenTeam, onEnd, on
                   </button>
                 )
               })}
+              {/* 代碼：點一下就複製 */}
+              <button type="button" className={`mon-sub-btn mon-code-btn${codeCopied ? ' copied' : ''}`} onClick={copyCode} title="點一下複製學生加入代碼">
+                {codeCopied ? '✓ 已複製' : <>代碼 <b className="mono">{config.code}</b></>}
+              </button>
             </div>
           </div>
 
-          {/* 加入代碼（2026-12-23）：直接顯示 QR Code＋大大的代碼，學生用手機掃或照著打都可以；點代碼一樣是複製。代碼下面是「結束並評分」 */}
-          <div className="mon-join">
-            <JoinQr code={config.code} size={100} />
-            <div className="mon-join-copy">
-              <button type="button" className={`mon-join-code${codeCopied ? ' copied' : ''}`} onClick={copyCode} title="點一下複製學生加入代碼">
-                {codeCopied ? '✓ 已複製' : <b className="mono">{config.code}</b>}
-              </button>
-              {/* 2026-12-23 從上面那排按鈕移到代碼下面，顏色從紅色改成主色（淺色版青綠） */}
-              <button className="hint-btn sm mon-end-btn" disabled={controlling} onClick={endCompetition} title="提前結束整場競賽，直接前往評分">結束並評分 →</button>
-            </div>
-          </div>
         </header>
 
         {/* 2026-12-23 拿掉「競賽已暫停」提示列：倒數旁邊已經有紅色暫停圖示、按鈕也變成「恢復」 */}
