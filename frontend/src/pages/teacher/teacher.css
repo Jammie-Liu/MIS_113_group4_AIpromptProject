@@ -2097,18 +2097,15 @@ div.hist-link:hover .hist-arrow{color:var(--accent);transform:translateX(3px);}
 .mon-title{display:flex;align-items:center;gap:8px;min-width:0;}
 .mon-title h2{margin:0;font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 
-.mon-clock{display:flex;align-items:center;gap:12px;position:relative;}
-.mon-ring{width:76px;height:76px;flex:none;}
-.mon-ring path{fill:none;stroke-width:5;stroke-linejoin:round;}
-.mon-ring-track{stroke:rgba(255,255,255,.08);}
-.mon-ring-fill{stroke:var(--accent);stroke-linecap:round;transition:stroke-dasharray .9s linear,stroke .3s ease;filter:drop-shadow(0 0 6px rgba(0,240,255,.5));}
-.mon-clock-copy{position:absolute;left:0;width:76px;height:76px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;}
-.mon-clock-copy strong{font:700 17px 'JetBrains Mono',monospace;line-height:1;}
-.mon-clock-copy span{margin-top:4px;font-size:9.5px;color:var(--ink-faint);white-space:nowrap;}
-.mon-clock.low-time .mon-ring-fill{stroke:#FFC93C;filter:drop-shadow(0 0 6px rgba(255,201,60,.55));}
-.mon-clock.critical-time .mon-ring-fill{stroke:#FF6B8A;}
-.mon-clock.critical-time strong{color:#FF6B8A;animation:monBlink 1s steps(2) infinite;}
-.mon-clock.paused .mon-ring-fill{stroke:var(--ink-faint);filter:none;}
+/* 倒數（2026-12-23 改成跟學生端上方列的計時器一樣）：只有大大的剩餘時間，拿掉圓角方框和說明字。
+   Tektur＋等寬數字，秒數跳動時寬度不變；剩 2 分鐘內變黃、剩 10 秒內變紅閃爍；暫停時左邊紅色暫停圖示閃爍 */
+.mon-clock{display:flex;align-items:center;gap:14px;position:relative;}
+.mon-timer{display:inline-flex;align-items:center;gap:8px;}
+.mon-timer strong{font:700 34px 'Tektur','JetBrains Mono',monospace;font-variant-numeric:tabular-nums;line-height:1;color:var(--ink);}
+.mon-timer-paused{display:inline-flex;color:var(--d1);animation:monPauseBlink 1.6s ease-in-out infinite;}
+@keyframes monPauseBlink{50%{opacity:.45;}}
+.mon-clock.low-time .mon-timer strong{color:var(--d2);}
+.mon-clock.critical-time .mon-timer strong{color:var(--d1);animation:monBlink 1s steps(2) infinite;}
 @keyframes monBlink{50%{opacity:.45;}}
 .mon-add{display:flex;flex-direction:column;gap:5px;}
 .mon-add button{border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--ink);border-radius:9px;padding:4px 9px;font:700 11.5px 'JetBrains Mono',monospace;cursor:pointer;}
@@ -2238,7 +2235,7 @@ div.hist-link:hover .hist-arrow{color:var(--accent);transform:translateX(3px);}
   .mon-grid{grid-template-columns:repeat(auto-fill,minmax(220px,1fr));grid-template-rows:none;grid-auto-rows:auto;}
   .mg-card{min-height:170px;}
 }
-@media (prefers-reduced-motion:reduce){.mon-clock.critical-time strong{animation:none;}.mon-ring-fill,.mg-donut-fill,.mg-dim-track span{transition:none;}}
+@media (prefers-reduced-motion:reduce){.mon-clock.critical-time .mon-timer strong,.mon-timer-paused{animation:none;}.mg-donut-fill,.mg-dim-track span{transition:none;}}
 
 /* 各組卡片依「自己的大小」縮減內容（container query）：組多、螢幕小時卡片變小，
    先藏組員圓點，再藏 4D 四條長條（留圓環），太窄時組名和分數上下排——內容不會互相疊在一起 */

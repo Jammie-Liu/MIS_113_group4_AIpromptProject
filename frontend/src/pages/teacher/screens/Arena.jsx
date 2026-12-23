@@ -51,7 +51,6 @@ const ARENA_CACHE = new Map()
 // 投影視窗的標題（題目／全班答案／加入代碼共用同一個視窗，按哪顆就切成哪個內容）
 const PROJECT_TITLES = { question: '題目', answers: '全班答案', code: '加入代碼' }
 // 監控台倒數的方形外框：圓角方形，從上邊正中間開始順時針畫一圈
-const SQUARE_PATH = 'M40 6 H62 A12 12 0 0 1 74 18 V62 A12 12 0 0 1 62 74 H18 A12 12 0 0 1 6 62 V18 A12 12 0 0 1 18 6 Z'
 
 const CLOCK_LABEL = { ready: '等待開始競賽', playing: '本回合剩餘', scoring: 'AI 評分中', between: '回合結束', finished: '競賽結束' }
 const PHASE_LABEL = { ready: '等待開始', playing: '進行中', scoring: '評分中', between: '已結束', finished: '已結束' }
@@ -540,8 +539,6 @@ export default function Arena({ config, onBack, backLabel, onOpenTeam, onEnd, on
     示範用的回合制（沒有 competitionId）還是用下面原本的版面。
   */
   if (live) {
-    const stageSeconds = (config.timeLimit || 1) * 60
-    const ringPct = phase === 'ready' ? 1 : Math.max(0, Math.min(1, totalSeconds / stageSeconds))
     return (
       <div className="arena-screen mon-live">
         <header className="mon-bar">
@@ -554,14 +551,10 @@ export default function Arena({ config, onBack, backLabel, onOpenTeam, onEnd, on
           </div>
 
           <div className={`mon-clock${lowTime ? ' low-time' : ''}${criticalTime ? ' critical-time' : ''}${isPaused ? ' paused' : ''}`}>
-            {/* 倒數外框是圓角方形（2026-12-09 從圓形改）：pathLength=100，dasharray 直接用百分比，從上邊中間順時針減少 */}
-            <svg className="mon-ring" viewBox="0 0 80 80" aria-hidden="true">
-              <path className="mon-ring-track" d={SQUARE_PATH} pathLength="100" />
-              <path className="mon-ring-fill" d={SQUARE_PATH} pathLength="100" style={{ strokeDasharray: `${ringPct * 100} 100` }} />
-            </svg>
-            <div className="mon-clock-copy">
+            {/* 倒數（2026-12-23 改成跟學生端一樣）：只放大大的剩餘時間，不要外框和說明字；暫停時左邊多一個閃爍的暫停圖示 */}
+            <div className="mon-timer" role="timer" aria-label={phase === 'playing' ? (isPaused ? '已暫停，本階段剩餘時間' : '本階段剩餘時間') : CLOCK_LABEL[phase]}>
+              {isPaused && <span className="mon-timer-paused" title="競賽已暫停"><IconPause size={22} /></span>}
               <strong>{phase === 'finished' ? '— —' : statTime}</strong>
-              <span>{phase === 'playing' ? (isPaused ? '已暫停' : '本階段剩餘') : CLOCK_LABEL[phase]}</span>
             </div>
             <div className="mon-add">
               <button type="button" title="全班加時 1 分鐘" disabled={!playing || controlling} onClick={() => addTime(1)}>+1 分</button>

@@ -1093,14 +1093,10 @@
 :where(html:has(.teacher-app[data-tone="light"])) .mon-bar{background:linear-gradient(120deg,rgba(20,149,140,.1),rgba(98,29,201,.07) 60%,rgba(255,255,255,.9)),#FFFFFF;border:1px solid rgba(20,149,140,.22);box-shadow:0 12px 32px rgba(26,31,51,.07);}
 :where(html:has(.teacher-app[data-tone="light"])) .mon-back{border:1px solid var(--line);background:rgba(26,31,51,.024);color:var(--ink-soft);}
 :where(html:has(.teacher-app[data-tone="light"])) .mon-back:hover{border-color:var(--accent);color:var(--accent);}
-:where(html:has(.teacher-app[data-tone="light"])) .mon-ring path{fill:none;}
-:where(html:has(.teacher-app[data-tone="light"])) .mon-ring-track{stroke:rgba(26,31,51,.056);}
-:where(html:has(.teacher-app[data-tone="light"])) .mon-ring-fill{stroke:var(--accent);}
-:where(html:has(.teacher-app[data-tone="light"])) .mon-clock-copy span{color:var(--ink-faint);}
-:where(html:has(.teacher-app[data-tone="light"])) .mon-clock.low-time .mon-ring-fill{stroke:#BB8F1B;}
-:where(html:has(.teacher-app[data-tone="light"])) .mon-clock.critical-time .mon-ring-fill{stroke:#BB1B3C;}
-:where(html:has(.teacher-app[data-tone="light"])) .mon-clock.critical-time strong{color:#BB1B3C;}
-:where(html:has(.teacher-app[data-tone="light"])) .mon-clock.paused .mon-ring-fill{stroke:var(--ink-faint);}
+:where(html:has(.teacher-app[data-tone="light"])) .mon-timer strong{color:var(--ink);}
+:where(html:has(.teacher-app[data-tone="light"])) .mon-timer-paused{color:var(--d1);}
+:where(html:has(.teacher-app[data-tone="light"])) .mon-clock.low-time .mon-timer strong{color:var(--d2);}
+:where(html:has(.teacher-app[data-tone="light"])) .mon-clock.critical-time .mon-timer strong{color:var(--d1);}
 :where(html:has(.teacher-app[data-tone="light"])) .mon-add button{border:1px solid var(--line);background:rgba(26,31,51,.024);color:var(--ink);}
 :where(html:has(.teacher-app[data-tone="light"])) .mon-add button:hover:not(:disabled){border-color:var(--accent);color:var(--accent);}
 :where(html:has(.teacher-app[data-tone="light"])) .mon-sub-btn, :where(html:has(.teacher-app[data-tone="light"])) .mon-actions-sub .arena-tool-btn{border:1px solid var(--line);background:transparent;color:var(--ink-soft);}
