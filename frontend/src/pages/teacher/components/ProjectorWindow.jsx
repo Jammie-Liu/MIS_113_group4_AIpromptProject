@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom'
 import { TEAM_COLORS, copyText } from '../data.js'
 import './projector.css'
 import LiveClassMap from './LiveClassMap.jsx'
+import { TEACHER_LIGHT } from '../tone.js'
 
 /*
   投影（測試用，2026-12-02）：監控台按「投影題目」或「投影全班答案」→ 另開一個瀏覽器視窗，只放那一種內容
@@ -60,7 +61,8 @@ export default function ProjectorWindow({ win, title, onClose, children }) {
     const doc = win.document
     doc.head.innerHTML = '<meta charset="utf-8">'
     copyStyles(win)
-    doc.body.className = 'pj-body'
+    // 淺色版（tone.js）時多一個 pj-light，套 projector.css 最後那段淺色樣式
+    doc.body.className = TEACHER_LIGHT ? 'pj-body pj-light' : 'pj-body'
     doc.body.innerHTML = ''
     const root = doc.createElement('div')
     doc.body.appendChild(root)
