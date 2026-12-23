@@ -70,6 +70,15 @@ body:has(.app.dark-flow){
 .main-col{flex:1;min-width:0;position:relative;z-index:1;}
 /* 上方列固定 69px 高（2026-12-16）：跟首頁、學生端的 .landing-nav 一樣高，見 landing/landing.css */
 .topbar-app{display:flex;align-items:center;justify-content:flex-start;gap:16px;box-sizing:border-box;height:69px;padding:0 28px;border-bottom:2px solid var(--line);background:var(--card);position:sticky;top:0;z-index:20;flex-wrap:wrap;}
+/* 上方選單列中間的兩個空位（2026-12-23）：監控台把題目名稱放左邊、倒數放右邊；有題目名稱時 logo 只留圖案，跟學生端賽場一樣 */
+.topbar-status{flex:1;min-width:0;display:flex;align-items:center;}
+.topbar-status:empty,.topbar-actions:empty{display:none;}
+.topbar-actions{display:flex;align-items:center;}
+.topbar-app:has(#tr-nav-status:not(:empty)) .topbar-logo-text{display:none;}
+.topbar-app:has(#tr-nav-status:not(:empty)){flex-wrap:nowrap;}
+.topbar-status .mon-title h2{font-size:clamp(15px,1.4vw,20px);}
+.topbar-actions .mon-timer strong{font-size:30px;}
+.topbar-actions .mon-add{flex-direction:row;}
 .crumb{font-size:18px;font-weight:700;font-family:'Tektur','Noto Sans TC',sans-serif;}
 .crumb .sub{display:block;font-family:'Noto Sans TC',sans-serif;font-size:12px;font-weight:400;color:var(--ink-soft);margin-top:2px;}
 main{padding:28px;}
@@ -2089,7 +2098,7 @@ div.hist-link:hover .hist-arrow{color:var(--accent);transform:translateX(3px);}
 
 /* 1. 控制列：一條浮在上面的膠囊，左標題＋階段、中圓環倒數、右兩排按鈕、最右邊加入 QR Code。
    2026-12-23 右邊也改成跟左邊一樣圓（原本右邊是小圓角）；右邊內距加大，方形的 QR Code 才不會頂到圓弧 */
-.mon-bar{position:relative;z-index:5;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,auto);align-items:center;gap:20px;padding:12px 28px 12px 18px;border-radius:999px;background:linear-gradient(120deg,rgba(0,240,255,.10),rgba(103,2,253,.10) 60%,rgba(20,24,38,.9)),#141826;border:1px solid rgba(0,240,255,.22);box-shadow:0 12px 32px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.04);}
+.mon-bar{position:relative;z-index:5;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:20px;padding:12px 28px 12px 18px;border-radius:999px;background:linear-gradient(120deg,rgba(0,240,255,.10),rgba(103,2,253,.10) 60%,rgba(20,24,38,.9)),#141826;border:1px solid rgba(0,240,255,.22);box-shadow:0 12px 32px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.04);}
 /* 2026-12-23 拿掉標題下面的階段進度（找原因／找解方），左邊只剩返回＋標題一排 */
 .mon-bar-left{min-width:0;display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:12px;align-items:center;}
 .mon-back{align-self:center;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--ink-soft);border-radius:999px;padding:8px 12px;font:inherit;font-size:12px;cursor:pointer;white-space:nowrap;}
@@ -2099,8 +2108,8 @@ div.hist-link:hover .hist-arrow{color:var(--accent);transform:translateX(3px);}
 
 /* 倒數（2026-12-23 改成跟學生端上方列的計時器一樣）：只有大大的剩餘時間，拿掉圓角方框和說明字。
    Tektur＋等寬數字，秒數跳動時寬度不變；剩 2 分鐘內變黃、剩 10 秒內變紅閃爍；暫停時左邊紅色暫停圖示閃爍 */
-/* 2026-12-23 倒數移到控制列最右邊，左邊一條淡線跟按鈕區隔開 */
-.mon-clock{display:flex;align-items:center;gap:14px;position:relative;padding-left:20px;border-left:1px solid var(--line);}
+/* 2026-12-23 倒數移到最上面選單列的右邊（頭像左邊），跟學生端賽場一樣 */
+.mon-clock{display:flex;align-items:center;gap:12px;position:relative;}
 .mon-timer{display:inline-flex;align-items:center;gap:8px;}
 .mon-timer strong{font:700 34px 'Tektur','JetBrains Mono',monospace;font-variant-numeric:tabular-nums;line-height:1;color:var(--ink);}
 .mon-timer-paused{display:inline-flex;color:var(--d1);animation:monPauseBlink 1.6s ease-in-out infinite;}
@@ -2218,8 +2227,7 @@ div.hist-link:hover .hist-arrow{color:var(--accent);transform:translateX(3px);}
 /* 窄螢幕：放不下就改成上下排、整頁可以捲（平板以下不硬塞） */
 @media (max-width:1100px){
   .mon-bar{grid-template-columns:1fr auto;border-radius:28px;}
-  .mon-clock{grid-row:1;grid-column:2;}
-  .mon-actions{grid-column:1 / -1;grid-row:2;align-items:stretch;}
+  .mon-actions{align-items:flex-end;}
   .mon-actions-main,.mon-actions-sub{justify-content:flex-start;}
   .mon-groups-body{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) 180px;}
 }

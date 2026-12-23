@@ -37,6 +37,23 @@
 
 ## 修改紀錄
 
+### 2026-12-23 · Claude Code（協助苡瑄，監控台題目名稱和倒數移到最上面）
+**做了什麼：**
+- 監控台的**題目名稱**和**倒數＋加時**從控制列移到最上面的選單列，跟學生端賽場一樣：
+  logo 只留圖案、右邊接題目名稱；頭像左邊是倒數（`screens/Arena.jsx` 用 createPortal 放進 `components/Topbar.jsx` 新增的
+  `#tr-nav-status`、`#tr-nav-actions` 兩個空位）。
+- 「Prompt Master」字只在監控台不顯示（選單列左邊空位有東西時用 CSS `:has` 藏起來），首頁等其他畫面照舊。
+- 控制列剩左邊返回、右邊按鈕兩排（`teacher.css`，`teacher-light.css` 重新產生）；`docs/system-flow.md` 跟著改。
+
+**為什麼：**
+- 使用者想要跟學生端一樣的上方列。
+
+**怎麼跑起來 / 怎麼驗證：**
+- 已在瀏覽器看過監控台 1600、1024 寬；回到首頁「Prompt Master」字會再出現。`npx vite build` 通過。
+
+**還沒做完 / 下一步：**
+- 無。
+
 ### 2026-12-23 · Claude Code（協助苡瑄，放大地圖鈕只留圖示）
 **做了什麼：**
 - 監控台公開搶答區右上角的「⤢ 放大地圖」拿掉文字，只留放大圖示（`icons.jsx` 的 `IconExpand`）；

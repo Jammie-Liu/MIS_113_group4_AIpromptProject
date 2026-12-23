@@ -107,6 +107,13 @@ export default function Arena({ config, onBack, backLabel, onOpenTeam, onEnd, on
 
   // 投影分成「題目」「全班答案」兩個按鈕，共用同一個投影視窗（2026-12-02）：
   // 已經在投影時按另一個按鈕＝直接切換內容，視窗留在投影螢幕上、全螢幕也不會跑掉；按正在投影的那個＝結束投影
+  // 上方選單列的兩個空位（components/Topbar.jsx 的 #tr-nav-status、#tr-nav-actions）：監控台把題目名稱、倒數放上去（2026-12-23，跟學生端一樣）
+  const [navStatusSlot, setNavStatusSlot] = useState(null)
+  const [navActionsSlot, setNavActionsSlot] = useState(null)
+  useEffect(() => {
+    setNavStatusSlot(document.getElementById('tr-nav-status'))
+    setNavActionsSlot(document.getElementById('tr-nav-actions'))
+  }, [])
   const [projectMode, setProjectMode] = useState('question') // 'question' 題目／'answers' 全班答案
   function toggleProjector(mode) {
     if (projectorWin && !projectorWin.closed) {
@@ -543,10 +550,6 @@ export default function Arena({ config, onBack, backLabel, onOpenTeam, onEnd, on
         <header className="mon-bar">
           <div className="mon-bar-left">
             <button type="button" className="mon-back" onClick={onBack}>{backLabel ?? '← 返回'}</button>
-            <div className="mon-title">
-              <span className="arena-live-dot" aria-hidden="true" />
-              <h2 title={config.caseName}>{config.caseName}</h2>
-            </div>
           </div>
 
           <div className="mon-actions">
@@ -582,20 +585,30 @@ export default function Arena({ config, onBack, backLabel, onOpenTeam, onEnd, on
               </button>
             </div>
           </div>
-
-          {/* 2026-12-23 倒數移到控制列最右邊 */}
-          <div className={`mon-clock${lowTime ? ' low-time' : ''}${criticalTime ? ' critical-time' : ''}${isPaused ? ' paused' : ''}`}>
-            {/* 倒數（2026-12-23 改成跟學生端一樣）：只放大大的剩餘時間，不要外框和說明字；暫停時左邊多一個閃爍的暫停圖示 */}
-            <div className="mon-timer" role="timer" aria-label={phase === 'playing' ? (isPaused ? '已暫停，本階段剩餘時間' : '本階段剩餘時間') : CLOCK_LABEL[phase]}>
-              {isPaused && <span className="mon-timer-paused" title="競賽已暫停"><IconPause size={22} /></span>}
-              <strong>{phase === 'finished' ? '— —' : statTime}</strong>
-            </div>
-            <div className="mon-add">
-              <button type="button" title="全班加時 1 分鐘" disabled={!playing || controlling} onClick={() => addTime(1)}>+1 分</button>
-              <button type="button" title="全班加時 5 分鐘" disabled={!playing || controlling} onClick={() => addTime(5)}>+5 分</button>
-            </div>
-          </div>
         </header>
+
+        {/* 題目名稱、倒數放在最上面的選單列（2026-12-23，跟學生端賽場一樣），找不到空位時就不顯示 */}
+        {navStatusSlot && createPortal(
+          <div className="mon-title">
+            <span className="arena-live-dot" aria-hidden="true" />
+            <h2 title={config.caseName}>{config.caseName}</h2>
+          </div>,
+          navStatusSlot,
+        )}
+        {navActionsSlot && createPortal(
+          <div className={`mon-clock${lowTime ? ' low-time' : ''}${criticalTime ? ' critical-time' : ''}${isPaused ? ' paused' : ''}`}>
+              {/* 倒數（2026-12-23 改成跟學生端一樣）：只放大大的剩餘時間，不要外框和說明字；暫停時左邊多一個閃爍的暫停圖示 */}
+              <div className="mon-timer" role="timer" aria-label={phase === 'playing' ? (isPaused ? '已暫停，本階段剩餘時間' : '本階段剩餘時間') : CLOCK_LABEL[phase]}>
+                {isPaused && <span className="mon-timer-paused" title="競賽已暫停"><IconPause size={22} /></span>}
+                <strong>{phase === 'finished' ? '— —' : statTime}</strong>
+              </div>
+              <div className="mon-add">
+                <button type="button" title="全班加時 1 分鐘" disabled={!playing || controlling} onClick={() => addTime(1)}>+1 分</button>
+                <button type="button" title="全班加時 5 分鐘" disabled={!playing || controlling} onClick={() => addTime(5)}>+5 分</button>
+              </div>
+            </div>,
+          navActionsSlot,
+        )}
 
         {/* 2026-12-23 拿掉「競賽已暫停」提示列：倒數旁邊已經有紅色暫停圖示、按鈕也變成「恢復」 */}
         {playing && !isPaused && totalSeconds === 0 && (
