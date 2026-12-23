@@ -549,18 +549,6 @@ export default function Arena({ config, onBack, backLabel, onOpenTeam, onEnd, on
             </div>
           </div>
 
-          <div className={`mon-clock${lowTime ? ' low-time' : ''}${criticalTime ? ' critical-time' : ''}${isPaused ? ' paused' : ''}`}>
-            {/* 倒數（2026-12-23 改成跟學生端一樣）：只放大大的剩餘時間，不要外框和說明字；暫停時左邊多一個閃爍的暫停圖示 */}
-            <div className="mon-timer" role="timer" aria-label={phase === 'playing' ? (isPaused ? '已暫停，本階段剩餘時間' : '本階段剩餘時間') : CLOCK_LABEL[phase]}>
-              {isPaused && <span className="mon-timer-paused" title="競賽已暫停"><IconPause size={22} /></span>}
-              <strong>{phase === 'finished' ? '— —' : statTime}</strong>
-            </div>
-            <div className="mon-add">
-              <button type="button" title="全班加時 1 分鐘" disabled={!playing || controlling} onClick={() => addTime(1)}>+1 分</button>
-              <button type="button" title="全班加時 5 分鐘" disabled={!playing || controlling} onClick={() => addTime(5)}>+5 分</button>
-            </div>
-          </div>
-
           <div className="mon-actions">
             <div className="mon-actions-main">
               {phase === 'ready' ? (
@@ -595,6 +583,18 @@ export default function Arena({ config, onBack, backLabel, onOpenTeam, onEnd, on
             </div>
           </div>
 
+          {/* 2026-12-23 倒數移到控制列最右邊 */}
+          <div className={`mon-clock${lowTime ? ' low-time' : ''}${criticalTime ? ' critical-time' : ''}${isPaused ? ' paused' : ''}`}>
+            {/* 倒數（2026-12-23 改成跟學生端一樣）：只放大大的剩餘時間，不要外框和說明字；暫停時左邊多一個閃爍的暫停圖示 */}
+            <div className="mon-timer" role="timer" aria-label={phase === 'playing' ? (isPaused ? '已暫停，本階段剩餘時間' : '本階段剩餘時間') : CLOCK_LABEL[phase]}>
+              {isPaused && <span className="mon-timer-paused" title="競賽已暫停"><IconPause size={22} /></span>}
+              <strong>{phase === 'finished' ? '— —' : statTime}</strong>
+            </div>
+            <div className="mon-add">
+              <button type="button" title="全班加時 1 分鐘" disabled={!playing || controlling} onClick={() => addTime(1)}>+1 分</button>
+              <button type="button" title="全班加時 5 分鐘" disabled={!playing || controlling} onClick={() => addTime(5)}>+5 分</button>
+            </div>
+          </div>
         </header>
 
         {/* 2026-12-23 拿掉「競賽已暫停」提示列：倒數旁邊已經有紅色暫停圖示、按鈕也變成「恢復」 */}

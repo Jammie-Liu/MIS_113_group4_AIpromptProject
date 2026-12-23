@@ -2099,7 +2099,8 @@ div.hist-link:hover .hist-arrow{color:var(--accent);transform:translateX(3px);}
 
 /* 倒數（2026-12-23 改成跟學生端上方列的計時器一樣）：只有大大的剩餘時間，拿掉圓角方框和說明字。
    Tektur＋等寬數字，秒數跳動時寬度不變；剩 2 分鐘內變黃、剩 10 秒內變紅閃爍；暫停時左邊紅色暫停圖示閃爍 */
-.mon-clock{display:flex;align-items:center;gap:14px;position:relative;}
+/* 2026-12-23 倒數移到控制列最右邊，左邊一條淡線跟按鈕區隔開 */
+.mon-clock{display:flex;align-items:center;gap:14px;position:relative;padding-left:20px;border-left:1px solid var(--line);}
 .mon-timer{display:inline-flex;align-items:center;gap:8px;}
 .mon-timer strong{font:700 34px 'Tektur','JetBrains Mono',monospace;font-variant-numeric:tabular-nums;line-height:1;color:var(--ink);}
 .mon-timer-paused{display:inline-flex;color:var(--d1);animation:monPauseBlink 1.6s ease-in-out infinite;}
@@ -2214,7 +2215,8 @@ div.hist-link:hover .hist-arrow{color:var(--accent);transform:translateX(3px);}
 /* 窄螢幕：放不下就改成上下排、整頁可以捲（平板以下不硬塞） */
 @media (max-width:1100px){
   .mon-bar{grid-template-columns:1fr auto;border-radius:28px;}
-  .mon-actions{grid-column:1 / -1;align-items:stretch;}
+  .mon-clock{grid-row:1;grid-column:2;}
+  .mon-actions{grid-column:1 / -1;grid-row:2;align-items:stretch;}
   .mon-actions-main,.mon-actions-sub{justify-content:flex-start;}
   .mon-groups-body{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) 180px;}
 }
