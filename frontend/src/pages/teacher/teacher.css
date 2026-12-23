@@ -2184,7 +2184,8 @@ div.hist-link:hover .hist-arrow{color:var(--accent);transform:translateX(3px);}
 .mon-chip.warn{border-color:rgba(255,201,60,.45);color:#FFD77F;}
 .mon-groups-body{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) clamp(260px,28%,460px);gap:var(--mon-gap);}
 /* 各組卡片只是幾條長條，不用撐滿：每列最高 190px，空間不夠時一起縮；多出來的空間留在下面 */
-.mon-grid{min-height:0;display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));grid-template-rows:repeat(var(--rows),minmax(0,190px));align-content:start;gap:10px;}
+/* 各組卡片（2026-12-23 改成滿版）：每一列平均分掉整塊的高度（1fr），不再限制最高 190px，下面不會留空白 */
+.mon-grid{min-height:0;display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));grid-template-rows:repeat(var(--rows),minmax(0,1fr));align-content:stretch;gap:10px;}
 .mon-note{margin:0;font-size:12.5px;color:var(--ink-faint);}
 
 .mg-card{--g:#00F0FF;position:relative;min-height:0;overflow:hidden;container-type:size;display:flex;flex-direction:column;justify-content:space-evenly;gap:6px;padding:11px 13px;border-radius:20px;border:1px solid color-mix(in srgb,var(--g) 28%,transparent);background:radial-gradient(120% 90% at 100% 0%,color-mix(in srgb,var(--g) 14%,transparent),transparent 60%),#141826;color:var(--ink);text-align:left;font:inherit;cursor:pointer;transition:transform .15s ease,border-color .15s ease,box-shadow .15s ease;}
@@ -2227,13 +2228,12 @@ div.hist-link:hover .hist-arrow{color:var(--accent);transform:translateX(3px);}
 .join-qr-empty{background:var(--t-muted-bg,#F1F4F8);}
 .mon-code-btn.copied{border-color:var(--d3);color:var(--d3);}
 
-/* 窄螢幕：放不下就改成上下排、整頁可以捲（平板以下不硬塞） */
-@media (max-width:1100px){
-  .mon-groups-body{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) 180px;}
-}
+/* 窄螢幕：760px 以下改成上下排、整頁可以捲（平板以下不硬塞）。
+   公開搶答區在 760px 以上都留在右邊（寬度用比例自動縮），2026-12-23 拿掉 1100px 以下「搶答區移到下面」的排法 */
 @media (max-width:760px){
   .arena-screen.mon-live{height:auto;min-height:0;}
   .mon-body{grid-template-columns:1fr;}
+  .mon-groups-body{grid-template-columns:1fr;grid-template-rows:auto 240px;}
   .mon-q,.mon-q.collapsed{width:auto;}
   .mon-q.collapsed .mon-q-rail{flex-direction:row;justify-content:center;}
   .mon-q.collapsed .mon-q-rail-text{writing-mode:horizontal-tb;}
@@ -2251,8 +2251,9 @@ div.hist-link:hover .hist-arrow{color:var(--accent);transform:translateX(3px);}
 /* 2026-12-23 修：卡片矮的時候 4D 圓圈浮在右邊，分數（.mg-top 右邊）往左讓 50px，兩個才不會疊在一起 */
 @container (max-height: 104px){.mg-mid{position:static;transform:none;}.mg-top{padding-right:0;}}
 @container (max-width: 205px){.mg-dims{display:none;}.mg-top{flex-direction:column;align-items:flex-start;gap:0;padding-right:0;}.mg-mid{position:static;transform:none;}}
-/* 螢幕不夠寬（筆電）時，題目和公開搶答區窄一點，把寬度讓給各組卡片 */
-@media (max-width:1500px){.mon-q{width:236px;}.mon-groups-body{grid-template-columns:minmax(0,1fr) 270px;}.mon-q-files ul{grid-template-columns:1fr 1fr;}}
+/* 螢幕不夠寬（筆電）時附件改兩欄。（題目欄、搶答區寬度 2026-12-23 起用比例 clamp 自動縮，這裡不再寫死 236px／270px——
+   寫死的寬度會蓋掉 1100px 以下「搶答區移到下面」的排法，下面多出一塊空白） */
+@media (max-width:1500px){.mon-q-files ul{grid-template-columns:1fr 1fr;}}
 
 /* 監控台：點一組後的詳細視窗（LiveGroupsBoard 的 GroupDetailModal，2026-12-09） */
 .gd-modal{max-width:min(760px,92vw);}
