@@ -222,6 +222,7 @@
 `POST /teacher/issues/:issueId/fork`
 
 把別的老師**公開**的題庫複製一份成「我的改編版本」，**原本那份不會被改到**（`docs/system-flow.md` 八）。
+也可以用在自己的題庫：前端從版本紀錄的舊版「另存一份」就是用這支。
 
 送：改編後的內容（前端「改編成我的版本」表單填好的）
 
@@ -567,7 +568,7 @@
 |---|---|
 | `startedAt` | 老師按「開始競賽」的時間；⚠️ 要等 migration 007（`competition.started_at`），目前一律 `null` |
 | `avgAnswerScore` | 參賽者作答平均分數：每個學生 `stu_ans.score` 加總的平均；沒人作答＝`null` |
-| `avg4dScore` | 參賽者的平均 4D 總分（同 3.6 全班 `overall.total`）；沒有分數＝`null` |
+| `avg4dScore` | 參賽者的平均 4D 總分（同 3.6 全班 `overall.total`）；沒有分數＝`null`。只有 `status=history` 會算，`active` 一律 `null`（首頁不顯示，免得變慢） |
 
 比賽時長＝`endedAt − startedAt`，前端自己算。
 

@@ -36,6 +36,8 @@
 | `judge4DAnswer({ stage, messages, answers })`（`fourD.js`） | 學生**每送出一次答案** | 到目前為止的 `message`、到目前為止送出的 `stu_ans.content` 陣列 | 只有盡-4 的判斷（附證據） |
 | `scoreRound(items, { only, missingAs })`、`teamScore4D(scores)`（`score4D.js`） | 每次評完都可以算：傳「到目前為止」的 items＝即時分數；傳整回合＝回合分數 | 這位學生這個階段**每一次**的判斷結果（上面兩個函式的回傳，依時間排序）；組員的回合分數 | `{ rows, total, indicators, uncertain }`；`rows` 就是 `score_4d` 的四列 `{ type: "D1"～"D4", score, suggestion }`；`indicators` 是每個指標的平均與有機會的次數；小組取組員平均（不呼叫 AI） |
 
+**讀 AI 回的 JSON**：4D 評分、答案評分、基本答案都用 `aiJSON.js` 的 `parseAIJSON`。Nova 回的 JSON 常有小錯（括號沒配對、少了逗號、原話裡的英文雙引號沒跳脫、回覆被截斷），temperature 0 時重問也會一樣錯，所以標準 JSON 讀不了時，改用「寬鬆讀法」照結構一層一層讀、遇到錯誤用規則判斷怎麼接下去（規則寫在檔案開頭）。讀不出來的錯誤訊息開頭是「JSON 修過還是壞掉」。
+
 **D1～D4 對應**（照老師端 `frontend/src/pages/teacher/data.js` 的 `DIM_4D`）：D1 委託、D2 描述、D3 辨識、D4 盡責。
 
 計分規則見 [docs/scoring-design.md](../../../docs/scoring-design.md)：
@@ -100,9 +102,16 @@ node --test            # 自動測試（計分規則、格式整理；不呼叫�
 4D 評分預設每則訊息**依維度分開問 4 次**（每次只評一個維度的指標，同時送出）；`backend/.env` 加 `FOURD_SPLIT=0` 改成一次評全部指標。
 Nova Lite 一次評 18 個指標容易搞混，分開評比較準，但費用約 2～3 倍；換模型後用考卷（`eval4D/`）兩種都跑一次再決定。改完要重開後端。
 
+**AI 請求排隊**（`aiClient.js`）：所有 AI 請求先排隊，同時最多送出 `AI_MAX_CONCURRENCY` 個（`backend/.env`，預設 4）；
+回答學生的 AI 插隊排最前面，4D 評分、答案評分、基本答案在背景照順序排。AWS 說請求太頻繁時，等 2、4、8、16、30、30 秒重試（約 1.5 分鐘），都不行才放棄。
+比賽時 4D 分數可能晚幾十秒才出來，但會一則一則補完；排隊一直很長的話，可以調高 `AI_MAX_CONCURRENCY` 或到 AWS 申請提高 Nova 的請求上限。
+
 PowerShell 切換模式：`$env:AI_MODE="nova"`、`$env:NOVA_MODEL="us.amazon.nova-2-lite-v1:0"`。
 
 ## 用 Nova 測試時發現（換 Claude 後要再確認）
+
+換 Claude 前後要做的事整理在 [docs/todo-claude-migration.md](../../../docs/todo-claude-migration.md)；有新的待辦請加進去。
+
 
 - 基礎答案整理時沒有合併同義項目（原因 12 項、解方 17 項有明顯重複；另一次 14 項裡 3 項相近）→ 2026-12 已處理：
   整理的指示寫明「意思相近也合併」，並多一步 `mergeSimilar` 再檢查一次每個階段的清單（AI 回傳看不懂時維持原清單，不會弄丟項目）。

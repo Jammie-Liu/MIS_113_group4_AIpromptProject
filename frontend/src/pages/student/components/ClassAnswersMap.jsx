@@ -1,13 +1,13 @@
 import { useCallback, useRef, useState } from 'react';
-import { avatarColorFor, clusterPublicBuzz } from '../data.js';
+import { avatarColorFor } from '../data.js';
 
 /*
   「全班的答案」地圖：賽場（Arena.jsx 的「全班的答案」視窗）和競賽結束後的結果頁（Results.jsx）共用，
-  兩邊長得一樣。中間是基本答案板（圓圈），四周是各隊搶答的答案（意思相近的併成同一個方框），
-  可以縮放、拖曳，方框只顯示小標題、滑鼠移上去看完整答案。
+  兩邊長得一樣。像 Slido：有人答就跳出來；同一組的答案放在同一個方框裡（2026-12-17 從「意思相近的併一起」
+  改成「依組別分塊」），每個答案一行小標題，答案之間用細線隔開；方框上方是組別標籤和這組的總分。
+  可以縮放、拖曳，滑鼠移上去看這組每個答案的完整內容。
+  （2026-12-16 拿掉中間的基本答案框和連到它的線，只剩答案方框，從畫布正中間往外排）
   props：
-  - basicList：基本答案板，每格是答案文字，還沒答中的是 null
-  - revealed：已經答中的格子編號（亮圓圈）
   - buzzList：全班搶答紀錄 [{ team, text, score }]
   - emptyText：還沒有人搶答時顯示的文字；給空字串就什麼都不顯示（賽場 2026-12-15 起不顯示）
   換階段時由外層用 key 重新掛載，縮放／拖曳的視角就會重置。
@@ -16,22 +16,28 @@ import { avatarColorFor, clusterPublicBuzz } from '../data.js';
 // 星星形狀：學生端已經改用下面的圓圈，但教師端 teacher/components/LiveClassMap.jsx 還在用，先留著
 export const STAR_PATH = 'M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z';
 
-// 基本答案格的形狀（2026-12-09 從星星改成圓圈）：狀態列和基本答案板共用，還沒答出是空心、答出填色發光
-export function AnswerDot({ className }) {
-  return <svg className={className} viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /></svg>;
+// 依組別分塊（教師端 LiveClassMap 的監控台清單也用這支）：照第一次出現的順序，每組一塊 { team, teams: [team], entries, score（這組答案分數加總） }
+export function groupByTeam(buzzList) {
+  const groups = [];
+  buzzList.forEach((entry) => {
+    let g = groups.find((x) => x.team === entry.team);
+    if (!g) { g = { team: entry.team, teams: [entry.team], entries: [], score: 0 }; groups.push(g); }
+    g.entries.push(entry);
+    g.score += entry.score ?? 0;
+  });
+  return groups;
 }
 
-// 「全班的答案」版面（仿 Slido）：中間是基本答案框，四周是意思相近的答案併成的方框。
+// 「全班的答案」版面（仿 Slido）：每組一個方框，從畫布正中間往外排。
 // 做法是先在 JS 裡算好每個方框的大小，再一個一個找不會重疊的位置放上去：
 // 1. 大小：每行最多 10 個字（自己切行，不交給瀏覽器自動換行，才算得出準確的寬高）；
 //    越多隊答到同一個意思，字越大，方框跟著變大。
 // 2. 位置：從中心往外繞（每個方框的起始角度用黃金角錯開，才不會都擠在同一側），
-//    半徑由小到大、角度左右輪流試，第一個「不壓到中間框、也不壓到已放好的方框」的位置就放。
+//    半徑由 0 開始（第一個方框就在正中間）由小到大、角度左右輪流試，第一個「不壓到已放好的方框」的位置就放。
 //    橫向拉長成橢圓，因為抽屜是寬的。
 // 3. 全部放好後量整體外框，畫布放不下就整體等比例縮小（之後還是可以手動放大、拖曳）。
 // 座標都是 px、以畫布正中央為 (0,0)。
 const KMAP_LINE_CHARS = 10;
-const KMAP_CENTER = { w: 160, h: 126 }; // 中間基本答案框（.stu-kmap-center 的寬高）
 const KMAP_GAP = 16; // 方框之間至少留的距離
 const KMAP_TAG_H = 22; // 方框上方隊伍標籤那一列的高度
 const KMAP_TAG_W = 52; // 一個隊伍標籤大約的寬度
@@ -84,39 +90,40 @@ function rectsOverlap(a, b, gap) {
 }
 
 function layoutKmap(clusters) {
-  const centerRect = { x: -KMAP_CENTER.w / 2, y: -KMAP_CENTER.h / 2, w: KMAP_CENTER.w, h: KMAP_CENTER.h };
   const placed = [];
   const nodes = clusters.map((cluster, index) => {
-    const fontSize = Math.min(14 + (cluster.teams.length - 1) * 4, 26);
-    const title = kmapTitle(cluster.text);
-    const lines = splitKmapLines(title);
+    // 每個答案取小標題、切成行；lines 的每一項是 { text, first }，first＝這個答案的第一行（上面畫分隔線）
+    const fontSize = 15;
+    const lines = cluster.entries.flatMap((entry, ei) => splitKmapLines(kmapTitle(entry.text))
+      .map((text, li) => ({ text, first: ei > 0 && li === 0 })));
+    const KMAP_SEP = 13; // 答案之間的分隔：上下各 6px＋1px 線，要跟 .stu-kmap-node-line.is-first 一致
     const padX = Math.round(fontSize * 0.8);
     const padY = Math.round(fontSize * 0.6);
-    const boxW = Math.ceil(Math.max(...lines.map(kmapTextUnits)) * fontSize) + padX * 2 + 4;
-    const boxH = Math.ceil(lines.length * fontSize * 1.4) + padY * 2 + 4;
+    const boxW = Math.ceil(Math.max(...lines.map((l) => kmapTextUnits(l.text))) * fontSize) + padX * 2 + 4;
+    const boxH = Math.ceil(lines.length * fontSize * 1.4) + (cluster.entries.length - 1) * KMAP_SEP + padY * 2 + 4;
     const w = Math.max(boxW, cluster.teams.length * KMAP_TAG_W);
     const h = boxH + KMAP_TAG_H;
     // 第一個方框從左邊開始放（180°），之後用黃金角錯開；畫布是寬的，左右擺比上下擺更不會撐高整張圖
     const baseAngle = (index * 137.5 + 180) * (Math.PI / 180);
     let spot = null;
-    for (let r = 60; r < 2000 && !spot; r += 10) {
+    for (let r = 0; r < 2000 && !spot; r += 10) {
       for (let k = 0; k < 24 && !spot; k += 1) {
         const offset = (k % 2 === 0 ? 1 : -1) * Math.ceil(k / 2) * (Math.PI / 12);
         const cx = Math.cos(baseAngle + offset) * r * 1.6;
         const cy = Math.sin(baseAngle + offset) * r;
         // 方框中心在 (cx, cy)，標籤在方框上面，所以整塊的上緣要再往上 KMAP_TAG_H
         const rect = { x: cx - w / 2, y: cy - boxH / 2 - KMAP_TAG_H, w, h };
-        if (!rectsOverlap(rect, centerRect, KMAP_GAP + 6) && placed.every((p) => !rectsOverlap(rect, p, KMAP_GAP))) {
+        if (placed.every((p) => !rectsOverlap(rect, p, KMAP_GAP))) {
           spot = { cx, cy, rect };
         }
       }
     }
     placed.push(spot.rect);
-    return { cluster, title, fontSize, lines, padX, padY, boxW, x: spot.cx, y: spot.cy };
+    return { cluster, fontSize, lines, padX, padY, boxW, x: spot.cx, y: spot.cy };
   });
-  // 以正中央為準量左右、上下最遠到哪裡（對稱），縮放時中間框才會維持在正中間
-  let halfW = KMAP_CENTER.w / 2;
-  let halfH = KMAP_CENTER.h / 2;
+  // 以正中央為準量左右、上下最遠到哪裡（對稱），縮放時整張圖才會維持在正中間
+  let halfW = 1;
+  let halfH = 1;
   placed.forEach((r) => {
     halfW = Math.max(halfW, Math.abs(r.x), Math.abs(r.x + r.w));
     halfH = Math.max(halfH, Math.abs(r.y), Math.abs(r.y + r.h));
@@ -124,7 +131,7 @@ function layoutKmap(clusters) {
   return { nodes, halfW, halfH };
 }
 
-export default function ClassAnswersMap({ basicList, revealed, buzzList, emptyText = '還沒有人搶答，搶第一個！' }) {
+export default function ClassAnswersMap({ buzzList, emptyText = '還沒有人搶答，搶第一個！' }) {
   const [kmapZoom, setKmapZoom] = useState(1);
   const [kmapPan, setKmapPan] = useState({ x: 0, y: 0 });
   // 心智圖畫布實際量到的寬高（CSS px，不受 --ui-zoom 那層縮放影響，因為量的是
@@ -135,7 +142,7 @@ export default function ClassAnswersMap({ basicList, revealed, buzzList, emptyTe
   const kmapDragRef = useRef(null);
   // 滑鼠停在哪個方框上：{ cluster, x, y, below }，x／y 是相對畫布的座標（顯示完整答案的浮動框用）
   const [kmapTip, setKmapTip] = useState(null);
-  const buzzClusters = clusterPublicBuzz(buzzList);
+  const buzzClusters = groupByTeam(buzzList);
   const kmapLayout = layoutKmap(buzzClusters);
   // 預設視角：整張圖等比例縮放到剛好填滿畫布，四周留 24px。
   // 放不下就縮小；答案少、圖很小時也會放大，但最多 1.6 倍，不然只有一兩個答案時字會大得誇張
@@ -264,39 +271,13 @@ export default function ClassAnswersMap({ basicList, revealed, buzzList, emptyTe
           style={{ transform: `translate(${kmapPan.x}px, ${kmapPan.y}px) scale(${kmapZoom * kmapFit})` }}
         >
           <div className="stu-kmap-origin">
-            <svg className="stu-kmap-lines" width="1" height="1" aria-hidden="true">
-              {kmapLayout.nodes.map((node) => (
-                <line
-                  key={node.cluster.text}
-                  x1="0" y1="0" x2={node.x} y2={node.y}
-                  stroke={avatarColorFor(node.cluster.teams[0])} strokeWidth={1 + node.cluster.teams.length * 0.5} strokeOpacity=".55"
-                />
-              ))}
-            </svg>
-
-          <div className="stu-kmap-center">
-            <div className="stu-lpanel-subhead" style={{ marginBottom: 6, textAlign: 'center' }}>基本答案</div>
-            <div className="stu-basic-chip-row">
-              {basicList.map((answer, i) => {
-                const lit = revealed.includes(i);
-                return (
-                  <span className={`stu-basic-chip${lit ? ' stu-basic-chip-revealed' : ''}`} key={i}>
-                    <AnswerDot className="stu-basic-chip-star" />
-                    <span className="stu-basic-chip-num">{i + 1}</span>
-                    {lit && <span className="stu-basic-chip-tip">{answer}</span>}
-                  </span>
-                );
-              })}
-            </div>
-          </div>
-
             {kmapLayout.nodes.map((node) => (
               <div
                 className="stu-kmap-node"
                 style={{ left: node.x, top: node.y, width: node.boxW, fontSize: node.fontSize, padding: `${node.padY}px ${node.padX}px` }}
-                key={node.cluster.text}
+                key={node.cluster.team}
                 tabIndex={0}
-                aria-label={`${node.cluster.teams.join('、')}：${node.cluster.text}`}
+                aria-label={`${node.cluster.team}：${node.cluster.entries.map((e) => e.text).join('；')}`}
                 onMouseEnter={(e) => showKmapTip(e, node.cluster)}
                 onMouseLeave={() => setKmapTip(null)}
                 onFocus={(e) => showKmapTip(e, node.cluster)}
@@ -309,7 +290,7 @@ export default function ClassAnswersMap({ basicList, revealed, buzzList, emptyTe
                     </span>
                   ))}
                 </div>
-                {node.lines.map((line, i) => <span className="stu-kmap-node-line" key={i}>{line}</span>)}
+                {node.lines.map((line, i) => <span className={`stu-kmap-node-line${line.first ? ' is-first' : ''}`} key={i}>{line.text}</span>)}
               </div>
             ))}
           </div>
@@ -336,7 +317,7 @@ export default function ClassAnswersMap({ basicList, revealed, buzzList, emptyTe
         emptyText ? <div className="stu-observed-empty">{emptyText}</div> : null
       ) : (
         <div className="stu-kmap-footer">
-          <span className="stu-slido-count">{buzzClusters.length} 個答案</span>
+          <span className="stu-slido-count">{buzzList.length} 個答案</span>
           <div className="stu-slido-legend">
             {[...new Set(buzzList.map((e) => e.team))].map((team) => (
               <span className="stu-slido-legend-item" key={team}>

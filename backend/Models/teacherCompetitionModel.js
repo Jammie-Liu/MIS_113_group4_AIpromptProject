@@ -123,6 +123,32 @@ export async function listStudentFourD(comId) {
   return rows
 }
 
+/*
+  好幾場一次查：每場每個學生「最新的一組」4D 分數（競賽列表的平均 4D 用；規則同上面的 listStudentFourD）。
+  列表每場各查一次的話，資料庫在雪梨、來回一趟約 0.15 秒，競賽越多越慢，所以合成一次。
+  先用 student 篩到這幾場，再去對訊息和答案。回傳 [{ com_id, stu_id, stage_type, dim, score }]
+*/
+export async function listFourDScores(comIds) {
+  if (comIds.length === 0) return []
+  const { rows } = await query(
+    `WITH scored AS (
+       SELECT s.com_id, s.stu_id, m.q_id, sc.type, sc.score, sc.time, sc.score_4d_id
+         FROM student s JOIN message m ON m.stu_id = s.stu_id JOIN score_4d sc ON sc.mess_id = m.mess_id
+        WHERE s.com_id = ANY($1)
+       UNION ALL
+       SELECT s.com_id, s.stu_id, a.q_id, sc.type, sc.score, sc.time, sc.score_4d_id
+         FROM student s JOIN stu_ans a ON a.stu_id = s.stu_id JOIN score_4d sc ON sc.stu_ans_id = a.stu_ans_id
+        WHERE s.com_id = ANY($1)
+     )
+     SELECT DISTINCT ON (x.stu_id, x.q_id, x.type)
+            x.com_id, x.stu_id, q.type AS stage_type, x.type AS dim, x.score::float AS score
+       FROM scored x JOIN question q ON q.q_id = x.q_id
+      ORDER BY x.stu_id, x.q_id, x.type, x.time DESC, x.score_4d_id DESC`,
+    [comIds],
+  )
+  return rows
+}
+
 // 確認評分（3.8）：記下 graded_at。只有已經結束、還沒確認過的才會改到，改到回 true
 export async function confirmGrading(comId) {
   const { rowCount } = await query(

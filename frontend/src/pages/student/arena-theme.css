@@ -33,9 +33,9 @@
 .stu-arena-bg-play .landing-hero-art { opacity: .5; }
 
 .stu-root[data-theme="arena"] .stu-main { padding: 28px; }
-/* 作答區高度＝視窗高度扣掉上面的東西：上方選單列 56px＋上邊距 28px＋狀態列約 50px（含下方間距 14px）＋下邊距 28px＝162px。
-   （2026-12-10 從 282px 改成 162px：原本扣太多，兩個框下面空一大塊；現在下面留白跟左右邊距一樣 28px） */
-.stu-root[data-theme="arena"] .stu-arena-layout-v2 { height: calc(100vh / var(--ui-zoom, 1) - 162px); }
+/* 作答區高度＝視窗高度扣掉上面的東西：上方選單列 69px＋上邊距 28px＋4D 長條列 20px＋長條列下方間距 28px＋下邊距 28px＝173px。
+   （2026-12-10 從 282px 改成 162px；2026-12-16 選單列固定 69px、4D 長條列上下間距統一 28px，改成 173px） */
+.stu-root[data-theme="arena"] .stu-arena-layout-v2 { height: calc(100vh / var(--ui-zoom, 1) - 173px); }
 /* 賽場畫面固定不捲動（2026-12-09）：原本 ≤1180px 寬就改成高度跟著內容長、兩欄變一欄，對話一多整頁就往下長、
    要捲動。現在只要不是手機寬度（>780px）都維持固定高度＋兩欄，對話和候選清單在各自的框裡捲動 */
 @media (max-width: 1180px) {
@@ -89,7 +89,6 @@
 .stu-root[data-theme="arena"] .stu-toast-badge { color: var(--paper); }
 
 .stu-root[data-theme="arena"] .stu-case-item-active { color: var(--stu-accent); }
-.stu-root[data-theme="arena"] .stu-basic-chip-tip { background: var(--stu-muted-bg); color: var(--ink); border: 1px solid var(--line); }
 /* 成績單總分：填滿底色＋淡青色框，大大的分數和名次在框裡上下置中 */
 .stu-root[data-theme="arena"] .stu-total-card {
   background: var(--card); border: 1px solid rgba(0, 240, 255, .4); border-radius: 14px; padding: 24px 22px;
