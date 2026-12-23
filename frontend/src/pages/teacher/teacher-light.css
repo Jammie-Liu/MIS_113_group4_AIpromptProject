@@ -1090,7 +1090,7 @@
 :where(html:has(.teacher-app[data-tone="light"])) .att-remove:hover{background:var(--d1-bg, #FDE8EB);color:var(--d1);}
 :where(html:has(.teacher-app[data-tone="light"])) .att-pending{color:var(--d2, #C98A00);}
 :where(html:has(.teacher-app[data-tone="light"])) .arena-screen.mon-live{--mon-gap:12px;}
-:where(html:has(.teacher-app[data-tone="light"])) .mon-bar{background:linear-gradient(120deg,rgba(20,149,140,.1),rgba(98,29,201,.07) 60%,rgba(255,255,255,.9)),#FFFFFF;border:1px solid rgba(20,149,140,.22);box-shadow:0 12px 32px rgba(26,31,51,.07);}
+:where(html:has(.teacher-app[data-tone="light"])) .mon-bar{background:transparent;border:0;box-shadow:none;}
 :where(html:has(.teacher-app[data-tone="light"])) .mon-back{border:1px solid var(--line);background:rgba(26,31,51,.024);color:var(--ink-soft);}
 :where(html:has(.teacher-app[data-tone="light"])) .mon-back:hover{border-color:var(--accent);color:var(--accent);}
 :where(html:has(.teacher-app[data-tone="light"])) .mon-timer strong{color:var(--ink);}
@@ -1099,6 +1099,7 @@
 :where(html:has(.teacher-app[data-tone="light"])) .mon-clock.critical-time .mon-timer strong{color:var(--d1);}
 :where(html:has(.teacher-app[data-tone="light"])) .mon-add button{border:1px solid var(--line);background:rgba(26,31,51,.024);color:var(--ink);}
 :where(html:has(.teacher-app[data-tone="light"])) .mon-add button:hover:not(:disabled){border-color:var(--accent);color:var(--accent);}
+:where(html:has(.teacher-app[data-tone="light"])) .mon-actions-main{border-left:1px solid var(--line);}
 :where(html:has(.teacher-app[data-tone="light"])) .mon-sub-btn, :where(html:has(.teacher-app[data-tone="light"])) .mon-actions-sub .arena-tool-btn{border:1px solid var(--line);background:transparent;color:var(--ink-soft);}
 :where(html:has(.teacher-app[data-tone="light"])) .mon-sub-btn:hover, :where(html:has(.teacher-app[data-tone="light"])) .mon-actions-sub .arena-tool-btn:hover{border-color:var(--accent);color:var(--accent);}
 :where(html:has(.teacher-app[data-tone="light"])) .mon-sub-btn.on{border-color:var(--accent);background:rgba(20,149,140,.12);color:var(--accent);}
@@ -1391,10 +1392,13 @@ html:has(.teacher-app[data-tone="light"]) .teacher-app .arena-pause.resumed,
 html:has(.teacher-app[data-tone="light"]) .teacher-app #pauseBtn.resumed { background: var(--accent); color: #FFFFFF; }
 html:has(.teacher-app[data-tone="light"]) .teacher-app .end-comp-btn { background: var(--d1); color: #FFFFFF; }
 
-/* 監控台最上面那條（題目、計時、控制按鈕）：白底淡框，不要漸層 */
+/* 監控台控制列（2026-12-23 改成單排工具列）：透明背景、沒有框 */
 html:has(.teacher-app[data-tone="light"]) .teacher-app .mon-bar {
-  background: #FFFFFF; border-color: var(--line); box-shadow: 0 2px 10px rgba(26, 31, 51, .05);
+  background: transparent; border: 0; box-shadow: none;
 }
+/* 返回鈕在淺色背景上要白底才看得清楚 */
+html:has(.teacher-app[data-tone="light"]) .teacher-app .mon-back,
+html:has(.teacher-app[data-tone="light"]) .teacher-app .mon-sub-btn:not(.on) { background: #FFFFFF; }
 
 /* 標題上面的小字（「過往紀錄」「賽場回顧」這類）：跟主色一樣的青綠 */
 html:has(.teacher-app[data-tone="light"]) .home-greet-kicker,

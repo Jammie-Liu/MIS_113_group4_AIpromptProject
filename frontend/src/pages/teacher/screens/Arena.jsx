@@ -553,21 +553,7 @@ export default function Arena({ config, onBack, backLabel, onOpenTeam, onEnd, on
           </div>
 
           <div className="mon-actions">
-            <div className="mon-actions-main">
-              {phase === 'ready' ? (
-                <button className="hint-btn sm arena-pause start" disabled={starting} onClick={startCompetition}>
-                  <span className="btn-ic"><IconPlay size={13} /></span>開始競賽
-                </button>
-              ) : (
-                <button className={`hint-btn sm arena-pause${isPaused ? ' resumed' : ''}`} disabled={!playing || controlling} onClick={togglePause}>
-                  <span className="btn-ic">{isPaused ? <IconPlay size={13} /> : <IconPause size={13} />}</span>{isPaused ? '恢復' : '暫停'}
-                </button>
-              )}
-              {round === 1 && playing && (
-                <button type="button" className="arena-tool-btn" disabled={controlling} onClick={openStageTwo} title="結束找原因，開放找解方，倒數重新開始">開放找解方</button>
-              )}
-              <button className="hint-btn sm mon-end-btn" disabled={controlling} onClick={endCompetition} title="提前結束整場競賽，直接前往評分">結束並評分 →</button>
-            </div>
+            {/* 2026-12-23 單排：投影按鈕＋代碼在左、恢復＋結束並評分在最右邊 */}
             <div className="mon-actions-sub">
               {/* 加入代碼（2026-12-23 改回）：控制列不再直接放 QR Code，改用「投影代碼」在投影視窗顯示大代碼＋QR Code */}
               {[['question', '投影題目'], ['answers', '投影答案'], ['code', '投影代碼']].map(([mode, label]) => {
@@ -583,6 +569,21 @@ export default function Arena({ config, onBack, backLabel, onOpenTeam, onEnd, on
               <button type="button" className={`mon-sub-btn mon-code-btn${codeCopied ? ' copied' : ''}`} onClick={copyCode} title="點一下複製學生加入代碼">
                 {codeCopied ? '✓ 已複製' : <>代碼 <b className="mono">{config.code}</b></>}
               </button>
+            </div>
+            <div className="mon-actions-main">
+              {phase === 'ready' ? (
+                <button className="hint-btn sm arena-pause start" disabled={starting} onClick={startCompetition}>
+                  <span className="btn-ic"><IconPlay size={13} /></span>開始競賽
+                </button>
+              ) : (
+                <button className={`hint-btn sm arena-pause${isPaused ? ' resumed' : ''}`} disabled={!playing || controlling} onClick={togglePause}>
+                  <span className="btn-ic">{isPaused ? <IconPlay size={13} /> : <IconPause size={13} />}</span>{isPaused ? '恢復' : '暫停'}
+                </button>
+              )}
+              {round === 1 && playing && (
+                <button type="button" className="arena-tool-btn" disabled={controlling} onClick={openStageTwo} title="結束找原因，開放找解方，倒數重新開始">開放找解方</button>
+              )}
+              <button className="hint-btn sm mon-end-btn" disabled={controlling} onClick={endCompetition} title="提前結束整場競賽，直接前往評分">結束並評分 →</button>
             </div>
           </div>
         </header>

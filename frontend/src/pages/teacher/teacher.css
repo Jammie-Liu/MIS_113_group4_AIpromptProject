@@ -2098,9 +2098,11 @@ div.hist-link:hover .hist-arrow{color:var(--accent);transform:translateX(3px);}
 
 /* 1. 控制列：一條浮在上面的膠囊，左標題＋階段、中圓環倒數、右兩排按鈕、最右邊加入 QR Code。
    2026-12-23 右邊也改成跟左邊一樣圓（原本右邊是小圓角）；右邊內距加大，方形的 QR Code 才不會頂到圓弧 */
-.mon-bar{position:relative;z-index:5;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:20px;padding:12px 28px 12px 18px;border-radius:999px;background:linear-gradient(120deg,rgba(0,240,255,.10),rgba(103,2,253,.10) 60%,rgba(20,24,38,.9)),#141826;border:1px solid rgba(0,240,255,.22);box-shadow:0 12px 32px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.04);}
+/* 控制列（2026-12-23 改成單排工具列）：題目名稱和倒數搬到最上面的選單列後，這裡只剩返回＋按鈕，
+   拿掉圓角白框，改成透明背景的一排：左邊返回、右邊投影按鈕＋代碼｜恢復＋結束並評分（主要動作放最右邊） */
+.mon-bar{position:relative;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0;background:transparent;border:0;box-shadow:none;flex-wrap:wrap;}
 /* 2026-12-23 拿掉標題下面的階段進度（找原因／找解方），左邊只剩返回＋標題一排 */
-.mon-bar-left{min-width:0;display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:12px;align-items:center;}
+.mon-bar-left{flex:none;display:flex;align-items:center;}
 .mon-back{align-self:center;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--ink-soft);border-radius:999px;padding:8px 12px;font:inherit;font-size:12px;cursor:pointer;white-space:nowrap;}
 .mon-back:hover{border-color:var(--accent);color:var(--accent);}
 .mon-title{display:flex;align-items:center;gap:8px;min-width:0;}
@@ -2122,9 +2124,10 @@ div.hist-link:hover .hist-arrow{color:var(--accent);transform:translateX(3px);}
 .mon-add button:hover:not(:disabled){border-color:var(--accent);color:var(--accent);}
 .mon-add button:disabled{opacity:.35;cursor:default;}
 
-.mon-actions{display:flex;flex-direction:column;align-items:flex-end;gap:7px;}
+.mon-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:flex-end;min-width:0;}
+.mon-actions-main{padding-left:12px;border-left:1px solid var(--line);}
 .mon-actions-main,.mon-actions-sub{display:flex;align-items:center;gap:7px;flex-wrap:wrap;justify-content:flex-end;}
-.mon-actions-main .hint-btn{padding:8px 13px;font-size:12px;}
+.mon-actions-main .hint-btn{padding:7px 13px;font-size:12px;}
 .mon-actions-main .arena-tool-btn{padding:8px 12px;font-size:12px;}
 .mon-sub-btn,.mon-actions-sub .arena-tool-btn{border:1px solid var(--line);background:transparent;color:var(--ink-soft);border-radius:999px;padding:5px 11px;font:inherit;font-size:11.5px;cursor:pointer;white-space:nowrap;}
 .mon-sub-btn:hover,.mon-actions-sub .arena-tool-btn:hover{border-color:var(--accent);color:var(--accent);}
@@ -2226,9 +2229,6 @@ div.hist-link:hover .hist-arrow{color:var(--accent);transform:translateX(3px);}
 
 /* 窄螢幕：放不下就改成上下排、整頁可以捲（平板以下不硬塞） */
 @media (max-width:1100px){
-  .mon-bar{grid-template-columns:1fr auto;border-radius:28px;}
-  .mon-actions{align-items:flex-end;}
-  .mon-actions-main,.mon-actions-sub{justify-content:flex-start;}
   .mon-groups-body{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) 180px;}
 }
 @media (max-width:760px){
