@@ -4,6 +4,7 @@ import { getHints, sendHint } from '../../../api/teacher.js'
 import LiveHints from './LiveHints.jsx'
 import LiveClassMap from './LiveClassMap.jsx'
 import { DIMS, DimBars, groupName, weakestDim } from './LiveFourD.jsx'
+import { TEACHER_LIGHT } from '../tone.js'
 
 /*
   監控台新版面的「各組」區塊（2026-12-09）：把原本的「各組平均 4D 能力」和「各組即時狀況」合成一塊。
@@ -17,8 +18,11 @@ import { DIMS, DimBars, groupName, weakestDim } from './LiveFourD.jsx'
   資料：monitor（GET /monitor，每 2 秒）＋ fourd（GET /fourd，每 5 秒），用 groupId 對起來。
 */
 const STAGE_NAMES = { 1: '原因', 2: '解方' }
-// 各組的代表色：依組號輪流用，12 組以內不重複
-const GROUP_COLORS = ['#00F0FF', '#FF8FB1', '#FFC93C', '#5CFFB1', '#B79BFF', '#FF9F5B', '#5BB8FF', '#E6FF6B', '#FF6B9A', '#7DF9C8', '#C59BFF', '#FFD9A0']
+// 各組的代表色：依組號輪流用，12 組以內不重複。
+// 淺色版（tone.js）用同一組色相、但壓暗的版本，白底上才看得清楚
+const GROUP_COLORS_DARK = ['#00F0FF', '#FF8FB1', '#FFC93C', '#5CFFB1', '#B79BFF', '#FF9F5B', '#5BB8FF', '#E6FF6B', '#FF6B9A', '#7DF9C8', '#C59BFF', '#FFD9A0']
+const GROUP_COLORS_LIGHT = ['#14958C', '#D6457A', '#D99A0B', '#1F9E6A', '#7B5CD6', '#E07024', '#2F7FD0', '#8A9A12', '#D93A6E', '#149B86', '#9455D4', '#C2853A']
+const GROUP_COLORS = TEACHER_LIGHT ? GROUP_COLORS_LIGHT : GROUP_COLORS_DARK
 
 export function groupColor(groupId) {
   return GROUP_COLORS[(groupId - 1) % GROUP_COLORS.length]

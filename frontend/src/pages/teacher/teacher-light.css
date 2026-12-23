@@ -1,0 +1,1408 @@
+/*
+  教師端淺色版（2026-12-23）：跟學生端競賽畫面的淺色版（student/arena-light.css）同一套色調——
+  淺灰底、白色方框（淡灰框＋很淡的陰影）、白色上方選單列，主色是深青綠，內文用 Noto Sans TC。
+
+  開關：TeacherApp.jsx 的 TEACHER_LIGHT = true 時，.app.teacher-app 多一個 data-tone="light"，
+  這個檔案的規則才會生效；改回 false 就回到原本的深色版，不用刪這個檔（做法跟學生端 ARENA_LIGHT 一樣）。
+
+  這個檔案分兩段：
+  1. 上半段「換色」：把 teacher.css、teacher-theme.css 裡每一條寫死顏色的規則照原本順序再寫一次，
+     只留跟顏色有關的屬性，顏色換成淺色版的對應色：
+       - 深色底（#0D0D15、#141826、#161B2B…）→ 白色或淺灰底
+       - 淺色字（#fff、#AEB9D5、#8E9AB9…）→ 深色字，依原本的亮度分成主要字／次要字／淡字三級
+       - 霓虹青色 #00F0FF → 深青綠主色 #14958C；亮青色按鈕上的深色字 → 白字
+       - 其他亮色（黃、粉紅、紫、綠）→ 同一個色相、壓暗到白底上看得清楚
+       - 發光的陰影 → 很淡的深色陰影；發光的文字陰影 → 拿掉
+     每條選擇器前面都加上 :where(html:has(.teacher-app[data-tone="light"]))，只在淺色版生效。
+     用 :where() 是因為它不增加強度：換色後的規則跟原本那條一樣強，只是排在後面所以蓋得過原本那條，
+     不會連帶蓋過其他「用變數上色」、本來就該贏的規則（例如 .danger-btn 的紅字要蓋過 .hint-btn 的字色）。
+     彈窗是用 createPortal 掛在 body 底下，從 html 往下找才包得到。
+  2. 下半段「手動調整」：色票變數、整頁底色、上方選單列、按鈕、字型這些要整體決定的地方，
+     以及上半段自動換完色後看起來不對的個別元件。這一段的選擇器前面是 html:has(...)（不用 :where），
+     強度比較高，一定蓋得過上半段。
+*/
+/* ---- 從 teacher.css 換色 ---- */
+:where(html:has(.teacher-app[data-tone="light"])) body:has(.app > .sidebar){background:radial-gradient(900px 520px at 100% 0%, rgba(32,122,198,.077), transparent 70%),
+    radial-gradient(760px 480px at 0% 100%, rgba(111,66,164,.049), transparent 70%),
+    var(--paper);}
+:where(html:has(.teacher-app[data-tone="light"])) body:has(.app.dark-flow){background:radial-gradient(900px 560px at 88% 0%, rgba(91,68,162,.224), transparent 70%),
+    radial-gradient(800px 520px at 0% 60%, rgba(14,112,104,.18), transparent 70%),
+    linear-gradient(rgba(38,78,192,.042) 1px, transparent 1px) 0 0/38px 38px,
+    linear-gradient(90deg, rgba(38,78,192,.042) 1px, transparent 1px) 0 0/38px 38px,
+    #FFFFFF;}
+:where(html:has(.teacher-app[data-tone="light"])) .app.dark-flow .arena-back{background:rgba(26,31,51,.036);border-color:rgba(26,31,51,.154);color:#1A1F33;box-shadow:none;}
+:where(html:has(.teacher-app[data-tone="light"])) .app.dark-flow .arena-back:hover{border-color:#14958C;color:#14958C;}
+:where(html:has(.teacher-app[data-tone="light"])) .app.dark-flow .arena-console{border:none;background:none;box-shadow:none;}
+:where(html:has(.teacher-app[data-tone="light"])) ::-webkit-scrollbar-thumb, html:where(:has(.teacher-app[data-tone="light"]))::-webkit-scrollbar-thumb{background:#F1F4F8;}
+:where(html:has(.teacher-app[data-tone="light"])) .sidebar{background:var(--ink);color:#1A1F33;}
+:where(html:has(.teacher-app[data-tone="light"])) .sidebar-toggle{border:2px solid var(--line);background:var(--card);color:var(--ink);}
+:where(html:has(.teacher-app[data-tone="light"])) .sidebar-toggle:hover{border-color:var(--accent);}
+:where(html:has(.teacher-app[data-tone="light"])) .sb-avatar{background:linear-gradient(135deg,var(--d4),#F1F4F8);}
+:where(html:has(.teacher-app[data-tone="light"])) .sb-who .role{color:#4A5168;}
+:where(html:has(.teacher-app[data-tone="light"])) .sb-link{color:#4A5168;}
+:where(html:has(.teacher-app[data-tone="light"])) .medal{color:#1A1F33;}
+:where(html:has(.teacher-app[data-tone="light"])) .medal.gold{background:#C99A2E;}
+:where(html:has(.teacher-app[data-tone="light"])) .medal.silver{background:#9298AE;}
+:where(html:has(.teacher-app[data-tone="light"])) .medal.bronze{background:#B0703C;}
+:where(html:has(.teacher-app[data-tone="light"])) .sb-link:hover{background:#F1F4F8;color:#1A1F33;}
+:where(html:has(.teacher-app[data-tone="light"])) .sb-link.active{background:var(--accent);color:#FFFFFF;}
+:where(html:has(.teacher-app[data-tone="light"])) .topbar-app{border-bottom:2px solid var(--line);background:var(--card);}
+:where(html:has(.teacher-app[data-tone="light"])) .crumb .sub{color:var(--ink-soft);}
+:where(html:has(.teacher-app[data-tone="light"])) .hint-btn{border:none;background:var(--accent);color:#FFFFFF;box-shadow:none;}
+:where(html:has(.teacher-app[data-tone="light"])) .hint-btn:active{box-shadow:none;}
+:where(html:has(.teacher-app[data-tone="light"])) .hint-btn.ghost{background:var(--card);color:var(--ink);border:2px solid var(--line);box-shadow:none;}
+:where(html:has(.teacher-app[data-tone="light"])) .hint-btn.ghost:hover{border-color:var(--accent);color:var(--accent);}
+:where(html:has(.teacher-app[data-tone="light"])) .hint-btn.ghost:active{box-shadow:none;}
+:where(html:has(.teacher-app[data-tone="light"])) .home-hero{background:linear-gradient(135deg,#F1F4F8 0%,#FFFFFF 100%);color:#1A1F33;box-shadow:0 12px 30px rgba(26,31,51,.032);}
+:where(html:has(.teacher-app[data-tone="light"])) .home-greet-kicker, :where(html:has(.teacher-app[data-tone="light"])) .home-section-kicker{color:#1B53BB;}
+:where(html:has(.teacher-app[data-tone="light"])) .home-live-dot{background:#44BB81;box-shadow:0 0 0 4px rgba(57,157,108,.07);}
+:where(html:has(.teacher-app[data-tone="light"])) .home-greet-sub{color:#1A1F33;}
+:where(html:has(.teacher-app[data-tone="light"])) .home-hero-note{border:1px solid rgba(26,31,51,.105);background:rgba(26,31,51,.048);color:#1A1F33;}
+:where(html:has(.teacher-app[data-tone="light"])) .home-hero-note span{color:#1B6DBB;}
+:where(html:has(.teacher-app[data-tone="light"])) .home-stat{border-left:1px solid rgba(26,31,51,.119);}
+:where(html:has(.teacher-app[data-tone="light"])) .home-stat:first-child{border-left:0;}
+:where(html:has(.teacher-app[data-tone="light"])) .home-stat-v{color:#1A1F33;}
+:where(html:has(.teacher-app[data-tone="light"])) .home-stat-k{color:#4A5168;}
+:where(html:has(.teacher-app[data-tone="light"])) .hero-orbit{border:1px solid rgba(26,31,51,.084);}
+:where(html:has(.teacher-app[data-tone="light"])) .orbit-two{border-color:rgba(26,31,51,.063);}
+:where(html:has(.teacher-app[data-tone="light"])) .hero-spark{color:#1B6DBB;}
+:where(html:has(.teacher-app[data-tone="light"])) .spark-two{color:#1B60BB;}
+:where(html:has(.teacher-app[data-tone="light"])) .home-section-kicker{color:var(--accent);}
+:where(html:has(.teacher-app[data-tone="light"])) .home-section-heading h2 span{color:var(--accent);}
+:where(html:has(.teacher-app[data-tone="light"])) .home-section-heading p:not(.home-section-kicker){color:var(--ink-soft);}
+:where(html:has(.teacher-app[data-tone="light"])) .course-card{--course-accent:#1E72B8;--course-soft:#D5DAE3;color:var(--ink);background:linear-gradient(160deg,#FFFFFF 0%,#FFFFFF 65%,var(--course-soft) 160%);border:1px solid var(--line);}
+:where(html:has(.teacher-app[data-tone="light"])) .course-tone-grad{--course-accent:#1E72B8;--course-soft:#D5DAE3;}
+:where(html:has(.teacher-app[data-tone="light"])) .course-card::before{background:linear-gradient(180deg,var(--course-accent),transparent);}
+:where(html:has(.teacher-app[data-tone="light"])) .course-card:hover, :where(html:has(.teacher-app[data-tone="light"])) .course-card:focus-visible{border-color:var(--course-accent);box-shadow:0 10px 22px rgba(26,31,51,.02);outline:none;}
+:where(html:has(.teacher-app[data-tone="light"])) .course-card:focus-visible{box-shadow:0 0 0 3px color-mix(in srgb,var(--course-accent) 24%,transparent),0 10px 22px rgba(26,31,51,.02);}
+:where(html:has(.teacher-app[data-tone="light"])) .course-card .term{color:var(--course-accent);background:var(--course-soft);}
+:where(html:has(.teacher-app[data-tone="light"])) .course-icon{background:var(--course-soft);color:var(--course-accent);}
+:where(html:has(.teacher-app[data-tone="light"])) .course-card .meta{color:var(--ink-soft);}
+:where(html:has(.teacher-app[data-tone="light"])) .course-card-footer{border-top:1px solid rgba(26,31,51,.021);color:var(--course-accent);}
+@media (max-width:680px){
+:where(html:has(.teacher-app[data-tone="light"])) .home-stats{border-top:1px solid rgba(26,31,51,.098);}
+}
+:where(html:has(.teacher-app[data-tone="light"])) .course-head .meta{color:var(--ink-soft);}
+:where(html:has(.teacher-app[data-tone="light"])) .roster-table th, :where(html:has(.teacher-app[data-tone="light"])) .roster-table td{border-bottom:1px solid var(--line);}
+:where(html:has(.teacher-app[data-tone="light"])) .roster-table th{color:var(--ink-soft);}
+:where(html:has(.teacher-app[data-tone="light"])) .roster-table tbody tr:hover{background:var(--accent-bg);}
+:where(html:has(.teacher-app[data-tone="light"])) .past-comp{border-bottom:1px solid var(--line);}
+:where(html:has(.teacher-app[data-tone="light"])) .past-comp:hover{background:var(--paper);}
+:where(html:has(.teacher-app[data-tone="light"])) .past-comp-item:last-child .past-comp{border-bottom:none;}
+:where(html:has(.teacher-app[data-tone="light"])) .past-comp .meta{color:var(--ink-soft);}
+:where(html:has(.teacher-app[data-tone="light"])) .pc-rank{color:var(--ink-soft);}
+:where(html:has(.teacher-app[data-tone="light"])) .pc-rank-label{color:var(--ink);}
+:where(html:has(.teacher-app[data-tone="light"])) .pc-rank-4d{color:var(--ink-soft);}
+:where(html:has(.teacher-app[data-tone="light"])) .pc-rank-4d b{color:var(--ink);}
+:where(html:has(.teacher-app[data-tone="light"])) .pc-rank-4d .dim-d1{background:var(--d1-bg);color:var(--d1);}
+:where(html:has(.teacher-app[data-tone="light"])) .pc-rank-4d .dim-d2{background:var(--d2-bg);color:var(--d2);}
+:where(html:has(.teacher-app[data-tone="light"])) .pc-rank-4d .dim-d3{background:var(--d3-bg);color:var(--d3);}
+:where(html:has(.teacher-app[data-tone="light"])) .pc-rank-4d .dim-d4{background:var(--d4-bg);color:var(--d4);}
+:where(html:has(.teacher-app[data-tone="light"])) .setup-row label{color:var(--ink-soft);}
+:where(html:has(.teacher-app[data-tone="light"])) .setup-row select{border:1.5px solid var(--line);}
+:where(html:has(.teacher-app[data-tone="light"])) .setup-row select:focus{border-color:var(--accent);outline:none;}
+:where(html:has(.teacher-app[data-tone="light"])) .fixed-value-display{background:var(--card);border:1.5px solid var(--line);}
+:where(html:has(.teacher-app[data-tone="light"])) .setup-hint{color:var(--ink-soft);}
+:where(html:has(.teacher-app[data-tone="light"])) .copy-toast{color:var(--d3);}
+:where(html:has(.teacher-app[data-tone="light"])) .case-form label{color:var(--ink-soft);}
+:where(html:has(.teacher-app[data-tone="light"])) .required-mark{color:var(--d1);}
+:where(html:has(.teacher-app[data-tone="light"])) .case-form input[type=text], :where(html:has(.teacher-app[data-tone="light"])) .case-form input[type=number], :where(html:has(.teacher-app[data-tone="light"])) .case-form select{border:1.5px solid var(--line);}
+:where(html:has(.teacher-app[data-tone="light"])) .case-form input:focus, :where(html:has(.teacher-app[data-tone="light"])) .case-form select:focus, :where(html:has(.teacher-app[data-tone="light"])) .case-form textarea:focus{border-color:var(--accent);outline:none;}
+:where(html:has(.teacher-app[data-tone="light"])) .case-form textarea{border:1.5px solid var(--line);}
+:where(html:has(.teacher-app[data-tone="light"])) .publish-row{border-top:1px solid var(--line);}
+:where(html:has(.teacher-app[data-tone="light"])) .radio-line{color:var(--ink);}
+:where(html:has(.teacher-app[data-tone="light"])) .publish-note{color:#B02A26;}
+:where(html:has(.teacher-app[data-tone="light"])) .bank-item-card{background:var(--card);border:2px solid var(--line);}
+:where(html:has(.teacher-app[data-tone="light"])) .bank-card-toggle{border:none;background:transparent;}
+:where(html:has(.teacher-app[data-tone="light"])) .bank-item-card:hover{border-color:var(--accent);box-shadow:none;}
+:where(html:has(.teacher-app[data-tone="light"])) .bank-item-card .name{color:var(--ink);}
+:where(html:has(.teacher-app[data-tone="light"])) .bic-badge.diff{background:var(--paper);color:var(--ink-soft);}
+:where(html:has(.teacher-app[data-tone="light"])) .bic-badge.pub{background:var(--d3-bg);color:var(--d3);}
+:where(html:has(.teacher-app[data-tone="light"])) .bic-badge.priv{background:var(--d2-bg);color:var(--d2);}
+:where(html:has(.teacher-app[data-tone="light"])) .bic-badge.sys{background:var(--d4-bg);color:var(--d4);}
+:where(html:has(.teacher-app[data-tone="light"])) .bank-item-card .desc{color:var(--ink-soft);}
+:where(html:has(.teacher-app[data-tone="light"])) .bank-item-card .meta2{color:var(--ink-faint);}
+:where(html:has(.teacher-app[data-tone="light"])) .expand-arrow{color:var(--accent);}
+:where(html:has(.teacher-app[data-tone="light"])) .bdl{color:var(--ink-soft);}
+:where(html:has(.teacher-app[data-tone="light"])) .bdv{color:var(--ink);}
+:where(html:has(.teacher-app[data-tone="light"])) .bank-detail-chip{background:var(--d3-bg);color:var(--d3);}
+:where(html:has(.teacher-app[data-tone="light"])) .bank-detail-row{border-bottom:1px solid var(--line);}
+:where(html:has(.teacher-app[data-tone="light"])) .bank-detail-row:last-child{border-bottom:none;}
+:where(html:has(.teacher-app[data-tone="light"])) .modal-overlay{background:rgba(255,255,255,.52);}
+:where(html:has(.teacher-app[data-tone="light"])) .modal-box{background:var(--card);border:2px solid var(--ink);box-shadow:none;}
+:where(html:has(.teacher-app[data-tone="light"])) .modal-close{border:1.5px solid var(--line);background:var(--card);color:var(--ink-soft);}
+:where(html:has(.teacher-app[data-tone="light"])) .modal-close:hover{border-color:var(--d1);color:var(--d1);}
+:where(html:has(.teacher-app[data-tone="light"])) .modal-danger-row{border-top:1px solid var(--line);}
+:where(html:has(.teacher-app[data-tone="light"])) .danger-btn{border:2px solid var(--d1);color:var(--d1);background:var(--card);box-shadow:none;}
+:where(html:has(.teacher-app[data-tone="light"])) .danger-btn:hover{background:var(--d1);color:#fff;}
+:where(html:has(.teacher-app[data-tone="light"])) .danger-btn:active{box-shadow:none;}
+:where(html:has(.teacher-app[data-tone="light"])) .locked-note{color:var(--ink-soft);}
+:where(html:has(.teacher-app[data-tone="light"])) .console{background-color:var(--ink);background-image:repeating-linear-gradient(0deg, rgba(59,171,121,.035) 0 1px, transparent 1px 32px),
+    repeating-linear-gradient(90deg, rgba(59,171,121,.035) 0 1px, transparent 1px 32px),
+    radial-gradient(circle, rgba(59,171,121,.112) 1px, transparent 1.4px);color:#1A1F33;}
+:where(html:has(.teacher-app[data-tone="light"])) .console-head h2{color:#1A1F33;}
+:where(html:has(.teacher-app[data-tone="light"])) .console-sub{color:#4A5168;}
+:where(html:has(.teacher-app[data-tone="light"])) #pauseBtn{background:linear-gradient(180deg,#DF9220,#DF8B20 55%,#D4902B);border-color:#BB751B;box-shadow:none;}
+:where(html:has(.teacher-app[data-tone="light"])) #pauseBtn:active{box-shadow:none;}
+:where(html:has(.teacher-app[data-tone="light"])) #pauseBtn.resumed{background:linear-gradient(180deg,#37C88B,#4EB189 55%,#F1F4F8);border-color:#429473;box-shadow:none;}
+:where(html:has(.teacher-app[data-tone="light"])) #pauseBtn.resumed:active{box-shadow:none;}
+:where(html:has(.teacher-app[data-tone="light"])) .stat-card{background:#F1F4F8;border:1.5px solid transparent;}
+:where(html:has(.teacher-app[data-tone="light"])) .stat-card .k{color:#8A91A6;}
+:where(html:has(.teacher-app[data-tone="light"])) .stat-card .v.warn{color:#BB751B;}
+:where(html:has(.teacher-app[data-tone="light"])) .stat-card.time-card.low-time{border-color:rgba(186,29,29,.6);}
+:where(html:has(.teacher-app[data-tone="light"])) .stat-card.time-card.low-time .v{color:#BB1B1B;}
+:where(html:has(.teacher-app[data-tone="light"])) .stat-card.time-card.critical-time{border-color:#BB1B1B;background:linear-gradient(145deg,#F1F4F8,#F1F4F8);}
+:where(html:has(.teacher-app[data-tone="light"])) .stat-card.time-card.critical-time .v{color:#BB1B1B;}
+:where(html:has(.teacher-app[data-tone="light"])) .time-ended-banner{border:1px solid rgba(187,27,27,.65);background:rgba(171,58,75,.112);color:#1A1F33;}
+:where(html:has(.teacher-app[data-tone="light"])) .submit-dots .dot{background:#F1F4F8;}
+:where(html:has(.teacher-app[data-tone="light"])) .submit-dots .dot.filled{background:#4EB189;box-shadow:0 0 6px rgba(66,148,115,.16);}
+:where(html:has(.teacher-app[data-tone="light"])) .time-add-btn{border:1px solid #E3E7EE;background:linear-gradient(180deg,#F1F4F8,#F1F4F8 60%,#F1F4F8);color:#4A5168;box-shadow:none;}
+:where(html:has(.teacher-app[data-tone="light"])) .time-add-btn:hover{border-color:#379F71;color:#1A1F33;}
+:where(html:has(.teacher-app[data-tone="light"])) .time-add-btn:active{box-shadow:0 0 0 transparent;}
+:where(html:has(.teacher-app[data-tone="light"])) .team-card{color:#1A1F33;border:1.5px solid transparent;background:linear-gradient(165deg,#F1F4F8,#F1F4F8 40%) padding-box,
+    linear-gradient(135deg,#9AA3C4,#F1F4F8 45%,#6169A0 55%,#F1F4F8) border-box;}
+:where(html:has(.teacher-app[data-tone="light"])) .team-card::before{background:linear-gradient(115deg,transparent 42%,rgba(26,31,51,.054) 48%,rgba(26,31,51,.06) 50%,rgba(26,31,51,.054) 52%,transparent 58%);}
+:where(html:has(.teacher-app[data-tone="light"])) .team-card:hover, :where(html:has(.teacher-app[data-tone="light"])) .team-card:focus-visible{box-shadow:0 8px 18px rgba(26,31,51,.05);outline:none;}
+:where(html:has(.teacher-app[data-tone="light"])) .team-card:focus-visible{box-shadow:0 0 0 3px rgba(55,159,113,.16),0 8px 18px rgba(26,31,51,.05);}
+:where(html:has(.teacher-app[data-tone="light"])) .team-card.stalled{background:linear-gradient(165deg,#F1F4F8,#F1F4F8 40%) padding-box,
+    linear-gradient(135deg,#DF9A20,#C98A2E 45%,#DFA220 55%,#C98A2E) border-box;}
+:where(html:has(.teacher-app[data-tone="light"])) .team-card.flagged{background:linear-gradient(165deg,#F1F4F8,#F1F4F8 40%) padding-box,
+    linear-gradient(135deg,#CF3045,#BE4154 45%,#F0AEB6 55%,#BE4154) border-box;}
+:where(html:has(.teacher-app[data-tone="light"])) .team-card.leading{background:linear-gradient(165deg,#F1F4F8,#F1F4F8 40%) padding-box,
+    linear-gradient(135deg,#FFEDBB,#DFB020 45%,#FFF6DE 55%,#DFB020) border-box;box-shadow:0 6px 16px rgba(182,145,32,.125);}
+:where(html:has(.teacher-app[data-tone="light"])) .status-dot{box-shadow:0 0 5px rgba(26,31,51,.1);}
+:where(html:has(.teacher-app[data-tone="light"])) .status-pill{background:#F1F4F8;color:#4A5168;}
+:where(html:has(.teacher-app[data-tone="light"])) .cov-label{color:#8A91A6;}
+:where(html:has(.teacher-app[data-tone="light"])) .cov-track{background:#F1F4F8;}
+:where(html:has(.teacher-app[data-tone="light"])) .cov-track::before{background-image:repeating-linear-gradient(90deg,rgba(26,31,51,.06) 0 1px,transparent 1px 10%);}
+:where(html:has(.teacher-app[data-tone="light"])) .cov-fill{background:linear-gradient(90deg,#2F8F6C,#4EB189);}
+:where(html:has(.teacher-app[data-tone="light"])) .flag.amber{background:rgba(187,128,43,.126);color:#BB751B;}
+:where(html:has(.teacher-app[data-tone="light"])) .flag.red{background:rgba(171,58,75,.126);color:#AE283A;}
+:where(html:has(.teacher-app[data-tone="light"])) .team-card .go{color:#379F71;}
+:where(html:has(.teacher-app[data-tone="light"])) .controls-row .note{color:#4A5168;}
+:where(html:has(.teacher-app[data-tone="light"])) .end-comp-btn{background:linear-gradient(180deg,#D22D42,#BE4154 55%,#A83B4A);border-color:#A03646;color:#fff;box-shadow:none;}
+:where(html:has(.teacher-app[data-tone="light"])) .end-comp-btn:active{box-shadow:none;}
+:where(html:has(.teacher-app[data-tone="light"])) .pause-banner{background:rgba(201,126,29,.126);color:#BB751B;border:1px solid #BB751B;}
+:where(html:has(.teacher-app[data-tone="light"])) .console-kmap-card{background:#F1F4F8;border:1.5px solid transparent;}
+:where(html:has(.teacher-app[data-tone="light"])) .console-kmap-card.empty{border:1.5px dashed #A03646;background:rgba(171,58,75,.07);}
+:where(html:has(.teacher-app[data-tone="light"])) .console-kmap-card.empty::after{color:rgba(179,35,54,.25);}
+:where(html:has(.teacher-app[data-tone="light"])) .console-kmap-card .dim{color:#1A1F33;}
+:where(html:has(.teacher-app[data-tone="light"])) .console-kmap-card .empty-note{color:#AE283A;}
+:where(html:has(.teacher-app[data-tone="light"])) .arena-console{--arena-night:#E3E7EE;--arena-panel:#E3E7EE;--arena-panel-soft:#E3E7EE;--arena-lime:#30A758;--arena-gold:#BB891B;background:radial-gradient(ellipse at 80% -10%,rgba(74,98,155,.294),transparent 42%),linear-gradient(150deg,#FFFFFF,#FFFFFF 84%);color:#1A1F33;box-shadow:0 18px 44px rgba(26,31,51,.04);}
+:where(html:has(.teacher-app[data-tone="light"])) .arena-eyebrow{color:#1B52BB;}
+:where(html:has(.teacher-app[data-tone="light"])) .arena-live-dot{background:#29D677;box-shadow:0 0 0 4px rgba(35,180,100,.065);}
+:where(html:has(.teacher-app[data-tone="light"])) .arena-case-name{color:#1A1F33;}
+:where(html:has(.teacher-app[data-tone="light"])) .arena-context-line{color:#4A5168;}
+:where(html:has(.teacher-app[data-tone="light"])) .arena-context-line span{color:#8A91A6;}
+:where(html:has(.teacher-app[data-tone="light"])) .arena-clock-label{color:#4A5168;}
+:where(html:has(.teacher-app[data-tone="light"])) .arena-clock-value{color:#1A1F33;}
+:where(html:has(.teacher-app[data-tone="light"])) .arena-pause{background:linear-gradient(180deg,#DF9220,#DF8B20 55%,#D4902B);box-shadow:none;color:#FFFFFF;}
+:where(html:has(.teacher-app[data-tone="light"])) .arena-pause.resumed{background:linear-gradient(180deg,#37C88B,#4EB189 55%,#F1F4F8);box-shadow:none;color:#FFFFFF;}
+:where(html:has(.teacher-app[data-tone="light"])) .arena-alert{border:1px solid;}
+:where(html:has(.teacher-app[data-tone="light"])) .paused-alert{color:#BB811B;background:rgba(201,126,29,.084);border-color:rgba(187,117,27,.44);}
+:where(html:has(.teacher-app[data-tone="light"])) .ended-alert{color:#1A1F33;background:rgba(171,58,75,.098);border-color:rgba(187,27,27,.5);}
+:where(html:has(.teacher-app[data-tone="light"])) .arena-panel{border:1px solid rgba(26,31,51,.098);background:rgba(255,255,255,.9);}
+:where(html:has(.teacher-app[data-tone="light"])) .arena-section-heading h3{color:#1A1F33;}
+:where(html:has(.teacher-app[data-tone="light"])) .arena-section-heading p:not(.arena-section-kicker){color:#4A5168;}
+:where(html:has(.teacher-app[data-tone="light"])) .arena-section-kicker{color:#1B54BB;}
+:where(html:has(.teacher-app[data-tone="light"])) .submission-count{color:#4A5168;}
+:where(html:has(.teacher-app[data-tone="light"])) .submission-count strong{color:var(--arena-lime);}
+:where(html:has(.teacher-app[data-tone="light"])) .submission-track{background:#F1F4F8;}
+:where(html:has(.teacher-app[data-tone="light"])) .submission-track span{background:linear-gradient(90deg,#4EB189,#B3E9B9);}
+:where(html:has(.teacher-app[data-tone="light"])) .submission-dots i{background:#596385;}
+:where(html:has(.teacher-app[data-tone="light"])) .submission-dots i.submitted{background:#3AC578;box-shadow:0 0 5px rgba(48,166,101,.16);}
+:where(html:has(.teacher-app[data-tone="light"])) .arena-team-card{color:#1A1F33;border:1px solid rgba(26,31,51,.119);background:linear-gradient(145deg,rgba(255,255,255,.9),rgba(255,255,255,.95));}
+:where(html:has(.teacher-app[data-tone="light"])) .arena-team-card::before{background:var(--team-color);}
+:where(html:has(.teacher-app[data-tone="light"])) .arena-team-card:hover, :where(html:has(.teacher-app[data-tone="light"])) .arena-team-card:focus-visible{border-color:var(--team-color);box-shadow:0 7px 18px rgba(26,31,51,.048);outline:none;}
+:where(html:has(.teacher-app[data-tone="light"])) .arena-team-card:focus-visible{box-shadow:0 0 0 3px rgba(48,167,88,.16),0 7px 18px rgba(26,31,51,.048);}
+:where(html:has(.teacher-app[data-tone="light"])) .arena-team-card.leading{border-color:rgba(187,137,27,.58);background:linear-gradient(145deg,rgba(255,255,255,.92),rgba(255,255,255,.98));}
+:where(html:has(.teacher-app[data-tone="light"])) .arena-team-card.stalled{border-color:rgba(187,117,27,.46);}
+:where(html:has(.teacher-app[data-tone="light"])) .arena-team-mark{background:color-mix(in srgb,var(--team-color) 18%,#F1F4F8);color:var(--team-color);}
+:where(html:has(.teacher-app[data-tone="light"])) .arena-leading-tag{border:1px solid rgba(187,137,27,.3);background:rgba(201,147,29,.07);color:#BB8B1B;}
+:where(html:has(.teacher-app[data-tone="light"])) .arena-team-status{background:rgba(26,31,51,.048);color:#1A1F33;}
+:where(html:has(.teacher-app[data-tone="light"])) .arena-team-status i{background:var(--team-color);box-shadow:0 0 6px var(--team-color);}
+:where(html:has(.teacher-app[data-tone="light"])) .arena-coverage-row{color:#4A5168;}
+:where(html:has(.teacher-app[data-tone="light"])) .arena-coverage-row strong{color:#1A1F33;}
+:where(html:has(.teacher-app[data-tone="light"])) .arena-coverage-row small{color:#4A5168;}
+:where(html:has(.teacher-app[data-tone="light"])) .arena-coverage-track{background:#FFFFFF;}
+:where(html:has(.teacher-app[data-tone="light"])) .arena-coverage-track span{background:linear-gradient(90deg,var(--team-color),color-mix(in srgb,var(--team-color) 48%,#FFFFFF));box-shadow:0 0 10px color-mix(in srgb,var(--team-color) 42%,transparent);}
+:where(html:has(.teacher-app[data-tone="light"])) .arena-flag.amber{background:rgba(187,128,43,.119);color:#BB801B;}
+:where(html:has(.teacher-app[data-tone="light"])) .arena-flag.red{background:rgba(171,58,75,.126);color:#B81E32;}
+:where(html:has(.teacher-app[data-tone="light"])) .arena-no-flag{color:#8A91A6;}
+:where(html:has(.teacher-app[data-tone="light"])) .arena-team-open{color:#30A758;}
+:where(html:has(.teacher-app[data-tone="light"])) .pulse-icon{background:rgba(51,178,95,.077);color:#30A758;}
+:where(html:has(.teacher-app[data-tone="light"])) .map-count{background:rgba(29,90,201,.07);color:#1B4EBB;}
+:where(html:has(.teacher-app[data-tone="light"])) .map-count small{color:#4A5168;}
+:where(html:has(.teacher-app[data-tone="light"])) .arena-console{--arena-night:#E3E7EE;--arena-panel:#E3E7EE;--arena-panel-soft:#E3E7EE;--arena-lime:#14958C;--arena-gold:#BB7D1B;border:1px solid rgba(26,31,51,.084);background:radial-gradient(ellipse at 87% 1%,rgba(91,68,162,.182),transparent 34%),radial-gradient(ellipse at 4% 48%,rgba(14,112,104,.13),transparent 35%),#FFFFFF;color:#1A1F33;box-shadow:0 22px 65px rgba(26,31,51,.048);}
+:where(html:has(.teacher-app[data-tone="light"])) .arena-console::before{background-image:linear-gradient(rgba(38,78,192,.091) 1px,transparent 1px),linear-gradient(90deg,rgba(38,78,192,.091) 1px,transparent 1px);}
+:where(html:has(.teacher-app[data-tone="light"])) .arena-eyebrow{color:#4A5168;}
+:where(html:has(.teacher-app[data-tone="light"])) .arena-live-dot{background:#14958C;box-shadow:0 0 0 4px rgba(20,149,140,.078);}
+:where(html:has(.teacher-app[data-tone="light"])) .arena-case-name{color:#1A1F33;}
+:where(html:has(.teacher-app[data-tone="light"])) .arena-context-line{color:#4A5168;}
+:where(html:has(.teacher-app[data-tone="light"])) .arena-clock-label{color:#4A5168;}
+:where(html:has(.teacher-app[data-tone="light"])) .arena-time-add .time-add-btn{border:1px solid rgba(20,149,140,.2);background:rgba(20,149,140,.09);color:#14958C;}
+:where(html:has(.teacher-app[data-tone="light"])) .arena-pause{background:linear-gradient(180deg,#DF9E20,#DF8D20 60%,#D78428);box-shadow:none;color:#FFFFFF;}
+:where(html:has(.teacher-app[data-tone="light"])) .arena-pause.resumed{background:linear-gradient(180deg,#14958C,#14958C 60%,#8BBC34);box-shadow:none;color:#FFFFFF;}
+:where(html:has(.teacher-app[data-tone="light"])) #pauseBtn.start{background:var(--accent);border-color:var(--accent);box-shadow:none;color:#FFFFFF;}
+:where(html:has(.teacher-app[data-tone="light"])) #pauseBtn.start:active{box-shadow:none;}
+:where(html:has(.teacher-app[data-tone="light"])) .arena-panel{border-color:rgba(26,31,51,.077);background:linear-gradient(145deg,#FFFFFF,#FFFFFF);box-shadow:0 9px 25px rgba(26,31,51,.024);}
+:where(html:has(.teacher-app[data-tone="light"])) .arena-section-kicker{color:#14958C;}
+:where(html:has(.teacher-app[data-tone="light"])) .submission-count{color:#4A5168;}
+:where(html:has(.teacher-app[data-tone="light"])) .submission-count strong{color:#14958C;}
+:where(html:has(.teacher-app[data-tone="light"])) .submission-track{background:#F1F4F8;}
+:where(html:has(.teacher-app[data-tone="light"])) .submission-track span{background:linear-gradient(90deg,#61C837,#A7DF20);}
+:where(html:has(.teacher-app[data-tone="light"])) .submission-dots i.submitted{background:#14958C;box-shadow:0 0 7px rgba(20,149,140,.18);}
+:where(html:has(.teacher-app[data-tone="light"])) .arena-team-card{border-color:rgba(26,31,51,.084);background:linear-gradient(150deg,#F1F4F8,#FFFFFF);}
+:where(html:has(.teacher-app[data-tone="light"])) .arena-team-card.leading{border-color:rgba(187,125,27,.64);background:linear-gradient(145deg,#F1F4F8,#F1F4F8);}
+:where(html:has(.teacher-app[data-tone="light"])) .arena-team-mark{background:color-mix(in srgb,var(--team-color) 21%,#F1F4F8);}
+:where(html:has(.teacher-app[data-tone="light"])) .arena-coverage-track{background:#FFFFFF;}
+:where(html:has(.teacher-app[data-tone="light"])) .arena-team-open{color:#14958C;}
+:where(html:has(.teacher-app[data-tone="light"])) .toast-hint{background:var(--card);border:2px solid var(--ink);box-shadow:none;color:var(--ink);}
+:where(html:has(.teacher-app[data-tone="light"])) .toast-hint .who{color:var(--ink-soft);}
+:where(html:has(.teacher-app[data-tone="light"])) .res-tabs{background:var(--card);border:1.5px solid var(--line);}
+:where(html:has(.teacher-app[data-tone="light"])) .res-tab{border:none;background:transparent;color:var(--ink-soft);}
+:where(html:has(.teacher-app[data-tone="light"])) .res-tab.active{background:var(--accent);color:#FFFFFF;}
+:where(html:has(.teacher-app[data-tone="light"])) .res-tabs.folder{background:none;border:none;}
+:where(html:has(.teacher-app[data-tone="light"])) .res-tabs.folder .res-tab{background:color-mix(in srgb,var(--accent) 16%,var(--card));border:1px solid color-mix(in srgb,var(--accent) 30%,var(--line));border-bottom:none;color:var(--accent);}
+:where(html:has(.teacher-app[data-tone="light"])) .res-tabs.folder .res-tab:hover{background:color-mix(in srgb,var(--accent) 26%,var(--card));}
+:where(html:has(.teacher-app[data-tone="light"])) .res-tabs.folder .res-tab.active{background:var(--card);border-color:var(--line);color:var(--accent);}
+:where(html:has(.teacher-app[data-tone="light"])) .profile-avatar{background:linear-gradient(135deg,var(--d4),#F1F4F8);color:#fff;}
+:where(html:has(.teacher-app[data-tone="light"])) .profile-meta{color:var(--ink-soft);}
+:where(html:has(.teacher-app[data-tone="light"])) .profile-meta b{color:var(--ink);}
+:where(html:has(.teacher-app[data-tone="light"])) .profile-name{color:var(--ink);}
+:where(html:has(.teacher-app[data-tone="light"])) .profile-role{color:var(--ink-soft);}
+:where(html:has(.teacher-app[data-tone="light"])) .profile-stat{color:var(--ink-soft);}
+:where(html:has(.teacher-app[data-tone="light"])) .profile-stat b{color:var(--ink);}
+:where(html:has(.teacher-app[data-tone="light"])) .eyebrow.with-icon{color:var(--ink);}
+:where(html:has(.teacher-app[data-tone="light"])) .set-row{border-bottom:1px solid var(--line);}
+:where(html:has(.teacher-app[data-tone="light"])) .set-row:hover{background:var(--paper);}
+:where(html:has(.teacher-app[data-tone="light"])) .set-row:last-child{border-bottom:none;}
+:where(html:has(.teacher-app[data-tone="light"])) .set-row .d{color:var(--ink-soft);}
+:where(html:has(.teacher-app[data-tone="light"])) .slider{background:#F1F4F8;}
+:where(html:has(.teacher-app[data-tone="light"])) .slider::before{background:#FFFFFF;box-shadow:0 1px 3px rgba(26,31,51,.04);}
+:where(html:has(.teacher-app[data-tone="light"])) .switch input:checked + .slider{background:var(--accent);}
+:where(html:has(.teacher-app[data-tone="light"])) .set-input{border:1.5px solid var(--line);}
+:where(html:has(.teacher-app[data-tone="light"])) .set-input:focus{border-color:var(--accent);outline:none;}
+:where(html:has(.teacher-app[data-tone="light"])) .arena-flag.hinted{background:rgba(29,52,201,.112);color:#1B30BB;}
+:where(html:has(.teacher-app[data-tone="light"])) .arena-broadcast-card{border:1px solid rgba(26,31,51,.098);background:rgba(26,31,51,.05);border-top:3px solid var(--card-tone,#1B30BB);}
+:where(html:has(.teacher-app[data-tone="light"])) .arena-broadcast-card.tone-viewpoint{--card-tone:#1B30BB;}
+:where(html:has(.teacher-app[data-tone="light"])) .arena-broadcast-card.tone-blank{--card-tone:#31A674;}
+:where(html:has(.teacher-app[data-tone="light"])) .arena-broadcast-title{color:#1A1F33;}
+:where(html:has(.teacher-app[data-tone="light"])) .arena-broadcast-card p{color:#4A5168;}
+:where(html:has(.teacher-app[data-tone="light"])) .arena-broadcast-btn{border:1px solid color-mix(in srgb,var(--card-tone) 55%,transparent);background:color-mix(in srgb,var(--card-tone) 16%,transparent);color:#1A1F33;}
+:where(html:has(.teacher-app[data-tone="light"])) .arena-broadcast-btn:hover:not(:disabled){background:color-mix(in srgb,var(--card-tone) 30%,transparent);}
+:where(html:has(.teacher-app[data-tone="light"])) .arena-4d-row{color:#1A1F33;}
+:where(html:has(.teacher-app[data-tone="light"])) .arena-4d-track{background:#FFFFFF;}
+:where(html:has(.teacher-app[data-tone="light"])) .arena-4d-track i{background:var(--d4-color);}
+:where(html:has(.teacher-app[data-tone="light"])) .arena-4d-pct{color:#1A1F33;}
+:where(html:has(.teacher-app[data-tone="light"])) .arena-4d-row.weak .arena-4d-name{color:#BB831B;}
+:where(html:has(.teacher-app[data-tone="light"])) .arena-4d-row.weak .arena-4d-pct{color:#BB831B;}
+:where(html:has(.teacher-app[data-tone="light"])) .arena-4d-tip{border:1px solid rgba(187,117,27,.4);background:rgba(201,126,29,.07);color:#BB7E1B;}
+:where(html:has(.teacher-app[data-tone="light"])) .arena-feed-live{background:rgba(201,29,29,.112);color:#BB1B1B;}
+:where(html:has(.teacher-app[data-tone="light"])) .arena-feed-live i{background:#DF2020;}
+:where(html:has(.teacher-app[data-tone="light"])) .arena-feed-item{border:1px solid rgba(26,31,51,.07);background:rgba(26,31,51,.05);}
+:where(html:has(.teacher-app[data-tone="light"])) .arena-feed-icon{background:rgba(20,149,140,.14);color:#14958C;}
+:where(html:has(.teacher-app[data-tone="light"])) .arena-feed-item.submitted .arena-feed-icon{background:rgba(71,159,123,.14);color:#379F71;}
+:where(html:has(.teacher-app[data-tone="light"])) .arena-feed-item.hint .arena-feed-icon{background:rgba(29,52,201,.112);color:#1B30BB;}
+:where(html:has(.teacher-app[data-tone="light"])) .arena-feed-item.redundant .arena-feed-icon{background:rgba(26,31,51,.06);color:#4A5168;}
+:where(html:has(.teacher-app[data-tone="light"])) .arena-feed-item b{color:#1A1F33;}
+:where(html:has(.teacher-app[data-tone="light"])) .arena-feed-item>div>span{color:#4A5168;}
+:where(html:has(.teacher-app[data-tone="light"])) .arena-feed-item time{color:#8A91A6;}
+:where(html:has(.teacher-app[data-tone="light"])) .arena-bar{border:1px solid rgba(26,31,51,.084);background:linear-gradient(135deg,#F1F4F8,#FFFFFF);}
+:where(html:has(.teacher-app[data-tone="light"])) .arena-bar-title h2{color:#1A1F33;}
+:where(html:has(.teacher-app[data-tone="light"])) .arena-bar .arena-clock{border-left:1px solid rgba(26,31,51,.098);border-right:1px solid rgba(26,31,51,.098);}
+:where(html:has(.teacher-app[data-tone="light"])) .arena-tool-btn{border:1px solid rgba(26,31,51,.154);background:rgba(26,31,51,.042);color:#1A1F33;}
+:where(html:has(.teacher-app[data-tone="light"])) .arena-tool-btn:hover:not(:disabled), :where(html:has(.teacher-app[data-tone="light"])) .arena-tool-btn[aria-expanded="true"]{background:rgba(20,149,140,.12);border-color:rgba(20,149,140,.4);color:#14958C;}
+:where(html:has(.teacher-app[data-tone="light"])) .arena-popover{border:1px solid rgba(26,31,51,.14);background:#FFFFFF;box-shadow:0 18px 40px rgba(26,31,51,.09);}
+:where(html:has(.teacher-app[data-tone="light"])) .code-popover>span{color:#4A5168;}
+:where(html:has(.teacher-app[data-tone="light"])) .code-popover strong{color:#14958C;}
+:where(html:has(.teacher-app[data-tone="light"])) .arena-popover-copy{border:0;background:#14958C;color:#FFFFFF;}
+:where(html:has(.teacher-app[data-tone="light"])) .hints-popover>p{color:#4A5168;}
+@media (max-width:520px){
+:where(html:has(.teacher-app[data-tone="light"])) .arena-bar .arena-clock{border:0;}
+}
+:where(html:has(.teacher-app[data-tone="light"])) .arena-attention-count{background:rgba(201,126,29,.14);color:#BB831B;}
+:where(html:has(.teacher-app[data-tone="light"])) .arena-attention-count.calm{background:rgba(20,149,140,.14);color:#14958C;}
+:where(html:has(.teacher-app[data-tone="light"])) .arena-attention-item{border:1px solid rgba(26,31,51,.07);border-left:3px solid var(--tone,#BB7D1B);background:rgba(26,31,51,.05);}
+:where(html:has(.teacher-app[data-tone="light"])) .arena-attention-item.amber{--tone:#BB801B;}
+:where(html:has(.teacher-app[data-tone="light"])) .arena-attention-item.red{--tone:#BB1B2A;}
+:where(html:has(.teacher-app[data-tone="light"])) .arena-attention-item.blue{--tone:#1B30BB;}
+:where(html:has(.teacher-app[data-tone="light"])) .arena-attention-body b{color:#1A1F33;}
+:where(html:has(.teacher-app[data-tone="light"])) .arena-attention-body>span{color:#4A5168;}
+:where(html:has(.teacher-app[data-tone="light"])) .arena-attention-action{border:1px solid color-mix(in srgb,var(--tone) 55%,transparent);background:color-mix(in srgb,var(--tone) 14%,transparent);color:#fff;}
+:where(html:has(.teacher-app[data-tone="light"])) .arena-attention-action:hover:not(:disabled){background:color-mix(in srgb,var(--tone) 28%,transparent);}
+:where(html:has(.teacher-app[data-tone="light"])) .arena-attention-dismiss{border:0;background:transparent;color:#8A91A6;}
+:where(html:has(.teacher-app[data-tone="light"])) .arena-attention-dismiss:hover{background:rgba(26,31,51,.06);color:#1A1F33;}
+:where(html:has(.teacher-app[data-tone="light"])) .arena-attention-empty{color:#14958C;}
+:where(html:has(.teacher-app[data-tone="light"])) .arena-more-title{color:#1A1F33;}
+:where(html:has(.teacher-app[data-tone="light"])) .arena-more-title span{color:#8A91A6;}
+:where(html:has(.teacher-app[data-tone="light"])) .arena-more-card{color:#1A1F33;border:1px solid rgba(26,31,51,.14);background:linear-gradient(145deg,#F1F4F8,#FFFFFF);}
+:where(html:has(.teacher-app[data-tone="light"])) .arena-more-card::before{background:var(--more-tone,#2039DF);}
+:where(html:has(.teacher-app[data-tone="light"])) .arena-more-card:hover{border-color:var(--more-tone);box-shadow:0 10px 24px rgba(26,31,51,.07);}
+:where(html:has(.teacher-app[data-tone="light"])) .arena-more-card.alert{border-color:color-mix(in srgb,var(--more-tone) 55%,transparent);}
+:where(html:has(.teacher-app[data-tone="light"])) .arena-more-card.tone-submit{--more-tone:#429473;}
+:where(html:has(.teacher-app[data-tone="light"])) .arena-more-card.tone-feed{--more-tone:#BB1B2A;}
+:where(html:has(.teacher-app[data-tone="light"])) .arena-more-card.tone-suggest{--more-tone:#BB7D1B;}
+:where(html:has(.teacher-app[data-tone="light"])) .arena-more-card.empty:hover{box-shadow:none;}
+:where(html:has(.teacher-app[data-tone="light"])) .arena-more-card.tone-map{--more-tone:#1B30BB;}
+:where(html:has(.teacher-app[data-tone="light"])) .arena-more-icon{background:color-mix(in srgb,var(--more-tone) 18%,#FFFFFF);color:var(--more-tone);}
+:where(html:has(.teacher-app[data-tone="light"])) .arena-more-main small{color:#4A5168;}
+:where(html:has(.teacher-app[data-tone="light"])) .arena-more-go{color:var(--more-tone);}
+:where(html:has(.teacher-app[data-tone="light"])) .tab-dot.warn{background:rgba(201,126,29,.154);color:#BB831B;}
+:where(html:has(.teacher-app[data-tone="light"])) .tab-dot.new{background:#DF2020;color:#fff;}
+:where(html:has(.teacher-app[data-tone="light"])) .modal-box.arena-modal{background:linear-gradient(145deg,#F1F4F8,#FFFFFF);border-color:rgba(26,31,51,.18);color:#1A1F33;box-shadow:none;}
+:where(html:has(.teacher-app[data-tone="light"])) .arena-modal .modal-close{background:#F1F4F8;border-color:rgba(26,31,51,.175);color:#1A1F33;}
+:where(html:has(.teacher-app[data-tone="light"])) .arena-modal .modal-close:hover{border-color:#BB1B2A;color:#BB1B2A;}
+:where(html:has(.teacher-app[data-tone="light"])) .arena-modal .modal-head .name{color:#1A1F33;}
+:where(html:has(.teacher-app[data-tone="light"])) .arena-modal-sub{color:#4A5168;}
+:where(html:has(.teacher-app[data-tone="light"])) .arena-attention-list::-webkit-scrollbar-thumb{background:rgba(26,31,51,.06);}
+:where(html:has(.teacher-app[data-tone="light"])) .km-summary{color:#4A5168;}
+:where(html:has(.teacher-app[data-tone="light"])) .km-summary b{color:#14958C;}
+:where(html:has(.teacher-app[data-tone="light"])) .km-switch{border:1px solid rgba(26,31,51,.14);background:rgba(255,255,255,.5);}
+:where(html:has(.teacher-app[data-tone="light"])) .km-switch button{border:0;background:transparent;color:#4A5168;}
+:where(html:has(.teacher-app[data-tone="light"])) .km-switch button.active{background:#14958C;color:#FFFFFF;}
+:where(html:has(.teacher-app[data-tone="light"])) .km-mind{border:1px solid rgba(26,31,51,.084);background:radial-gradient(circle at 50% 50%,rgba(20,149,140,.07),transparent 45%),radial-gradient(circle,rgba(26,31,51,.06) 1px,transparent 1.4px) 0 0/22px 22px,rgba(255,255,255,.45);}
+:where(html:has(.teacher-app[data-tone="light"])) .km-line{fill:none;stroke:#14958C;}
+:where(html:has(.teacher-app[data-tone="light"])) .km-line.empty{stroke:#BB1B2A;}
+:where(html:has(.teacher-app[data-tone="light"])) .km-center{border:1.5px solid rgba(20,149,140,.6);background:linear-gradient(145deg,#F1F4F8,#FFFFFF);box-shadow:0 0 28px rgba(20,149,140,.108);}
+:where(html:has(.teacher-app[data-tone="light"])) .km-center span{color:#14958C;}
+:where(html:has(.teacher-app[data-tone="light"])) .km-center b{color:#1A1F33;}
+:where(html:has(.teacher-app[data-tone="light"])) .km-node{color:#1A1F33;}
+:where(html:has(.teacher-app[data-tone="light"])) .km-leaf{border:1.5px solid color-mix(in srgb,var(--dot) 55%,transparent);background:linear-gradient(145deg,#F1F4F8,#FFFFFF);color:#1A1F33;}
+:where(html:has(.teacher-app[data-tone="light"])) .km-leaf-who small{color:#4A5168;}
+:where(html:has(.teacher-app[data-tone="light"])) .km-leaf p{color:#1A1F33;}
+:where(html:has(.teacher-app[data-tone="light"])) .km-node-body{color:inherit;border:1.5px solid rgba(20,149,140,.2) * .7));background:linear-gradient(145deg,#F1F4F8,#F1F4F8);box-shadow:0 0 calc(var(--cov) * 24px) #14958C * .45));}
+:where(html:has(.teacher-app[data-tone="light"])) .km-node.empty .km-node-body{border:1.5px dashed #BB1B2A;background:linear-gradient(rgba(171,58,75,.112),rgba(171,58,75,.112)),#F1F4F8;box-shadow:none;}
+:where(html:has(.teacher-app[data-tone="light"])) .km-node.origin .km-node-body{border-color:#5D2AAC;background:linear-gradient(rgba(111,66,164,.154),rgba(111,66,164,.154)),#F1F4F8;}
+:where(html:has(.teacher-app[data-tone="light"])) .km-node-empty{color:#BB1B2A;}
+:where(html:has(.teacher-app[data-tone="light"])) .km-dot{background:var(--dot);color:#fff;box-shadow:0 0 0 2px rgba(26,31,51,.024);}
+:where(html:has(.teacher-app[data-tone="light"])) .km-origin-tag{background:rgba(100,45,185,.175);color:#1A1F33;}
+:where(html:has(.teacher-app[data-tone="light"])) .km-ping{border:2px solid #14958C;}
+:where(html:has(.teacher-app[data-tone="light"])) .km-matrix-wrap{border:1px solid rgba(26,31,51,.084);}
+:where(html:has(.teacher-app[data-tone="light"])) .km-matrix th, :where(html:has(.teacher-app[data-tone="light"])) .km-matrix td{border-bottom:1px solid rgba(26,31,51,.07);}
+:where(html:has(.teacher-app[data-tone="light"])) .km-matrix thead th{color:#4A5168;background:rgba(255,255,255,.45);}
+:where(html:has(.teacher-app[data-tone="light"])) .km-matrix-dim{color:#1A1F33;}
+:where(html:has(.teacher-app[data-tone="light"])) .km-cell-on{background:var(--dot);box-shadow:0 0 10px color-mix(in srgb,var(--dot) 55%,transparent);}
+:where(html:has(.teacher-app[data-tone="light"])) .km-cell-off{background:rgba(26,31,51,.06);}
+:where(html:has(.teacher-app[data-tone="light"])) .km-matrix-count{color:#14958C;}
+:where(html:has(.teacher-app[data-tone="light"])) .km-matrix-count em{color:#BB1B2A;}
+:where(html:has(.teacher-app[data-tone="light"])) .km-matrix tr.empty td{background:rgba(171,58,75,.07);}
+:where(html:has(.teacher-app[data-tone="light"])) .km-matrix tfoot td{border-bottom:0;color:#4A5168;background:rgba(26,31,51,.05);}
+:where(html:has(.teacher-app[data-tone="light"])) .arena-modal .arena-feed-list::-webkit-scrollbar-thumb{background:rgba(26,31,51,.06);}
+:where(html:has(.teacher-app[data-tone="light"])) .td-bar{border:1px solid rgba(26,31,51,.084);background:linear-gradient(135deg,#F1F4F8,#FFFFFF);}
+:where(html:has(.teacher-app[data-tone="light"])) .td-bar h2{color:#1A1F33;}
+:where(html:has(.teacher-app[data-tone="light"])) .td-stat{border-left:1px solid rgba(26,31,51,.112);}
+:where(html:has(.teacher-app[data-tone="light"])) .td-stat span{color:#4A5168;}
+:where(html:has(.teacher-app[data-tone="light"])) .td-stat b{color:#1A1F33;}
+:where(html:has(.teacher-app[data-tone="light"])) .td-stat b small{color:#4A5168;}
+:where(html:has(.teacher-app[data-tone="light"])) .td-stat:nth-child(2) b{color:#14958C;}
+@media (max-width:760px){
+:where(html:has(.teacher-app[data-tone="light"])) .td-stat:nth-child(odd){border-left:0;}
+}
+:where(html:has(.teacher-app[data-tone="light"])) .td-alert{border:1px solid rgba(187,27,27,.5);background:rgba(171,58,75,.098);color:#1A1F33;}
+:where(html:has(.teacher-app[data-tone="light"])) .td-alert b{color:#1A1F33;}
+:where(html:has(.teacher-app[data-tone="light"])) .td-alert span{color:#BB1B2A;}
+:where(html:has(.teacher-app[data-tone="light"])) .td-tabs{border-bottom:1px solid rgba(26,31,51,.084);}
+:where(html:has(.teacher-app[data-tone="light"])) .td-tabs button{border:0;background:transparent;color:#4A5168;}
+:where(html:has(.teacher-app[data-tone="light"])) .td-tabs button:hover{background:rgba(26,31,51,.048);color:#1A1F33;}
+:where(html:has(.teacher-app[data-tone="light"])) .td-tabs button.active{background:rgba(20,149,140,.13);color:#14958C;}
+:where(html:has(.teacher-app[data-tone="light"])) .td-tabs i{background:rgba(26,31,51,.06);}
+:where(html:has(.teacher-app[data-tone="light"])) .td-empty{color:#8A91A6;}
+:where(html:has(.teacher-app[data-tone="light"])) .td-note{color:#4A5168;}
+:where(html:has(.teacher-app[data-tone="light"])) .td-note b{color:#1A1F33;}
+:where(html:has(.teacher-app[data-tone="light"])) .td-coverage b small{color:#4A5168;}
+:where(html:has(.teacher-app[data-tone="light"])) .td-turn-head{color:#1A1F33;}
+:where(html:has(.teacher-app[data-tone="light"])) .td-avatar{background:#F1F4F8;}
+:where(html:has(.teacher-app[data-tone="light"])) .td-turn-head time{color:#8A91A6;}
+:where(html:has(.teacher-app[data-tone="light"])) .td-bubble.user{border-left:3px solid #14958C;background:rgba(20,149,140,.09);color:#1A1F33;}
+:where(html:has(.teacher-app[data-tone="light"])) .td-bubble.ai{border:1px solid rgba(26,31,51,.098);background:rgba(255,255,255,.5);color:#1A1F33;}
+:where(html:has(.teacher-app[data-tone="light"])) .td-ai-tag{color:#1B30BB;}
+:where(html:has(.teacher-app[data-tone="light"])) .td-solution{background:rgba(255,255,255,.5);color:#1A1F33;}
+:where(html:has(.teacher-app[data-tone="light"])) .td-coverage li{border-bottom:1px solid rgba(26,31,51,.07);}
+:where(html:has(.teacher-app[data-tone="light"])) .td-coverage li:last-child{border-bottom:0;}
+:where(html:has(.teacher-app[data-tone="light"])) .td-coverage li.ok .td-cov-mark{background:rgba(71,159,123,.14);color:#379F71;}
+:where(html:has(.teacher-app[data-tone="light"])) .td-coverage li.no .td-cov-mark{background:rgba(201,29,45,.126);color:#BB1B2A;}
+:where(html:has(.teacher-app[data-tone="light"])) .td-coverage b{color:#1A1F33;}
+:where(html:has(.teacher-app[data-tone="light"])) .td-coverage span{color:#4A5168;}
+:where(html:has(.teacher-app[data-tone="light"])) .td-target{border:1px solid rgba(26,31,51,.126);background:rgba(255,255,255,.5);}
+:where(html:has(.teacher-app[data-tone="light"])) .td-target button{border:0;background:transparent;color:#4A5168;}
+:where(html:has(.teacher-app[data-tone="light"])) .td-target button.active{background:#14958C;color:#FFFFFF;}
+:where(html:has(.teacher-app[data-tone="light"])) .td-quick button{border:1px solid rgba(26,31,51,.154);background:rgba(26,31,51,.042);color:#1A1F33;}
+:where(html:has(.teacher-app[data-tone="light"])) .td-quick button:hover{background:rgba(20,149,140,.13);border-color:rgba(20,149,140,.45);}
+:where(html:has(.teacher-app[data-tone="light"])) .td-textarea{border:1px solid rgba(26,31,51,.14);background:rgba(255,255,255,.55);color:#1A1F33;}
+:where(html:has(.teacher-app[data-tone="light"])) .td-textarea::placeholder{color:#8A91A6;}
+:where(html:has(.teacher-app[data-tone="light"])) .td-textarea:focus{outline:none;border-color:#14958C;}
+:where(html:has(.teacher-app[data-tone="light"])) .td-send{background:linear-gradient(180deg,#14958C,#14958C 60%,#14958C);box-shadow:none;color:#FFFFFF;}
+:where(html:has(.teacher-app[data-tone="light"])) .td-log li{border-left:3px solid #14958C;background:rgba(255,255,255,.45);}
+:where(html:has(.teacher-app[data-tone="light"])) .td-log b{color:#14958C;}
+:where(html:has(.teacher-app[data-tone="light"])) .td-log span{color:#4A5168;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-bar{border:1px solid rgba(26,31,51,.084);background:linear-gradient(135deg,#F1F4F8,#FFFFFF);}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-bar-title h2{color:#1A1F33;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-bar-title>span{color:#4A5168;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-steps li{border:1px solid rgba(26,31,51,.098);background:rgba(26,31,51,.05);color:#8A91A6;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-steps li i{background:rgba(26,31,51,.06);}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-steps li.current{border-color:rgba(20,149,140,.5);color:#1A1F33;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-steps li.current i{background:#14958C;color:#FFFFFF;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-steps li.done{color:#14958C;border-color:rgba(20,149,140,.3);}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-steps li.done i{background:rgba(20,149,140,.2);}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-primary{background:linear-gradient(180deg,#14958C,#14958C 60%,#14958C);box-shadow:none;color:#FFFFFF;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-published{background:rgba(20,149,140,.14);color:#14958C;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-tabs{border:1px solid rgba(26,31,51,.084);background:rgba(26,31,51,.05);}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-podium-col{border:1px solid rgba(26,31,51,.084);background:rgba(26,31,51,.05);}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-podium-title{color:#1A1F33;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-podium-title small{color:#8A91A6;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-table-title{color:#1A1F33;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-pod-card{color:#1A1F33;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-medal{background:#7C86A8;color:#1A1F33;box-shadow:0 0 0 3px rgba(26,31,51,.02);}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-pod.place-1 .rs-medal{background:linear-gradient(135deg,#DFAC20,#DF9A20);color:#4B3300;box-shadow:0 0 22px rgba(182,124,32,.16);}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-pod.place-2 .rs-medal{background:linear-gradient(135deg,#E5E9F5,#9CA5BF);color:#FFFFFF;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-pod.place-3 .rs-medal{background:linear-gradient(135deg,#DF7820,#B5703C);color:#FFFFFF;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-medal.locked{background:#F1F4F8;color:#8A91A6;box-shadow:none;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-pod-score{color:#14958C;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-pod small{color:#4A5168;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-pod-base{background:linear-gradient(180deg,#F1F4F8,#F1F4F8);color:rgba(26,31,51,.35);}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-pod.place-1.shown .rs-pod-base{background:linear-gradient(180deg,#F9F7F1,#FFFFFF);color:#BB871B;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-reveal-btn{border:0;background:linear-gradient(180deg,#14958C,#14958C 60%,#14958C);box-shadow:0 0 40px rgba(20,149,140,.18);color:#FFFFFF;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-reveal-btn:active{box-shadow:none;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-others{border-top:1px solid rgba(26,31,51,.07);}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-others span{background:rgba(255,255,255,.5);color:#1A1F33;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-others b{color:#8A91A6;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-others small{color:#14958C;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-kpis div{border:1px solid rgba(26,31,51,.084);background:linear-gradient(145deg,#FFFFFF,#FFFFFF);}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-kpis span{color:#4A5168;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-kpis b{color:#1A1F33;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-kpis b small{color:#4A5168;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-kpis .warn b{color:#BB831B;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-table{color:#1A1F33;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-table th{color:#8A91A6;border-bottom:1px solid rgba(26,31,51,.098);}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-table td{border-bottom:1px solid rgba(26,31,51,.056);}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-table td b{color:#1A1F33;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-table td small{color:#8A91A6;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-rk{color:#8A91A6;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-table tr.first .rs-rk{color:#BB871B;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-table tr.first{background:linear-gradient(90deg,rgba(201,134,29,.07),transparent);}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-mini-bar{background:#FFFFFF;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-total-cell{color:#14958C;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-detail-head h3{color:#1A1F33;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-detail-head h3 span{background:rgba(201,134,29,.112);color:#BB871B;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-detail-head small{color:#4A5168;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-total span{color:#4A5168;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-total b{color:#14958C;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-compose h4, :where(html:has(.teacher-app[data-tone="light"])) .rs-radar-box h4, :where(html:has(.teacher-app[data-tone="light"])) .rs-block h4, :where(html:has(.teacher-app[data-tone="light"])) .rs-priority h4, :where(html:has(.teacher-app[data-tone="light"])) .rs-vote h4, :where(html:has(.teacher-app[data-tone="light"])) .rs-side h4{color:#1A1F33;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-block h4 em, :where(html:has(.teacher-app[data-tone="light"])) .rs-priority h4 em, :where(html:has(.teacher-app[data-tone="light"])) .rs-vote h4 em{color:#14958C;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-compose-bar{background:#FFFFFF;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-compose li{color:#1A1F33;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-compose li small{color:#8A91A6;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-compose li b{color:#1A1F33;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-radar-ring{fill:none;stroke:rgba(26,31,51,.112);}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-radar-axis{stroke:rgba(26,31,51,.14);}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-radar-team{fill:rgba(20,149,140,.22);stroke:#14958C;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-radar-compare{fill:none;stroke:#D5DAE3;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-radar-dot{fill:#14958C;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-radar-label{fill:#1A1F33;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-radar-score{fill:#14958C;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-radar-legend{color:#4A5168;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-radar-legend i{border-top:2px solid #14958C;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-radar-legend i.avg{border-top:2px dashed #D5DAE3;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-priority{border:1px solid rgba(187,117,27,.4);background:rgba(201,126,29,.056);}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-priority li{background:rgba(255,255,255,.45);}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-kind{background:rgba(201,29,45,.14);color:#BB1B25;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-priority li b{color:#1A1F33;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-priority li div span{color:#4A5168;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-priority li button{border:1px solid rgba(20,149,140,.5);background:rgba(20,149,140,.12);color:#14958C;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-none{color:#8A91A6;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-check{border:1px solid rgba(26,31,51,.084);background:rgba(26,31,51,.05);}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-check input{accent-color:#00F0FF;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-check b{color:#1A1F33;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-check small{color:#4A5168;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-check i{color:#14958C;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-check.flag i{color:#BB1B2A;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-cov li{border:1px solid rgba(26,31,51,.084);background:rgba(26,31,51,.05);}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-cov-main b{color:#1A1F33;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-cov-main small{color:#4A5168;}
+:where(html:has(.teacher-app[data-tone="light"])) .uncertain{background:rgba(201,29,45,.14);color:#BB1B25;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-seg{border:1px solid rgba(26,31,51,.14);background:rgba(255,255,255,.55);}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-seg button{border:0;background:transparent;color:#4A5168;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-seg button.active{background:#14958C;color:#FFFFFF;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-comment.ai{border-left:3px solid #1B30BB;background:rgba(29,51,201,.07);}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-comment.ai span{color:#1B2FBB;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-comment.ai p{color:#1A1F33;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-field>span{color:#4A5168;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-field textarea, :where(html:has(.teacher-app[data-tone="light"])) .rs-field input{border:1px solid rgba(26,31,51,.14);background:rgba(255,255,255,.55);color:#1A1F33;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-field textarea:focus, :where(html:has(.teacher-app[data-tone="light"])) .rs-field input:focus{outline:none;border-color:#14958C;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-field.inline small{color:#8A91A6;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-confirm{border-top:1px solid rgba(26,31,51,.098);}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-confirm span{color:#4A5168;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-confirm-btn{background:linear-gradient(180deg,#14958C,#14958C 60%,#14958C);box-shadow:none;color:#FFFFFF;}
+:where(html:has(.teacher-app[data-tone="light"])) .fk-head h3{color:#1A1F33;}
+:where(html:has(.teacher-app[data-tone="light"])) .fk-sub{color:#4A5168;}
+:where(html:has(.teacher-app[data-tone="light"])) .fk-present{border:1px solid rgba(20,149,140,.45);background:rgba(20,149,140,.1);color:#14958C;}
+:where(html:has(.teacher-app[data-tone="light"])) .fk-stats div{border:1px solid rgba(26,31,51,.084);background:rgba(26,31,51,.05);}
+:where(html:has(.teacher-app[data-tone="light"])) .fk-stats b{color:#1A1F33;}
+:where(html:has(.teacher-app[data-tone="light"])) .fk-stats b small{color:#4A5168;}
+:where(html:has(.teacher-app[data-tone="light"])) .fk-stats span{color:#4A5168;}
+:where(html:has(.teacher-app[data-tone="light"])) .fk-stats .warn{border-color:rgba(187,27,42,.45);background:rgba(171,58,75,.084);}
+:where(html:has(.teacher-app[data-tone="light"])) .fk-stats .warn b{color:#BB1B2A;}
+:where(html:has(.teacher-app[data-tone="light"])) .fk-matrix-wrap{border:1px solid rgba(26,31,51,.084);}
+:where(html:has(.teacher-app[data-tone="light"])) .fk-matrix{color:#1A1F33;}
+:where(html:has(.teacher-app[data-tone="light"])) .fk-matrix th, :where(html:has(.teacher-app[data-tone="light"])) .fk-matrix td{border-bottom:1px solid rgba(26,31,51,.063);}
+:where(html:has(.teacher-app[data-tone="light"])) .fk-matrix thead th{color:#4A5168;background:rgba(255,255,255,.5);}
+:where(html:has(.teacher-app[data-tone="light"])) .fk-dim{color:#1A1F33;}
+:where(html:has(.teacher-app[data-tone="light"])) .fk-matrix tr.gap td{background:rgba(171,58,75,.07);}
+:where(html:has(.teacher-app[data-tone="light"])) .fk-count{color:#14958C;}
+:where(html:has(.teacher-app[data-tone="light"])) .fk-count small{color:#8A91A6;}
+:where(html:has(.teacher-app[data-tone="light"])) .fk-cell.level-2{background:var(--dot);box-shadow:0 0 12px color-mix(in srgb,var(--dot) 60%,transparent);}
+:where(html:has(.teacher-app[data-tone="light"])) .fk-cell.level-1{border:2px solid var(--dot);background:linear-gradient(90deg,var(--dot) 50%,transparent 50%);}
+:where(html:has(.teacher-app[data-tone="light"])) .fk-cell.level-0{background:rgba(26,31,51,.06);}
+:where(html:has(.teacher-app[data-tone="light"])) .fk-cell.excluded{border:2px solid #BB1B2A;background:rgba(201,29,45,.112);color:#BB1B25;}
+:where(html:has(.teacher-app[data-tone="light"])) .fk-cell-btn{border:0;background:transparent;}
+:where(html:has(.teacher-app[data-tone="light"])) .fk-cell-btn:hover{background:rgba(26,31,51,.06);}
+:where(html:has(.teacher-app[data-tone="light"])) .fk-cell-btn:focus-visible{outline:2px solid #14958C;}
+:where(html:has(.teacher-app[data-tone="light"])) .fk-cell-btn.open{background:rgba(26,31,51,.06);box-shadow:inset 0 0 0 1px rgba(26,31,51,.07);}
+:where(html:has(.teacher-app[data-tone="light"])) .fk-matrix tr.fk-answer-row td{background:rgba(255,255,255,.45);}
+:where(html:has(.teacher-app[data-tone="light"])) .fk-answer{border-left:3px solid var(--dot);background:rgba(255,255,255,.55);}
+:where(html:has(.teacher-app[data-tone="light"])) .fk-answer-head b{color:#1A1F33;}
+:where(html:has(.teacher-app[data-tone="light"])) .fk-answer-dim{color:#4A5168;}
+:where(html:has(.teacher-app[data-tone="light"])) .fk-answer-level{color:#FFFFFF;background:var(--dot);}
+:where(html:has(.teacher-app[data-tone="light"])) .fk-answer-level.excluded{background:rgba(201,29,45,.14);color:#BB1B25;}
+:where(html:has(.teacher-app[data-tone="light"])) .fk-answer-close{border:0;background:transparent;color:#4A5168;}
+:where(html:has(.teacher-app[data-tone="light"])) .fk-answer-close:hover{color:#1A1F33;}
+:where(html:has(.teacher-app[data-tone="light"])) .fk-answer li p{color:#1A1F33;}
+:where(html:has(.teacher-app[data-tone="light"])) .fk-answer li.excluded p{color:#BB1B25;text-decoration-color:rgba(187,27,42,.6);}
+:where(html:has(.teacher-app[data-tone="light"])) .fk-answer-round{color:#4A5168;}
+:where(html:has(.teacher-app[data-tone="light"])) .fk-legend-hint{color:#14958C;}
+:where(html:has(.teacher-app[data-tone="light"])) .fk-tag.gap{background:rgba(201,29,45,.14);color:#BB1B25;}
+:where(html:has(.teacher-app[data-tone="light"])) .fk-tag.solo{background:rgba(201,134,29,.14);color:#BB871B;}
+:where(html:has(.teacher-app[data-tone="light"])) .fk-tag.origin{background:rgba(90,29,201,.14);color:#1A1F33;}
+:where(html:has(.teacher-app[data-tone="light"])) .fk-tag.common{background:rgba(52,177,124,.126);color:#27AF76;}
+:where(html:has(.teacher-app[data-tone="light"])) .fk-legend{color:#4A5168;}
+:where(html:has(.teacher-app[data-tone="light"])) .fk-side{border:1px solid rgba(26,31,51,.084);background:rgba(26,31,51,.05);}
+:where(html:has(.teacher-app[data-tone="light"])) .fk-side h4{color:#1A1F33;}
+:where(html:has(.teacher-app[data-tone="light"])) .fk-side-top b{color:#1A1F33;}
+:where(html:has(.teacher-app[data-tone="light"])) .fk-side-meta .solo{background:rgba(201,134,29,.14);color:#BB871B;}
+:where(html:has(.teacher-app[data-tone="light"])) .fk-side-meta .excluded{background:rgba(201,29,45,.14);color:#BB1B25;}
+:where(html:has(.teacher-app[data-tone="light"])) .fk-bar{background:#FFFFFF;}
+:where(html:has(.teacher-app[data-tone="light"])) .fk-side small{color:#8A91A6;}
+:where(html:has(.teacher-app[data-tone="light"])) .fk.presenting{background:#FFFFFF;}
+:where(html:has(.teacher-app[data-tone="light"])) .fk:fullscreen{background:#FFFFFF;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-priority-note{color:#8A91A6;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-info-btn{border:1px solid rgba(20,149,140,.55);background:rgba(20,149,140,.12);color:#14958C;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-info-btn:hover, :where(html:has(.teacher-app[data-tone="light"])) .rs-info-btn[aria-expanded="true"]{background:#14958C;color:#FFFFFF;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-formula{border:1px solid rgba(26,31,51,.175);background:#FFFFFF;box-shadow:0 18px 40px rgba(26,31,51,.1);}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-formula h5{color:#1A1F33;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-formula h5 small{color:#8A91A6;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-formula-step{background:rgba(255,255,255,.55);}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-formula-step>b{color:#14958C;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-formula-step p{color:#1A1F33;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-formula-step em{color:#1A1F33;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-formula-step p.eq{border-top:1px dashed rgba(26,31,51,.175);}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-formula-step p.eq em{color:#14958C;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-formula-step li{color:#8A91A6;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-formula-note{color:#8A91A6;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-locked-icon{border:2px dashed rgba(26,31,51,.18);color:#8A91A6;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-locked h3{color:#1A1F33;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-locked p{color:#4A5168;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-locked p b{color:#14958C;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-locked-list li{border:1px solid rgba(26,31,51,.126);background:rgba(255,255,255,.5);color:#1A1F33;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-locked-list li span{color:#BB801B;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-locked-list li.done{border-color:rgba(20,149,140,.4);}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-locked-list li.done span{color:#14958C;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-pick-head h3{color:#1A1F33;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-pick-head p:not(.arena-section-kicker){color:#4A5168;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-pick-progress{border:1px solid rgba(26,31,51,.112);background:rgba(255,255,255,.5);}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-pick-progress b{color:#14958C;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-pick-progress span{color:#4A5168;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-pick-card{border:1.5px solid rgba(26,31,51,.126);background:linear-gradient(150deg,#F1F4F8,#FFFFFF);color:#1A1F33;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-pick-card:hover, :where(html:has(.teacher-app[data-tone="light"])) .rs-pick-card:focus-visible{border-color:#14958C;box-shadow:0 14px 30px rgba(26,31,51,.08);outline:none;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-pick-card.confirmed{border-color:rgba(20,149,140,.45);}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-pick-mark{background:rgba(20,149,140,.12);color:#14958C;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-pick-members{color:#4A5168;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-pick-total{color:#1A1F33;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-pick-total small{color:#4A5168;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-pick-status{background:rgba(26,31,51,.06);color:#1A1F33;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-pick-status.warn{background:rgba(201,138,29,.112);color:#BB801B;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-pick-status.done{background:rgba(20,149,140,.16);color:#14958C;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-back{border:1px solid rgba(26,31,51,.175);background:rgba(26,31,51,.042);color:#1A1F33;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-back:hover{background:rgba(20,149,140,.12);border-color:rgba(20,149,140,.45);color:#14958C;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-menu{border:1px dashed rgba(20,149,140,.35);background:rgba(20,149,140,.04);}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-menu-lead{color:#1A1F33;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-menu-lead span{color:#8A91A6;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-menu-btn{border:1.5px solid rgba(26,31,51,.154);background:linear-gradient(150deg,#F1F4F8,#FFFFFF);color:#1A1F33;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-menu-btn:hover{border-color:#14958C;box-shadow:0 10px 24px rgba(26,31,51,.07);}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-menu-btn.active{border-color:#14958C;background:linear-gradient(150deg,#F1F4F8,#F1F4F8);box-shadow:0 0 0 1px #14958C,0 10px 26px rgba(20,149,140,.084);}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-menu-icon{background:color-mix(in srgb,var(--mi) 18%,#FFFFFF);color:var(--mi);}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-menu-text small{color:#4A5168;}
+:where(html:has(.teacher-app[data-tone="light"])) .teacher-app select{background:var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8' fill='none' stroke='%235B6080' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 12px center/12px 8px;}
+:where(html:has(.teacher-app[data-tone="light"])) .teacher-app select:focus{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8' fill='none' stroke='%232A6FAE' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E");}
+:where(html:has(.teacher-app[data-tone="light"])) .bk-level-bar h3 span{color:var(--lv);}
+:where(html:has(.teacher-app[data-tone="light"])) .bk-level-bar small{color:var(--ink-soft);}
+:where(html:has(.teacher-app[data-tone="light"])) .bk-empty{border:2px dashed var(--line);background:var(--card);}
+:where(html:has(.teacher-app[data-tone="light"])) .bk-empty p{color:var(--ink-soft);}
+:where(html:has(.teacher-app[data-tone="light"])) .sb-toggle{border:0;background:transparent;color:inherit;}
+:where(html:has(.teacher-app[data-tone="light"])) .sb-toggle:hover{background:rgba(26,31,51,.06);}
+:where(html:has(.teacher-app[data-tone="light"])) .sb-sub.on-path{color:#1A1F33;background:rgba(26,31,51,.042);}
+:where(html:has(.teacher-app[data-tone="light"])) .sb-leaves{border-left:1.5px solid rgba(26,31,51,.07);}
+:where(html:has(.teacher-app[data-tone="light"])) .sb-dot{background:currentColor;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-vote{border:1px solid rgba(26,31,51,.098);background:rgba(26,31,51,.018);}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-vote-note{color:#4A5168;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-vote li{border:1.5px solid rgba(26,31,51,.084);background:#FFFFFF;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-vote li.win{border-color:#14958C;background:linear-gradient(135deg,rgba(20,149,140,.12),rgba(20,149,140,.03)),#FFFFFF;box-shadow:0 0 18px rgba(20,149,140,.084);}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-vote-avatar{color:#FFFFFF;background:#2039DF;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-vote li.win .rs-vote-avatar{background:#14958C;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-vote-top b{color:#1A1F33;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-vote-crown{color:#FFFFFF;background:#14958C;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-vote-main p{color:#1A1F33;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-vote-bar{background:rgba(26,31,51,.048);}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-vote-bar span{background:#2039DF;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-vote li.win .rs-vote-bar span{background:#14958C;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-vote-count{color:#1A1F33;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-vote-count small{color:#4A5168;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-vote li.win .rs-vote-count{color:#14958C;}
+:where(html:has(.teacher-app[data-tone="light"])) .pick-cat{border:2px solid var(--line);background:var(--card);color:var(--ink);}
+:where(html:has(.teacher-app[data-tone="light"])) .pick-cat:hover{border-color:var(--lv);}
+:where(html:has(.teacher-app[data-tone="light"])) .pick-cat em{background:color-mix(in srgb,var(--lv) 16%,#FFFFFF);color:color-mix(in srgb,var(--lv) 75%,#FFFFFF);}
+:where(html:has(.teacher-app[data-tone="light"])) .pick-cat.on{border-color:var(--lv);background:color-mix(in srgb,var(--lv) 12%,#FFFFFF);}
+:where(html:has(.teacher-app[data-tone="light"])) .pick-case{border:2px solid var(--line);background:var(--card);}
+:where(html:has(.teacher-app[data-tone="light"])) .pick-case:hover{border-color:var(--accent);}
+:where(html:has(.teacher-app[data-tone="light"])) .pick-case.on{border-color:var(--accent);background:var(--accent-bg);}
+:where(html:has(.teacher-app[data-tone="light"])) .pick-case input{accent-color:var(--accent);}
+:where(html:has(.teacher-app[data-tone="light"])) .pick-case p{color:var(--ink-soft);}
+:where(html:has(.teacher-app[data-tone="light"])) .pick-case small{color:var(--ink-faint);}
+:where(html:has(.teacher-app[data-tone="light"])) .pick-empty{border:2px dashed var(--line);color:var(--ink-soft);}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-peer{border:1px solid rgba(26,31,51,.098);background:rgba(26,31,51,.018);}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-peer h4{color:#1A1F33;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-peer h4 em{color:#1B5BBB;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-peer li{border:1.5px solid rgba(27,91,187,.22);background:#FFFFFF;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-peer-from{color:#FFFFFF;background:#206CDF;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-peer li p{color:#1A1F33;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-peer li strong{color:#1A1F33;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-peer li strong small{color:#4A5168;}
+:where(html:has(.teacher-app[data-tone="light"])) .sb-parent.on-path{color:#1A1F33;background:rgba(26,31,51,.042);}
+:where(html:has(.teacher-app[data-tone="light"])) .sb-count{background:rgba(26,31,51,.06);color:inherit;}
+:where(html:has(.teacher-app[data-tone="light"])) .sb-leaf.active .sb-count{background:rgba(26,31,51,.06);}
+:where(html:has(.teacher-app[data-tone="light"])) .cat-badge{color:var(--lv);background:color-mix(in srgb,var(--lv) 16%,#FFFFFF);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--lv) 28%,rgba(26,31,51,.1));}
+:where(html:has(.teacher-app[data-tone="light"])) .sb-add{color:#1B6DBB;}
+:where(html:has(.teacher-app[data-tone="light"])) .sb-add:hover{color:#1A1F33;}
+:where(html:has(.teacher-app[data-tone="light"])) .cat-form label{color:var(--ink-soft);}
+:where(html:has(.teacher-app[data-tone="light"])) .cat-form input{border:1.5px solid var(--line);}
+:where(html:has(.teacher-app[data-tone="light"])) .cat-form input:focus{border-color:var(--accent);outline:none;}
+:where(html:has(.teacher-app[data-tone="light"])) .cat-error{color:var(--d1);}
+:where(html:has(.teacher-app[data-tone="light"])) .cat-swatches button{border:3px solid #D5DAE3;box-shadow:0 0 0 1.5px var(--line);}
+:where(html:has(.teacher-app[data-tone="light"])) .cat-swatches button.on{box-shadow:0 0 0 3px var(--ink);}
+:where(html:has(.teacher-app[data-tone="light"])) .km-node-body:not(:disabled):hover{border-color:#14958C;}
+:where(html:has(.teacher-app[data-tone="light"])) .km-node.open .km-node-body{border-color:#14958C;box-shadow:0 0 22px rgba(20,149,140,.18);}
+:where(html:has(.teacher-app[data-tone="light"])) .km-node-more{color:#4A5168;}
+:where(html:has(.teacher-app[data-tone="light"])) .km-node.open .km-node-more{color:#14958C;}
+:where(html:has(.teacher-app[data-tone="light"])) .km-new-tag{background:#DF9120;color:#FFFFFF;}
+:where(html:has(.teacher-app[data-tone="light"])) .km-expand-all{border:1px solid rgba(26,31,51,.175);background:transparent;color:#14958C;}
+:where(html:has(.teacher-app[data-tone="light"])) .km-expand-all:hover{background:rgba(20,149,140,.12);}
+:where(html:has(.teacher-app[data-tone="light"])) .arena-question{border:1px solid rgba(20,149,140,.28);background:linear-gradient(135deg,rgba(20,149,140,.08),rgba(20,149,140,.02)),var(--arena-panel,#FFFFFF);}
+:where(html:has(.teacher-app[data-tone="light"])) .arena-question-kicker{color:#14958C;}
+:where(html:has(.teacher-app[data-tone="light"])) .arena-question-toggle{border:1px solid rgba(26,31,51,.175);background:transparent;color:#4A5168;}
+:where(html:has(.teacher-app[data-tone="light"])) .arena-question-toggle:hover{border-color:#14958C;color:#14958C;}
+:where(html:has(.teacher-app[data-tone="light"])) .arena-question-bg{color:#1A1F33;}
+:where(html:has(.teacher-app[data-tone="light"])) .arena-question-task{color:#1A1F33;}
+:where(html:has(.teacher-app[data-tone="light"])) .arena-question-task span{background:rgba(20,149,140,.16);color:#14958C;}
+:where(html:has(.teacher-app[data-tone="light"])) .arena-question-tension{background:rgba(201,134,29,.098);color:#BB791B;}
+:where(html:has(.teacher-app[data-tone="light"])) .arena-question-tension span{background:#DF9420;color:#FFFFFF;}
+:where(html:has(.teacher-app[data-tone="light"])) .arena-question-more{border-top:1px dashed rgba(26,31,51,.14);}
+:where(html:has(.teacher-app[data-tone="light"])) .arena-question-more h4{color:#4A5168;}
+:where(html:has(.teacher-app[data-tone="light"])) .arena-question-more li, :where(html:has(.teacher-app[data-tone="light"])) .arena-question-more p{color:#1A1F33;}
+:where(html:has(.teacher-app[data-tone="light"])) .sound-themes button{border:2px solid var(--line);background:var(--card);color:var(--ink);}
+:where(html:has(.teacher-app[data-tone="light"])) .sound-themes button:hover:not(:disabled){border-color:var(--accent);}
+:where(html:has(.teacher-app[data-tone="light"])) .sound-themes button.on{border-color:var(--accent);background:var(--accent-bg);color:var(--accent);}
+:where(html:has(.teacher-app[data-tone="light"])) .group-zone{border:1.5px dashed var(--line);background:var(--card);}
+:where(html:has(.teacher-app[data-tone="light"])) .group-zone.over{border-color:var(--accent);background:var(--accent-bg);}
+:where(html:has(.teacher-app[data-tone="light"])) .group-chip{border:1.5px solid var(--line);background:var(--card);box-shadow:none;}
+:where(html:has(.teacher-app[data-tone="light"])) .group-chip:hover{border-color:var(--ink-faint);}
+:where(html:has(.teacher-app[data-tone="light"])) .group-empty{color:var(--ink-faint);}
+:where(html:has(.teacher-app[data-tone="light"])) .group-remove{border:0;background:transparent;color:var(--d1);}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-acc-tools{color:#4A5168;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-acc-tools button{border:1px solid rgba(26,31,51,.18);background:transparent;color:#14958C;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-acc-tools button:hover{background:rgba(20,149,140,.12);}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-acc{border:1px solid rgba(26,31,51,.112);background:rgba(26,31,51,.018);}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-acc.open{border-color:rgba(20,149,140,.3);}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-acc.warn{border-color:rgba(187,117,27,.45);background:rgba(201,126,29,.049);}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-acc-head{border:0;background:transparent;color:#1A1F33;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-acc-head:hover{background:rgba(26,31,51,.024);}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-acc-summary{color:#14958C;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-acc.warn .rs-acc-summary{color:#BB791B;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-acc-chev{color:#4A5168;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-acc-body .rs-vote, :where(html:has(.teacher-app[data-tone="light"])) .rs-acc-body .rs-peer{border:0;background:none;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-priority-list li{background:rgba(255,255,255,.45);}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-priority-list li b{color:#1A1F33;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-priority-list li div span{color:#4A5168;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-priority-list li button{border:1px solid rgba(20,149,140,.5);background:rgba(20,149,140,.12);color:#14958C;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-priority-note{color:#4A5168;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-vote-note{color:#4A5168;}
+:where(html:has(.teacher-app[data-tone="light"])) .course-card-meta{border-top:1px solid rgba(26,31,51,.021);}
+:where(html:has(.teacher-app[data-tone="light"])) .course-card-meta li{color:var(--ink-soft);}
+:where(html:has(.teacher-app[data-tone="light"])) .meta-ic{background:var(--course-soft);color:var(--course-accent);}
+:where(html:has(.teacher-app[data-tone="light"])) .arena-fab{border:0;color:#FFFFFF;background:radial-gradient(circle at 32% 28%,#FFE2A3,#DF9120);box-shadow:0 0 0 6px rgba(182,121,32,.11),0 12px 28px rgba(26,31,51,.08);}
+:where(html:has(.teacher-app[data-tone="light"])) .arena-fab.calm{color:#FFFFFF;background:radial-gradient(circle at 32% 28%,#14958C,#49B666);box-shadow:0 0 0 6px rgba(61,153,86,.1),0 12px 28px rgba(26,31,51,.08);}
+:where(html:has(.teacher-app[data-tone="light"])) .arena-fab-count{border:2px solid #E3E7EE;background:#DF2032;color:#fff;}
+:where(html:has(.teacher-app[data-tone="light"])) .arena-fab-panel{border:1px solid rgba(26,31,51,.18);background:linear-gradient(145deg,#F1F4F8,#FFFFFF);color:#1A1F33;box-shadow:0 18px 50px rgba(26,31,51,.1);}
+:where(html:has(.teacher-app[data-tone="light"])) .arena-fab-head h3{color:#1A1F33;}
+:where(html:has(.teacher-app[data-tone="light"])) .arena-fab-head p{color:#4A5168;}
+:where(html:has(.teacher-app[data-tone="light"])) .arena-fab-close{border:0;background:transparent;color:#4A5168;}
+:where(html:has(.teacher-app[data-tone="light"])) .arena-fab-close:hover{background:rgba(26,31,51,.06);color:#1A1F33;}
+:where(html:has(.teacher-app[data-tone="light"])) .arena-fab-empty{color:#14958C;}
+:where(html:has(.teacher-app[data-tone="light"])) .setup-stepper{border:1.5px solid var(--line);background:var(--card);}
+:where(html:has(.teacher-app[data-tone="light"])) .setup-stepper button{border:0;background:transparent;color:var(--ink);}
+:where(html:has(.teacher-app[data-tone="light"])) .setup-stepper button:hover:not(:disabled){background:var(--accent-bg);color:var(--accent);}
+:where(html:has(.teacher-app[data-tone="light"])) .setup-stepper button:disabled{color:var(--ink-faint);}
+:where(html:has(.teacher-app[data-tone="light"])) .setup-stepper span{color:var(--ink-soft);}
+:where(html:has(.teacher-app[data-tone="light"])) .setup-stepper b{color:var(--ink);}
+:where(html:has(.teacher-app[data-tone="light"])) .setup-chips button{border:2px solid var(--line);background:var(--card);color:var(--ink);}
+:where(html:has(.teacher-app[data-tone="light"])) .setup-chips button:hover{border-color:var(--accent);}
+:where(html:has(.teacher-app[data-tone="light"])) .setup-chips button.on{border-color:var(--accent);background:var(--accent-bg);color:var(--accent);}
+:where(html:has(.teacher-app[data-tone="light"])) .setup-datetime{border:1.5px solid var(--line);background:var(--card);}
+:where(html:has(.teacher-app[data-tone="light"])) .setup-datetime:focus, :where(html:has(.teacher-app[data-tone="light"])) .setup-note:focus{border-color:var(--accent);outline:none;}
+:where(html:has(.teacher-app[data-tone="light"])) .setup-hint.warn{color:var(--d1);}
+:where(html:has(.teacher-app[data-tone="light"])) .setup-note{border:1.5px solid var(--line);}
+:where(html:has(.teacher-app[data-tone="light"])) .scheduled-box{border:2px solid var(--accent);background:var(--accent-bg);}
+:where(html:has(.teacher-app[data-tone="light"])) .scheduled-box h4{color:var(--accent);}
+:where(html:has(.teacher-app[data-tone="light"])) .scheduled-box li span{color:var(--ink-soft);}
+:where(html:has(.teacher-app[data-tone="light"])) .arena-question-note{border-left:3px solid #14958C;background:rgba(20,149,140,.08);color:#1A1F33;}
+:where(html:has(.teacher-app[data-tone="light"])) .arena-question-note b{color:#14958C;}
+:where(html:has(.teacher-app[data-tone="light"])) .pick-cat{--lv:var(--accent);color:var(--ink-soft);}
+:where(html:has(.teacher-app[data-tone="light"])) .pick-cat:hover{border-color:var(--accent);color:var(--ink);}
+:where(html:has(.teacher-app[data-tone="light"])) .pick-cat em{background:var(--paper);color:var(--ink-soft);}
+:where(html:has(.teacher-app[data-tone="light"])) .pick-cat.on{border-color:var(--accent);background:var(--accent-bg);color:var(--accent);}
+:where(html:has(.teacher-app[data-tone="light"])) .pick-cat.on em{background:var(--card);color:var(--accent);}
+:where(html:has(.teacher-app[data-tone="light"])) .arena-rounds li{border:1px solid rgba(26,31,51,.14);background:rgba(26,31,51,.05);color:#8A91A6;}
+:where(html:has(.teacher-app[data-tone="light"])) .arena-rounds li b{color:#4A5168;}
+:where(html:has(.teacher-app[data-tone="light"])) .arena-rounds li.current{border-color:#14958C;background:rgba(20,149,140,.12);}
+:where(html:has(.teacher-app[data-tone="light"])) .arena-rounds li.current b, :where(html:has(.teacher-app[data-tone="light"])) .arena-rounds li.current span{color:#14958C;}
+:where(html:has(.teacher-app[data-tone="light"])) .arena-rounds li.done{border-color:rgba(61,153,86,.4);}
+:where(html:has(.teacher-app[data-tone="light"])) .arena-rounds li.done b{color:#1A1F33;}
+:where(html:has(.teacher-app[data-tone="light"])) .arena-rounds li.done span{color:#3D9956;}
+:where(html:has(.teacher-app[data-tone="light"])) .arena-alert.phase-alert{border-color:rgba(27,48,187,.5);background:rgba(29,51,201,.084);color:#1A1F33;}
+:where(html:has(.teacher-app[data-tone="light"])) .arena-alert.phase-alert.next{border-color:rgba(20,149,140,.5);background:rgba(20,149,140,.1);color:#1A1F33;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-adjust-stepper{border:1.5px solid rgba(26,31,51,.18);background:rgba(255,255,255,.55);}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-adjust-stepper button{border:0;background:transparent;color:#1A1F33;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-adjust-stepper button:hover:not(:disabled){background:rgba(20,149,140,.14);color:#14958C;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-adjust-stepper b{color:#1A1F33;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-adjust-stepper b.plus{color:#14958C;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-adjust-stepper b.minus{color:#BB1B2A;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-adjust-calc{color:#4A5168;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-adjust-calc b{color:#1A1F33;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-adjust-calc b.final{color:#14958C;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-round{border:1px solid rgba(26,31,51,.126);background:rgba(26,31,51,.05);}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-round header b{color:#1A1F33;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-round header span{color:#4A5168;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-round header em{color:#14958C;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-round-answer{border-left:3px solid #14958C;background:rgba(20,149,140,.07);}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-round-answer small{color:#4A5168;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-round-answer p{color:#1A1F33;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-round dt{color:#4A5168;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-round dd{color:#1A1F33;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-round dd small{color:#4A5168;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-round-switch{border:1px solid rgba(26,31,51,.14);background:rgba(255,255,255,.5);}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-round-switch button{border:0;background:transparent;color:#4A5168;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-round-switch button.on{background:#14958C;color:#FFFFFF;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-sub{color:#1A1F33;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-sub em{color:#14958C;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-mark.ok{background:rgba(20,149,140,.2);color:#14958C;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-mark.no{background:rgba(201,29,45,.14);color:#BB1B2A;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-mark.warn{background:rgba(201,131,29,.14);color:#BB831B;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-seg.readonly span{color:#4A5168;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-seg.readonly span.active{background:#14958C;color:#FFFFFF;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-comments li{border:1px solid rgba(26,31,51,.098);background:rgba(26,31,51,.05);}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-comments p{color:#1A1F33;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-pick-flags{color:#4A5168;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-adj.plus{color:#14958C;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-adj.minus{color:#BB1B2A;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-table td small{color:#4A5168;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-4d-table th, :where(html:has(.teacher-app[data-tone="light"])) .rs-4d-table td{border-bottom:1px solid rgba(26,31,51,.084);}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-4d-table th{color:#4A5168;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-4d-table td{color:#1A1F33;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-4d-table td.total{color:#14958C;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-4d-table tr.group td{background:rgba(20,149,140,.07);}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-4d-comments div{border-left:3px solid #1B30BB;background:rgba(29,51,201,.063);}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-4d-comments b{color:#1A1F33;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-4d-comments p{color:#1A1F33;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-answer{border:1px solid rgba(20,149,140,.35);background:linear-gradient(135deg,rgba(20,149,140,.1),rgba(20,149,140,.02));}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-answer header b{color:#1A1F33;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-answer header span{color:#4A5168;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-answer-summary{color:#1A1F33;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-answer li{color:#1A1F33;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-answer small{color:#8A91A6;}
+:where(html:has(.teacher-app[data-tone="light"])) .fds th, :where(html:has(.teacher-app[data-tone="light"])) .fds td{border-bottom:1px solid var(--fds-line);}
+:where(html:has(.teacher-app[data-tone="light"])) .fds th{color:var(--fds-soft);}
+:where(html:has(.teacher-app[data-tone="light"])) .fds td{color:var(--fds-ink);}
+:where(html:has(.teacher-app[data-tone="light"])) .fds td em{background:var(--fds-weak-bg);color:var(--fds-weak);}
+:where(html:has(.teacher-app[data-tone="light"])) .fds .bar{background:var(--fds-track);}
+:where(html:has(.teacher-app[data-tone="light"])) .fds .bar i{background:var(--fds-bar);}
+:where(html:has(.teacher-app[data-tone="light"])) .fds tr.weak td{background:var(--fds-weak-row);}
+:where(html:has(.teacher-app[data-tone="light"])) .fds p{color:var(--fds-soft);}
+:where(html:has(.teacher-app[data-tone="light"])) .fds-light{--fds-line:var(--line);--fds-soft:var(--ink-soft);--fds-ink:var(--ink);--fds-track:#D5DAE3;--fds-bar:var(--accent);--fds-weak-bg:#D5DAE3;--fds-weak:#A03646;--fds-weak-row:#D5DAE3;}
+:where(html:has(.teacher-app[data-tone="light"])) .fds-dark{--fds-line:rgba(26,31,51,.098);--fds-soft:#D5DAE3;--fds-ink:#D5DAE3;--fds-track:rgba(26,31,51,.07);--fds-bar:#14958C;--fds-weak-bg:rgba(187,27,42,.2);--fds-weak:#BB1B25;--fds-weak-row:rgba(187,27,42,.06);}
+:where(html:has(.teacher-app[data-tone="light"])) .course-card .private-tag{background:rgba(26,31,51,.016);color:var(--ink-soft);}
+:where(html:has(.teacher-app[data-tone="light"])) .course-pending-badge{border:1.5px solid #B28424;background:var(--d2-bg);color:#9A6A12;}
+:where(html:has(.teacher-app[data-tone="light"])) .course-pending-badge b{background:#D93126;color:#fff;}
+:where(html:has(.teacher-app[data-tone="light"])) .field-error{color:var(--d1);}
+:where(html:has(.teacher-app[data-tone="light"])) .cf-chips button{border:2px solid var(--line);background:var(--card);color:var(--ink);}
+:where(html:has(.teacher-app[data-tone="light"])) .cf-chips button.on{border-color:var(--accent);background:var(--accent-bg);color:var(--accent);}
+:where(html:has(.teacher-app[data-tone="light"])) .cf-chips small{color:var(--ink-soft);}
+:where(html:has(.teacher-app[data-tone="light"])) .course-join-code span{color:var(--ink-soft);}
+:where(html:has(.teacher-app[data-tone="light"])) .course-join-code strong{border:2px dashed var(--accent);background:var(--card);color:var(--accent);}
+:where(html:has(.teacher-app[data-tone="light"])) .course-join-qr img{border:1.5px solid var(--line);background:#FFFFFF;}
+:where(html:has(.teacher-app[data-tone="light"])) .course-join-qr .mono{color:var(--ink-soft);}
+:where(html:has(.teacher-app[data-tone="light"])) .course-add{border-top:1px solid var(--line);}
+:where(html:has(.teacher-app[data-tone="light"])) .course-add input{border:1.5px solid var(--line);}
+:where(html:has(.teacher-app[data-tone="light"])) .course-add input:focus{border-color:var(--accent);outline:none;}
+:where(html:has(.teacher-app[data-tone="light"])) .course-error{color:var(--d1);}
+:where(html:has(.teacher-app[data-tone="light"])) .pending-btn{border:1.5px solid var(--line);background:var(--card);color:var(--ink-soft);}
+:where(html:has(.teacher-app[data-tone="light"])) .pending-btn:hover{border-color:var(--accent);color:var(--ink);}
+:where(html:has(.teacher-app[data-tone="light"])) .pending-count{background:var(--line);color:var(--ink-soft);}
+:where(html:has(.teacher-app[data-tone="light"])) .pending-btn.has{border-color:#B28424;background:var(--d2-bg);color:#9A6A12;}
+:where(html:has(.teacher-app[data-tone="light"])) .pending-btn.has .pending-count{background:#D93126;color:#fff;}
+:where(html:has(.teacher-app[data-tone="light"])) .pending-sub{color:var(--ink-soft);}
+:where(html:has(.teacher-app[data-tone="light"])) .pending-empty{color:var(--ink-faint);}
+:where(html:has(.teacher-app[data-tone="light"])) .course-pending-list li{border:1px solid #D5DAE3;background:var(--d2-bg);}
+:where(html:has(.teacher-app[data-tone="light"])) .course-pending-list li span{color:var(--ink-soft);}
+:where(html:has(.teacher-app[data-tone="light"])) .student-email{background:var(--paper);border:1px solid var(--line);color:var(--ink-soft);}
+:where(html:has(.teacher-app[data-tone="light"])) .growth-table th, :where(html:has(.teacher-app[data-tone="light"])) .growth-table td{border-bottom:1px solid var(--line);}
+:where(html:has(.teacher-app[data-tone="light"])) .growth-table th{color:var(--ink-soft);}
+:where(html:has(.teacher-app[data-tone="light"])) .growth-table td:first-child small{color:var(--ink-faint);}
+:where(html:has(.teacher-app[data-tone="light"])) .growth-row:hover, :where(html:has(.teacher-app[data-tone="light"])) .growth-row.open{background:var(--accent-bg);}
+:where(html:has(.teacher-app[data-tone="light"])) .growth-table td em.up{color:var(--d3);}
+:where(html:has(.teacher-app[data-tone="light"])) .growth-table td em.down{color:var(--d1);}
+:where(html:has(.teacher-app[data-tone="light"])) .growth-detail{background:var(--card);}
+:where(html:has(.teacher-app[data-tone="light"])) .case-form input[type=datetime-local], :where(html:has(.teacher-app[data-tone="light"])) .setup-datetime, :where(html:has(.teacher-app[data-tone="light"])) .case-form input[type=number]{border:1.5px solid var(--line);background:var(--card);color:var(--ink);}
+:where(html:has(.teacher-app[data-tone="light"])) .case-form input[type=datetime-local]:hover, :where(html:has(.teacher-app[data-tone="light"])) .setup-datetime:hover{border-color:var(--ink-faint);}
+:where(html:has(.teacher-app[data-tone="light"])) .case-form input[type=datetime-local]:focus, :where(html:has(.teacher-app[data-tone="light"])) .setup-datetime:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-bg);outline:none;}
+:where(html:has(.teacher-app[data-tone="light"])) .cf-hint{color:var(--ink-faint);}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-total-pair small{color:#4A5168;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-total-pair b{color:#14958C;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-total-sep{color:#8A91A6;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-adjust-label{color:#1A1F33;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-sub small{color:#8A91A6;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-cov-main em.beyond{background:rgba(20,149,140,.16);color:#14958C;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-cov-main em.basic{background:rgba(26,31,51,.06);color:#4A5168;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-cov-main small.rs-cov-base{color:#8A91A6;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-4d-levels tr.class-row td{color:#1B30BB;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-4d-levels td small.up{color:#379F71;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-4d-levels td small.down{color:#BB1B2A;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-confirm-hint{color:#4A5168;}
+:where(html:has(.teacher-app[data-tone="light"])) .sg-block h4{color:#BB871B;}
+:where(html:has(.teacher-app[data-tone="light"])) .sg-block h4 small{color:#8A91A6;}
+:where(html:has(.teacher-app[data-tone="light"])) .sg-list{color:#1A1F33;}
+:where(html:has(.teacher-app[data-tone="light"])) .sg-list b{color:#1A1F33;}
+:where(html:has(.teacher-app[data-tone="light"])) .sg-indicators i{background:rgba(29,51,201,.112);color:#1B30BB;}
+:where(html:has(.teacher-app[data-tone="light"])) .sg-team{border:1px solid rgba(26,31,51,.098);border-left:3px solid var(--team-color,#1B30BB);background:rgba(255,255,255,.42);}
+:where(html:has(.teacher-app[data-tone="light"])) .sg-team b{color:#1A1F33;}
+:where(html:has(.teacher-app[data-tone="light"])) .sg-team p{color:#1A1F33;}
+:where(html:has(.teacher-app[data-tone="light"])) .sg-team p.sg-advice{color:#14958C;}
+:where(html:has(.teacher-app[data-tone="light"])) .sg-hints li{border:1px dashed rgba(187,125,27,.4);background:rgba(201,134,29,.042);color:#1A1F33;}
+:where(html:has(.teacher-app[data-tone="light"])) .sg-hints button{border:1px solid rgba(187,125,27,.55);background:transparent;color:#BB871B;}
+:where(html:has(.teacher-app[data-tone="light"])) .sg-hints button:hover{background:rgba(201,134,29,.098);}
+:where(html:has(.teacher-app[data-tone="light"])) .sg-uncertain{background:rgba(201,29,45,.07);color:#BB1B2C;}
+:where(html:has(.teacher-app[data-tone="light"])) .sg-foot{color:#8A91A6;}
+:where(html:has(.teacher-app[data-tone="light"])) .sg-compose{border-top:1px solid rgba(26,31,51,.098);}
+:where(html:has(.teacher-app[data-tone="light"])) .sg-compose-row span{color:#BB7E1B;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-early-note{color:#BB7E1B;}
+:where(html:has(.teacher-app[data-tone="light"])) .sg-compose-head b{color:#1A1F33;}
+:where(html:has(.teacher-app[data-tone="light"])) .sg-compose-head small{color:#8A91A6;}
+:where(html:has(.teacher-app[data-tone="light"])) .sg-add-btn, :where(html:has(.teacher-app[data-tone="light"])) .sg-send-one{border:1px solid rgba(20,149,140,.45);background:transparent;color:#14958C;}
+:where(html:has(.teacher-app[data-tone="light"])) .sg-add-btn:hover, :where(html:has(.teacher-app[data-tone="light"])) .sg-send-one:hover:not(:disabled){background:rgba(20,149,140,.12);}
+:where(html:has(.teacher-app[data-tone="light"])) .sg-empty{border:1px dashed rgba(26,31,51,.14);color:#8A91A6;}
+:where(html:has(.teacher-app[data-tone="light"])) .sg-drafts li{border:1px solid rgba(26,31,51,.126);background:rgba(26,31,51,.05);}
+:where(html:has(.teacher-app[data-tone="light"])) .sg-draft-no{background:rgba(201,134,29,.126);color:#BB871B;}
+:where(html:has(.teacher-app[data-tone="light"])) .sg-draft-top textarea{border:1px solid rgba(26,31,51,.154);background:rgba(255,255,255,.5);color:#1A1F33;}
+:where(html:has(.teacher-app[data-tone="light"])) .sg-draft-remove{border:0;background:transparent;color:#8A91A6;}
+:where(html:has(.teacher-app[data-tone="light"])) .sg-draft-remove:hover{background:rgba(201,29,45,.112);color:#BB1B2A;}
+:where(html:has(.teacher-app[data-tone="light"])) .sg-targets button{border:1px solid rgba(26,31,51,.175);background:transparent;color:#4A5168;}
+:where(html:has(.teacher-app[data-tone="light"])) .sg-targets button.on{border-color:var(--team-color,#14958C);background:color-mix(in srgb,var(--team-color,#14958C) 22%,transparent);color:#fff;}
+:where(html:has(.teacher-app[data-tone="light"])) .sg-compose .hint-btn:disabled{box-shadow:none;}
+:where(html:has(.teacher-app[data-tone="light"])) .sg-spinner{border:2.5px solid rgba(187,125,27,.25);border-top-color:#BB7D1B;}
+:where(html:has(.teacher-app[data-tone="light"])) .sg-loading b{color:#BB871B;}
+:where(html:has(.teacher-app[data-tone="light"])) .sg-loading span{color:#4A5168;}
+:where(html:has(.teacher-app[data-tone="light"])) .roster-filters input{border:1.5px solid var(--line);background:var(--card);color:var(--ink);}
+:where(html:has(.teacher-app[data-tone="light"])) .roster-filters select{border:1.5px solid var(--line);background-color:var(--card);color:var(--ink);}
+:where(html:has(.teacher-app[data-tone="light"])) .roster-filters input:focus, :where(html:has(.teacher-app[data-tone="light"])) .roster-filters select:focus{outline:none;border-color:var(--accent);}
+:where(html:has(.teacher-app[data-tone="light"])) .roster-count{color:var(--ink-faint);}
+:where(html:has(.teacher-app[data-tone="light"])) .roster-empty{color:var(--ink-faint);}
+:where(html:has(.teacher-app[data-tone="light"])) .group-modal-actions{background:var(--card);border-top:1px solid var(--line);}
+:where(html:has(.teacher-app[data-tone="light"])) .group-zone.ungrouped{background:var(--paper);}
+:where(html:has(.teacher-app[data-tone="light"])) .pick-case-toggle{border:1.5px solid var(--line);background:var(--card);color:var(--ink-soft);}
+:where(html:has(.teacher-app[data-tone="light"])) .pick-case-toggle:hover{border-color:var(--accent);color:var(--accent);}
+:where(html:has(.teacher-app[data-tone="light"])) .pick-case-full dt{color:var(--ink-soft);}
+:where(html:has(.teacher-app[data-tone="light"])) .pick-case-full dd{color:var(--ink);}
+:where(html:has(.teacher-app[data-tone="light"])) .pick-case-chips i{background:var(--card);border:1px solid var(--line);}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-autosave{color:#8A91A6;}
+:where(html:has(.teacher-app[data-tone="light"])) .rs-autosave.saved{color:#14958C;}
+:where(html:has(.teacher-app[data-tone="light"])) .course-add-or{color:var(--ink-faint);}
+:where(html:has(.teacher-app[data-tone="light"])) .course-import-note{color:#2F8A5F;}
+:where(html:has(.teacher-app[data-tone="light"])) .import-guide{background:var(--accent-bg);color:var(--ink);}
+:where(html:has(.teacher-app[data-tone="light"])) .import-guide a{color:var(--accent);}
+:where(html:has(.teacher-app[data-tone="light"])) .import-pick:focus-within .hint-btn{outline:2px solid var(--accent);}
+:where(html:has(.teacher-app[data-tone="light"])) .import-file-name{color:var(--ink-soft);}
+:where(html:has(.teacher-app[data-tone="light"])) .import-summary b.ok{color:#2F8A5F;}
+:where(html:has(.teacher-app[data-tone="light"])) .import-summary b.bad{color:#C0392B;}
+:where(html:has(.teacher-app[data-tone="light"])) .import-table-wrap{border:1px solid var(--line);}
+:where(html:has(.teacher-app[data-tone="light"])) .import-table th{background:var(--card);}
+:where(html:has(.teacher-app[data-tone="light"])) .import-table tr.bad td{color:var(--ink-faint);}
+:where(html:has(.teacher-app[data-tone="light"])) .import-status.ok{background:var(--d3-bg);color:#2F8A5F;}
+:where(html:has(.teacher-app[data-tone="light"])) .import-status:not(.ok){background:var(--d1-bg);color:#C0392B;}
+:where(html:has(.teacher-app[data-tone="light"])) .sidebar::-webkit-scrollbar-thumb{background:rgba(26,31,51,.06);}
+:where(html:has(.teacher-app[data-tone="light"])) .sidebar::-webkit-scrollbar-track{background:transparent;}
+:where(html:has(.teacher-app[data-tone="light"])) .bk-view-tabs{border:1.5px solid var(--line);background:var(--card);}
+:where(html:has(.teacher-app[data-tone="light"])) .bk-view-tabs button{border:0;background:transparent;color:var(--ink-soft);}
+:where(html:has(.teacher-app[data-tone="light"])) .bk-view-tabs button.on{background:var(--accent);color:#FFFFFF;}
+:where(html:has(.teacher-app[data-tone="light"])) .bk-view-chips button{border:1.5px solid var(--line);background:var(--card);color:var(--ink);}
+:where(html:has(.teacher-app[data-tone="light"])) .bk-view-chips button.on{border-color:var(--chip,var(--accent));background:color-mix(in srgb,var(--chip,var(--accent)) 14%,#FFFFFF);}
+:where(html:has(.teacher-app[data-tone="light"])) .bk-view-chips button.bk-chip-add{color:var(--accent);}
+:where(html:has(.teacher-app[data-tone="light"])) .bk-view-chips button.bk-chip-add:hover{border-color:var(--accent);}
+:where(html:has(.teacher-app[data-tone="light"])) .bk-view-chips i{background:var(--line);color:var(--ink-soft);}
+:where(html:has(.teacher-app[data-tone="light"])) .tb-account{border:2px solid var(--line);background:var(--card);color:var(--ink);}
+:where(html:has(.teacher-app[data-tone="light"])) .tb-account:hover, :where(html:has(.teacher-app[data-tone="light"])) .tb-account.active{border-color:var(--accent);}
+:where(html:has(.teacher-app[data-tone="light"])) .tb-account-ic{background:var(--accent-bg);color:var(--accent);}
+:where(html:has(.teacher-app[data-tone="light"])) .auth-page{background:radial-gradient(900px 520px at 100% 0%, rgba(32,122,198,.098), transparent 70%),radial-gradient(760px 480px at 0% 100%, rgba(111,66,164,.063), transparent 70%),#F3F6FA;}
+:where(html:has(.teacher-app[data-tone="light"])) .auth-card{background:var(--card);border:1px solid var(--line);box-shadow:0 18px 40px rgba(26,31,51,.016);}
+:where(html:has(.teacher-app[data-tone="light"])) .auth-card label{color:var(--ink-soft);}
+:where(html:has(.teacher-app[data-tone="light"])) .auth-card input{border:1.5px solid var(--line);}
+:where(html:has(.teacher-app[data-tone="light"])) .auth-card input:focus{border-color:var(--accent);outline:none;box-shadow:0 0 0 3px var(--accent-bg);}
+:where(html:has(.teacher-app[data-tone="light"])) .auth-tabs{background:var(--t-muted-bg);}
+:where(html:has(.teacher-app[data-tone="light"])) .auth-tabs button{border:0;background:transparent;color:var(--ink-soft);}
+:where(html:has(.teacher-app[data-tone="light"])) .auth-tabs button.on{background:var(--card);color:var(--accent);box-shadow:0 1px 4px rgba(26,31,51,.02);}
+:where(html:has(.teacher-app[data-tone="light"])) .auth-error{color:var(--d1);}
+:where(html:has(.teacher-app[data-tone="light"])) .auth-note{color:var(--ink-soft);}
+:where(html:has(.teacher-app[data-tone="light"])) .auth-back{border:0;background:none;color:var(--ink-soft);}
+:where(html:has(.teacher-app[data-tone="light"])) .nh-empty{border:1.5px dashed var(--line);color:var(--ink-soft);background:var(--card);}
+:where(html:has(.teacher-app[data-tone="light"])) .nh-comp-card, :where(html:has(.teacher-app[data-tone="light"])) .nh-bank-card{--course-accent:var(--accent);color:var(--ink);background:var(--card);border:1px solid var(--line);}
+:where(html:has(.teacher-app[data-tone="light"])) .nh-comp-card:hover, :where(html:has(.teacher-app[data-tone="light"])) .nh-bank-card:hover{border-color:var(--accent);box-shadow:0 12px 26px rgba(32,114,182,.07);}
+:where(html:has(.teacher-app[data-tone="light"])) .nh-comp-code{color:var(--ink-faint);}
+:where(html:has(.teacher-app[data-tone="light"])) .nh-comp-joined{border:1px solid var(--accent-dark);background:var(--accent-bg);color:var(--accent);}
+:where(html:has(.teacher-app[data-tone="light"])) .nh-comp-joined span{color:var(--ink-soft);}
+:where(html:has(.teacher-app[data-tone="light"])) .nh-tabs{background:var(--card);border:1px solid var(--line);}
+:where(html:has(.teacher-app[data-tone="light"])) .nh-tabs button{border:0;background:transparent;color:var(--ink-soft);}
+:where(html:has(.teacher-app[data-tone="light"])) .nh-tabs button.on{background:var(--accent);color:#FFFFFF;}
+:where(html:has(.teacher-app[data-tone="light"])) .nh-tag-bar button{border:1.5px solid var(--line);background:var(--card);color:var(--ink);}
+:where(html:has(.teacher-app[data-tone="light"])) .nh-tag-bar button small{color:var(--ink-soft);}
+:where(html:has(.teacher-app[data-tone="light"])) .nh-tag-bar button.on{border-color:var(--accent);background:var(--accent-bg);color:var(--accent);}
+:where(html:has(.teacher-app[data-tone="light"])) .nh-bank-card p{color:var(--ink);}
+:where(html:has(.teacher-app[data-tone="light"])) .nh-rank{color:var(--ink-faint);}
+:where(html:has(.teacher-app[data-tone="light"])) .nh-owner{color:var(--ink-soft);}
+:where(html:has(.teacher-app[data-tone="light"])) .nh-score{background:var(--d2-bg);color:var(--d2);}
+:where(html:has(.teacher-app[data-tone="light"])) .nh-score.none{background:var(--t-muted-bg);color:var(--ink-faint);}
+:where(html:has(.teacher-app[data-tone="light"])) .nh-fork{color:#411BBB;}
+:where(html:has(.teacher-app[data-tone="light"])) .nh-bank-foot{border-top:1px solid var(--line);color:var(--ink-faint);}
+:where(html:has(.teacher-app[data-tone="light"])) .nh-fab-btn{border:0;background:var(--accent);color:#FFFFFF;box-shadow:0 12px 28px rgba(20,149,140,.168);}
+:where(html:has(.teacher-app[data-tone="light"])) .nh-fab-btn:active{box-shadow:none;}
+:where(html:has(.teacher-app[data-tone="light"])) .nh-fab-menu button{border:0;background:var(--accent);color:#FFFFFF;box-shadow:0 10px 24px rgba(20,149,140,.132);}
+:where(html:has(.teacher-app[data-tone="light"])) .nh-fab-menu button:active{box-shadow:none;}
+:where(html:has(.teacher-app[data-tone="light"])) .nh-filter-btn{border:1.5px solid var(--line);background:var(--card);color:var(--ink);}
+:where(html:has(.teacher-app[data-tone="light"])) .nh-filter-btn:hover:not(:disabled), :where(html:has(.teacher-app[data-tone="light"])) .nh-filter-btn.active{border-color:var(--accent);color:var(--accent);}
+:where(html:has(.teacher-app[data-tone="light"])) .nh-filter-pop{background:var(--card);border:1px solid var(--line);box-shadow:0 14px 32px rgba(26,31,51,.08);}
+:where(html:has(.teacher-app[data-tone="light"])) .nh-filter-head{color:var(--ink-soft);}
+:where(html:has(.teacher-app[data-tone="light"])) .nh-filter-head b{color:var(--ink);}
+:where(html:has(.teacher-app[data-tone="light"])) .nh-filter-sep{border-top:1px solid var(--line);}
+:where(html:has(.teacher-app[data-tone="light"])) .nh-filter-none{color:var(--ink-faint);}
+:where(html:has(.teacher-app[data-tone="light"])) .nh-filter-sort{color:var(--ink-soft);}
+:where(html:has(.teacher-app[data-tone="light"])) .nh-filter-btn.active .nh-filter-sort{color:inherit;}
+:where(html:has(.teacher-app[data-tone="light"])) .nh-filter-list label:hover{background:var(--t-muted-bg, #F3F6FA);}
+:where(html:has(.teacher-app[data-tone="light"])) .nh-filter-list label.on{color:var(--accent);}
+:where(html:has(.teacher-app[data-tone="light"])) .nh-filter-list small{color:var(--ink-faint);}
+:where(html:has(.teacher-app[data-tone="light"])) .lib-tag{background:var(--t-muted-bg);color:var(--ink-soft);}
+:where(html:has(.teacher-app[data-tone="light"])) .lib-tag.on{background:var(--accent-bg);color:var(--accent);}
+:where(html:has(.teacher-app[data-tone="light"])) .lib-vis.public{background:var(--d3-bg);color:var(--d3);}
+:where(html:has(.teacher-app[data-tone="light"])) .lib-vis.private{background:rgba(70,29,201,.112);color:#411BBB;}
+:where(html:has(.teacher-app[data-tone="light"])) .lib-link{border:0;background:none;color:var(--accent);}
+:where(html:has(.teacher-app[data-tone="light"])) .lib-number{color:var(--ink-soft);}
+:where(html:has(.teacher-app[data-tone="light"])) .lib-hint{color:var(--ink-soft);}
+:where(html:has(.teacher-app[data-tone="light"])) .lib-launch-preview{color:var(--ink-soft);background:var(--t-muted-bg);}
+:where(html:has(.teacher-app[data-tone="light"])) .lib-launch-fork{color:var(--ink-soft);}
+:where(html:has(.teacher-app[data-tone="light"])) .lib-detail-meta{color:var(--ink-soft);}
+:where(html:has(.teacher-app[data-tone="light"])) .lib-fork-note{color:#411BBB;}
+:where(html:has(.teacher-app[data-tone="light"])) .lib-versions{border-top:1px solid var(--line);}
+:where(html:has(.teacher-app[data-tone="light"])) .lib-versions h3 small{color:var(--ink-soft);}
+:where(html:has(.teacher-app[data-tone="light"])) .lib-version{color:inherit;border:1px solid var(--line);border-left:4px solid var(--accent);background:var(--card);}
+:where(html:has(.teacher-app[data-tone="light"])) .lib-version:hover, :where(html:has(.teacher-app[data-tone="light"])) .lib-version:focus-visible{border-color:var(--accent);}
+:where(html:has(.teacher-app[data-tone="light"])) .lib-version.contrib{border-left-color:#411BBB;background:rgba(70,29,201,.056);}
+:where(html:has(.teacher-app[data-tone="light"])) .lib-version.fork-create{border-left-color:#BB781B;}
+:where(html:has(.teacher-app[data-tone="light"])) .lib-version-who{color:var(--ink-soft);}
+:where(html:has(.teacher-app[data-tone="light"])) .lib-version-at{color:var(--ink-faint);}
+:where(html:has(.teacher-app[data-tone="light"])) .lib-version-go{color:var(--accent);}
+:where(html:has(.teacher-app[data-tone="light"])) .lib-version-topic{color:var(--ink-soft);}
+:where(html:has(.teacher-app[data-tone="light"])) .acc-form{background:var(--card);border:1px solid var(--line);}
+:where(html:has(.teacher-app[data-tone="light"])) .acc-id small{color:var(--ink-faint);}
+:where(html:has(.teacher-app[data-tone="light"])) .acc-history{background:var(--card);border:1px solid var(--line);}
+:where(html:has(.teacher-app[data-tone="light"])) .acc-row{border-top:1px solid var(--line);}
+:where(html:has(.teacher-app[data-tone="light"])) .acc-row.head{border-top:0;background:var(--t-muted-bg);color:var(--ink-soft);}
+:where(html:has(.teacher-app[data-tone="light"])) .acc-row small{color:var(--ink-faint);}
+:where(html:has(.teacher-app[data-tone="light"])) .lib-basic{border-top:1px solid var(--line);}
+:where(html:has(.teacher-app[data-tone="light"])) .lib-basic h3 small{color:var(--ink-soft);}
+:where(html:has(.teacher-app[data-tone="light"])) .lib-basic-note{color:var(--ink-soft);}
+:where(html:has(.teacher-app[data-tone="light"])) .lib-tag-group-name{color:var(--ink-faint);}
+:where(html:has(.teacher-app[data-tone="light"])) .lib-tag-options button{border:1.5px solid var(--line);background:transparent;color:var(--ink-soft);}
+:where(html:has(.teacher-app[data-tone="light"])) .lib-tag-options button:hover{border-color:var(--accent);color:var(--ink);}
+:where(html:has(.teacher-app[data-tone="light"])) .lib-tag-options button.on{border-color:var(--accent);background:var(--accent-bg);color:var(--accent);}
+:where(html:has(.teacher-app[data-tone="light"])) div.hist-link:hover, :where(html:has(.teacher-app[data-tone="light"])) div.hist-link:focus-visible{background:var(--t-muted-bg, #F3F6FA);}
+:where(html:has(.teacher-app[data-tone="light"])) .hist-arrow{color:var(--ink-faint);}
+:where(html:has(.teacher-app[data-tone="light"])) div.hist-link:hover .hist-arrow{color:var(--accent);}
+:where(html:has(.teacher-app[data-tone="light"])) .hd-meta{color:var(--ink-soft);}
+:where(html:has(.teacher-app[data-tone="light"])) .hd-meta b{color:var(--ink);}
+:where(html:has(.teacher-app[data-tone="light"])) .hd-stat{background:var(--card);border:1px solid var(--line);}
+:where(html:has(.teacher-app[data-tone="light"])) .hd-stat-k{color:var(--ink-soft);}
+:where(html:has(.teacher-app[data-tone="light"])) .hd-stat-v{color:var(--ink);}
+:where(html:has(.teacher-app[data-tone="light"])) .hd-stat-v small{color:var(--ink-faint);}
+:where(html:has(.teacher-app[data-tone="light"])) .hd-rank{color:var(--ink-faint);}
+:where(html:has(.teacher-app[data-tone="light"])) .hd-rank.top1{color:var(--gold, #BB921B);}
+:where(html:has(.teacher-app[data-tone="light"])) .hd-rank.top2{color:var(--silver, #4A5168);}
+:where(html:has(.teacher-app[data-tone="light"])) .hd-rank.top3{color:var(--bronze, #A56731);}
+:where(html:has(.teacher-app[data-tone="light"])) .hd-members small{color:var(--ink-faint);}
+:where(html:has(.teacher-app[data-tone="light"])) .hd-score{color:var(--accent);}
+:where(html:has(.teacher-app[data-tone="light"])) .hd-note{color:var(--ink-soft);}
+:where(html:has(.teacher-app[data-tone="light"])) .hd-panel{background:var(--card);border:1px solid var(--line);}
+:where(html:has(.teacher-app[data-tone="light"])) .hd-empty{color:var(--ink-faint);}
+:where(html:has(.teacher-app[data-tone="light"])) .hd-public li{border-left:3px solid var(--accent);}
+:where(html:has(.teacher-app[data-tone="light"])) .hd-public-who{color:var(--ink-soft);}
+:where(html:has(.teacher-app[data-tone="light"])) .hd-public-who b{color:var(--ink);}
+:where(html:has(.teacher-app[data-tone="light"])) .hd-public-score{color:var(--accent);}
+:where(html:has(.teacher-app[data-tone="light"])) .cute-loader{color:var(--ink-soft);}
+:where(html:has(.teacher-app[data-tone="light"])) .cute-loader-ring-back{fill:none;stroke:#481BBB;}
+:where(html:has(.teacher-app[data-tone="light"])) .cute-loader-ring-front{fill:none;stroke:#481BBB;}
+:where(html:has(.teacher-app[data-tone="light"])) .cute-loader-spark{fill:#BB8F1B;}
+:where(html:has(.teacher-app[data-tone="light"])) .cute-loader-shadow{background:rgba(20,149,140,.25);}
+:where(html:has(.teacher-app[data-tone="light"])) .ui-spinner{color:var(--ink-soft);}
+:where(html:has(.teacher-app[data-tone="light"])) .ui-spinner-ring{border:2px solid var(--line);border-top-color:var(--accent);}
+:where(html:has(.teacher-app[data-tone="light"])) .live-group-card{border:1px solid var(--line);}
+:where(html:has(.teacher-app[data-tone="light"])) .live-group-card li small{color:var(--ink-soft);}
+:where(html:has(.teacher-app[data-tone="light"])) .live-group-card li.idle span::after{color:#B77A1F;}
+:where(html:has(.teacher-app[data-tone="light"])) .live-note{color:var(--ink-soft);}
+:where(html:has(.teacher-app[data-tone="light"])) .live-public-who{color:var(--ink-soft);}
+:where(html:has(.teacher-app[data-tone="light"])) .live-results-table{border:1px solid var(--line);}
+:where(html:has(.teacher-app[data-tone="light"])) .live-results-row{border-top:1px solid var(--line);}
+:where(html:has(.teacher-app[data-tone="light"])) .live-results-row.head{border-top:none;color:var(--ink-soft);}
+:where(html:has(.teacher-app[data-tone="light"])) .att-drop{border:1.5px dashed var(--line);background:transparent;color:var(--ink-soft);}
+:where(html:has(.teacher-app[data-tone="light"])) .att-drop b{color:var(--ink);}
+:where(html:has(.teacher-app[data-tone="light"])) .att-drop small{color:var(--ink-faint);}
+:where(html:has(.teacher-app[data-tone="light"])) .att-drop:hover:not(:disabled), :where(html:has(.teacher-app[data-tone="light"])) .att-drop.over{border-color:var(--accent);background:var(--accent-bg);color:var(--accent);}
+:where(html:has(.teacher-app[data-tone="light"])) .att-item{border:1px solid var(--line);background:var(--card);}
+:where(html:has(.teacher-app[data-tone="light"])) .att-thumb{background:var(--t-muted-bg, #EEF2F8);color:var(--ink-soft);}
+:where(html:has(.teacher-app[data-tone="light"])) .att-thumb.video{color:#BB1B4C;}
+:where(html:has(.teacher-app[data-tone="light"])) .att-thumb.slides{color:#BB8F1B;}
+:where(html:has(.teacher-app[data-tone="light"])) .att-thumb.doc{color:#1B76BB;}
+:where(html:has(.teacher-app[data-tone="light"])) .att-info small{color:var(--ink-faint);}
+:where(html:has(.teacher-app[data-tone="light"])) .att-remove{border:0;background:transparent;color:var(--ink-faint);}
+:where(html:has(.teacher-app[data-tone="light"])) .att-remove:hover{background:var(--d1-bg, #FDE8EB);color:var(--d1);}
+:where(html:has(.teacher-app[data-tone="light"])) .att-pending{color:var(--d2, #C98A00);}
+:where(html:has(.teacher-app[data-tone="light"])) .arena-screen.mon-live{--mon-gap:12px;}
+:where(html:has(.teacher-app[data-tone="light"])) .mon-bar{background:linear-gradient(120deg,rgba(20,149,140,.1),rgba(98,29,201,.07) 60%,rgba(255,255,255,.9)),#FFFFFF;border:1px solid rgba(20,149,140,.22);box-shadow:0 12px 32px rgba(26,31,51,.07);}
+:where(html:has(.teacher-app[data-tone="light"])) .mon-back{border:1px solid var(--line);background:rgba(26,31,51,.024);color:var(--ink-soft);}
+:where(html:has(.teacher-app[data-tone="light"])) .mon-back:hover{border-color:var(--accent);color:var(--accent);}
+:where(html:has(.teacher-app[data-tone="light"])) .mon-stages li{border:1px solid var(--line);color:var(--ink-faint);}
+:where(html:has(.teacher-app[data-tone="light"])) .mon-stages li b{color:var(--ink-soft);}
+:where(html:has(.teacher-app[data-tone="light"])) .mon-stages li.current{border-color:var(--accent);background:rgba(20,149,140,.1);color:var(--accent);}
+:where(html:has(.teacher-app[data-tone="light"])) .mon-stages li.current b{color:var(--ink);}
+:where(html:has(.teacher-app[data-tone="light"])) .mon-stages li.done{border-color:rgba(27,187,111,.35);color:#1BBB6F;}
+:where(html:has(.teacher-app[data-tone="light"])) .mon-ring path{fill:none;}
+:where(html:has(.teacher-app[data-tone="light"])) .mon-ring-track{stroke:rgba(26,31,51,.056);}
+:where(html:has(.teacher-app[data-tone="light"])) .mon-ring-fill{stroke:var(--accent);}
+:where(html:has(.teacher-app[data-tone="light"])) .mon-clock-copy span{color:var(--ink-faint);}
+:where(html:has(.teacher-app[data-tone="light"])) .mon-clock.low-time .mon-ring-fill{stroke:#BB8F1B;}
+:where(html:has(.teacher-app[data-tone="light"])) .mon-clock.critical-time .mon-ring-fill{stroke:#BB1B3C;}
+:where(html:has(.teacher-app[data-tone="light"])) .mon-clock.critical-time strong{color:#BB1B3C;}
+:where(html:has(.teacher-app[data-tone="light"])) .mon-clock.paused .mon-ring-fill{stroke:var(--ink-faint);}
+:where(html:has(.teacher-app[data-tone="light"])) .mon-add button{border:1px solid var(--line);background:rgba(26,31,51,.024);color:var(--ink);}
+:where(html:has(.teacher-app[data-tone="light"])) .mon-add button:hover:not(:disabled){border-color:var(--accent);color:var(--accent);}
+:where(html:has(.teacher-app[data-tone="light"])) .mon-sub-btn, :where(html:has(.teacher-app[data-tone="light"])) .mon-actions-sub .arena-tool-btn{border:1px solid var(--line);background:transparent;color:var(--ink-soft);}
+:where(html:has(.teacher-app[data-tone="light"])) .mon-sub-btn:hover, :where(html:has(.teacher-app[data-tone="light"])) .mon-actions-sub .arena-tool-btn:hover{border-color:var(--accent);color:var(--accent);}
+:where(html:has(.teacher-app[data-tone="light"])) .mon-sub-btn.on{border-color:var(--accent);background:rgba(20,149,140,.12);color:var(--accent);}
+:where(html:has(.teacher-app[data-tone="light"])) .mon-sub-btn b{color:var(--ink);}
+:where(html:has(.teacher-app[data-tone="light"])) .mon-alert{background:rgba(201,153,29,.07);border:1px solid rgba(187,143,27,.35);color:#BB891B;}
+:where(html:has(.teacher-app[data-tone="light"])) .mon-alert.next{background:rgba(20,149,140,.08);border-color:rgba(20,149,140,.3);color:var(--accent);}
+:where(html:has(.teacher-app[data-tone="light"])) .mon-q{background:linear-gradient(180deg,rgba(20,149,140,.07),rgba(20,149,140,0) 40%),#FFFFFF;border:1px solid rgba(20,149,140,.25);}
+:where(html:has(.teacher-app[data-tone="light"])) .mon-q-toggle{border:0;background:transparent;color:var(--ink-faint);}
+:where(html:has(.teacher-app[data-tone="light"])) .mon-q-toggle:hover{color:var(--accent);background:rgba(20,149,140,.08);}
+:where(html:has(.teacher-app[data-tone="light"])) .mon-q-text{color:var(--ink);}
+:where(html:has(.teacher-app[data-tone="light"])) .mon-q-task{color:var(--ink-soft);}
+:where(html:has(.teacher-app[data-tone="light"])) .mon-q-task b{background:rgba(20,149,140,.12);color:var(--accent);}
+:where(html:has(.teacher-app[data-tone="light"])) .mon-q-files h4{color:var(--ink-soft);}
+:where(html:has(.teacher-app[data-tone="light"])) .mon-q-files h4 small{color:var(--ink-faint);}
+:where(html:has(.teacher-app[data-tone="light"])) .mon-q-file{color:var(--ink-soft);}
+:where(html:has(.teacher-app[data-tone="light"])) .mon-q-file img, :where(html:has(.teacher-app[data-tone="light"])) .mon-q-file-kind{border:1px solid var(--line);}
+:where(html:has(.teacher-app[data-tone="light"])) .mon-q-file-kind{background:rgba(26,31,51,.024);}
+:where(html:has(.teacher-app[data-tone="light"])) .mon-q-file.video .mon-q-file-kind{color:#BB1B4C;}
+:where(html:has(.teacher-app[data-tone="light"])) .mon-q-file.slides .mon-q-file-kind{color:#BB8F1B;}
+:where(html:has(.teacher-app[data-tone="light"])) .mon-q-file.doc .mon-q-file-kind{color:#1B76BB;}
+:where(html:has(.teacher-app[data-tone="light"])) .mon-q-file:hover img, :where(html:has(.teacher-app[data-tone="light"])) .mon-q-file:hover .mon-q-file-kind{border-color:var(--accent);}
+:where(html:has(.teacher-app[data-tone="light"])) .mon-q-rail{border:0;background:transparent;color:var(--ink-soft);}
+:where(html:has(.teacher-app[data-tone="light"])) .mon-q-rail:hover{color:var(--accent);background:rgba(20,149,140,.06);}
+:where(html:has(.teacher-app[data-tone="light"])) .mon-q-rail-count{background:rgba(20,149,140,.15);color:var(--accent);}
+:where(html:has(.teacher-app[data-tone="light"])) .mon-groups-head .live-hints .arena-tool-btn{border:1px solid var(--accent);background:rgba(20,149,140,.1);color:var(--accent);}
+:where(html:has(.teacher-app[data-tone="light"])) .mon-groups-head .live-hints .arena-tool-btn:hover{background:rgba(20,149,140,.2);}
+:where(html:has(.teacher-app[data-tone="light"])) .mon-groups-head .live-hints-pop{background:#FFFFFF;border:1px solid var(--line);box-shadow:0 14px 32px rgba(26,31,51,.09);}
+:where(html:has(.teacher-app[data-tone="light"])) .mon-chip{border:1px solid var(--line);color:var(--ink-soft);}
+:where(html:has(.teacher-app[data-tone="light"])) .mon-chip b{color:var(--ink);}
+:where(html:has(.teacher-app[data-tone="light"])) .mon-chip.warn{border-color:rgba(187,143,27,.45);color:#BB891B;}
+:where(html:has(.teacher-app[data-tone="light"])) .mon-note{color:var(--ink-faint);}
+:where(html:has(.teacher-app[data-tone="light"])) .mg-card{--g:#14958C;border:1px solid color-mix(in srgb,var(--g) 28%,transparent);background:radial-gradient(120% 90% at 100% 0%,color-mix(in srgb,var(--g) 14%,transparent),transparent 60%),#FFFFFF;color:var(--ink);}
+:where(html:has(.teacher-app[data-tone="light"])) .mg-card::before{background:var(--g);box-shadow:0 0 10px var(--g);}
+:where(html:has(.teacher-app[data-tone="light"])) .mg-card:hover{border-color:var(--g);box-shadow:0 10px 24px rgba(26,31,51,.07);}
+:where(html:has(.teacher-app[data-tone="light"])) .mg-name i{background:var(--g);box-shadow:0 0 8px var(--g);}
+:where(html:has(.teacher-app[data-tone="light"])) .mg-score{color:var(--ink-soft);}
+:where(html:has(.teacher-app[data-tone="light"])) .mg-score b{color:var(--g);}
+:where(html:has(.teacher-app[data-tone="light"])) .mg-donut circle{fill:none;}
+:where(html:has(.teacher-app[data-tone="light"])) .mg-donut-track{stroke:rgba(26,31,51,.056);}
+:where(html:has(.teacher-app[data-tone="light"])) .mg-donut text{fill:var(--ink);}
+:where(html:has(.teacher-app[data-tone="light"])) .mg-dim{color:var(--ink-faint);}
+:where(html:has(.teacher-app[data-tone="light"])) .mg-dim-track{background:rgba(26,31,51,.042);}
+:where(html:has(.teacher-app[data-tone="light"])) .mg-dim-track span{background:var(--g);}
+:where(html:has(.teacher-app[data-tone="light"])) .mg-dim.weak{color:#BB8F1B;}
+:where(html:has(.teacher-app[data-tone="light"])) .mg-dim.weak .mg-dim-track span{background:#DFAA20;}
+:where(html:has(.teacher-app[data-tone="light"])) .mg-members small{color:var(--ink-faint);}
+:where(html:has(.teacher-app[data-tone="light"])) .mg-member{background:color-mix(in srgb,var(--g) 22%,#FFFFFF);color:var(--ink);border:1.5px solid color-mix(in srgb,var(--g) 50%,transparent);}
+:where(html:has(.teacher-app[data-tone="light"])) .mg-member.idle{background:transparent;color:var(--ink-faint);border-color:var(--ink-faint);}
+:where(html:has(.teacher-app[data-tone="light"])) .mon-buzz{background:#FFFFFF;border:1px solid var(--line);}
+:where(html:has(.teacher-app[data-tone="light"])) .mon-buzz h4 small{background:rgba(20,149,140,.12);color:var(--accent);}
+:where(html:has(.teacher-app[data-tone="light"])) .mon-buzz li{--g:#14958C;background:rgba(26,31,51,.018);border-left:3px solid var(--g);}
+:where(html:has(.teacher-app[data-tone="light"])) .mon-buzz-who{color:var(--ink-soft);}
+:where(html:has(.teacher-app[data-tone="light"])) .mon-buzz-who i{background:var(--g);}
+:where(html:has(.teacher-app[data-tone="light"])) .mon-buzz-who span{color:var(--ink-faint);}
+:where(html:has(.teacher-app[data-tone="light"])) .gd-head{--g:#14958C;}
+:where(html:has(.teacher-app[data-tone="light"])) .gd-head h3 i{background:var(--g);box-shadow:0 0 8px var(--g);}
+:where(html:has(.teacher-app[data-tone="light"])) .gd-stat{border:1px solid var(--line);color:var(--ink-soft);}
+:where(html:has(.teacher-app[data-tone="light"])) .gd-stat b{color:var(--g, var(--accent));}
+:where(html:has(.teacher-app[data-tone="light"])) .gd-section{border-top:1px solid var(--line);}
+:where(html:has(.teacher-app[data-tone="light"])) .gd-section h4 small{color:var(--ink-faint);}
+:where(html:has(.teacher-app[data-tone="light"])) .lf-member.gd-idle .lf-member-count{color:#BB8F1B;}
+:where(html:has(.teacher-app[data-tone="light"])) .gd-board b small{color:var(--ink-faint);}
+:where(html:has(.teacher-app[data-tone="light"])) .gd-board li{color:var(--ink);}
+:where(html:has(.teacher-app[data-tone="light"])) .gd-board li span{color:var(--ink-faint);}
+:where(html:has(.teacher-app[data-tone="light"])) .gd-buzz li{background:rgba(26,31,51,.018);border-left:3px solid var(--accent);}
+:where(html:has(.teacher-app[data-tone="light"])) .gd-buzz li span{color:var(--ink-faint);}
+:where(html:has(.teacher-app[data-tone="light"])) .gd-hint-form textarea{border:1.5px solid var(--line);background:rgba(26,31,51,.018);color:var(--ink);}
+:where(html:has(.teacher-app[data-tone="light"])) .gd-hint-form textarea:focus{border-color:var(--accent);outline:none;}
+:where(html:has(.teacher-app[data-tone="light"])) .gd-hint-list li{color:var(--ink-soft);}
+:where(html:has(.teacher-app[data-tone="light"])) .gd-hint-list b{background:rgba(20,149,140,.12);color:var(--accent);}
+:where(html:has(.teacher-app[data-tone="light"])) .mon-code-btn.copied{border-color:#1BBB6F;color:#1BBB6F;}
+:where(html:has(.teacher-app[data-tone="light"])) .live-hints-note{color:var(--ink-faint);}
+:where(html:has(.teacher-app[data-tone="light"])) .lcm .stu-kmap-canvas{background:radial-gradient(circle at 50% 50%,rgba(20,149,140,.05),transparent 70%);}
+:where(html:has(.teacher-app[data-tone="light"])) .lcm-tabs{background:rgba(26,31,51,.024);border:1px solid var(--line);}
+:where(html:has(.teacher-app[data-tone="light"])) .lcm-tabs button{border:0;background:transparent;color:var(--ink-soft);}
+:where(html:has(.teacher-app[data-tone="light"])) .lcm-tabs button.on{background:var(--accent);color:#FFFFFF;}
+:where(html:has(.teacher-app[data-tone="light"])) .mon-buzz-views{border:1px solid var(--line);}
+:where(html:has(.teacher-app[data-tone="light"])) .mon-buzz-views button{border:0;background:transparent;color:var(--ink-faint);}
+:where(html:has(.teacher-app[data-tone="light"])) .mon-buzz-views button.on{background:rgba(20,149,140,.15);color:var(--accent);}
+:where(html:has(.teacher-app[data-tone="light"])) .lcm-stage{color:var(--ink-faint);}
+:where(html:has(.teacher-app[data-tone="light"])) .lcm-expand{border:1px solid var(--line);background:transparent;color:var(--ink-soft);}
+:where(html:has(.teacher-app[data-tone="light"])) .lcm-expand:hover{border-color:var(--accent);color:var(--accent);}
+:where(html:has(.teacher-app[data-tone="light"])) .lcm-cluster{background:rgba(26,31,51,.021);border:1px solid var(--line);}
+:where(html:has(.teacher-app[data-tone="light"])) .lcm-cluster p+p{border-top:1px solid var(--line);}
+:where(html:has(.teacher-app[data-tone="light"])) .lcm-cluster-teams span{color:#1A1F33;}
+:where(html:has(.teacher-app[data-tone="light"])) .lcm-cluster p{color:var(--ink);}
+:where(html:has(.teacher-app[data-tone="light"])) .lcm-modal-body .stu-kmap-canvas{border:1px solid var(--line);}
+/* ---- 從 teacher-theme.css 換色 ---- */
+html:where(:has(.teacher-app[data-tone="light"])) body:has(.app.teacher-app){background:#F6F8FB;color:var(--ink);accent-color:var(--accent);}
+:where(html:has(.teacher-app[data-tone="light"])) .teacher-bg{background:radial-gradient(900px 420px at 50% -120px, rgba(98,29,201,.112), transparent 70%),
+    linear-gradient(rgba(20,149,140,.035) 1px, transparent 1px) 0 0 / 48px 48px,
+    linear-gradient(90deg, rgba(20,149,140,.035) 1px, transparent 1px) 0 0 / 48px 48px,
+    #F6F8FB;}
+:where(html:has(.teacher-app[data-tone="light"])) .teacher-app .topbar-app{background:#F6F8FB;border-bottom:1px solid var(--line);}
+:where(html:has(.teacher-app[data-tone="light"])) .teacher-app .panel{background:var(--card);border-color:rgba(20,149,140,.22);}
+:where(html:has(.teacher-app[data-tone="light"])) ::-webkit-scrollbar-thumb, html:where(:has(.teacher-app[data-tone="light"]))::-webkit-scrollbar-thumb{background:#F1F4F8;}
+:where(html:has(.teacher-app[data-tone="light"])) body:has(.app.teacher-app) .hint-btn.ghost{background:transparent;color:var(--ink);border-color:var(--line);box-shadow:none;}
+:where(html:has(.teacher-app[data-tone="light"])) body:has(.app.teacher-app) .hint-btn.ghost:hover{border-color:var(--accent);color:var(--accent);}
+:where(html:has(.teacher-app[data-tone="light"])) .teacher-app .course-card{background:var(--card);border-color:var(--line);--course-soft:color-mix(in srgb, var(--course-accent) 18%, transparent);}
+:where(html:has(.teacher-app[data-tone="light"])) .teacher-app .course-card:hover, :where(html:has(.teacher-app[data-tone="light"])) .teacher-app .course-card:focus-visible{box-shadow:0 0 22px color-mix(in srgb, var(--course-accent) 25%, transparent);}
+:where(html:has(.teacher-app[data-tone="light"])) .teacher-app .course-card-footer{border-top-color:var(--line);}
+:where(html:has(.teacher-app[data-tone="light"])) .teacher-app .course-pending-badge{background:var(--d2-bg);border-color:rgba(187,135,27,.45);color:var(--d2);}
+:where(html:has(.teacher-app[data-tone="light"])) body:has(.app.teacher-app) .modal-box{background:var(--card);border-color:rgba(20,149,140,.4);box-shadow:0 0 32px rgba(20,149,140,.096), 0 24px 60px rgba(26,31,51,.1);}
+:where(html:has(.teacher-app[data-tone="light"])) body:has(.app.teacher-app) .modal-close{background:transparent;border-color:var(--line);color:var(--ink-soft);}
+:where(html:has(.teacher-app[data-tone="light"])) body:has(.app.teacher-app) .modal-close:hover{border-color:var(--accent);color:var(--accent);}
+:where(html:has(.teacher-app[data-tone="light"])) body:has(.app.teacher-app) .modal-overlay{background:rgba(255,255,255,.6);}
+:where(html:has(.teacher-app[data-tone="light"])) .teacher-app .toast-hint{background:var(--card);border-color:rgba(20,149,140,.4);box-shadow:0 0 24px rgba(20,149,140,.09);}
+:where(html:has(.teacher-app[data-tone="light"])) body:has(.app.teacher-app) input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), :where(html:has(.teacher-app[data-tone="light"])) body:has(.app.teacher-app) select, :where(html:has(.teacher-app[data-tone="light"])) body:has(.app.teacher-app) textarea{background-color:var(--paper);color:var(--ink);border-color:var(--line);}
+:where(html:has(.teacher-app[data-tone="light"])) body:has(.app.teacher-app) input::placeholder, :where(html:has(.teacher-app[data-tone="light"])) body:has(.app.teacher-app) textarea::placeholder{color:var(--ink-faint);}
+:where(html:has(.teacher-app[data-tone="light"])) .teacher-app .arena-clock-value{color:var(--accent);text-shadow:none;}
+:where(html:has(.teacher-app[data-tone="light"])) body:has(.app.teacher-app) .km-dot{text-shadow:none;}
+:where(html:has(.teacher-app[data-tone="light"])) .tl-page .landing-nav{background:#F6F8FB;border-bottom:1px solid var(--line);}
+:where(html:has(.teacher-app[data-tone="light"])) .tl-card{background:var(--card);border:1px solid rgba(20,149,140,.4);box-shadow:0 0 32px rgba(20,149,140,.096), 0 24px 60px rgba(26,31,51,.1);}
+:where(html:has(.teacher-app[data-tone="light"])) .tl-field{color:var(--ink-soft);}
+:where(html:has(.teacher-app[data-tone="light"])) .tl-field input{border:1.5px solid var(--line);}
+:where(html:has(.teacher-app[data-tone="light"])) .tl-field input:focus{outline:none;border-color:var(--accent);}
+:where(html:has(.teacher-app[data-tone="light"])) .tl-error{color:var(--d1);}
+:where(html:has(.teacher-app[data-tone="light"])) .tl-demo{border:0;background:none;color:var(--ink-faint);}
+:where(html:has(.teacher-app[data-tone="light"])) .tl-demo:hover{color:var(--accent);}
+:where(html:has(.teacher-app[data-tone="light"])) .teacher-app .home-hero{background:radial-gradient(420px 260px at 88% 10%, rgba(98,29,201,.224), transparent 70%),
+    radial-gradient(360px 220px at 70% 120%, rgba(20,149,140,.14), transparent 70%),
+    linear-gradient(135deg, #FFFFFF 0%, #FFFFFF 100%);border:1px solid rgba(20,149,140,.25);box-shadow:0 0 28px rgba(20,149,140,.048);}
+:where(html:has(.teacher-app[data-tone="light"])) .teacher-app .hero-orbit{border:1.5px dashed rgba(20,149,140,.35);}
+:where(html:has(.teacher-app[data-tone="light"])) .teacher-app .orbit-two{border-color:rgba(66,27,187,.45);}
+:where(html:has(.teacher-app[data-tone="light"])) .teacher-app .orbit-three{border:1px solid rgba(20,149,140,.14);}
+:where(html:has(.teacher-app[data-tone="light"])) .teacher-app .hero-planet{background:#14958C;box-shadow:0 0 10px 3px rgba(20,149,140,.18);}
+:where(html:has(.teacher-app[data-tone="light"])) .teacher-app .orbit-two .hero-planet{background:#4E20DF;box-shadow:0 0 10px 3px rgba(68,32,182,.16);}
+:where(html:has(.teacher-app[data-tone="light"])) .teacher-app .orbit-three .hero-planet{background:#DFA120;box-shadow:0 0 8px 2px rgba(182,133,32,.16);}
+:where(html:has(.teacher-app[data-tone="light"])) .teacher-app .hero-spark{color:#14958C;text-shadow:none;}
+:where(html:has(.teacher-app[data-tone="light"])) .teacher-app .spark-two{color:#411BBB;text-shadow:none;}
+:where(html:has(.teacher-app[data-tone="light"])) .teacher-app .spark-four{color:#BB911B;text-shadow:none;}
+:where(html:has(.teacher-app[data-tone="light"])) .teacher-app .hero-sweep::before{background:linear-gradient(90deg, transparent, rgba(20,149,140,.1), transparent);}
+:where(html:has(.teacher-app[data-tone="light"])) .teacher-app .topbar-avatar{border:2px solid rgba(20,149,140,.55);color:#fff;background:linear-gradient(135deg, #0E7068, #6702FD);box-shadow:0 0 12px rgba(20,149,140,.15);}
+:where(html:has(.teacher-app[data-tone="light"])) .teacher-app .topbar-avatar:hover, :where(html:has(.teacher-app[data-tone="light"])) .teacher-app .topbar-avatar[aria-expanded="true"]{box-shadow:0 0 18px rgba(20,149,140,.18);}
+:where(html:has(.teacher-app[data-tone="light"])) .teacher-app .topbar-avatar:focus-visible{outline:2px solid var(--accent);}
+:where(html:has(.teacher-app[data-tone="light"])) .teacher-app .topbar-menu{background:var(--card);border:1px solid rgba(20,149,140,.4);box-shadow:0 0 24px rgba(20,149,140,.09), 0 16px 40px rgba(26,31,51,.1);}
+:where(html:has(.teacher-app[data-tone="light"])) .teacher-app .topbar-menu-who{border-bottom:1px solid var(--line);color:var(--ink-soft);}
+:where(html:has(.teacher-app[data-tone="light"])) .teacher-app .topbar-menu button{border:0;background:transparent;color:var(--ink);}
+:where(html:has(.teacher-app[data-tone="light"])) .teacher-app .topbar-menu button:hover, :where(html:has(.teacher-app[data-tone="light"])) .teacher-app .topbar-menu button:focus-visible{background:var(--t-muted-bg);color:var(--accent);outline:none;}
+:where(html:has(.teacher-app[data-tone="light"])) .teacher-app .profile-avatar{background:linear-gradient(135deg, #0E7068, #6702FD);box-shadow:0 0 16px rgba(20,149,140,.18);}
+:where(html:has(.teacher-app[data-tone="light"])) .teacher-app .topbar-menu .topbar-menu-logout{border-top:1px solid var(--line);color:var(--d1);}
+:where(html:has(.teacher-app[data-tone="light"])) .teacher-app .topbar-menu .topbar-menu-logout:hover, :where(html:has(.teacher-app[data-tone="light"])) .teacher-app .topbar-menu .topbar-menu-logout:focus-visible{background:var(--d1-bg);color:var(--d1);}
+:where(html:has(.teacher-app[data-tone="light"])) .tl-switch{color:var(--ink-soft);}
+:where(html:has(.teacher-app[data-tone="light"])) .tl-switch button{border:0;background:none;color:var(--accent);}
+:where(html:has(.teacher-app[data-tone="light"])) .tl-notice{background:var(--d3-bg);color:var(--d3);}
+:where(html:has(.teacher-app[data-tone="light"])) .teacher-app .nh-bank-card, :where(html:has(.teacher-app[data-tone="light"])) .teacher-app .nh-comp-card{background:#FFFFFF;border-color:rgba(20,149,140,.55);}
+:where(html:has(.teacher-app[data-tone="light"])) .teacher-app .nh-bank-card:hover, :where(html:has(.teacher-app[data-tone="light"])) .teacher-app .nh-comp-card:hover{border-color:var(--accent);box-shadow:0 12px 26px rgba(20,149,140,.18);}
+:where(html:has(.teacher-app[data-tone="light"])) .teacher-app .nh-comp-card{border-color:rgba(27,187,111,.45);}
+:where(html:has(.teacher-app[data-tone="light"])) .teacher-app .nh-comp-card:hover{border-color:var(--d3);box-shadow:0 12px 26px rgba(32,182,110,.11);}
+:where(html:has(.teacher-app[data-tone="light"])) .teacher-app .nh-comp-status{border:1px solid;}
+:where(html:has(.teacher-app[data-tone="light"])) .teacher-app .nh-comp-status.idle{color:var(--ink-soft);background:rgba(26,31,51,.06);border-color:rgba(26,31,51,.18);}
+:where(html:has(.teacher-app[data-tone="light"])) .teacher-app .nh-comp-status.live{color:#BB1B33;background:rgba(201,29,58,.098);border-color:rgba(187,27,54,.45);}
+:where(html:has(.teacher-app[data-tone="light"])) .teacher-app .nh-comp-status.grading{color:#BB871B;background:rgba(201,144,29,.098);border-color:rgba(187,135,27,.45);}
+html:where(:has(.teacher-app[data-tone="light"])) body:has(.app.teacher-app) .lf-class-avg{border:1px solid rgba(20,149,140,.4);background:rgba(20,149,140,.08);color:#4A5168;}
+html:where(:has(.teacher-app[data-tone="light"])) body:has(.app.teacher-app) .lf-class-avg b{color:var(--accent);}
+html:where(:has(.teacher-app[data-tone="light"])) body:has(.app.teacher-app) .lf-error{color:#BB1B33;}
+html:where(:has(.teacher-app[data-tone="light"])) body:has(.app.teacher-app) .lf-card{border:1px solid rgba(20,149,140,.35);background:linear-gradient(180deg,rgba(20,149,140,.14),rgba(20,149,140,0) 55%),#FFFFFF;color:#1A1F33;}
+html:where(:has(.teacher-app[data-tone="light"])) body:has(.app.teacher-app) .lf-card:hover{border-color:rgba(20,149,140,.7);box-shadow:0 0 18px rgba(20,149,140,.132);}
+html:where(:has(.teacher-app[data-tone="light"])) body:has(.app.teacher-app) .lf-card:focus-visible{outline:2px solid var(--accent);}
+html:where(:has(.teacher-app[data-tone="light"])) body:has(.app.teacher-app) .lf-card-name, html:where(:has(.teacher-app[data-tone="light"])) body:has(.app.teacher-app) .lf-member-name{color:#1A1F33;}
+html:where(:has(.teacher-app[data-tone="light"])) body:has(.app.teacher-app) .lf-card-members, html:where(:has(.teacher-app[data-tone="light"])) body:has(.app.teacher-app) .lf-member-count{color:#8A91A6;}
+html:where(:has(.teacher-app[data-tone="light"])) body:has(.app.teacher-app) .lf-card-total{color:var(--accent);}
+html:where(:has(.teacher-app[data-tone="light"])) body:has(.app.teacher-app) .lf-card-total small{color:#8A91A6;}
+html:where(:has(.teacher-app[data-tone="light"])) body:has(.app.teacher-app) .lf-bar-row{color:#4A5168;}
+html:where(:has(.teacher-app[data-tone="light"])) body:has(.app.teacher-app) .lf-bar-track{background:rgba(26,31,51,.048);}
+html:where(:has(.teacher-app[data-tone="light"])) body:has(.app.teacher-app) .lf-bar-track span{background:linear-gradient(90deg,#0E7068,var(--accent));}
+html:where(:has(.teacher-app[data-tone="light"])) body:has(.app.teacher-app) .lf-bar-value{color:#1A1F33;}
+html:where(:has(.teacher-app[data-tone="light"])) body:has(.app.teacher-app) .lf-bar-row.weak .lf-bar-label, html:where(:has(.teacher-app[data-tone="light"])) body:has(.app.teacher-app) .lf-bar-row.weak .lf-bar-value{color:#BB871B;}
+html:where(:has(.teacher-app[data-tone="light"])) body:has(.app.teacher-app) .lf-bar-row.weak .lf-bar-track span{background:linear-gradient(90deg,#C98A1E,#DFA120);}
+html:where(:has(.teacher-app[data-tone="light"])) body:has(.app.teacher-app) .lf-weak-tag{color:#BB871B;background:rgba(201,144,29,.084);border:1px solid rgba(187,135,27,.4);}
+html:where(:has(.teacher-app[data-tone="light"])) body:has(.app.teacher-app) .lf-empty{color:#8A91A6;}
+html:where(:has(.teacher-app[data-tone="light"])) body:has(.app.teacher-app) .lf-stage-tabs button{border:1px solid rgba(20,149,140,.3);background:transparent;color:#4A5168;}
+html:where(:has(.teacher-app[data-tone="light"])) body:has(.app.teacher-app) .lf-stage-tabs button.on{background:var(--accent);border-color:var(--accent);color:#FFFFFF;}
+html:where(:has(.teacher-app[data-tone="light"])) body:has(.app.teacher-app) .lf-member{border:1px solid rgba(26,31,51,.056);background:rgba(26,31,51,.018);}
+html:where(:has(.teacher-app[data-tone="light"])) body:has(.app.teacher-app) .lf-card-total small.lf-avg-label{color:#4A5168;}
+html:where(:has(.teacher-app[data-tone="light"])) body:has(.app.teacher-app) .lf-board-head p{color:#8A91A6;}
+html:where(:has(.teacher-app[data-tone="light"])) body:has(.app.teacher-app) .arena-project-btn.on{background:var(--accent);border-color:var(--accent);color:#FFFFFF;}
+html:where(:has(.teacher-app[data-tone="light"])) body:has(.app.teacher-app) .km-cell-btn{border:0;background:transparent;}
+html:where(:has(.teacher-app[data-tone="light"])) body:has(.app.teacher-app) .km-cell-btn .km-cell-on{background:var(--dot);box-shadow:0 0 10px color-mix(in srgb,var(--dot) 55%,transparent);}
+html:where(:has(.teacher-app[data-tone="light"])) body:has(.app.teacher-app) .km-cell-btn.on{box-shadow:0 0 0 2px var(--dot);}
+html:where(:has(.teacher-app[data-tone="light"])) body:has(.app.teacher-app) .km-cell-btn:focus-visible{outline:2px solid #14958C;}
+html:where(:has(.teacher-app[data-tone="light"])) body:has(.app.teacher-app) .km-matrix tr.picked td{background:rgba(20,149,140,.05);}
+html:where(:has(.teacher-app[data-tone="light"])) body:has(.app.teacher-app) .km-matrix-detail td{background:rgba(20,149,140,.05);}
+html:where(:has(.teacher-app[data-tone="light"])) body:has(.app.teacher-app) .km-matrix-answer{border:1px solid color-mix(in srgb,var(--dot) 55%,transparent);border-left:4px solid var(--dot);background:#FFFFFF;}
+html:where(:has(.teacher-app[data-tone="light"])) body:has(.app.teacher-app) .km-matrix-answer p{color:#1A1F33;}
+html:where(:has(.teacher-app[data-tone="light"])) body:has(.app.teacher-app) .km-matrix-answer-close{border:1px solid rgba(26,31,51,.175);background:transparent;color:#4A5168;}
+html:where(:has(.teacher-app[data-tone="light"])) body:has(.app.teacher-app) .km-matrix-answer-close:hover{color:#1A1F33;border-color:#14958C;}
+
+/* ═════════════════ 手動調整 ═════════════════ */
+
+/* 色票：跟學生端淺色版（arena-light.css）同一組 */
+html:has(.teacher-app[data-tone="light"]) body:has(.app.teacher-app),
+html:has(.teacher-app[data-tone="light"]) body:has(.app.dark-flow),
+html:has(.teacher-app[data-tone="light"]) body:has(.app > .sidebar) {
+  --ink: #1A1F33; --ink-soft: #4A5168; --ink-faint: #8A91A6;
+  --paper: #FFFFFF; --card: #FFFFFF; --line: #E3E7EE;
+  --d1: #D9485F; --d1-bg: #FDECEF;
+  --d2: #E0A21B; --d2-bg: #FDF5E1;
+  --d3: #149B6B; --d3-bg: #E2F6EE;
+  --d4: #1D8FB0; --d4-bg: #E3F3F8;
+  --accent: #14958C; --accent-dark: #0E7068; --accent-bg: #E2F5F2;
+  --t-muted-bg: #F1F4F8;
+  background: #F6F8FB;
+  color: var(--ink);
+  color-scheme: light;
+  accent-color: var(--accent);
+}
+
+/* 底層：淺灰底，不要格線、光暈和動態背景（方塊、泡泡） */
+html:has(.teacher-app[data-tone="light"]) .teacher-bg { background: #F6F8FB; }
+html:has(.teacher-app[data-tone="light"]) .teacher-bg .landing-hero-art { display: none; }
+
+/* 字型：內文統一 Noto Sans TC（理由同學生端：英文、數字用打字機等寬字夾在中文裡很突兀）；
+   標題、倒數計時這些原本用 Tektur 的維持不變 */
+html:has(.teacher-app[data-tone="light"]) .teacher-app,
+html:has(.teacher-app[data-tone="light"]) .teacher-app button,
+html:has(.teacher-app[data-tone="light"]) .teacher-app input,
+html:has(.teacher-app[data-tone="light"]) .teacher-app select,
+html:has(.teacher-app[data-tone="light"]) .teacher-app textarea,
+html:has(.teacher-app[data-tone="light"]) .modal-box { font-family: 'Noto Sans TC', sans-serif; }
+
+/* 上方選單列（教師端的 .topbar-app、登入頁的 .landing-nav）：白底、深色字、下面一條淡灰線 */
+html:has(.teacher-app[data-tone="light"]) .teacher-app .topbar-app,
+html:has(.teacher-app[data-tone="light"]) .tl-page .landing-nav { background: #FFFFFF; border-bottom: 1px solid var(--line); }
+html:has(.teacher-app[data-tone="light"]) .teacher-app .landing-logo { color: var(--ink); }
+
+/* 方框：白底、淡灰框、很淡的陰影 */
+html:has(.teacher-app[data-tone="light"]) .teacher-app .panel {
+  background: var(--card); border-color: var(--line); box-shadow: 0 2px 10px rgba(26, 31, 51, .05);
+}
+
+/* 捲軸：淺灰 */
+html:has(.teacher-app[data-tone="light"]) ::-webkit-scrollbar-thumb,
+html:has(.teacher-app[data-tone="light"])::-webkit-scrollbar-thumb,
+html:has(.teacher-app[data-tone="light"]) body::-webkit-scrollbar-thumb { background: #CBD1DC; border-radius: 99px; }
+html:has(.teacher-app[data-tone="light"]) ::-webkit-scrollbar-thumb:hover { background: #AEB6C4; }
+html:has(.teacher-app[data-tone="light"]) ::-webkit-scrollbar-track { background: transparent; }
+
+/* 按鈕：下緣的厚度在上半段已經拿掉（做成平的），按下去只輕輕往下一點、外圍一圈淡青綠（跟學生端淺色版一樣）。
+   次要按鈕（.ghost）白底淡灰框 */
+html:has(.teacher-app[data-tone="light"]) .hint-btn:active:not(:disabled) { transform: translateY(1px); box-shadow: 0 0 0 3px #8FD8CF; }
+html:has(.teacher-app[data-tone="light"]) body:has(.app.teacher-app) .hint-btn.ghost {
+  background: #FFFFFF; color: var(--ink); border: 1px solid #D5DAE3; box-shadow: none;
+}
+html:has(.teacher-app[data-tone="light"]) body:has(.app.teacher-app) .hint-btn.ghost:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-bg); }
+
+/* 彈窗：淺色遮罩、白底淡框、淡陰影，不要青色光暈 */
+html:has(.teacher-app[data-tone="light"]) body:has(.app.teacher-app) .modal-overlay { background: rgba(26, 31, 51, .25); }
+html:has(.teacher-app[data-tone="light"]) body:has(.app.teacher-app) .modal-box { background: #FFFFFF; border-color: var(--line); box-shadow: 0 18px 50px rgba(26, 31, 51, .12); }
+html:has(.teacher-app[data-tone="light"]) body:has(.app.teacher-app) .modal-close { background: #FFFFFF; border-color: var(--line); color: var(--ink-soft); }
+
+/* 輸入框、下拉選單：白底、淡灰框，選到時框變青綠 */
+html:has(.teacher-app[data-tone="light"]) body:has(.app.teacher-app) input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+html:has(.teacher-app[data-tone="light"]) body:has(.app.teacher-app) select,
+html:has(.teacher-app[data-tone="light"]) body:has(.app.teacher-app) textarea { background-color: #FFFFFF; color: var(--ink); border-color: #D5DAE3; }
+html:has(.teacher-app[data-tone="light"]) body:has(.app.teacher-app) input:focus,
+html:has(.teacher-app[data-tone="light"]) body:has(.app.teacher-app) select:focus,
+html:has(.teacher-app[data-tone="light"]) body:has(.app.teacher-app) textarea:focus { border-color: var(--accent); }
+
+/* 右上角頭像：青綠漸層、不發光 */
+html:has(.teacher-app[data-tone="light"]) .teacher-app .topbar-avatar,
+html:has(.teacher-app[data-tone="light"]) .teacher-app .profile-avatar {
+  background: linear-gradient(135deg, #3FB8AC, #0E7068); border-color: #FFFFFF; color: #FFFFFF; box-shadow: 0 0 0 1px var(--line);
+}
+html:has(.teacher-app[data-tone="light"]) .teacher-app .topbar-menu { background: #FFFFFF; border-color: var(--line); box-shadow: 0 14px 36px rgba(26, 31, 51, .12); }
+
+/* 登入頁的框 */
+html:has(.teacher-app[data-tone="light"]) .tl-card { background: #FFFFFF; border-color: var(--line); box-shadow: 0 18px 50px rgba(26, 31, 51, .12); }
+
+/* 獎牌、狀態點這些彩色小圓上的字維持白字 */
+html:has(.teacher-app[data-tone="light"]) .medal { color: #FFFFFF; }
+
+/* 監控台倒數：深色字、不發光（同學生端淺色版的計時器） */
+html:has(.teacher-app[data-tone="light"]) .teacher-app .arena-clock-value { color: var(--ink); text-shadow: none; }
+
+/* 首頁題庫卡片、已建立的競賽卡片：白底淡灰框；滑鼠移上去框變青綠（競賽卡片是綠色） */
+html:has(.teacher-app[data-tone="light"]) .teacher-app .nh-bank-card,
+html:has(.teacher-app[data-tone="light"]) .teacher-app .nh-comp-card {
+  background: #FFFFFF; border-color: var(--line); box-shadow: 0 2px 10px rgba(26, 31, 51, .05);
+}
+html:has(.teacher-app[data-tone="light"]) .teacher-app .nh-bank-card:hover { border-color: var(--accent); box-shadow: 0 10px 24px rgba(26, 31, 51, .1); }
+html:has(.teacher-app[data-tone="light"]) .teacher-app .nh-comp-card:hover { border-color: var(--d3); box-shadow: 0 10px 24px rgba(26, 31, 51, .1); }
+
+/* 監控台的暫停／恢復、結束按鈕：原本是三段漸層（底部帶一點別的顏色），淺色版改成單色的平按鈕 */
+html:has(.teacher-app[data-tone="light"]) .teacher-app .arena-pause,
+html:has(.teacher-app[data-tone="light"]) .teacher-app #pauseBtn { background: var(--d2); color: #FFFFFF; }
+html:has(.teacher-app[data-tone="light"]) .teacher-app .arena-pause.resumed,
+html:has(.teacher-app[data-tone="light"]) .teacher-app #pauseBtn.resumed { background: var(--accent); color: #FFFFFF; }
+html:has(.teacher-app[data-tone="light"]) .teacher-app .end-comp-btn { background: var(--d1); color: #FFFFFF; }
+
+/* 監控台最上面那條（題目、計時、控制按鈕）：白底淡框，不要漸層 */
+html:has(.teacher-app[data-tone="light"]) .teacher-app .mon-bar {
+  background: #FFFFFF; border-color: var(--line); box-shadow: 0 2px 10px rgba(26, 31, 51, .05);
+}
+
+/* 標題上面的小字（「過往紀錄」「賽場回顧」這類）：跟主色一樣的青綠 */
+html:has(.teacher-app[data-tone="light"]) .home-greet-kicker,
+html:has(.teacher-app[data-tone="light"]) .home-section-kicker { color: var(--accent); }

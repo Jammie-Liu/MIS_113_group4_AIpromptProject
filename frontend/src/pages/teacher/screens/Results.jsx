@@ -9,6 +9,7 @@ import RoundSuggestion from '../components/RoundSuggestion.jsx'
 import { IconBulb, IconTrophy, IconChart } from '../icons.jsx'
 import { playSuccess, playToggle, playUnlock } from '../sound.js'
 import LiveResults from '../components/LiveResults.jsx'
+import { TEACHER_LIGHT } from '../tone.js'
 
 const signed = (n) => (n > 0 ? `+${n}` : `${n}`)
 
@@ -18,10 +19,11 @@ const TABS = [
   { id: 'overview', label: '總覽' },
 ]
 
+// tone 是每個選單項目的代表色；淺色版（tone.js）用壓暗的版本，白底上才看得清楚
 const MENU = [
-  { id: 'suggestions', label: '各回合改善建議', hint: '評分 AI 每回合整理的 4D 建議', Icon: IconBulb, tone: '#FFC66D' },
-  { id: 'ranking', label: '最終排名', hint: '解方、4D 兩個排名的分數明細', Icon: IconTrophy, tone: '#00F0FF' },
-  { id: 'stats', label: '班級 4D 統計', hint: '寫入課程資料庫的統計', Icon: IconChart, tone: '#6EA8FF' },
+  { id: 'suggestions', label: '各回合改善建議', hint: '評分 AI 每回合整理的 4D 建議', Icon: IconBulb, tone: TEACHER_LIGHT ? '#D99A0B' : '#FFC66D' },
+  { id: 'ranking', label: '最終排名', hint: '解方、4D 兩個排名的分數明細', Icon: IconTrophy, tone: TEACHER_LIGHT ? '#14958C' : '#00F0FF' },
+  { id: 'stats', label: '班級 4D 統計', hint: '寫入課程資料庫的統計', Icon: IconChart, tone: TEACHER_LIGHT ? '#2F7FD0' : '#6EA8FF' },
 ]
 
 /*
@@ -297,7 +299,7 @@ function ResultsBody({ caseName, competitionId, totalRounds = 2, scoredRounds, o
               <div className="arena-section-heading compact-heading">
                 <div><p className="arena-section-kicker">課程 4D 統計</p><h3 id="stats-heading">班級 4D 統計</h3><p>這場競賽的統計已寫入課程資料庫（{fourDStats.D1.n} 位學生），可以到課程的「4D 能力成長」追蹤變化</p></div>
               </div>
-              <FourDStatsTable stats={fourDStats} tone="dark" />
+              <FourDStatsTable stats={fourDStats} tone={TEACHER_LIGHT ? 'light' : 'dark'} />
             </section>
               </div>
             )}
