@@ -1173,7 +1173,6 @@
 :where(html:has(.teacher-app[data-tone="light"])) .gd-hint-form textarea:focus{border-color:var(--accent);outline:none;}
 :where(html:has(.teacher-app[data-tone="light"])) .gd-hint-list li{color:var(--ink-soft);}
 :where(html:has(.teacher-app[data-tone="light"])) .gd-hint-list b{background:rgba(20,149,140,.12);color:var(--accent);}
-:where(html:has(.teacher-app[data-tone="light"])) .live-hints-note{color:var(--ink-faint);}
 :where(html:has(.teacher-app[data-tone="light"])) .lcm .stu-kmap-canvas{background:radial-gradient(circle at 50% 50%,rgba(20,149,140,.05),transparent 70%);}
 :where(html:has(.teacher-app[data-tone="light"])) .lcm-tabs{background:rgba(26,31,51,.024);border:1px solid var(--line);}
 :where(html:has(.teacher-app[data-tone="light"])) .lcm-tabs button{border:0;background:transparent;color:var(--ink-soft);}

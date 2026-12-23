@@ -45,9 +45,8 @@ export default function LiveHints({ competitionId, groupCount, onToast, allOnly 
       {open && (
         <div className="arena-popover live-hints-pop" role="dialog" aria-label="推播提示給學生">
           <form onSubmit={submit}>
-            {allOnly ? (
-              <p className="live-hints-note">送給全班；要送給某一組，請點那組的卡片</p>
-            ) : (
+            {/* 2026-12-23 拿掉 allOnly 時的「送給全班；要送給某一組，請點那組的卡片」說明字 */}
+            {allOnly ? null : (
               <label className="live-hints-row">
                 <span>送給</span>
                 <select value={target} onChange={(e) => setTarget(e.target.value)}>
