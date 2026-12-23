@@ -110,6 +110,14 @@ const COMPETITION_ONLY = true;
 // 競賽畫面的淺色版（2026-12-10 layoutFE_1 試做，樣式在 arena-light.css）：改成 false 就回到深色。
 // 2026-12-15 起套在學生端所有畫面（賽場代碼、選組、作答、排名揭曉、結果頁）；原本只套在作答畫面
 const ARENA_LIGHT = true;
+
+// 網址上的加入代碼（?join=代碼）：教師端監控台的 QR Code 就是這種網址（pages/teacher/components/JoinQr.jsx）。
+// 只取英數字、轉大寫、最多 6 碼，跟手動輸入的規則一樣；沒有就回傳空字串
+function readJoinCode() {
+  const raw = new URLSearchParams(window.location.search).get('join') ?? '';
+  return raw.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
+}
+
 // 測試用：預填假資料（backend 的 npm run seed）裡那場競賽的代碼
 const TEST_ARENA_CODE = '000000';
 // 「回到競賽」確認畫面上顯示的競賽狀態
@@ -135,12 +143,14 @@ export default function StudentApp({ onBack }) {
   const [hasActiveMatch, setHasActiveMatch] = useState(false);
   const [arenaState, setArenaState] = useState(null);
   const [codeModalOpen, setCodeModalOpen] = useState(COMPETITION_ONLY);
-  // 一開始是空的（2026-12-10 拿掉預設的測試場代碼 000000，學生自己輸入）
-  const [codeInput, setCodeInput] = useState('');
+  // 一開始是空的（2026-12-10 拿掉預設的測試場代碼 000000，學生自己輸入）；
+  // 掃教師端 QR Code 進來的（網址帶 ?join=代碼，2026-12-23）就先填好那個代碼
+  const [codeInput, setCodeInput] = useState(() => readJoinCode());
   // 加入賽場分兩步：先輸入賽場代碼（'code'），再輸入名字（'name'）才進賽場。
   // 競賽模式沒有登入，系統不知道是誰，所以要學生自己填；名字存進 myName，之後組員名單都用這個
   // 這個分頁已經加入過（存著通行碼）：先 'checking' 找回自己，再到 'resume' 問要回到競賽還是用新學生加入
-  const [joinStep, setJoinStep] = useState(() => (COMPETITION_ONLY && hasToken() ? 'checking' : 'code'));
+  // 掃 QR Code 進來、代碼已經填好：直接到輸入名字那一步（還是可以按「上一步」改代碼）
+  const [joinStep, setJoinStep] = useState(() => (COMPETITION_ONLY && hasToken() ? 'checking' : (readJoinCode() ? 'name' : 'code')));
   // 「回到競賽」確認畫面要顯示的：{ name, groupId, code, status }
   const [resumeInfo, setResumeInfo] = useState(null);
   const [resettingDemo, setResettingDemo] = useState(false);

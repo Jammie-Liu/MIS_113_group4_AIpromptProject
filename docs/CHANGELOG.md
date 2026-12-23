@@ -37,6 +37,28 @@
 
 ## 修改紀錄
 
+### 2026-12-23 · Claude Code（協助苡瑄，監控台加入用 QR Code）
+**做了什麼：**
+- 教師端監控台上方列最右邊，原本小小的「代碼」按鈕改成直接顯示**加入用的 QR Code＋大字賽場代碼**，
+  代碼點一下一樣是複製（`screens/Arena.jsx`、新元件 `components/JoinQr.jsx`、`teacher.css` 的 `.mon-join`）。
+- QR Code 的內容是「網站網址?join=賽場代碼」，用新裝的 `qrcode` 套件（MIT）在瀏覽器裡產生，不經過外部網站。
+- 學生掃了打開網站：`App.jsx` 看到網址有 `join` 就跳過入口首頁直接進學生端；`StudentApp.jsx` 把代碼填好、
+  直接到「輸入你的名字」那一步（可以按「上一步」改代碼）。
+- `docs/system-flow.md` 補上掃 QR Code 加入的流程、監控台代碼區的新樣子。
+
+**為什麼：**
+- 學生用手機掃就能加入，不用自己打代碼；代碼也放大，投影或站遠一點也看得清楚。
+
+**怎麼跑起來 / 怎麼驗證：**
+- 要先在 `frontend` 跑 `npm install`（新增 `qrcode` 套件）。
+- 監控台：已在瀏覽器看過寬螢幕（QR 在右邊）和 1024 寬（QR 換到下一列）兩種版面。
+- 學生端：打開 `http://localhost:5173/?join=59r5f5` 會直接到輸入名字，按「上一步」代碼欄是 `59R5F5`。
+
+**還沒做完 / 下一步：**
+- **共用檔需要 review**：`frontend/package.json`、`package-lock.json`（新套件）、`frontend/src/App.jsx`、`docs/system-flow.md`。
+- 本機開發時 QR 裡的網址是 localhost，手機掃了連不到；部署後用正式網址才能實際用手機測。
+- 投影視窗的「投影代碼」還沒有放 QR Code（`.pj-code-qr` 位置已經留好，可以直接用 `JoinQr`）。
+
 ### 2026-12-23 · Claude Code（協助苡瑄，題庫重新產生答案的提示文字）
 **做了什麼：**
 - 題庫彈窗重新產生基本答案時的提示，從「AI 正在產生基本答案（真的 AI 可能要幾十秒，好了會自動出現）」
