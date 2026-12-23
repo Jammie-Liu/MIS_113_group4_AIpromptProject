@@ -2299,7 +2299,7 @@ div.hist-link:hover .hist-arrow{color:var(--accent);transform:translateX(3px);}
 /* 公開搶答區的「整理過的地圖」（LiveClassMap 的 CompactMap）＋放大地圖的視窗 */
 .lcm-bar{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:8px;}
 .lcm-stage{font-size:12px;color:var(--ink-faint);}
-.lcm-expand{border:1px solid var(--line);background:transparent;color:var(--ink-soft);border-radius:999px;padding:3px 10px;font:inherit;font-size:11.5px;cursor:pointer;white-space:nowrap;}
+.lcm-expand{border:1px solid var(--line);background:transparent;color:var(--ink-soft);border-radius:999px;width:30px;height:30px;padding:0;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;}
 .lcm-expand:hover{border-color:var(--accent);color:var(--accent);}
 .lcm-compact{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:10px;scrollbar-width:thin;padding-right:2px;}
 .lcm-clusters{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;}
