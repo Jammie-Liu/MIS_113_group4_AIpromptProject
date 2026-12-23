@@ -216,7 +216,7 @@ main{padding:28px;}
 /* bank detail modal */
 .modal-overlay{position:fixed;inset:0;background:rgba(20,22,36,.52);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:24px;z-index:100;opacity:0;pointer-events:none;transition:opacity .22s ease;}
 .modal-overlay.show{opacity:1;pointer-events:auto;}
-.modal-box{background:var(--card);border-radius:18px;border:2px solid var(--ink);max-width:640px;width:100%;max-height:calc(85vh / var(--ui-zoom, 1));overflow:hidden;position:relative;display:flex;flex-direction:column;transform:translateY(14px) scale(.98);transition:transform .22s ease;box-shadow:0 10px 0 rgba(28,32,51,.12);}
+.modal-box{background:var(--card);border-radius:18px;border:2px solid var(--ink);max-width:min(640px,92vw);width:100%;max-height:calc(85vh / var(--ui-zoom, 1));overflow:hidden;position:relative;display:flex;flex-direction:column;transform:translateY(14px) scale(.98);transition:transform .22s ease;box-shadow:0 10px 0 rgba(28,32,51,.12);}
 .modal-overlay.show .modal-box{transform:translateY(0) scale(1);}
 .modal-scroll{overflow-y:auto;padding:26px 28px 22px;flex:1 1 auto;min-height:0;}
 .modal-close{position:absolute;top:16px;right:16px;width:32px;height:32px;border-radius:9px;border:1.5px solid var(--line);background:var(--card);display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--ink-soft);flex:none;transition:border-color .15s ease,color .15s ease,transform .12s ease;z-index:3;}
@@ -467,7 +467,7 @@ main{padding:28px;}
 /* team detail */
 
 
-.toast-hint{position:fixed;right:26px;bottom:26px;width:290px;z-index:70;background:var(--card);border:2px solid var(--ink);border-radius:14px;box-shadow:0 8px 0 rgba(28,32,51,.15);padding:14px 15px;transform:translateY(20px) scale(.96);opacity:0;pointer-events:none;transition:all .4s cubic-bezier(.2,.8,.3,1);color:var(--ink);}
+.toast-hint{position:fixed;right:26px;bottom:26px;width:min(290px,calc(100% - 52px));z-index:70;background:var(--card);border:2px solid var(--ink);border-radius:14px;box-shadow:0 8px 0 rgba(28,32,51,.15);padding:14px 15px;transform:translateY(20px) scale(.96);opacity:0;pointer-events:none;transition:all .4s cubic-bezier(.2,.8,.3,1);color:var(--ink);}
 .toast-hint.show{transform:translateY(0) scale(1);opacity:1;}
 .toast-hint .who{font-size:11px;color:var(--ink-soft);margin-bottom:6px;}
 .toast-hint .body{font-size:13.5px;line-height:1.6;}
@@ -511,7 +511,7 @@ main{padding:28px;}
 .slider::before{content:'';position:absolute;width:18px;height:18px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.2);}
 .switch input:checked + .slider{background:var(--accent);}
 .switch input:checked + .slider::before{transform:translateX(18px);}
-.set-input{padding:8px 11px;border:1.5px solid var(--line);border-radius:9px;font-size:13px;width:220px;transition:border-color .15s ease;}
+.set-input{padding:8px 11px;border:1.5px solid var(--line);border-radius:9px;font-size:13px;width:min(220px,100%);transition:border-color .15s ease;}
 .set-input:focus{border-color:var(--accent);outline:none;}
 
 /* arena: team progress meta / hinted tag */
@@ -571,7 +571,7 @@ main{padding:28px;}
 .arena-tool-btn{appearance:none;padding:9px 12px;border:1px solid rgba(177,193,235,.22);border-radius:10px;background:rgba(177,193,235,.07);color:#E7EAF4;font:700 11px 'Noto Sans TC',sans-serif;cursor:pointer;transition:background .15s ease,border-color .15s ease;}
 .arena-tool-btn:hover:not(:disabled),.arena-tool-btn[aria-expanded="true"]{background:rgba(0,240,255,.12);border-color:rgba(0,240,255,.4);color:#A8FAFF;}
 .arena-tool-btn:disabled{opacity:.4;cursor:not-allowed;}
-.arena-popover{position:absolute;top:calc(100% + 8px);right:0;z-index:30;width:290px;padding:14px;border:1px solid rgba(177,193,235,.2);border-radius:14px;background:#1D2238;box-shadow:0 18px 40px rgba(5,8,18,.45);animation:feedIn .18s ease both;}
+.arena-popover{position:absolute;top:calc(100% + 8px);right:0;z-index:30;width:min(290px,80vw);padding:14px;border:1px solid rgba(177,193,235,.2);border-radius:14px;background:#1D2238;box-shadow:0 18px 40px rgba(5,8,18,.45);animation:feedIn .18s ease both;}
 .code-popover{display:flex;flex-direction:column;align-items:center;gap:8px;width:220px;text-align:center;}
 .code-popover>span{font-size:10px;color:#AEB9D5;}
 .code-popover strong{font-size:28px;letter-spacing:.18em;color:#00F0FF;}
@@ -580,7 +580,7 @@ main{padding:28px;}
 .hints-popover>p{margin:0 0 2px;font-size:9.5px;line-height:1.6;color:#AEB9D5;}
 .arena-bar .arena-pause,.arena-bar .end-comp-btn{padding:9px 14px;font-size:11.5px;}
 
-.arena-dashboard{grid-template-columns:minmax(0,1fr) 320px;align-items:start;}
+.arena-dashboard{grid-template-columns:minmax(0,1fr) clamp(260px,26%,420px);align-items:start;}
 @media (max-width:1100px){.arena-dashboard{grid-template-columns:1fr;}}
 .arena-team-card{min-height:0;}
 .arena-team-flags{margin-top:10px;}
@@ -743,7 +743,7 @@ main{padding:28px;}
 .td-alert div{display:flex;flex-direction:column;gap:3px;}
 .td-alert b{font-size:12.5px;color:#FFD3D3;}
 .td-alert span{font-size:11px;line-height:1.6;color:#F5A0A8;}
-.td-grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:14px;align-items:start;}
+.td-grid{display:grid;grid-template-columns:minmax(0,1fr) clamp(260px,30%,440px);gap:14px;align-items:start;}
 @media (max-width:1000px){.td-grid{grid-template-columns:1fr;}}
 .td-main{padding:0;overflow:hidden;}
 .td-tabs{display:flex;gap:4px;padding:8px;border-bottom:1px solid rgba(177,193,235,.12);}
@@ -823,7 +823,7 @@ main{padding:28px;}
 .rs-podium-title small{font-size:10px;font-weight:500;color:#8E9AB9;}
 .rs-table-title{margin:4px 0 8px;font-size:13px;color:#fff;}
 .rs-table-wrap+.rs-table-wrap{margin-top:16px;}
-.rs-podium-stage{display:grid;grid-template-columns:repeat(3,minmax(0,200px));justify-content:center;align-items:end;gap:14px;min-height:250px;}
+.rs-podium-stage{display:grid;grid-template-columns:repeat(3,minmax(0,clamp(140px,18%,240px)));justify-content:center;align-items:end;gap:14px;min-height:250px;}
 .rs-pod{display:flex;flex-direction:column;align-items:stretch;}
 .rs-pod-card{display:flex;flex-direction:column;align-items:center;gap:3px;padding:12px 8px;text-align:center;color:#fff;transition:transform .6s cubic-bezier(.3,1.4,.4,1),opacity .4s ease;opacity:.55;transform:translateY(16px);}
 .rs-pod.shown .rs-pod-card{opacity:1;transform:translateY(0);}
@@ -887,7 +887,7 @@ main{padding:28px;}
 .rs-total{text-align:right;}
 .rs-total span{display:block;font-size:9.5px;color:#AEB9D5;}
 .rs-total b{font:800 36px 'JetBrains Mono',monospace;color:#00F0FF;line-height:1.1;}
-.rs-score-row{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:18px;align-items:center;}
+.rs-score-row{display:grid;grid-template-columns:minmax(0,1fr) clamp(280px,38%,480px);gap:18px;align-items:center;}
 @media (max-width:900px){.rs-score-row{grid-template-columns:1fr;}}
 .rs-compose h4,.rs-radar-box h4,.rs-block h4,.rs-priority h4,.rs-vote h4,.rs-side h4{margin:0 0 10px;font-size:12.5px;color:#fff;display:flex;align-items:center;gap:8px;}
 .rs-block h4 em,.rs-priority h4 em,.rs-vote h4 em{margin-left:auto;font:800 11px 'JetBrains Mono',monospace;font-style:normal;color:#00F0FF;}
@@ -974,7 +974,7 @@ main{padding:28px;}
 .fk-stats span{font-size:10px;color:#AEB9D5;}
 .fk-stats .warn{border-color:rgba(240,123,134,.45);background:rgba(193,73,91,.12);}
 .fk-stats .warn b{color:#F5A0A8;}
-.fk-body{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:16px;align-items:start;}
+.fk-body{display:grid;grid-template-columns:minmax(0,1fr) clamp(200px,24%,320px);gap:16px;align-items:start;}
 @media (max-width:1000px){.fk-body{grid-template-columns:1fr;}}
 .fk-matrix-wrap{overflow-x:auto;border:1px solid rgba(177,193,235,.12);border-radius:14px;}
 .fk-matrix{width:100%;border-collapse:collapse;font-size:12px;color:#E7EAF4;}
@@ -1855,7 +1855,7 @@ input[type=datetime-local]::-webkit-calendar-picker-indicator:hover{opacity:1;}
 .nh-filter-btn:hover:not(:disabled),.nh-filter-btn.active{border-color:var(--accent);color:var(--accent);}
 .nh-filter-btn:disabled{opacity:.5;cursor:default;}
 .nh-filter-caret{font-size:11px;opacity:.7;}
-.nh-filter-pop{position:absolute;right:0;top:calc(100% + 8px);z-index:25;width:280px;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 14px 32px rgba(0,0,0,.4);padding:12px;animation:slotPop .18s ease both;}
+.nh-filter-pop{position:absolute;right:0;top:calc(100% + 8px);z-index:25;width:min(280px,80vw);background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 14px 32px rgba(0,0,0,.4);padding:12px;animation:slotPop .18s ease both;}
 .nh-filter-head{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;color:var(--ink-soft);margin-bottom:8px;}
 .nh-filter-head .lib-link:disabled{opacity:.4;cursor:default;text-decoration:none;}
 .nh-filter-list{display:grid;gap:2px;max-height:220px;overflow-y:auto;}
@@ -2027,7 +2027,7 @@ div.hist-link:hover .hist-arrow{color:var(--accent);transform:translateX(3px);}
 
 /* 教師推播提示（接後端，components/LiveHints.jsx） */
 .live-hints{position:relative;display:inline-block;}
-.live-hints-pop{position:absolute;top:calc(100% + 6px);left:0;z-index:30;width:320px;display:flex;flex-direction:column;gap:10px;}
+.live-hints-pop{position:absolute;top:calc(100% + 6px);left:0;z-index:30;width:min(320px,80vw);display:flex;flex-direction:column;gap:10px;}
 .live-hints-pop form{display:flex;flex-direction:column;gap:8px;}
 .live-hints-row{display:flex;align-items:center;gap:8px;font-size:13px;}
 .live-hints-pop textarea{width:100%;resize:vertical;font:inherit;font-size:13px;}
@@ -2126,10 +2126,13 @@ div.hist-link:hover .hist-arrow{color:var(--accent);transform:translateX(3px);}
 .mon-alert.next{background:rgba(0,240,255,.08);border-color:rgba(0,240,255,.3);color:var(--accent);}
 
 /* 主體：左題目（可收合）＋右各組 */
-.mon-body{flex:1;min-height:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:var(--mon-gap);}
+.mon-body{flex:1;min-height:0;display:grid;grid-template-columns:clamp(220px,19%,360px) minmax(0,1fr);gap:var(--mon-gap);}
+/* 題目欄的比例寬度寫在格線上（寫在 .mon-q 本身的 % 在 auto 欄裡會算錯）；收合時只留窄條 */
+.mon-body:has(.mon-q.collapsed){grid-template-columns:auto minmax(0,1fr);}
 
 /* 2. 題目：像一張插在左邊的資料夾，右上角缺一個角；收合時剩一條直條 */
-.mon-q{width:280px;min-height:0;display:flex;flex-direction:column;border-radius:24px 6px 24px 24px;background:linear-gradient(180deg,rgba(0,240,255,.07),rgba(0,240,255,0) 40%),#141826;border:1px solid rgba(0,240,255,.25);overflow:hidden;}
+/* 2026-12-23：版面寬度改用比例（clamp(最小, %, 最大)），不同螢幕大小都照比例分配，不寫死 px；題目欄寬度見 .mon-body */
+.mon-q{width:auto;min-height:0;display:flex;flex-direction:column;border-radius:24px 6px 24px 24px;background:linear-gradient(180deg,rgba(0,240,255,.07),rgba(0,240,255,0) 40%),#141826;border:1px solid rgba(0,240,255,.25);overflow:hidden;}
 .mon-q-head{display:flex;align-items:center;justify-content:space-between;padding:12px 16px 8px;}
 .mon-q-head h3{margin:0;font-size:15px;}
 .mon-q-toggle{border:0;background:transparent;color:var(--ink-soft);cursor:pointer;width:30px;height:30px;padding:0;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;}
@@ -2167,7 +2170,7 @@ div.hist-link:hover .hist-arrow{color:var(--accent);transform:translateX(3px);}
 .mon-chip{padding:3px 10px;border-radius:999px;border:1px solid var(--line);font-size:11.5px;color:var(--ink-soft);}
 .mon-chip b{color:var(--ink);font-family:'JetBrains Mono',monospace;}
 .mon-chip.warn{border-color:rgba(255,201,60,.45);color:#FFD77F;}
-.mon-groups-body{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:var(--mon-gap);}
+.mon-groups-body{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) clamp(260px,28%,460px);gap:var(--mon-gap);}
 /* 各組卡片只是幾條長條，不用撐滿：每列最高 190px，空間不夠時一起縮；多出來的空間留在下面 */
 .mon-grid{min-height:0;display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));grid-template-rows:repeat(var(--rows),minmax(0,190px));align-content:start;gap:10px;}
 .mon-note{margin:0;font-size:12.5px;color:var(--ink-faint);}
@@ -2236,14 +2239,15 @@ div.hist-link:hover .hist-arrow{color:var(--accent);transform:translateX(3px);}
    先藏組員圓點，再藏 4D 四條長條（留圓環），太窄時組名和分數上下排——內容不會互相疊在一起 */
 .mg-card>*{flex-shrink:0;}
 @container (max-height: 178px){.mg-members{display:none;}}
-@container (max-height: 138px){.mg-dims{display:none;}.mg-donut{width:40px;height:40px;}.mg-mid{position:absolute;right:12px;top:50%;transform:translateY(-62%);}}
-@container (max-height: 104px){.mg-mid{position:static;transform:none;}}
-@container (max-width: 205px){.mg-dims{display:none;}.mg-top{flex-direction:column;align-items:flex-start;gap:0;}.mg-mid{position:static;transform:none;}}
+@container (max-height: 138px){.mg-dims{display:none;}.mg-donut{width:40px;height:40px;}.mg-mid{position:absolute;right:12px;top:50%;transform:translateY(-50%);}.mg-top{padding-right:50px;}}
+/* 2026-12-23 修：卡片矮的時候 4D 圓圈浮在右邊，分數（.mg-top 右邊）往左讓 50px，兩個才不會疊在一起 */
+@container (max-height: 104px){.mg-mid{position:static;transform:none;}.mg-top{padding-right:0;}}
+@container (max-width: 205px){.mg-dims{display:none;}.mg-top{flex-direction:column;align-items:flex-start;gap:0;padding-right:0;}.mg-mid{position:static;transform:none;}}
 /* 螢幕不夠寬（筆電）時，題目和公開搶答區窄一點，把寬度讓給各組卡片 */
 @media (max-width:1500px){.mon-q{width:236px;}.mon-groups-body{grid-template-columns:minmax(0,1fr) 270px;}.mon-q-files ul{grid-template-columns:1fr 1fr;}}
 
 /* 監控台：點一組後的詳細視窗（LiveGroupsBoard 的 GroupDetailModal，2026-12-09） */
-.gd-modal{max-width:760px;}
+.gd-modal{max-width:min(760px,92vw);}
 .gd-head{--g:#00F0FF;display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px;padding-right:44px;}
 .gd-head h3{margin:0 6px 0 0;display:flex;align-items:center;gap:8px;font-size:19px;}
 .gd-head h3 i{width:11px;height:11px;border-radius:50%;background:var(--g);box-shadow:0 0 8px var(--g);}
