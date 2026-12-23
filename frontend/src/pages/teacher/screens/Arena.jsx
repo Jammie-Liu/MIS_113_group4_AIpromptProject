@@ -49,7 +49,7 @@ const SCORING_SECONDS = 4
 const SUGGEST_MS = 5000
 const ARENA_CACHE = new Map()
 // 投影視窗的標題（題目／全班答案／加入代碼共用同一個視窗，按哪顆就切成哪個內容）
-const PROJECT_TITLES = { question: '題目', answers: '全班答案', code: '加入代碼' }
+const PROJECT_TITLES = { question: '題目', answers: '全班答案' }
 // 監控台倒數的方形外框：圓角方形，從上邊正中間開始順時針畫一圈
 
 const CLOCK_LABEL = { ready: '等待開始競賽', playing: '本回合剩餘', scoring: 'AI 評分中', between: '回合結束', finished: '競賽結束' }
@@ -477,7 +477,7 @@ export default function Arena({ config, onBack, backLabel, onOpenTeam, onEnd, on
 
   const projectorEl = projectorWin && (
     <ProjectorWindow win={projectorWin} title={`${PROJECT_TITLES[projectMode] ?? '投影'}｜${config.caseName}`} onClose={() => setProjectorWin(null)}>
-      <ProjectorView mode={projectMode} title={config.caseName} caseData={config.caseData} note={config.note} kmap={kmap} win={projectorWin} code={config.code} monitor={live ? monitor.data : null} />
+      <ProjectorView mode={projectMode} title={config.caseName} caseData={config.caseData} note={config.note} kmap={kmap} win={projectorWin} monitor={live ? monitor.data : null} />
     </ProjectorWindow>
   )
 
@@ -579,7 +579,8 @@ export default function Arena({ config, onBack, backLabel, onOpenTeam, onEnd, on
               <button className="hint-btn sm end-comp-btn" disabled={controlling} onClick={endCompetition} title="提前結束整場競賽，直接前往評分">結束並評分 →</button>
             </div>
             <div className="mon-actions-sub">
-              {[['question', '投影題目'], ['answers', '投影答案'], ['code', '投影代碼']].map(([mode, label]) => {
+              {/* 2026-12-23 拿掉「投影代碼」：加入代碼和 QR Code 已經直接顯示在控制列最右邊 */}
+              {[['question', '投影題目'], ['answers', '投影答案']].map(([mode, label]) => {
                 const on = projectorWin && projectMode === mode
                 return (
                   <button key={mode} type="button" className={`mon-sub-btn${on ? ' on' : ''}`} onClick={() => toggleProjector(mode)} aria-pressed={Boolean(on)}

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { TEAM_COLORS, copyText } from '../data.js'
+import { TEAM_COLORS } from '../data.js'
 import './projector.css'
 import LiveClassMap from './LiveClassMap.jsx'
 import { TEACHER_LIGHT } from '../tone.js'
@@ -90,18 +90,10 @@ export default function ProjectorWindow({ win, title, onClose, children }) {
 
 // 投影畫面本身：詳細題目＋全班答案（依面向分組，每則答案標隊伍顏色）
 /*
-  mode：'question' 題目、'answers' 全班答案、'code' 加入代碼（2026-12-09）。
-  加入代碼：超大的賽場代碼，下面一顆「複製代碼」給老師用；右邊留了放 QR Code 的位置（.pj-code-qr），之後有連結就放進去。
+  mode：'question' 題目、'answers' 全班答案。
+  （2026-12-09 加過 'code' 投影加入代碼，2026-12-23 拿掉：加入代碼和 QR Code 已經直接顯示在監控台控制列最右邊）
 */
-export function ProjectorView({ mode, title, caseData, note, kmap, win, code, monitor }) {
-  const [copied, setCopied] = useState(false)
-  // 按鈕是在投影視窗裡按的，要用投影視窗自己的剪貼簿（主視窗那時候沒有焦點，用主視窗的會失敗）
-  function copyCode() {
-    const done = () => { setCopied(true); win?.setTimeout(() => setCopied(false), 1600) }
-    const clip = win?.navigator?.clipboard
-    if (clip?.writeText) clip.writeText(code).then(done).catch(() => { copyText(code); done() })
-    else { copyText(code); done() }
-  }
+export function ProjectorView({ mode, title, caseData, note, kmap, win, monitor }) {
   const covered = kmap.filter((node) => node.teams.length > 0).length
   function toggleFullscreen() {
     const doc = win?.document
@@ -114,23 +106,11 @@ export function ProjectorView({ mode, title, caseData, note, kmap, win, code, mo
     <div className="pj-root">
       <header className="pj-head">
         <div>
-          <span className="pj-kicker">{{ question: '本題題目', answers: '全班答案', code: '加入競賽' }[mode]}</span>
+          <span className="pj-kicker">{{ question: '本題題目', answers: '全班答案' }[mode]}</span>
           <h1>{title}</h1>
         </div>
         <button type="button" className="pj-fs-btn" onClick={toggleFullscreen}>全螢幕</button>
       </header>
-
-      {mode === 'code' && (
-        <section className="pj-code">
-          <div className="pj-code-main">
-            <p className="pj-code-hint">打開學生端，輸入這組代碼加入競賽</p>
-            <strong className="pj-code-value" aria-label={`賽場代碼 ${code}`}>{code}</strong>
-            <button type="button" className="pj-code-copy" onClick={copyCode}>{copied ? '✓ 已複製' : '複製代碼'}</button>
-          </div>
-          {/* 之後要放這場競賽的 QR Code 就放在這裡 */}
-          <div className="pj-code-qr" hidden />
-        </section>
-      )}
 
       {mode === 'question' && caseData && (
         <section className="pj-question">

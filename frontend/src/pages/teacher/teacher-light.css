@@ -371,7 +371,7 @@
 :where(html:has(.teacher-app[data-tone="light"])) .km-leaf{border:1.5px solid color-mix(in srgb,var(--dot) 55%,transparent);background:linear-gradient(145deg,#F1F4F8,#FFFFFF);color:#1A1F33;}
 :where(html:has(.teacher-app[data-tone="light"])) .km-leaf-who small{color:#4A5168;}
 :where(html:has(.teacher-app[data-tone="light"])) .km-leaf p{color:#1A1F33;}
-:where(html:has(.teacher-app[data-tone="light"])) .km-node-body{color:inherit;border:1.5px solid rgba(20,149,140,.2) * .7));background:linear-gradient(145deg,#F1F4F8,#F1F4F8);box-shadow:0 0 calc(var(--cov) * 24px) #14958C * .45));}
+:where(html:has(.teacher-app[data-tone="light"])) .km-node-body{color:inherit;border:1.5px solid rgba(20,149,140,calc(.2 + var(--cov) * .7));background:linear-gradient(145deg,#F1F4F8,#F1F4F8);box-shadow:0 0 calc(var(--cov) * 24px) rgba(20,149,140,calc(var(--cov) * .45));}
 :where(html:has(.teacher-app[data-tone="light"])) .km-node.empty .km-node-body{border:1.5px dashed #BB1B2A;background:linear-gradient(rgba(171,58,75,.112),rgba(171,58,75,.112)),#F1F4F8;box-shadow:none;}
 :where(html:has(.teacher-app[data-tone="light"])) .km-node.origin .km-node-body{border-color:#5D2AAC;background:linear-gradient(rgba(111,66,164,.154),rgba(111,66,164,.154)),#F1F4F8;}
 :where(html:has(.teacher-app[data-tone="light"])) .km-node-empty{color:#BB1B2A;}

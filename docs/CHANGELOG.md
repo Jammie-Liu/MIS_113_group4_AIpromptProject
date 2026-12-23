@@ -37,6 +37,23 @@
 
 ## 修改紀錄
 
+### 2026-12-23 · Claude Code（協助苡瑄，拿掉投影代碼、修正式 build 失敗）
+**做了什麼：**
+- 監控台拿掉「投影代碼」按鈕，投影視窗也拿掉加入代碼的畫面和樣式（`screens/Arena.jsx`、
+  `components/ProjectorWindow.jsx`、`components/projector.css`）；加入代碼和 QR Code 已經直接顯示在控制列最右邊。
+- **修正 `npm run build` 失敗**：今天新增的 `teacher-light.css` 裡有一條 `rgba(...,calc(...))`（`.km-node-body`）
+  換色時括號被切壞，開發模式（npm run dev）看不出來，但正式 build 會報錯。已修好並重新產生，`npx vite build` 通過。
+- `docs/system-flow.md` 監控台下排按鈕的說明跟著改。
+
+**為什麼：**
+- 投影代碼跟控制列上的 QR Code＋代碼重複。
+
+**怎麼跑起來 / 怎麼驗證：**
+- 監控台下排只剩「投影題目／投影答案」；`cd frontend && npx vite build` 成功。
+
+**還沒做完 / 下一步：**
+- 無。
+
 ### 2026-12-23 · Claude Code（協助苡瑄，監控台倒數改成學生端樣式）
 **做了什麼：**
 - 監控台上方列的倒數拿掉圓角方框（隨時間減少的外框）和「等待開始競賽／本階段剩餘」說明字，
