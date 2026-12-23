@@ -171,15 +171,28 @@ export function BankFormModal({ show, editing, user, onClose, onSave }) {
   基本答案（接後端）：打開題庫就去拿這份題目的詳情（docs/api-teacher-competition.md 2.2）。
   基本答案由 AI 在背景產生：baselineStatus 是 generating 時每 2 秒再問一次，好了就顯示。
 */
+// 「產生中」超過這麼久還沒好，就當作可能卡住了，顯示「重新產生」按鈕（真的 AI 通常幾十秒內會好）
+const BASELINE_STUCK_MS = 60 * 1000
+
+/*
+  2026-12-17：自己的題目，「重新產生」按鈕不再藏起來（之前「產生中」和「發起過競賽」時按鈕直接不見，老師不知道為什麼）：
+  - 產生中超過一分鐘 → 顯示「可能卡住了。重新產生」
+  - 發起過競賽 → 按鈕照樣顯示，按下去後端會回 409（ISSUE_IN_USE），用 toast 把後端的原因顯示出來
+  後端目前不允許「產生中」或「發起過競賽」的題目重新產生（docs/api-teacher-competition.md 2.5），
+  這兩種情況按了會看到後端的錯誤訊息；要真的能重新產生，需要競賽後端那邊調整，前端不用再改。
+*/
 function BasicAnswers({ bankId, mine, onToast, onStatus }) {
   const [detail, setDetail] = useState(null)
   const [error, setError] = useState('')
+  // 這個視窗第一次看到「產生中」的時間；輪詢每 2 秒會 setDetail 重畫，畫面重畫時拿現在時間比一下就知道等多久了
+  const waitingSinceRef = useRef(null)
 
   useEffect(() => {
     let stopped = false
     let timer = null
     setDetail(null)
     setError('')
+    waitingSinceRef.current = null
     const load = async () => {
       try {
         const d = await getIssue(bankId)
@@ -197,6 +210,7 @@ function BasicAnswers({ bankId, mine, onToast, onStatus }) {
 
   async function regenerate() {
     try {
+      waitingSinceRef.current = null
       setDetail(await regenerateBasicAnswers(bankId))
       onStatus?.(bankId, 'generating')
       // 重新產生後也要一直問到好為止：重新觸發上面的 useEffect 太繞，直接用同一套輪詢
@@ -212,6 +226,13 @@ function BasicAnswers({ bankId, mine, onToast, onStatus }) {
     }
   }
 
+  if (detail?.baselineStatus === 'generating') {
+    if (waitingSinceRef.current === null) waitingSinceRef.current = Date.now()
+  } else {
+    waitingSinceRef.current = null
+  }
+  const waitingLong = waitingSinceRef.current !== null && Date.now() - waitingSinceRef.current > BASELINE_STUCK_MS
+
   if (error) return <section className="lib-basic"><h3>基本答案</h3><p className="lib-basic-note">{error}</p></section>
   if (!detail) return <section className="lib-basic"><h3>基本答案</h3><Spinner label="基本答案載入中" /></section>
   return (
@@ -219,6 +240,9 @@ function BasicAnswers({ bankId, mine, onToast, onStatus }) {
       <h3>基本答案 <small>由 AI 產生</small></h3>
       {detail.baselineStatus === 'generating' && (
         <Spinner label="AI 正在產生基本答案（真的 AI 可能要幾十秒，好了會自動出現）" />
+      )}
+      {detail.baselineStatus === 'generating' && mine && waitingLong && (
+        <p className="lib-basic-note">等超過一分鐘還沒好，可能卡住了。<button type="button" className="lib-link" onClick={regenerate}>重新產生</button></p>
       )}
       {detail.baselineStatus === 'failed' && (
         <p className="lib-basic-note">AI 產生失敗。{mine && <button type="button" className="lib-link" onClick={regenerate}>重新產生</button>}</p>
@@ -231,7 +255,7 @@ function BasicAnswers({ bankId, mine, onToast, onStatus }) {
           )}
         </div>
       ))}
-      {detail.baselineStatus === 'ready' && mine && detail.competitionCount === 0 && (
+      {detail.baselineStatus === 'ready' && mine && (
         <button type="button" className="lib-link" onClick={regenerate}>整組重新產生</button>
       )}
     </section>
