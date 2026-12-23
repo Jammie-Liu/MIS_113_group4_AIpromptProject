@@ -49,9 +49,8 @@ const SCORING_SECONDS = 4
 const SUGGEST_MS = 5000
 const ARENA_CACHE = new Map()
 // 投影視窗的標題（題目／全班答案／加入代碼共用同一個視窗，按哪顆就切成哪個內容）
-const PROJECT_TITLES = { question: '題目', answers: '全班答案', code: '加入代碼' }
+const PROJECT_TITLES = { question: '題目', answers: '全班答案' }
 // 監控台倒數的方形外框：圓角方形，從上邊正中間開始順時針畫一圈
-const SQUARE_PATH = 'M40 6 H62 A12 12 0 0 1 74 18 V62 A12 12 0 0 1 62 74 H18 A12 12 0 0 1 6 62 V18 A12 12 0 0 1 18 6 Z'
 
 const CLOCK_LABEL = { ready: '等待開始競賽', playing: '本回合剩餘', scoring: 'AI 評分中', between: '回合結束', finished: '競賽結束' }
 const PHASE_LABEL = { ready: '等待開始', playing: '進行中', scoring: '評分中', between: '已結束', finished: '已結束' }
@@ -478,7 +477,7 @@ export default function Arena({ config, onBack, backLabel, onOpenTeam, onEnd, on
 
   const projectorEl = projectorWin && (
     <ProjectorWindow win={projectorWin} title={`${PROJECT_TITLES[projectMode] ?? '投影'}｜${config.caseName}`} onClose={() => setProjectorWin(null)}>
-      <ProjectorView mode={projectMode} title={config.caseName} caseData={config.caseData} note={config.note} kmap={kmap} win={projectorWin} code={config.code} monitor={live ? monitor.data : null} />
+      <ProjectorView mode={projectMode} title={config.caseName} caseData={config.caseData} note={config.note} kmap={kmap} win={projectorWin} monitor={live ? monitor.data : null} />
     </ProjectorWindow>
   )
 
@@ -540,8 +539,6 @@ export default function Arena({ config, onBack, backLabel, onOpenTeam, onEnd, on
     示範用的回合制（沒有 competitionId）還是用下面原本的版面。
   */
   if (live) {
-    const stageSeconds = (config.timeLimit || 1) * 60
-    const ringPct = phase === 'ready' ? 1 : Math.max(0, Math.min(1, totalSeconds / stageSeconds))
     return (
       <div className="arena-screen mon-live">
         <header className="mon-bar">
@@ -551,29 +548,13 @@ export default function Arena({ config, onBack, backLabel, onOpenTeam, onEnd, on
               <span className="arena-live-dot" aria-hidden="true" />
               <h2 title={config.caseName}>{config.caseName}</h2>
             </div>
-            <ol className="mon-stages" aria-label="階段進度">
-              {[1, 2].map((n) => {
-                const done = completedRounds.includes(n)
-                const current = n === round && phase !== 'finished' && !done
-                return (
-                  <li key={n} className={done ? 'done' : current ? 'current' : ''}>
-                    <b>{n === 1 ? '找原因' : '找解方'}</b>
-                    <span>{done ? '✓ 已完成' : current ? (isPaused ? '暫停中' : PHASE_LABEL[phase]) : '尚未開始'}</span>
-                  </li>
-                )
-              })}
-            </ol>
           </div>
 
           <div className={`mon-clock${lowTime ? ' low-time' : ''}${criticalTime ? ' critical-time' : ''}${isPaused ? ' paused' : ''}`}>
-            {/* 倒數外框是圓角方形（2026-12-09 從圓形改）：pathLength=100，dasharray 直接用百分比，從上邊中間順時針減少 */}
-            <svg className="mon-ring" viewBox="0 0 80 80" aria-hidden="true">
-              <path className="mon-ring-track" d={SQUARE_PATH} pathLength="100" />
-              <path className="mon-ring-fill" d={SQUARE_PATH} pathLength="100" style={{ strokeDasharray: `${ringPct * 100} 100` }} />
-            </svg>
-            <div className="mon-clock-copy">
+            {/* 倒數（2026-12-23 改成跟學生端一樣）：只放大大的剩餘時間，不要外框和說明字；暫停時左邊多一個閃爍的暫停圖示 */}
+            <div className="mon-timer" role="timer" aria-label={phase === 'playing' ? (isPaused ? '已暫停，本階段剩餘時間' : '本階段剩餘時間') : CLOCK_LABEL[phase]}>
+              {isPaused && <span className="mon-timer-paused" title="競賽已暫停"><IconPause size={22} /></span>}
               <strong>{phase === 'finished' ? '— —' : statTime}</strong>
-              <span>{phase === 'playing' ? (isPaused ? '已暫停' : '本階段剩餘') : CLOCK_LABEL[phase]}</span>
             </div>
             <div className="mon-add">
               <button type="button" title="全班加時 1 分鐘" disabled={!playing || controlling} onClick={() => addTime(1)}>+1 分</button>
@@ -595,10 +576,10 @@ export default function Arena({ config, onBack, backLabel, onOpenTeam, onEnd, on
               {round === 1 && playing && (
                 <button type="button" className="arena-tool-btn" disabled={controlling} onClick={openStageTwo} title="結束找原因，開放找解方，倒數重新開始">開放找解方</button>
               )}
-              <button className="hint-btn sm end-comp-btn" disabled={controlling} onClick={endCompetition} title="提前結束整場競賽，直接前往評分">結束並評分 →</button>
             </div>
             <div className="mon-actions-sub">
-              {[['question', '投影題目'], ['answers', '投影答案'], ['code', '投影代碼']].map(([mode, label]) => {
+              {/* 2026-12-23 拿掉「投影代碼」：加入代碼和 QR Code 已經直接顯示在控制列最右邊 */}
+              {[['question', '投影題目'], ['answers', '投影答案']].map(([mode, label]) => {
                 const on = projectorWin && projectMode === mode
                 return (
                   <button key={mode} type="button" className={`mon-sub-btn${on ? ' on' : ''}`} onClick={() => toggleProjector(mode)} aria-pressed={Boolean(on)}
@@ -610,19 +591,20 @@ export default function Arena({ config, onBack, backLabel, onOpenTeam, onEnd, on
             </div>
           </div>
 
-          {/* 加入代碼（2026-12-23）：直接顯示 QR Code＋大大的代碼，學生用手機掃或照著打都可以；點代碼一樣是複製 */}
+          {/* 加入代碼（2026-12-23）：直接顯示 QR Code＋大大的代碼，學生用手機掃或照著打都可以；點代碼一樣是複製。代碼下面是「結束並評分」 */}
           <div className="mon-join">
             <JoinQr code={config.code} size={100} />
             <div className="mon-join-copy">
-              <span className="mon-join-label">掃描或輸入代碼加入</span>
               <button type="button" className={`mon-join-code${codeCopied ? ' copied' : ''}`} onClick={copyCode} title="點一下複製學生加入代碼">
                 {codeCopied ? '✓ 已複製' : <b className="mono">{config.code}</b>}
               </button>
+              {/* 2026-12-23 從上面那排按鈕移到代碼下面，顏色從紅色改成主色（淺色版青綠） */}
+              <button className="hint-btn sm mon-end-btn" disabled={controlling} onClick={endCompetition} title="提前結束整場競賽，直接前往評分">結束並評分 →</button>
             </div>
           </div>
         </header>
 
-        {isPaused && <div className="mon-alert" role="status"><IconPause size={13} /> 競賽已暫停，學生目前不能作答。</div>}
+        {/* 2026-12-23 拿掉「競賽已暫停」提示列：倒數旁邊已經有紅色暫停圖示、按鈕也變成「恢復」 */}
         {playing && !isPaused && totalSeconds === 0 && (
           <div className="mon-alert next" role="status">本階段時間到了。{round === 1 ? '按「開放找解方」進入下一階段，或' : '可以'}按「結束並評分」。（時間到學生還是可以作答，要停下來請按暫停）</div>
         )}

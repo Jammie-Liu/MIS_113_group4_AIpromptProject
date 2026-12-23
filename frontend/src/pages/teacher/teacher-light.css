@@ -371,7 +371,7 @@
 :where(html:has(.teacher-app[data-tone="light"])) .km-leaf{border:1.5px solid color-mix(in srgb,var(--dot) 55%,transparent);background:linear-gradient(145deg,#F1F4F8,#FFFFFF);color:#1A1F33;}
 :where(html:has(.teacher-app[data-tone="light"])) .km-leaf-who small{color:#4A5168;}
 :where(html:has(.teacher-app[data-tone="light"])) .km-leaf p{color:#1A1F33;}
-:where(html:has(.teacher-app[data-tone="light"])) .km-node-body{color:inherit;border:1.5px solid rgba(20,149,140,.2) * .7));background:linear-gradient(145deg,#F1F4F8,#F1F4F8);box-shadow:0 0 calc(var(--cov) * 24px) #14958C * .45));}
+:where(html:has(.teacher-app[data-tone="light"])) .km-node-body{color:inherit;border:1.5px solid rgba(20,149,140,calc(.2 + var(--cov) * .7));background:linear-gradient(145deg,#F1F4F8,#F1F4F8);box-shadow:0 0 calc(var(--cov) * 24px) rgba(20,149,140,calc(var(--cov) * .45));}
 :where(html:has(.teacher-app[data-tone="light"])) .km-node.empty .km-node-body{border:1.5px dashed #BB1B2A;background:linear-gradient(rgba(171,58,75,.112),rgba(171,58,75,.112)),#F1F4F8;box-shadow:none;}
 :where(html:has(.teacher-app[data-tone="light"])) .km-node.origin .km-node-body{border-color:#5D2AAC;background:linear-gradient(rgba(111,66,164,.154),rgba(111,66,164,.154)),#F1F4F8;}
 :where(html:has(.teacher-app[data-tone="light"])) .km-node-empty{color:#BB1B2A;}
@@ -1093,19 +1093,10 @@
 :where(html:has(.teacher-app[data-tone="light"])) .mon-bar{background:linear-gradient(120deg,rgba(20,149,140,.1),rgba(98,29,201,.07) 60%,rgba(255,255,255,.9)),#FFFFFF;border:1px solid rgba(20,149,140,.22);box-shadow:0 12px 32px rgba(26,31,51,.07);}
 :where(html:has(.teacher-app[data-tone="light"])) .mon-back{border:1px solid var(--line);background:rgba(26,31,51,.024);color:var(--ink-soft);}
 :where(html:has(.teacher-app[data-tone="light"])) .mon-back:hover{border-color:var(--accent);color:var(--accent);}
-:where(html:has(.teacher-app[data-tone="light"])) .mon-stages li{border:1px solid var(--line);color:var(--ink-faint);}
-:where(html:has(.teacher-app[data-tone="light"])) .mon-stages li b{color:var(--ink-soft);}
-:where(html:has(.teacher-app[data-tone="light"])) .mon-stages li.current{border-color:var(--accent);background:rgba(20,149,140,.1);color:var(--accent);}
-:where(html:has(.teacher-app[data-tone="light"])) .mon-stages li.current b{color:var(--ink);}
-:where(html:has(.teacher-app[data-tone="light"])) .mon-stages li.done{border-color:rgba(27,187,111,.35);color:#1BBB6F;}
-:where(html:has(.teacher-app[data-tone="light"])) .mon-ring path{fill:none;}
-:where(html:has(.teacher-app[data-tone="light"])) .mon-ring-track{stroke:rgba(26,31,51,.056);}
-:where(html:has(.teacher-app[data-tone="light"])) .mon-ring-fill{stroke:var(--accent);}
-:where(html:has(.teacher-app[data-tone="light"])) .mon-clock-copy span{color:var(--ink-faint);}
-:where(html:has(.teacher-app[data-tone="light"])) .mon-clock.low-time .mon-ring-fill{stroke:#BB8F1B;}
-:where(html:has(.teacher-app[data-tone="light"])) .mon-clock.critical-time .mon-ring-fill{stroke:#BB1B3C;}
-:where(html:has(.teacher-app[data-tone="light"])) .mon-clock.critical-time strong{color:#BB1B3C;}
-:where(html:has(.teacher-app[data-tone="light"])) .mon-clock.paused .mon-ring-fill{stroke:var(--ink-faint);}
+:where(html:has(.teacher-app[data-tone="light"])) .mon-timer strong{color:var(--ink);}
+:where(html:has(.teacher-app[data-tone="light"])) .mon-timer-paused{color:var(--d1);}
+:where(html:has(.teacher-app[data-tone="light"])) .mon-clock.low-time .mon-timer strong{color:var(--d2);}
+:where(html:has(.teacher-app[data-tone="light"])) .mon-clock.critical-time .mon-timer strong{color:var(--d1);}
 :where(html:has(.teacher-app[data-tone="light"])) .mon-add button{border:1px solid var(--line);background:rgba(26,31,51,.024);color:var(--ink);}
 :where(html:has(.teacher-app[data-tone="light"])) .mon-add button:hover:not(:disabled){border-color:var(--accent);color:var(--accent);}
 :where(html:has(.teacher-app[data-tone="light"])) .mon-sub-btn, :where(html:has(.teacher-app[data-tone="light"])) .mon-actions-sub .arena-tool-btn{border:1px solid var(--line);background:transparent;color:var(--ink-soft);}
@@ -1165,7 +1156,6 @@
 :where(html:has(.teacher-app[data-tone="light"])) .mon-join{border-left:1px solid var(--line);}
 :where(html:has(.teacher-app[data-tone="light"])) .join-qr{border:1px solid var(--line);background:#FFFFFF;}
 :where(html:has(.teacher-app[data-tone="light"])) .join-qr-empty{background:var(--t-muted-bg,#F1F4F8);}
-:where(html:has(.teacher-app[data-tone="light"])) .mon-join-label{color:var(--ink-soft);}
 :where(html:has(.teacher-app[data-tone="light"])) .mon-join-code{border:0;background:none;color:var(--ink);}
 :where(html:has(.teacher-app[data-tone="light"])) .mon-join-code:hover b{color:var(--accent);}
 :where(html:has(.teacher-app[data-tone="light"])) .mon-join-code.copied{color:var(--d3);}
@@ -1415,3 +1405,8 @@ html:has(.teacher-app[data-tone="light"]) .teacher-app .mon-bar {
 /* 標題上面的小字（「過往紀錄」「賽場回顧」這類）：跟主色一樣的青綠 */
 html:has(.teacher-app[data-tone="light"]) .home-greet-kicker,
 html:has(.teacher-app[data-tone="light"]) .home-section-kicker { color: var(--accent); }
+
+/* 全班答案地圖的答案方框（樣式在學生端 student.css，寫死深藍底）：白底淡框，同學生端淺色版 arena-light.css */
+html:has(.teacher-app[data-tone="light"]) .teacher-app .stu-kmap-node,
+html:has(.teacher-app[data-tone="light"]) .modal-box .stu-kmap-node { background: #FFFFFF; border-color: #D5DAE3; box-shadow: 0 4px 14px rgba(26, 31, 51, .08); }
+html:has(.teacher-app[data-tone="light"]) .stu-kmap-tip { border-color: var(--line); box-shadow: 0 10px 28px rgba(26, 31, 51, .12); }
