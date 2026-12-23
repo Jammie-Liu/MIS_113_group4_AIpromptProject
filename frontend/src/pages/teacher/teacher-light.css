@@ -1093,11 +1093,6 @@
 :where(html:has(.teacher-app[data-tone="light"])) .mon-bar{background:linear-gradient(120deg,rgba(20,149,140,.1),rgba(98,29,201,.07) 60%,rgba(255,255,255,.9)),#FFFFFF;border:1px solid rgba(20,149,140,.22);box-shadow:0 12px 32px rgba(26,31,51,.07);}
 :where(html:has(.teacher-app[data-tone="light"])) .mon-back{border:1px solid var(--line);background:rgba(26,31,51,.024);color:var(--ink-soft);}
 :where(html:has(.teacher-app[data-tone="light"])) .mon-back:hover{border-color:var(--accent);color:var(--accent);}
-:where(html:has(.teacher-app[data-tone="light"])) .mon-stages li{border:1px solid var(--line);color:var(--ink-faint);}
-:where(html:has(.teacher-app[data-tone="light"])) .mon-stages li b{color:var(--ink-soft);}
-:where(html:has(.teacher-app[data-tone="light"])) .mon-stages li.current{border-color:var(--accent);background:rgba(20,149,140,.1);color:var(--accent);}
-:where(html:has(.teacher-app[data-tone="light"])) .mon-stages li.current b{color:var(--ink);}
-:where(html:has(.teacher-app[data-tone="light"])) .mon-stages li.done{border-color:rgba(27,187,111,.35);color:#1BBB6F;}
 :where(html:has(.teacher-app[data-tone="light"])) .mon-ring path{fill:none;}
 :where(html:has(.teacher-app[data-tone="light"])) .mon-ring-track{stroke:rgba(26,31,51,.056);}
 :where(html:has(.teacher-app[data-tone="light"])) .mon-ring-fill{stroke:var(--accent);}

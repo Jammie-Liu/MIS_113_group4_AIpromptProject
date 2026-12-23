@@ -551,18 +551,6 @@ export default function Arena({ config, onBack, backLabel, onOpenTeam, onEnd, on
               <span className="arena-live-dot" aria-hidden="true" />
               <h2 title={config.caseName}>{config.caseName}</h2>
             </div>
-            <ol className="mon-stages" aria-label="階段進度">
-              {[1, 2].map((n) => {
-                const done = completedRounds.includes(n)
-                const current = n === round && phase !== 'finished' && !done
-                return (
-                  <li key={n} className={done ? 'done' : current ? 'current' : ''}>
-                    <b>{n === 1 ? '找原因' : '找解方'}</b>
-                    <span>{done ? '✓ 已完成' : current ? (isPaused ? '暫停中' : PHASE_LABEL[phase]) : '尚未開始'}</span>
-                  </li>
-                )
-              })}
-            </ol>
           </div>
 
           <div className={`mon-clock${lowTime ? ' low-time' : ''}${criticalTime ? ' critical-time' : ''}${isPaused ? ' paused' : ''}`}>
