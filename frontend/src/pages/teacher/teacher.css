@@ -75,6 +75,8 @@ body:has(.app.dark-flow){
 .topbar-status:empty,.topbar-actions:empty{display:none;}
 .topbar-actions{display:flex;align-items:center;}
 .topbar-app:has(#tr-nav-status:not(:empty)) .topbar-logo-text{display:none;}
+/* 監控台不顯示右上角帳號頭像（2026-12-23）：要登出、看歷史紀錄先按「← 返回首頁」 */
+.topbar-app:has(#tr-nav-status:not(:empty)) .topbar-user{display:none;}
 .topbar-app:has(#tr-nav-status:not(:empty)){flex-wrap:nowrap;}
 .topbar-status .mon-title h2{font-size:clamp(15px,1.4vw,20px);}
 .topbar-actions .mon-timer strong{font-size:30px;}
