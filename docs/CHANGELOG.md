@@ -37,6 +37,66 @@
 
 ## 修改紀錄
 
+### 2026-12-23 · Claude Code（協助苡瑄，監控台加入用 QR Code）
+**做了什麼：**
+- 教師端監控台上方列最右邊，原本小小的「代碼」按鈕改成直接顯示**加入用的 QR Code＋大字賽場代碼**，
+  代碼點一下一樣是複製（`screens/Arena.jsx`、新元件 `components/JoinQr.jsx`、`teacher.css` 的 `.mon-join`）。
+- QR Code 的內容是「網站網址?join=賽場代碼」，用新裝的 `qrcode` 套件（MIT）在瀏覽器裡產生，不經過外部網站。
+- 學生掃了打開網站：`App.jsx` 看到網址有 `join` 就跳過入口首頁直接進學生端；`StudentApp.jsx` 把代碼填好、
+  直接到「輸入你的名字」那一步（可以按「上一步」改代碼）。
+- `docs/system-flow.md` 補上掃 QR Code 加入的流程、監控台代碼區的新樣子。
+
+**為什麼：**
+- 學生用手機掃就能加入，不用自己打代碼；代碼也放大，投影或站遠一點也看得清楚。
+
+**怎麼跑起來 / 怎麼驗證：**
+- 要先在 `frontend` 跑 `npm install`（新增 `qrcode` 套件）。
+- 監控台：已在瀏覽器看過寬螢幕（QR 在右邊）和 1024 寬（QR 換到下一列）兩種版面。
+- 學生端：打開 `http://localhost:5173/?join=59r5f5` 會直接到輸入名字，按「上一步」代碼欄是 `59R5F5`。
+
+**還沒做完 / 下一步：**
+- **共用檔需要 review**：`frontend/package.json`、`package-lock.json`（新套件）、`frontend/src/App.jsx`、`docs/system-flow.md`。
+- 本機開發時 QR 裡的網址是 localhost，手機掃了連不到；部署後用正式網址才能實際用手機測。
+- 投影視窗的「投影代碼」還沒有放 QR Code（`.pj-code-qr` 位置已經留好，可以直接用 `JoinQr`）。
+
+### 2026-12-23 · Claude Code（協助苡瑄，題庫重新產生答案的提示文字）
+**做了什麼：**
+- 題庫彈窗重新產生基本答案時的提示，從「AI 正在產生基本答案（真的 AI 可能要幾十秒，好了會自動出現）」
+  改成「AI 正在產生基本答案」（`LibraryModals.jsx`）。
+
+**為什麼：**
+- 括號裡的說明太長，不需要。
+
+**怎麼跑起來 / 怎麼驗證：**
+- 只改文字，沒有改邏輯。
+
+**還沒做完 / 下一步：**
+- 無。
+
+### 2026-12-23 · Claude Code（協助苡瑄，教師端改成學生端淺色風格）
+**做了什麼：**
+- 教師端改成跟學生端競賽畫面淺色版同一套色調：淺灰底、白色方框（淡灰框＋淡陰影）、白色上方選單列、
+  深青綠主色（#14958C）、內文 Noto Sans TC，拿掉深色背景的星點、方塊、泡泡和發光效果，按鈕改成平的。
+- 新增 `frontend/src/pages/teacher/teacher-light.css`（排在 teacher.css、teacher-theme.css 後面載入）：
+  上半段把兩個舊檔裡寫死的顏色照原本順序換成淺色對應色，下半段手動調整色票變數、選單列、按鈕、彈窗等。
+  做法說明寫在檔案開頭的註解。
+- 新增 `frontend/src/pages/teacher/tone.js`：`TEACHER_LIGHT` 開關，改成 `false` 就回到原本的深色版
+  （做法跟學生端 `ARENA_LIGHT` 一樣，深色版的檔案都沒刪）。
+- `TeacherApp.jsx` 在 `.app.teacher-app` 加上 `data-tone="light"`；監控台各組代表色（`LiveGroupsBoard.jsx`）、
+  結果頁選單代表色和 4D 統計表（`Results.jsx`）在淺色版改用壓暗的顏色，白底上才看得清楚。
+
+**為什麼：**
+- 學生端已經改成淺色版，教師端想跟學生端風格一致。
+
+**怎麼跑起來 / 怎麼驗證：**
+- `npm run dev --prefix frontend` → 首頁點「教師」登入。已用瀏覽器看過：登入頁、教師端首頁、題庫彈窗、發起競賽、
+  帳號選單、登出確認、歷史紀錄列表與詳細頁、監控台（含各組詳情、全班答案地圖）。
+
+**還沒做完 / 下一步：**
+- 結果頁（評分、頒獎台）要結束一場競賽才進得去，這次沒有實際打開看過，下次有競賽結束時要檢查。
+- 投影視窗（`projector.css`）維持深色沒改。
+- 之後如果改了 teacher.css／teacher-theme.css 裡寫死的顏色，淺色版要在 teacher-light.css 下半段補對應的規則。
+
 ### 2026-12-17 · Claude Code（協助苡瑄，題庫基本答案的「重新產生」按鈕不再藏起來）
 **做了什麼：**
 - `frontend/src/pages/teacher/components/LibraryModals.jsx`（只改前端，沒動後端）：

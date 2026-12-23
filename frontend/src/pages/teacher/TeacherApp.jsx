@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from 'react'
 import './teacher.css'
 import './teacher-theme.css'
+import './teacher-light.css'
 import HeroBackground from '../landing/HeroBackground.jsx'
 import Topbar from './components/Topbar.jsx'
 import TeacherHome from './screens/TeacherHome.jsx'
@@ -26,6 +27,7 @@ import {
 } from '../../api/teacher.js'
 import { toBank, toCompetition, toIssuePayload, toUser } from './apiAdapters.js'
 import { playClick, playSuccess, playDelete } from './sound.js'
+import { TEACHER_LIGHT } from './tone.js'
 import { applyUiScale, getUiScaleId, resetUiScale } from './uiScale.js'
 
 /*
@@ -39,6 +41,9 @@ function TeacherBackground() {
     </div>
   )
 }
+
+// 淺色版開關在 tone.js：開著時 .app 多一個 data-tone="light"，teacher-light.css 的規則才會生效
+const TONE = TEACHER_LIGHT ? 'light' : undefined
 
 // 這三個畫面是深色的現場／結果流程：整頁換成深藍夜空底色（見 teacher.css 的 .dark-flow），
 // 不再把內容包在一個大圓角框裡，點綴也改成會發光的版本
@@ -427,7 +432,7 @@ export default function TeacherApp({ onBack }) {
 
   if (!user) {
     return (
-      <div className="app teacher-app">
+      <div className="app teacher-app" data-tone={TONE}>
         <TeacherBackground />
         {checkingLogin
           ? <CuteLoader messages={['正在確認你的身分', '幫你把教室的燈打開', '馬上就好']} />
@@ -470,7 +475,7 @@ export default function TeacherApp({ onBack }) {
   }
 
   return (
-    <div className={`app teacher-app${DARK_SCREENS.includes(screen) ? ' dark-flow' : ''}`} ref={appRef}>
+    <div className={`app teacher-app${DARK_SCREENS.includes(screen) ? ' dark-flow' : ''}`} data-tone={TONE} ref={appRef}>
       <TeacherBackground />
       <div className="main-col">
         <Topbar onLogoClick={handleLogoClick} userName={user.name} onGoto={goto} onLogout={handleLogout} />

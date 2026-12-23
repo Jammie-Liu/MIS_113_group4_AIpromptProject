@@ -239,7 +239,7 @@ function BasicAnswers({ bankId, mine, onToast, onStatus }) {
     <section className="lib-basic" aria-label="基本答案">
       <h3>基本答案 <small>由 AI 產生</small></h3>
       {detail.baselineStatus === 'generating' && (
-        <Spinner label="AI 正在產生基本答案（真的 AI 可能要幾十秒，好了會自動出現）" />
+        <Spinner label="AI 正在產生基本答案" />
       )}
       {detail.baselineStatus === 'generating' && mine && waitingLong && (
         <p className="lib-basic-note">等超過一分鐘還沒好，可能卡住了。<button type="button" className="lib-link" onClick={regenerate}>重新產生</button></p>

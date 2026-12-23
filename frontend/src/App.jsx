@@ -13,7 +13,9 @@ import TeacherApp from './pages/teacher/TeacherApp.jsx'
   左上角 logo 可以回首頁。
 */
 export default function App() {
-  const [view, setView] = useState('landing')
+  // 網址帶 ?join=代碼（學生掃教師端監控台的 QR Code 進來，見 pages/teacher/components/JoinQr.jsx）：
+  // 跳過入口首頁直接進學生端，代碼由 StudentApp 讀取、自動填好
+  const [view, setView] = useState(() => (new URLSearchParams(window.location.search).has('join') ? 'student' : 'landing'))
 
   if (view === 'student') return <StudentApp onBack={() => setView('landing')} />
   if (view === 'teacher') return <TeacherApp onBack={() => setView('landing')} />

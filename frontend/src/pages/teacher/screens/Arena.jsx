@@ -13,6 +13,7 @@ import LiveHints from '../components/LiveHints.jsx'
 import { LiveGroupsPanel, useMonitorSync } from '../components/LiveMonitor.jsx'
 import LiveGroupsBoard from '../components/LiveGroupsBoard.jsx'
 import MonitorQuestion from '../components/MonitorQuestion.jsx'
+import JoinQr from '../components/JoinQr.jsx'
 import { secondsLeft } from '../../../api/student.js'
 
 function pad(n) { return String(n).padStart(2, '0') }
@@ -606,9 +607,16 @@ export default function Arena({ config, onBack, backLabel, onOpenTeam, onEnd, on
                   </button>
                 )
               })}
-              {/* 代碼：點一下就複製（2026-12-09，不再跳出小框框） */}
-              <button type="button" className={`mon-sub-btn mon-code-btn${codeCopied ? ' copied' : ''}`} onClick={copyCode} title="點一下複製學生加入代碼">
-                {codeCopied ? '✓ 已複製' : <>代碼 <b className="mono">{config.code}</b></>}
+            </div>
+          </div>
+
+          {/* 加入代碼（2026-12-23）：直接顯示 QR Code＋大大的代碼，學生用手機掃或照著打都可以；點代碼一樣是複製 */}
+          <div className="mon-join">
+            <JoinQr code={config.code} size={100} />
+            <div className="mon-join-copy">
+              <span className="mon-join-label">掃描或輸入代碼加入</span>
+              <button type="button" className={`mon-join-code${codeCopied ? ' copied' : ''}`} onClick={copyCode} title="點一下複製學生加入代碼">
+                {codeCopied ? '✓ 已複製' : <b className="mono">{config.code}</b>}
               </button>
             </div>
           </div>
