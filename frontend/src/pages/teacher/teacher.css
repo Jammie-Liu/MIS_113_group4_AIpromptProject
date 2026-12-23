@@ -2087,8 +2087,9 @@ div.hist-link:hover .hist-arrow{color:var(--accent);transform:translateX(3px);}
 .mon-live>.mon-bar,.mon-live>.mon-alert{flex:none;}
 .mon-live .mon-alert:empty{display:none;}
 
-/* 1. 控制列：一條浮在上面的膠囊，左標題＋階段、中圓環倒數、右兩排按鈕 */
-.mon-bar{position:relative;z-index:5;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,auto) auto;align-items:center;gap:20px;padding:12px 16px 12px 18px;border-radius:999px 28px 28px 999px;background:linear-gradient(120deg,rgba(0,240,255,.10),rgba(103,2,253,.10) 60%,rgba(20,24,38,.9)),#141826;border:1px solid rgba(0,240,255,.22);box-shadow:0 12px 32px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.04);}
+/* 1. 控制列：一條浮在上面的膠囊，左標題＋階段、中圓環倒數、右兩排按鈕、最右邊加入 QR Code。
+   2026-12-23 右邊也改成跟左邊一樣圓（原本右邊是小圓角）；右邊內距加大，方形的 QR Code 才不會頂到圓弧 */
+.mon-bar{position:relative;z-index:5;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,auto) auto;align-items:center;gap:20px;padding:12px 44px 12px 18px;border-radius:999px;background:linear-gradient(120deg,rgba(0,240,255,.10),rgba(103,2,253,.10) 60%,rgba(20,24,38,.9)),#141826;border:1px solid rgba(0,240,255,.22);box-shadow:0 12px 32px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.04);}
 .mon-bar-left{min-width:0;display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto;column-gap:12px;row-gap:6px;align-items:center;}
 .mon-back{grid-row:1 / span 2;align-self:center;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--ink-soft);border-radius:999px;padding:8px 12px;font:inherit;font-size:12px;cursor:pointer;white-space:nowrap;}
 .mon-back:hover{border-color:var(--accent);color:var(--accent);}
