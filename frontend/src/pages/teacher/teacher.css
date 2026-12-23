@@ -2219,7 +2219,6 @@ div.hist-link:hover .hist-arrow{color:var(--accent);transform:translateX(3px);}
 .join-qr{display:block;border-radius:10px;border:1px solid var(--line);background:#FFFFFF;}
 .join-qr-empty{background:var(--t-muted-bg,#F1F4F8);}
 .mon-join-copy{display:flex;flex-direction:column;align-items:flex-start;gap:4px;}
-.mon-join-label{font-size:11.5px;color:var(--ink-soft);white-space:nowrap;}
 .mon-join-code{border:0;background:none;padding:0;cursor:pointer;color:var(--ink);font:inherit;}
 .mon-join-code b{font-size:30px;font-weight:700;letter-spacing:.08em;line-height:1.1;}
 .mon-join-code:hover b{color:var(--accent);}

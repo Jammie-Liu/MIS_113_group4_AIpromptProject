@@ -1165,7 +1165,6 @@
 :where(html:has(.teacher-app[data-tone="light"])) .mon-join{border-left:1px solid var(--line);}
 :where(html:has(.teacher-app[data-tone="light"])) .join-qr{border:1px solid var(--line);background:#FFFFFF;}
 :where(html:has(.teacher-app[data-tone="light"])) .join-qr-empty{background:var(--t-muted-bg,#F1F4F8);}
-:where(html:has(.teacher-app[data-tone="light"])) .mon-join-label{color:var(--ink-soft);}
 :where(html:has(.teacher-app[data-tone="light"])) .mon-join-code{border:0;background:none;color:var(--ink);}
 :where(html:has(.teacher-app[data-tone="light"])) .mon-join-code:hover b{color:var(--accent);}
 :where(html:has(.teacher-app[data-tone="light"])) .mon-join-code.copied{color:var(--d3);}

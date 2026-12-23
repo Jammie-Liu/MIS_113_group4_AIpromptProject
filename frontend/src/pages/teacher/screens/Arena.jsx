@@ -614,7 +614,6 @@ export default function Arena({ config, onBack, backLabel, onOpenTeam, onEnd, on
           <div className="mon-join">
             <JoinQr code={config.code} size={100} />
             <div className="mon-join-copy">
-              <span className="mon-join-label">掃描或輸入代碼加入</span>
               <button type="button" className={`mon-join-code${codeCopied ? ' copied' : ''}`} onClick={copyCode} title="點一下複製學生加入代碼">
                 {codeCopied ? '✓ 已複製' : <b className="mono">{config.code}</b>}
               </button>
