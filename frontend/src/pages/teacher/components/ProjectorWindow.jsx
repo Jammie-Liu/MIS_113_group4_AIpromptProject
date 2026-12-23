@@ -125,7 +125,6 @@ export function ProjectorView({ mode, title, caseData, note, kmap, win, code, mo
       {mode === 'code' && (
         <section className="pj-code">
           <div className="pj-code-main">
-            <p className="pj-code-hint">用手機掃 QR Code，或打開學生端輸入這組代碼</p>
             <strong className="pj-code-value" aria-label={`賽場代碼 ${code}`}>{code}</strong>
             <button type="button" className="pj-code-copy" onClick={copyCode}>{copied ? '✓ 已複製' : '複製代碼'}</button>
           </div>

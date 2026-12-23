@@ -21,7 +21,6 @@ body.pj-body{margin:0;min-height:100vh;background:#0B0F1A;color:#E6ECF8;font-fam
 /* 投影「加入代碼」（2026-12-09；2026-12-23 右邊放上 QR Code）：超大代碼置中，給全班從教室後面也看得到 */
 .pj-code{flex:1;display:flex;align-items:center;justify-content:center;gap:clamp(24px,5vw,80px);}
 .pj-code-main{display:flex;flex-direction:column;align-items:center;gap:clamp(12px,2vw,24px);text-align:center;}
-.pj-code-hint{margin:0;font-size:clamp(18px,2.2vw,32px);opacity:.75;}
 .pj-code-value{font-family:'JetBrains Mono',ui-monospace,monospace;font-weight:800;font-size:clamp(56px,9vw,200px);letter-spacing:.1em;line-height:1;padding:.15em .35em .15em .5em;border-radius:.18em;border:4px solid currentColor;box-shadow:0 0 40px rgba(0,240,255,.25);}
 .pj-code-copy{border:2px solid currentColor;background:transparent;color:inherit;border-radius:999px;padding:10px 26px;font:700 clamp(14px,1.3vw,20px) 'Noto Sans TC',system-ui,sans-serif;cursor:pointer;opacity:.85;}
 .pj-code-copy:hover{opacity:1;}
