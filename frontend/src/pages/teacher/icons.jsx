@@ -84,6 +84,17 @@ export function IconClose({ size = 18, ...props }) {
   )
 }
 
+// 收合側邊面板（2026-12-23，監控台「題目」區塊用）：方框左邊一條直線＋往左的箭頭
+export function IconPanelCollapse({ size = 18, ...props }) {
+  return (
+    <svg className="icon-svg" viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" {...props}>
+      <rect x="3.5" y="4.5" width="17" height="15" rx="3" />
+      <path d="M9 4.5v15" />
+      <path d="M16 9.5 13.5 12l2.5 2.5" />
+    </svg>
+  )
+}
+
 export function IconExpand({ size = 12, ...props }) {
   return (
     <svg className="icon-svg" viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" {...props}>

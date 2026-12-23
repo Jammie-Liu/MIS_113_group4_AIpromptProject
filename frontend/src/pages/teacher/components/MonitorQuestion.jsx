@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { fileKind } from './AttachmentPicker.jsx'
+import { IconPanelCollapse } from '../icons.jsx'
 
 /*
   監控台新版面的「題目」區塊（2026-12-09）：放在左邊、可以收合。
@@ -46,7 +47,8 @@ export default function MonitorQuestion({ caseData, note, attachments = [] }) {
     <aside className="mon-q" aria-labelledby="mon-q-title">
       <header className="mon-q-head">
         <h3 id="mon-q-title">題目</h3>
-        <button type="button" className="mon-q-toggle" onClick={toggle} aria-expanded="true" title="收合題目，讓各組卡片用整個寬度">‹ 收合</button>
+        {/* 2026-12-23 拿掉「收合」字，只留圖示；滑過去會顯示說明 */}
+        <button type="button" className="mon-q-toggle" onClick={toggle} aria-expanded="true" aria-label="收合題目" title="收合題目，讓各組卡片用整個寬度"><IconPanelCollapse size={18} /></button>
       </header>
       <div className="mon-q-body">
         {caseData?.bg && <p className="mon-q-text">{caseData.bg}</p>}

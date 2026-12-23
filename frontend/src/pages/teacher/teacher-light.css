@@ -1107,7 +1107,7 @@
 :where(html:has(.teacher-app[data-tone="light"])) .mon-alert{background:rgba(201,153,29,.07);border:1px solid rgba(187,143,27,.35);color:#BB891B;}
 :where(html:has(.teacher-app[data-tone="light"])) .mon-alert.next{background:rgba(20,149,140,.08);border-color:rgba(20,149,140,.3);color:var(--accent);}
 :where(html:has(.teacher-app[data-tone="light"])) .mon-q{background:linear-gradient(180deg,rgba(20,149,140,.07),rgba(20,149,140,0) 40%),#FFFFFF;border:1px solid rgba(20,149,140,.25);}
-:where(html:has(.teacher-app[data-tone="light"])) .mon-q-toggle{border:0;background:transparent;color:var(--ink-faint);}
+:where(html:has(.teacher-app[data-tone="light"])) .mon-q-toggle{border:0;background:transparent;color:var(--ink-soft);}
 :where(html:has(.teacher-app[data-tone="light"])) .mon-q-toggle:hover{color:var(--accent);background:rgba(20,149,140,.08);}
 :where(html:has(.teacher-app[data-tone="light"])) .mon-q-text{color:var(--ink);}
 :where(html:has(.teacher-app[data-tone="light"])) .mon-q-task{color:var(--ink-soft);}
