@@ -576,7 +576,6 @@ export default function Arena({ config, onBack, backLabel, onOpenTeam, onEnd, on
               {round === 1 && playing && (
                 <button type="button" className="arena-tool-btn" disabled={controlling} onClick={openStageTwo} title="結束找原因，開放找解方，倒數重新開始">開放找解方</button>
               )}
-              <button className="hint-btn sm end-comp-btn" disabled={controlling} onClick={endCompetition} title="提前結束整場競賽，直接前往評分">結束並評分 →</button>
             </div>
             <div className="mon-actions-sub">
               {/* 2026-12-23 拿掉「投影代碼」：加入代碼和 QR Code 已經直接顯示在控制列最右邊 */}
@@ -592,13 +591,15 @@ export default function Arena({ config, onBack, backLabel, onOpenTeam, onEnd, on
             </div>
           </div>
 
-          {/* 加入代碼（2026-12-23）：直接顯示 QR Code＋大大的代碼，學生用手機掃或照著打都可以；點代碼一樣是複製 */}
+          {/* 加入代碼（2026-12-23）：直接顯示 QR Code＋大大的代碼，學生用手機掃或照著打都可以；點代碼一樣是複製。代碼下面是「結束並評分」 */}
           <div className="mon-join">
             <JoinQr code={config.code} size={100} />
             <div className="mon-join-copy">
               <button type="button" className={`mon-join-code${codeCopied ? ' copied' : ''}`} onClick={copyCode} title="點一下複製學生加入代碼">
                 {codeCopied ? '✓ 已複製' : <b className="mono">{config.code}</b>}
               </button>
+              {/* 2026-12-23 從上面那排按鈕移到代碼下面，顏色從紅色改成主色（淺色版青綠） */}
+              <button className="hint-btn sm mon-end-btn" disabled={controlling} onClick={endCompetition} title="提前結束整場競賽，直接前往評分">結束並評分 →</button>
             </div>
           </div>
         </header>
