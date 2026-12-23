@@ -135,7 +135,7 @@ export default function LiveGroupsBoard({ monitor, fourd, error, onToast, compet
           </div>
           {buzzView === 'map' ? (
             <LiveClassMap monitor={monitor} size="panel" />
-          ) : buzz.length === 0 ? <p className="mon-note">還沒有人搶答</p> : (
+          ) : buzz.length === 0 ? null /* 2026-12-23 沒人搶答時不顯示文字 */ : (
             <ol>
               {buzz.map((a) => (
                 <li key={a.answerId} style={{ '--g': groupColor(a.groupId) }}>

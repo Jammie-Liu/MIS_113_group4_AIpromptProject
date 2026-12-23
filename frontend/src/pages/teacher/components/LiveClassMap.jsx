@@ -33,7 +33,8 @@ export default function LiveClassMap({ monitor, size = 'panel', emptyText }) {
   if (!monitor) return <p className="mon-note">讀取全班答案…</p>
   const opened = [1, 2].filter((n) => n <= current)
   const data = toMapData(monitor, stage)
-  const empty = emptyText ?? `${STAGE_NAMES[stage]}階段還沒有人搶答`
+  // 2026-12-23 拿掉「○○階段還沒有人搶答」：沒人搶答時地圖就空著，不顯示文字（要文字可以自己傳 emptyText）
+  const empty = emptyText ?? ''
 
   const tabs = (
     <div className="lcm-tabs" role="tablist" aria-label="切換階段">
@@ -81,7 +82,7 @@ function CompactMap({ data, emptyText }) {
   const clusters = groupByTeam(data.buzzList)
   return (
     <div className="lcm-compact">
-      {clusters.length === 0 ? <p className="mon-note">{emptyText}</p> : (
+      {clusters.length === 0 ? (emptyText ? <p className="mon-note">{emptyText}</p> : null) : (
         <ul className="lcm-clusters">
           {clusters.map((c) => (
             <li key={c.team} className="lcm-cluster" title={c.entries.map((e) => e.text).join('\n')}>
