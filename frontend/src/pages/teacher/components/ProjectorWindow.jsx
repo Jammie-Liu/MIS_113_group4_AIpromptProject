@@ -4,6 +4,7 @@ import { TEAM_COLORS, copyText } from '../data.js'
 import JoinQr from './JoinQr.jsx'
 import './projector.css'
 import LiveClassMap from './LiveClassMap.jsx'
+import { parseBasicAnswer } from './basicAnswerFormat.js'
 import { TEACHER_LIGHT } from '../tone.js'
 
 /*
@@ -144,6 +145,31 @@ export function ProjectorView({ mode, title, caseData, note, kmap, win, code, mo
             </div>
           )}
           {note && <p className="pj-line"><span className="pj-tag">老師補充</span>{note}</p>}
+          {monitor?.basicAnswers && (
+            <section className="pj-basic" aria-labelledby="pj-basic-title">
+              <h2 id="pj-basic-title">基本答案</h2>
+              {[1, 2].filter((stage) => stage <= Math.max(1, monitor.competition?.currentStage ?? 1)).map((stage) => {
+                const answers = monitor.basicAnswers[stage] ?? []
+                if (!answers.length) return null
+                return (
+                  <div className="pj-basic-stage" key={stage}>
+                    <h3>{stage === 1 ? '原因' : '解方'}</h3>
+                    <div className="pj-basic-list">
+                      {answers.map((answer, index) => {
+                        const parsed = parseBasicAnswer(answer.content)
+                        return (
+                          <article className="pj-basic-item" key={answer.basicAnswerId ?? `${stage}-${index}`}>
+                            <h4>{parsed.title || `面向 ${index + 1}`}</h4>
+                            <ul>{parsed.items.map((item, itemIndex) => <li key={`${itemIndex}-${item}`}>{item}</li>)}</ul>
+                          </article>
+                        )
+                      })}
+                    </div>
+                  </div>
+                )
+              })}
+            </section>
+          )}
         </section>
       )}
 

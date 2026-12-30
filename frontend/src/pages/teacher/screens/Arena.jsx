@@ -9,7 +9,6 @@ import LiveFourD, { useFourD } from '../components/LiveFourD.jsx'
 import ProjectorWindow, { ProjectorView, openProjectorWindow } from '../components/ProjectorWindow.jsx'
 import { playToggle, playSuccess } from '../sound.js'
 import { controlCompetition } from '../../../api/teacher.js'
-import LiveHints from '../components/LiveHints.jsx'
 import { LiveGroupsPanel, useMonitorSync } from '../components/LiveMonitor.jsx'
 import LiveGroupsBoard from '../components/LiveGroupsBoard.jsx'
 import MonitorQuestion from '../components/MonitorQuestion.jsx'
@@ -538,16 +537,17 @@ export default function Arena({ config, onBack, backLabel, onOpenTeam, onEnd, on
 
   /*
     即時模式（接後端的競賽）的新版面（2026-12-09）：三個區塊、一個畫面放得下，不用捲動。
-    1. 上方控制列：返回、題目名稱、兩個階段的進度｜中間方框倒數＋加時｜右邊兩排按鈕（上排主要控制、下排投影／代碼）
-       「推播提示」2026-12-09 移到各組狀況標題列（人數旁邊）
-    2. 左邊「題目」：可以收合成一條窄邊（components/MonitorQuestion.jsx），附件也放這裡
-    3. 右邊「各組狀況」：原本的「各組平均 4D 能力」和「各組即時狀況」合成一塊（components/LiveGroupsBoard.jsx）
+    1. 題目名稱和倒數放在全站上方列；加時收在倒數旁的選單。
+    2. 監控台工具列：左邊返回，右邊把投影內容收進一個選單，再放代碼複製、階段控制和結束競賽。
+       「推播提示」2026-12-09 移到各組狀況標題列（人數旁邊）。
+    3. 左邊「題目」：可以收合成一條窄邊（components/MonitorQuestion.jsx），附件也放這裡。
+    4. 右邊「各組狀況」：原本的「各組平均 4D 能力」和「各組即時狀況」合成一塊（components/LiveGroupsBoard.jsx）。
     示範用的回合制（沒有 competitionId）還是用下面原本的版面。
   */
   if (live) {
     return (
       <div className="arena-screen mon-live">
-        <header className="mon-bar">
+        <header className="mon-bar" ref={barRef}>
           <div className="mon-bar-left">
             <button type="button" className="mon-back" onClick={onBack}>{backLabel ?? '← 返回'}</button>
           </div>
@@ -555,16 +555,23 @@ export default function Arena({ config, onBack, backLabel, onOpenTeam, onEnd, on
           <div className="mon-actions">
             {/* 2026-12-23 單排：投影按鈕＋代碼在左、恢復＋結束並評分在最右邊 */}
             <div className="mon-actions-sub">
-              {/* 加入代碼（2026-12-23 改回）：控制列不再直接放 QR Code，改用「投影代碼」在投影視窗顯示大代碼＋QR Code */}
-              {[['question', '投影題目'], ['answers', '投影答案'], ['code', '投影代碼']].map(([mode, label]) => {
-                const on = projectorWin && projectMode === mode
-                return (
-                  <button key={mode} type="button" className={`mon-sub-btn${on ? ' on' : ''}`} onClick={() => toggleProjector(mode)} aria-pressed={Boolean(on)}
-                    title={on ? '再按一次結束投影' : '另開投影視窗（接投影機／外接螢幕時放到那個螢幕給全班看）'}>
-                    {on ? `結束${label}` : label}
-                  </button>
-                )
-              })}
+              <div className="arena-popover-wrap mon-projector-wrap">
+                <button type="button" className={`mon-sub-btn${projectorWin && !projectorWin.closed ? ' on' : ''}`} onClick={() => togglePopover('projector')} aria-expanded={popover === 'projector'}>
+                  {projectorWin && !projectorWin.closed ? `投影中：${PROJECT_TITLES[projectMode]} ▾` : '投影 ▾'}
+                </button>
+                {popover === 'projector' && (
+                  <div className="arena-popover mon-projector-menu" role="group" aria-label="選擇投影內容">
+                    {[['question', '題目'], ['answers', '全班答案'], ['code', '加入代碼']].map(([mode, label]) => {
+                      const active = projectorWin && !projectorWin.closed && projectMode === mode
+                      return (
+                        <button key={mode} type="button" className={`mon-projector-option${active ? ' on' : ''}`} aria-pressed={Boolean(active)} onClick={() => { toggleProjector(mode); setPopover(null) }}>
+                          {label}
+                        </button>
+                      )
+                    })}
+                  </div>
+                )}
+              </div>
               {/* 代碼：點一下就複製 */}
               <button type="button" className={`mon-sub-btn mon-code-btn${codeCopied ? ' copied' : ''}`} onClick={copyCode} title="點一下複製學生加入代碼">
                 {codeCopied ? '✓ 已複製' : <>代碼 <b className="mono">{config.code}</b></>}
@@ -598,15 +605,18 @@ export default function Arena({ config, onBack, backLabel, onOpenTeam, onEnd, on
         )}
         {navActionsSlot && createPortal(
           <div className={`mon-clock${lowTime ? ' low-time' : ''}${criticalTime ? ' critical-time' : ''}${isPaused ? ' paused' : ''}`}>
-              {/* 倒數（2026-12-23 改成跟學生端一樣）：只放大大的剩餘時間，不要外框和說明字；暫停時左邊多一個閃爍的暫停圖示 */}
+          {/* 倒數（2026-12-23 改成跟學生端一樣）：時間和加時選項集中放在一起；暫停時左邊多一個閃爍的暫停圖示 */}
               <div className="mon-timer" role="timer" aria-label={phase === 'playing' ? (isPaused ? '已暫停，本階段剩餘時間' : '本階段剩餘時間') : CLOCK_LABEL[phase]}>
                 {isPaused && <span className="mon-timer-paused" title="競賽已暫停"><IconPause size={22} /></span>}
                 <strong>{phase === 'finished' ? '— —' : statTime}</strong>
               </div>
-              <div className="mon-add">
-                <button type="button" title="全班加時 1 分鐘" disabled={!playing || controlling} onClick={() => addTime(1)}>+1 分</button>
-                <button type="button" title="全班加時 5 分鐘" disabled={!playing || controlling} onClick={() => addTime(5)}>+5 分</button>
-              </div>
+              <details className="mon-add" onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) event.currentTarget.open = false }} onKeyDown={(event) => { if (event.key === 'Escape') event.currentTarget.open = false }}>
+                <summary aria-label="加時選項">+ 加時</summary>
+                <div className="mon-add-menu" role="group" aria-label="選擇加時長度">
+                  <button type="button" title="全班加時 1 分鐘" disabled={!playing || controlling} onClick={(event) => { event.currentTarget.closest('details').open = false; addTime(1) }}>加 1 分鐘</button>
+                  <button type="button" title="全班加時 5 分鐘" disabled={!playing || controlling} onClick={(event) => { event.currentTarget.closest('details').open = false; addTime(5) }}>加 5 分鐘</button>
+                </div>
+              </details>
             </div>,
           navActionsSlot,
         )}
@@ -617,7 +627,7 @@ export default function Arena({ config, onBack, backLabel, onOpenTeam, onEnd, on
         )}
 
         <div className="mon-body">
-          <MonitorQuestion caseData={config.caseData} note={config.note} attachments={config.attachments} />
+          <MonitorQuestion caseData={config.caseData} note={config.note} attachments={config.attachments} basicAnswers={monitor.data?.basicAnswers} currentStage={monitor.data?.competition?.currentStage} />
           <LiveGroupsBoard monitor={monitor.data} fourd={fourd.data} error={monitor.error} onToast={onToast} competitionId={config.competitionId} groupCount={config.groupCount} />
         </div>
 
@@ -692,8 +702,6 @@ export default function Arena({ config, onBack, backLabel, onOpenTeam, onEnd, on
                 </div>
               )}
             </div>
-            {/* 真的競賽（接後端）才有：推播提示給全班或某一組，學生端會跳提醒視窗 */}
-            {config.competitionId && <LiveHints competitionId={config.competitionId} groupCount={config.groupCount} onToast={onToast} />}
             <div className="arena-popover-wrap">
               <button type="button" className="arena-tool-btn" onClick={() => togglePopover('hints')} aria-expanded={popover === 'hints'} disabled={isPaused || !playing}>推送引導卡 ▾</button>
               {popover === 'hints' && (
