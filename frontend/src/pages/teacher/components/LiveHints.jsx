@@ -10,7 +10,7 @@ import { getHints, sendHint } from '../../../api/teacher.js'
 /*
   allOnly（2026-12-09）：只能送全班（監控台新版面的各組狀況標題列用這個）；要送給某一組，點進那組的視窗送。
 */
-export default function LiveHints({ competitionId, groupCount, onToast, allOnly = false }) {
+export default function LiveHints({ competitionId, groupCount, onToast, allOnly = false, inline = false }) {
   const [open, setOpen] = useState(false)
   const [text, setText] = useState('')
   const [target, setTarget] = useState('all') // 'all' 或組號字串
@@ -40,14 +40,13 @@ export default function LiveHints({ competitionId, groupCount, onToast, allOnly 
   }
 
   return (
-    <div className="live-hints">
-      <button type="button" className="arena-tool-btn" aria-expanded={open} onClick={() => setOpen((v) => !v)}>{allOnly ? '推播提示給全班 ▾' : '推播提示 ▾'}</button>
+    <div className={`live-hints${inline ? ' live-hints-inline' : ''}`}>
+      <button type="button" className="arena-tool-btn" aria-expanded={open} onClick={() => setOpen((v) => !v)}>{allOnly ? (open ? '收起提示' : '✦ 推播提示') : '推播提示 ▾'}</button>
       {open && (
         <div className="arena-popover live-hints-pop" role="dialog" aria-label="推播提示給學生">
           <form onSubmit={submit}>
-            {allOnly ? (
-              <p className="live-hints-note">送給全班；要送給某一組，請點那組的卡片</p>
-            ) : (
+            {/* 2026-12-23 拿掉 allOnly 時的「送給全班；要送給某一組，請點那組的卡片」說明字 */}
+            {allOnly ? null : (
               <label className="live-hints-row">
                 <span>送給</span>
                 <select value={target} onChange={(e) => setTarget(e.target.value)}>

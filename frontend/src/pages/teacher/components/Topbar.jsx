@@ -33,8 +33,12 @@ export default function Topbar({ onLogoClick, userName, onGoto, onLogout }) {
     <div className="topbar-app">
       <a className="landing-logo topbar-logo" href="/" onClick={onLogoClick}>
         <LogoMark />
-        <span>Prompt Master</span>
+        <span className="topbar-logo-text">Prompt Master</span>
       </a>
+      {/* 2026-12-23 跟學生端賽場一樣：監控台把「題目名稱」放左邊這格、「倒數」放右邊這格（screens/Arena.jsx 用 createPortal），
+          其他畫面兩格是空的；左邊這格有東西時 logo 只留圖案（CSS 用 :has 判斷） */}
+      <div className="topbar-status" id="tr-nav-status" />
+      <div className="topbar-actions" id="tr-nav-actions" />
       <div className="topbar-user" ref={wrapRef}>
         <button
           type="button"

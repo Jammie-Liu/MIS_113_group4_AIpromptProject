@@ -88,7 +88,7 @@ export function LiveGroupsPanel({ data, error }) {
         {[1, 2].filter((n) => n <= stage).map((n) => (
           <div key={n}>
             <b>{STAGE_NAMES[n]}</b>
-            {publicAnswers[n].length === 0 ? <p className="live-note">還沒有人搶答</p> : (
+            {publicAnswers[n].length === 0 ? null : (
               <ol>
                 {publicAnswers[n].map((a) => (
                   <li key={a.answerId}><span className="live-public-who">第 {a.groupId} 組 {a.studentName}</span>{a.content}</li>

@@ -1090,15 +1090,17 @@
 :where(html:has(.teacher-app[data-tone="light"])) .att-remove:hover{background:var(--d1-bg, #FDE8EB);color:var(--d1);}
 :where(html:has(.teacher-app[data-tone="light"])) .att-pending{color:var(--d2, #C98A00);}
 :where(html:has(.teacher-app[data-tone="light"])) .arena-screen.mon-live{--mon-gap:12px;}
-:where(html:has(.teacher-app[data-tone="light"])) .mon-bar{background:linear-gradient(120deg,rgba(20,149,140,.1),rgba(98,29,201,.07) 60%,rgba(255,255,255,.9)),#FFFFFF;border:1px solid rgba(20,149,140,.22);box-shadow:0 12px 32px rgba(26,31,51,.07);}
+:where(html:has(.teacher-app[data-tone="light"])) .mon-bar{background:transparent;border:0;box-shadow:none;}
 :where(html:has(.teacher-app[data-tone="light"])) .mon-back{border:1px solid var(--line);background:rgba(26,31,51,.024);color:var(--ink-soft);}
 :where(html:has(.teacher-app[data-tone="light"])) .mon-back:hover{border-color:var(--accent);color:var(--accent);}
 :where(html:has(.teacher-app[data-tone="light"])) .mon-timer strong{color:var(--ink);}
 :where(html:has(.teacher-app[data-tone="light"])) .mon-timer-paused{color:var(--d1);}
 :where(html:has(.teacher-app[data-tone="light"])) .mon-clock.low-time .mon-timer strong{color:var(--d2);}
 :where(html:has(.teacher-app[data-tone="light"])) .mon-clock.critical-time .mon-timer strong{color:var(--d1);}
-:where(html:has(.teacher-app[data-tone="light"])) .mon-add button{border:1px solid var(--line);background:rgba(26,31,51,.024);color:var(--ink);}
+:where(html:has(.teacher-app[data-tone="light"])) .mon-add button,
+:where(html:has(.teacher-app[data-tone="light"])) .mon-add>summary{border:1px solid var(--line);background:#FFFFFF;color:var(--ink);}
 :where(html:has(.teacher-app[data-tone="light"])) .mon-add button:hover:not(:disabled){border-color:var(--accent);color:var(--accent);}
+:where(html:has(.teacher-app[data-tone="light"])) .mon-actions-main{border-left:1px solid var(--line);}
 :where(html:has(.teacher-app[data-tone="light"])) .mon-sub-btn, :where(html:has(.teacher-app[data-tone="light"])) .mon-actions-sub .arena-tool-btn{border:1px solid var(--line);background:transparent;color:var(--ink-soft);}
 :where(html:has(.teacher-app[data-tone="light"])) .mon-sub-btn:hover, :where(html:has(.teacher-app[data-tone="light"])) .mon-actions-sub .arena-tool-btn:hover{border-color:var(--accent);color:var(--accent);}
 :where(html:has(.teacher-app[data-tone="light"])) .mon-sub-btn.on{border-color:var(--accent);background:rgba(20,149,140,.12);color:var(--accent);}
@@ -1106,11 +1108,19 @@
 :where(html:has(.teacher-app[data-tone="light"])) .mon-alert{background:rgba(201,153,29,.07);border:1px solid rgba(187,143,27,.35);color:#BB891B;}
 :where(html:has(.teacher-app[data-tone="light"])) .mon-alert.next{background:rgba(20,149,140,.08);border-color:rgba(20,149,140,.3);color:var(--accent);}
 :where(html:has(.teacher-app[data-tone="light"])) .mon-q{background:linear-gradient(180deg,rgba(20,149,140,.07),rgba(20,149,140,0) 40%),#FFFFFF;border:1px solid rgba(20,149,140,.25);}
-:where(html:has(.teacher-app[data-tone="light"])) .mon-q-toggle{border:0;background:transparent;color:var(--ink-faint);}
+:where(html:has(.teacher-app[data-tone="light"])) .mon-q-toggle{border:0;background:transparent;color:var(--ink-soft);}
 :where(html:has(.teacher-app[data-tone="light"])) .mon-q-toggle:hover{color:var(--accent);background:rgba(20,149,140,.08);}
 :where(html:has(.teacher-app[data-tone="light"])) .mon-q-text{color:var(--ink);}
 :where(html:has(.teacher-app[data-tone="light"])) .mon-q-task{color:var(--ink-soft);}
 :where(html:has(.teacher-app[data-tone="light"])) .mon-q-task b{background:rgba(20,149,140,.12);color:var(--accent);}
+:where(html:has(.teacher-app[data-tone="light"])) .mon-q-basic{border-top:1px solid var(--line);}
+:where(html:has(.teacher-app[data-tone="light"])) .mon-q-basic h4{color:var(--ink);}
+:where(html:has(.teacher-app[data-tone="light"])) .mon-q-basic-stage{background:rgba(26,31,51,.018);}
+:where(html:has(.teacher-app[data-tone="light"])) .mon-q-basic-stage summary{color:var(--ink-soft);}
+:where(html:has(.teacher-app[data-tone="light"])) .mon-q-basic-stage summary small{color:var(--ink-faint);}
+:where(html:has(.teacher-app[data-tone="light"])) .mon-q-basic-item{background:rgba(26,31,51,.035);}
+:where(html:has(.teacher-app[data-tone="light"])) .mon-q-basic-item h5{color:var(--ink);}
+:where(html:has(.teacher-app[data-tone="light"])) .mon-q-basic-item ul{color:var(--ink-soft);}
 :where(html:has(.teacher-app[data-tone="light"])) .mon-q-files h4{color:var(--ink-soft);}
 :where(html:has(.teacher-app[data-tone="light"])) .mon-q-files h4 small{color:var(--ink-faint);}
 :where(html:has(.teacher-app[data-tone="light"])) .mon-q-file{color:var(--ink-soft);}
@@ -1123,12 +1133,9 @@
 :where(html:has(.teacher-app[data-tone="light"])) .mon-q-rail{border:0;background:transparent;color:var(--ink-soft);}
 :where(html:has(.teacher-app[data-tone="light"])) .mon-q-rail:hover{color:var(--accent);background:rgba(20,149,140,.06);}
 :where(html:has(.teacher-app[data-tone="light"])) .mon-q-rail-count{background:rgba(20,149,140,.15);color:var(--accent);}
-:where(html:has(.teacher-app[data-tone="light"])) .mon-groups-head .live-hints .arena-tool-btn{border:1px solid var(--accent);background:rgba(20,149,140,.1);color:var(--accent);}
-:where(html:has(.teacher-app[data-tone="light"])) .mon-groups-head .live-hints .arena-tool-btn:hover{background:rgba(20,149,140,.2);}
+:where(html:has(.teacher-app[data-tone="light"])) .mon-groups-head .live-hints .arena-tool-btn{border-color:transparent;background:var(--accent-bg);color:var(--accent);}
+:where(html:has(.teacher-app[data-tone="light"])) .mon-groups-head .live-hints .arena-tool-btn:hover{border-color:var(--accent);background:var(--accent-bg);}
 :where(html:has(.teacher-app[data-tone="light"])) .mon-groups-head .live-hints-pop{background:#FFFFFF;border:1px solid var(--line);box-shadow:0 14px 32px rgba(26,31,51,.09);}
-:where(html:has(.teacher-app[data-tone="light"])) .mon-chip{border:1px solid var(--line);color:var(--ink-soft);}
-:where(html:has(.teacher-app[data-tone="light"])) .mon-chip b{color:var(--ink);}
-:where(html:has(.teacher-app[data-tone="light"])) .mon-chip.warn{border-color:rgba(187,143,27,.45);color:#BB891B;}
 :where(html:has(.teacher-app[data-tone="light"])) .mon-note{color:var(--ink-faint);}
 :where(html:has(.teacher-app[data-tone="light"])) .mg-card{--g:#14958C;border:1px solid color-mix(in srgb,var(--g) 28%,transparent);background:radial-gradient(120% 90% at 100% 0%,color-mix(in srgb,var(--g) 14%,transparent),transparent 60%),#FFFFFF;color:var(--ink);}
 :where(html:has(.teacher-app[data-tone="light"])) .mg-card::before{background:var(--g);box-shadow:0 0 10px var(--g);}
@@ -1136,6 +1143,10 @@
 :where(html:has(.teacher-app[data-tone="light"])) .mg-name i{background:var(--g);box-shadow:0 0 8px var(--g);}
 :where(html:has(.teacher-app[data-tone="light"])) .mg-score{color:var(--ink-soft);}
 :where(html:has(.teacher-app[data-tone="light"])) .mg-score b{color:var(--g);}
+:where(html:has(.teacher-app[data-tone="light"])) .mg-fourd{border:1px solid var(--line);background:rgba(26,31,51,.018);}
+:where(html:has(.teacher-app[data-tone="light"])) .mg-fourd-head{color:var(--ink-faint);}
+:where(html:has(.teacher-app[data-tone="light"])) .mg-fourd-head b{color:var(--ink);}
+:where(html:has(.teacher-app[data-tone="light"])) .mg-dim>b{color:var(--ink-soft);}
 :where(html:has(.teacher-app[data-tone="light"])) .mg-donut circle{fill:none;}
 :where(html:has(.teacher-app[data-tone="light"])) .mg-donut-track{stroke:rgba(26,31,51,.056);}
 :where(html:has(.teacher-app[data-tone="light"])) .mg-donut text{fill:var(--ink);}
@@ -1147,21 +1158,23 @@
 :where(html:has(.teacher-app[data-tone="light"])) .mg-members small{color:var(--ink-faint);}
 :where(html:has(.teacher-app[data-tone="light"])) .mg-member{background:color-mix(in srgb,var(--g) 22%,#FFFFFF);color:var(--ink);border:1.5px solid color-mix(in srgb,var(--g) 50%,transparent);}
 :where(html:has(.teacher-app[data-tone="light"])) .mg-member.idle{background:transparent;color:var(--ink-faint);border-color:var(--ink-faint);}
+:where(html:has(.teacher-app[data-tone="light"])) .mg-member>small{color:var(--ink-faint);}
+:where(html:has(.teacher-app[data-tone="light"])) .mg-empty-state{border-color:color-mix(in srgb,var(--g) 26%,var(--line));color:var(--ink-faint);}
 :where(html:has(.teacher-app[data-tone="light"])) .mon-buzz{background:#FFFFFF;border:1px solid var(--line);}
+:where(html:has(.teacher-app[data-tone="light"])) .live-hints-inline .live-hints-pop{background:#FFFFFF;}
+:where(html:has(.teacher-app[data-tone="light"])) .gd-tabs{background:#F1F4F8;}
+:where(html:has(.teacher-app[data-tone="light"])) .gd-tabs button.on{background:#FFFFFF;color:var(--accent);}
+:where(html:has(.teacher-app[data-tone="light"])) .gd-overview-card>div{background:rgba(26,31,51,.018);}
+:where(html:has(.teacher-app[data-tone="light"])) .gd-overview-card span{color:var(--ink-faint);}
+:where(html:has(.teacher-app[data-tone="light"])) .gd-overview-card b{color:var(--ink);}
 :where(html:has(.teacher-app[data-tone="light"])) .mon-buzz h4 small{background:rgba(20,149,140,.12);color:var(--accent);}
 :where(html:has(.teacher-app[data-tone="light"])) .mon-buzz li{--g:#14958C;background:rgba(26,31,51,.018);border-left:3px solid var(--g);}
 :where(html:has(.teacher-app[data-tone="light"])) .mon-buzz-who{color:var(--ink-soft);}
 :where(html:has(.teacher-app[data-tone="light"])) .mon-buzz-who i{background:var(--g);}
 :where(html:has(.teacher-app[data-tone="light"])) .mon-buzz-who span{color:var(--ink-faint);}
-:where(html:has(.teacher-app[data-tone="light"])) .mon-join{border-left:1px solid var(--line);}
 :where(html:has(.teacher-app[data-tone="light"])) .join-qr{border:1px solid var(--line);background:#FFFFFF;}
 :where(html:has(.teacher-app[data-tone="light"])) .join-qr-empty{background:var(--t-muted-bg,#F1F4F8);}
-:where(html:has(.teacher-app[data-tone="light"])) .mon-join-code{border:0;background:none;color:var(--ink);}
-:where(html:has(.teacher-app[data-tone="light"])) .mon-join-code:hover b{color:var(--accent);}
-:where(html:has(.teacher-app[data-tone="light"])) .mon-join-code.copied{color:var(--d3);}
-@media (max-width:1100px){
-:where(html:has(.teacher-app[data-tone="light"])) .mon-join{border-left:0;border-top:1px solid var(--line);}
-}
+:where(html:has(.teacher-app[data-tone="light"])) .mon-code-btn.copied{border-color:var(--d3);color:var(--d3);}
 :where(html:has(.teacher-app[data-tone="light"])) .gd-head{--g:#14958C;}
 :where(html:has(.teacher-app[data-tone="light"])) .gd-head h3 i{background:var(--g);box-shadow:0 0 8px var(--g);}
 :where(html:has(.teacher-app[data-tone="light"])) .gd-stat{border:1px solid var(--line);color:var(--ink-soft);}
@@ -1178,7 +1191,6 @@
 :where(html:has(.teacher-app[data-tone="light"])) .gd-hint-form textarea:focus{border-color:var(--accent);outline:none;}
 :where(html:has(.teacher-app[data-tone="light"])) .gd-hint-list li{color:var(--ink-soft);}
 :where(html:has(.teacher-app[data-tone="light"])) .gd-hint-list b{background:rgba(20,149,140,.12);color:var(--accent);}
-:where(html:has(.teacher-app[data-tone="light"])) .live-hints-note{color:var(--ink-faint);}
 :where(html:has(.teacher-app[data-tone="light"])) .lcm .stu-kmap-canvas{background:radial-gradient(circle at 50% 50%,rgba(20,149,140,.05),transparent 70%);}
 :where(html:has(.teacher-app[data-tone="light"])) .lcm-tabs{background:rgba(26,31,51,.024);border:1px solid var(--line);}
 :where(html:has(.teacher-app[data-tone="light"])) .lcm-tabs button{border:0;background:transparent;color:var(--ink-soft);}
@@ -1397,10 +1409,13 @@ html:has(.teacher-app[data-tone="light"]) .teacher-app .arena-pause.resumed,
 html:has(.teacher-app[data-tone="light"]) .teacher-app #pauseBtn.resumed { background: var(--accent); color: #FFFFFF; }
 html:has(.teacher-app[data-tone="light"]) .teacher-app .end-comp-btn { background: var(--d1); color: #FFFFFF; }
 
-/* 監控台最上面那條（題目、計時、控制按鈕）：白底淡框，不要漸層 */
+/* 監控台控制列（2026-12-23 改成單排工具列）：透明背景、沒有框 */
 html:has(.teacher-app[data-tone="light"]) .teacher-app .mon-bar {
-  background: #FFFFFF; border-color: var(--line); box-shadow: 0 2px 10px rgba(26, 31, 51, .05);
+  background: transparent; border: 0; box-shadow: none;
 }
+/* 返回鈕在淺色背景上要白底才看得清楚 */
+html:has(.teacher-app[data-tone="light"]) .teacher-app .mon-back,
+html:has(.teacher-app[data-tone="light"]) .teacher-app .mon-sub-btn:not(.on) { background: #FFFFFF; }
 
 /* 標題上面的小字（「過往紀錄」「賽場回顧」這類）：跟主色一樣的青綠 */
 html:has(.teacher-app[data-tone="light"]) .home-greet-kicker,

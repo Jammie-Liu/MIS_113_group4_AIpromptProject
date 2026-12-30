@@ -499,8 +499,8 @@ export function LaunchModal({ show, initialBankId, mine, shared, onClose, onLaun
           )}
         </div>
         <NumberField id="lmGroups" label="組別數" value={form.groupCount} onChange={set('groupCount')} limits={GROUP_COUNT} unit="組" hint={showErr('groupCount')} />
-        <NumberField id="lmStuNum" label="應到人數" value={form.stuNum} onChange={set('stuNum')} limits={STU_NUM} unit="人"
-          hint={showErr('stuNum') ?? <small className="lib-hint">跟實際加入的人數比對，看誰缺席；每組不設人數上限</small>} />
+        {/* 2026-12-23 拿掉下方說明小字，只在數字不合理時顯示錯誤 */}
+        <NumberField id="lmStuNum" label="應到人數" value={form.stuNum} onChange={set('stuNum')} limits={STU_NUM} unit="人" hint={showErr('stuNum')} />
         <NumberField id="lmStage" label="每階段時間" value={form.stageMinutes} onChange={set('stageMinutes')} limits={STAGE_MINUTES} unit="分鐘"
           hint={showErr('stageMinutes') ?? <small className="lib-hint">固定兩個階段：原因、解方，各 {n('stageMinutes') || '?'} 分鐘</small>} />
         <label>附件</label>

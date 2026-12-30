@@ -15,8 +15,26 @@ body.pj-body{margin:0;min-height:100vh;background:#0B0F1A;color:#E6ECF8;font-fam
 .pj-line{display:flex;gap:12px;align-items:baseline;}
 .pj-tag{flex:none;display:inline-block;padding:2px 10px;border-radius:8px;background:rgba(0,240,255,.14);color:#00F0FF;font-size:.75em;font-weight:800;}
 .pj-tag.warn{background:rgba(255,200,87,.14);color:#FFC857;}
+.pj-basic{margin-top:8px;padding-top:16px;border-top:1px solid rgba(174,185,213,.24);}
+.pj-basic h2{margin:0 0 12px;font-size:.85em;color:#AEB9D5;}
+.pj-basic-stage+.pj-basic-stage{margin-top:14px;}
+.pj-basic-stage h3{margin:0 0 5px;font-size:.72em;color:#00F0FF;}
+.pj-basic-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:12px;}
+.pj-basic-item{padding:12px 14px;border:1px solid rgba(174,185,213,.2);border-radius:12px;background:rgba(255,255,255,.025);}
+.pj-basic-item h4{margin:0 0 7px;font-size:.62em;color:#AEB9D5;}
+.pj-basic-item ul{display:grid;gap:6px;margin:0;padding-left:1.1em;}
+.pj-basic-item li{padding-left:3px;font-size:.55em;line-height:1.5;color:#DCE3F2;}
 .pj-roles ul{margin:8px 0 0;padding-left:1.3em;}
 .pj-answers h2{margin:0 0 14px;font-size:clamp(22px,2.2vw,34px);color:#fff;}
+
+/* 投影「加入代碼」（2026-12-09；2026-12-23 右邊放上 QR Code）：超大代碼置中，給全班從教室後面也看得到 */
+.pj-code{flex:1;display:flex;align-items:center;justify-content:center;gap:clamp(24px,5vw,80px);}
+.pj-code-main{display:flex;flex-direction:column;align-items:center;gap:clamp(12px,2vw,24px);text-align:center;}
+.pj-code-value{font-family:'JetBrains Mono',ui-monospace,monospace;font-weight:800;font-size:clamp(56px,9vw,200px);letter-spacing:.1em;line-height:1;padding:.15em .35em .15em .5em;border-radius:.18em;border:4px solid currentColor;box-shadow:0 0 40px rgba(0,240,255,.25);}
+.pj-code-copy{border:2px solid currentColor;background:transparent;color:inherit;border-radius:999px;padding:10px 26px;font:700 clamp(14px,1.3vw,20px) 'Noto Sans TC',system-ui,sans-serif;cursor:pointer;opacity:.85;}
+.pj-code-copy:hover{opacity:1;}
+.pj-code-qr{width:clamp(160px,22vw,360px);aspect-ratio:1;border-radius:20px;background:#fff;padding:clamp(8px,1vw,16px);box-sizing:border-box;}
+.pj-code-qr .join-qr{display:block;width:100%;height:100%;border:0;border-radius:0;}
 .pj-answers h2 small{margin-left:10px;font-size:.5em;font-weight:600;color:#8A94AD;}
 .pj-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:clamp(12px,1.2vw,18px);}
 .pj-dim{padding:clamp(14px,1.4vw,22px);border-radius:16px;border:1px solid rgba(140,155,255,.35);background:#161B2B;}
@@ -56,6 +74,12 @@ body.pj-body.pj-light{background:#F6F8FB;color:#1A1F33;}
 .pj-light .pj-question,.pj-light .pj-dim{border-color:#E3E7EE;background:#FFFFFF;box-shadow:0 2px 10px rgba(26,31,51,.05);}
 .pj-light .pj-dim.empty{border-color:rgba(217,72,95,.45);}
 .pj-light .pj-bg,.pj-light .pj-dim li{color:#1A1F33;}
+.pj-light .pj-basic{border-top-color:#E3E7EE;}
+.pj-light .pj-basic h2{color:#4A5168;}
+.pj-light .pj-basic-stage h3{color:#14958C;}
+.pj-light .pj-basic-item{border-color:#E3E7EE;background:rgba(26,31,51,.018);}
+.pj-light .pj-basic-item h4{color:#4A5168;}
+.pj-light .pj-basic-item li{color:#1A1F33;}
 .pj-light .pj-tag{background:#E2F5F2;color:#14958C;}
 .pj-light .pj-tag.warn{background:#FDF5E1;color:#B7820F;}
 .pj-light .pj-origin{background:rgba(123,92,214,.12);color:#6A4CC2;}
@@ -70,3 +94,6 @@ body.pj-body.pj-light{background:#F6F8FB;color:#1A1F33;}
 .pj-light .pj-map .lcm-tabs button.on{color:#FFFFFF;}
 .pj-light .stu-kmap-node{background:#FFFFFF;border-color:#D5DAE3;box-shadow:0 4px 14px rgba(26,31,51,.08);}
 .pj-light .stu-kmap-tip{border-color:#E3E7EE;box-shadow:0 10px 28px rgba(26,31,51,.12);}
+.pj-light .pj-code-value{color:#1A1F33;background:#FFFFFF;border-color:#14958C;box-shadow:0 10px 30px rgba(26,31,51,.08);}
+.pj-light .pj-code-copy{color:#14958C;}
+.pj-light .pj-code-qr{border:1px solid #E3E7EE;}

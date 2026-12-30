@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import ClassAnswersMap, { groupByTeam } from '../../student/components/ClassAnswersMap.jsx'
 import { avatarColorFor } from '../../student/data.js'
 import Modal from './Modal.jsx'
+import { IconExpand } from '../icons.jsx'
 
 /*
   教師端的「全班答案地圖」（2026-12-09）：直接用學生端那張可以縮放、拖曳的地圖（student/components/ClassAnswersMap.jsx），
@@ -12,7 +13,7 @@ import Modal from './Modal.jsx'
   - 投影視窗的「投影答案」（size="projector"）：整張地圖撐滿畫面
   - 監控台右邊的公開搶答區（size="panel"）：欄位太窄，整張地圖縮下去字會看不到，所以改成「整理過的地圖」——
     每組一框排好（2026-12-17 拿掉上面的基本答案亮燈星星）（跟地圖同一套分塊規則、同樣的組別顏色），
-    右上角「⤢ 放大地圖」打開完整的地圖視窗（可以縮放、拖曳）
+    右上角放大圖示（2026-12-23 拿掉「放大地圖」字，只留圖示）打開完整的地圖視窗（可以縮放、拖曳）
 */
 const STAGE_NAMES = { 1: '原因', 2: '解方' }
 
@@ -33,7 +34,8 @@ export default function LiveClassMap({ monitor, size = 'panel', emptyText }) {
   if (!monitor) return <p className="mon-note">讀取全班答案…</p>
   const opened = [1, 2].filter((n) => n <= current)
   const data = toMapData(monitor, stage)
-  const empty = emptyText ?? `${STAGE_NAMES[stage]}階段還沒有人搶答`
+  // 2026-12-23 拿掉「○○階段還沒有人搶答」：沒人搶答時地圖就空著，不顯示文字（要文字可以自己傳 emptyText）
+  const empty = emptyText ?? ''
 
   const tabs = (
     <div className="lcm-tabs" role="tablist" aria-label="切換階段">
@@ -50,7 +52,7 @@ export default function LiveClassMap({ monitor, size = 'panel', emptyText }) {
       <div className="lcm lcm-panel">
         <div className="lcm-bar">
           {opened.length > 1 ? tabs : <span className="lcm-stage">{STAGE_NAMES[stage]}階段</span>}
-          <button type="button" className="lcm-expand" onClick={() => setBigOpen(true)} title="打開完整的全班答案地圖（可以縮放、拖曳）">⤢ 放大地圖</button>
+          <button type="button" className="lcm-expand" onClick={() => setBigOpen(true)} aria-label="放大地圖" title="放大地圖：打開完整的全班答案地圖（可以縮放、拖曳）"><IconExpand size={15} /></button>
         </div>
         <CompactMap data={data} emptyText={empty} />
         <Modal show={bigOpen} onClose={() => setBigOpen(false)} boxClassName="lcm-modal" labelledBy="lcm-modal-title">
@@ -81,7 +83,7 @@ function CompactMap({ data, emptyText }) {
   const clusters = groupByTeam(data.buzzList)
   return (
     <div className="lcm-compact">
-      {clusters.length === 0 ? <p className="mon-note">{emptyText}</p> : (
+      {clusters.length === 0 ? (emptyText ? <p className="mon-note">{emptyText}</p> : null) : (
         <ul className="lcm-clusters">
           {clusters.map((c) => (
             <li key={c.team} className="lcm-cluster" title={c.entries.map((e) => e.text).join('\n')}>
